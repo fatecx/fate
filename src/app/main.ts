@@ -464,7 +464,7 @@ function flashPlace(sceneId: string): void {
 function dramaRailHtml(): string {
   return `
   <header class="rail drama-rail">
-    <div class="wordmark"><img class="wm-mark" src="/favicon.svg" alt="">FATE, INC.</div>
+    <div class="wordmark"><span class="wm-pip" aria-hidden="true"></span>FATE, INC.</div>
     <div class="rail-right">
       <button class="logbtn" id="logToggle" title="Biography log (L)">LOG</button>
       ${castClusterHtml()}
@@ -1254,7 +1254,7 @@ function openCastPanel(focusId?: string): void {
   panel.classList.add('cast-mode')
   panel.innerHTML = castPanelHtml()
   const rail = document.querySelector('.rail') as HTMLElement | null
-  if (rail) panel.style.top = `${rail.offsetHeight + 10}px`
+  if (rail) panel.style.top = `${Math.round(rail.getBoundingClientRect().bottom + 8)}px`
   panel.hidden = false
   if (focusId) {
     const row = panel.querySelector<HTMLElement>(`[data-cast-id="${CSS.escape(focusId)}"]`)
@@ -1451,7 +1451,6 @@ function renderDramaPlaying(): void {
   prevMeters = snapMeters()
   app.innerHTML = `
     <div class="shell drama-shell${tensionNow() ? ' tension-hot' : ''}">
-      ${railHtml()}
       <div class="inc-panel" id="coPanel" hidden></div>
       <main class="cs-split" id="csStage">
         <aside class="cs-art-pane">
@@ -1466,6 +1465,7 @@ function renderDramaPlaying(): void {
           </div>
         </aside>
         <section class="cs-play-pane">
+          ${railHtml()}
           ${simHudHtml(st, CONTENT.characters, esc)}
           <div class="cs-play-body">
             <div class="cs-deck" id="csDeck">
@@ -1911,7 +1911,7 @@ app.addEventListener('click', (e) => {
         panel.innerHTML = incPanelHtml() + accountHtml()
         // Anchor just below the rail, whatever height it wrapped to.
         const rail = document.querySelector('.rail') as HTMLElement | null
-        if (rail) panel.style.top = `${rail.offsetHeight + 10}px`
+        if (rail) panel.style.top = `${Math.round(rail.getBoundingClientRect().bottom + 8)}px`
         panel.hidden = false
       } else {
         panel.hidden = true

@@ -954,20 +954,25 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   color: var(--accent);
 }
 
-/* ---- split layout: native 44% art frame + 56% interactive play deck ---- */
+/* ---- split layout: full-bleed 100vh art frame + editorial folio desk ---- */
 .cs-split {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(320px, 44%) 1fr;
+  grid-template-columns: minmax(360px, 46%) 1fr;
   min-height: 0;
   position: relative;
 }
+@media (min-width: 1280px) {
+  .cs-split {
+    grid-template-columns: minmax(480px, 50%) 1fr;
+  }
+}
 
-/* ---- left panel: crisp native risograph print ---- */
+/* ---- left panel: crisp native risograph print, floor to ceiling ---- */
 .cs-art-pane {
   position: relative;
-  border-right: 1px solid var(--line);
-  background: #f1efe7;
+  border-right: 2px solid var(--ink);
+  background: #14161a;
   overflow: hidden;
   min-height: 0;
 }
@@ -1188,12 +1193,15 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   color: #f69b92;
 }
 
-/* ---- right panel: pinned Company Ledger Header + centered play body ---- */
+/* ---- right panel: dark-ink masthead + printed Ledger + tactile archival folio ---- */
 .cs-play-pane {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background-color: #efeade;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 253, 246, 0.55) 0%, rgba(120, 96, 60, 0.05) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
   min-height: 0;
   overflow: hidden;
 }
@@ -1207,40 +1215,40 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   flex-direction: column;
   /* Never use justify-content:center on a scrollable flex column — it pushes
      overflow above scrollTop=0. margin:auto 0 on .cs-deck centers safely! */
-  padding: clamp(16px, 2.6vh, 32px) clamp(22px, 4.4vw, 64px) clamp(20px, 3vh, 36px);
+  padding: clamp(18px, 2.8vh, 36px) clamp(24px, 4.2vw, 60px) clamp(22px, 3.2vh, 40px);
 }
 
 .cs-deck {
   width: 100%;
-  max-width: 60ch;
+  max-width: 58ch;
   margin: auto 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .cs-beat-wrap {
   width: 100%;
 }
 
-/* Crisp archival paper beat card — one thought at a time */
+/* Crisp letterpress dossier sheet — tactile paper-on-stock, zero SaaS widget look */
 .cs-card {
-  background: var(--panel);
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  padding: 18px 22px 20px;
-  box-shadow: 0 2px 0 rgba(22, 24, 29, 0.04);
+  background: #fcfaf3;
+  border: 1.5px solid rgba(22, 24, 29, 0.28);
+  border-radius: 3px;
+  padding: 22px 26px 24px;
+  box-shadow: 5px 5px 0 rgba(22, 24, 29, 0.075);
   animation: csBeatIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .cs-card.cs-is-dialogue {
   border-color: var(--ink);
   border-left: 4px solid var(--accent);
-  box-shadow: 6px 6px 0 rgba(22, 24, 29, 0.06);
+  box-shadow: 6px 6px 0 rgba(22, 24, 29, 0.1);
 }
 .cs-card.cs-kind-outcome {
   border-left: 4px solid var(--good);
-  background: #f6fbf8;
-  border-color: rgba(31, 122, 92, 0.28);
+  background: #eff7f2;
+  border-color: rgba(31, 122, 92, 0.34);
 }
 
 @keyframes csBeatIn {
@@ -1293,9 +1301,9 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 }
 
 .cs-text {
-  font-size: clamp(17px, 1.4vw, 19.5px);
-  line-height: 1.66;
-  color: #373a40;
+  font-size: clamp(17.5px, 1.45vw, 20.5px);
+  line-height: 1.68;
+  color: #1c1e24;
   font-weight: 400;
 }
 .cs-quote {
@@ -1339,9 +1347,9 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   font-family: var(--mono);
   font-size: 13px;
   color: var(--dim);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 5px;
+  border: 1px solid rgba(22, 24, 29, 0.25);
+  background: #fcfaf3;
+  border-radius: 3px;
   padding: 5px 11px;
 }
 .cs-nav-btn:hover {
@@ -1358,11 +1366,12 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: #fafaf7;
+  color: #f6f2e8;
   background: var(--ink);
   border: 1.5px solid var(--ink);
-  border-radius: 5px;
+  border-radius: 3px;
   padding: 8px 15px;
+  box-shadow: 3px 3px 0 rgba(22, 24, 29, 0.12);
   transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
 .cs-next-btn:hover {
@@ -1413,11 +1422,12 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   max-width: none;
   width: 100%;
   text-align: left;
-  background: var(--panel);
+  background: #fcfaf3;
   border: 1.5px solid var(--ink);
-  border-radius: 6px;
-  padding: 11px 14px;
+  border-radius: 3px;
+  padding: 12px 15px;
   color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(22, 24, 29, 0.065);
   transition: transform 0.09s ease, box-shadow 0.09s ease, border-color 0.12s ease;
 }
 .cs-choice:hover:not(.locked) {
@@ -1617,21 +1627,60 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 }
 
 
-/* ---- ultra-thin zero-shift nav rail + Esc cutscene skip ---- */
+/* ---- dark-ink editorial masthead (right folio only — full-bleed 100vh art on left) ---- */
 .drama-shell .drama-rail {
   position: relative;
+  flex: none;
   flex-wrap: nowrap;
   justify-content: space-between;
-  padding: 9px 20px;
-  gap: 14px;
+  align-items: center;
+  padding: 7px 16px;
+  gap: 12px;
+  background: #16181d;
+  border-bottom: 1px solid #0e1014;
+  color: #f3efe4;
 }
-.drama-shell .rail-right { gap: 9px; flex: none; margin-left: auto; }
+.drama-shell .drama-rail .wordmark {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #f3efe4;
+  gap: 8px;
+}
+.drama-shell .drama-rail .wm-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(180, 84, 10, 0.28);
+  flex: none;
+}
+.drama-shell .rail-right { gap: 7px; flex: none; margin-left: auto; }
 .drama-shell .wordmark,
 .drama-shell .chap,
 .drama-shell .logbtn,
 .drama-shell .cast { white-space: nowrap; }
-.drama-shell .chap { padding: 7px 12px; font-size: 11.5px; }
-.drama-shell .logbtn { padding: 7px 11px; font-size: 10.5px; }
+.drama-shell .drama-rail .logbtn,
+.drama-shell .drama-rail .chap,
+.drama-shell .drama-rail .cast {
+  background: rgba(243, 239, 228, 0.07);
+  border: 1px solid rgba(243, 239, 228, 0.18);
+  border-radius: 3px;
+  color: #e9e4d6;
+}
+.drama-shell .drama-rail .logbtn:hover,
+.drama-shell .drama-rail .chap:hover,
+.drama-shell .drama-rail .cast:hover {
+  background: rgba(243, 239, 228, 0.13);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.drama-shell .drama-rail .cast-word { color: rgba(243, 239, 228, 0.72); }
+.drama-shell .drama-rail .cast:hover .cast-word { color: #ffffff; }
+.drama-shell .drama-rail .cast-face { border-color: rgba(243, 239, 228, 0.45); width: 22px; height: 22px; }
+.drama-shell .drama-rail .cast-face.you { background: var(--accent); border-color: var(--accent); }
+.drama-shell .drama-rail .cast { padding: 3px 10px 3px 6px; }
+.drama-shell .drama-rail .chap { padding: 6px 11px; font-size: 11px; }
+.drama-shell .drama-rail .logbtn { padding: 6px 10px; font-size: 10px; }
 
 /* Quiet Esc-skip button in top-right corner of cutscenes/prologues */
 .cine-skip {
@@ -1708,11 +1757,11 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   transition: opacity 0.16s ease;
 }
 
-/* ---- Company Ledger Header (pinned over right pane — 4 equal fixed cells, zero shift) ---- */
+/* ---- Company Ledger Header (printed ledger stock under dark masthead — zero shift) ---- */
 .ledger-hud {
   flex: none;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  background: #f6f2e8;
+  border-bottom: 1.5px solid rgba(22, 24, 29, 0.22);
   font-family: var(--mono);
   z-index: 12;
 }
@@ -1720,7 +1769,7 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 .ledger-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(22, 24, 29, 0.14);
 }
 .ledger-grid.cols-5 {
   grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr));
@@ -1728,7 +1777,7 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 
 .ledger-cell {
   position: relative;
-  padding: 11px 14px 10px;
+  padding: 10px 13px 9px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1737,7 +1786,7 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   transition: background-color 0.25s ease;
 }
 .ledger-cell + .ledger-cell {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid rgba(22, 24, 29, 0.13);
 }
 
 /* Date box inside the 5-column Ledger Header (SEP 2031 + 4 week pips + 52-week hairline) */
@@ -1897,8 +1946,8 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   align-items: center;
   justify-content: space-between;
   gap: 8px 18px;
-  padding: 8px 16px;
-  background: #f6f5ef;
+  padding: 7px 14px;
+  background: #e7e1d2;
   flex-wrap: wrap;
 }
 
