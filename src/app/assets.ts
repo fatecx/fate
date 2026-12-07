@@ -12,12 +12,33 @@ export function artUrl(id: string): string {
 
 /** Hero prints that have seamless 4s locked-camera looping cinemagraphs in public/cine/. */
 export const CINE_LOOPS = new Set([
+  // Original 6 hero loops
   'world_four_minutes',
   'world_garage',
   'prologue_garage',
   'cut_year_two',
   'cut_first_light',
   'cut_s_year_two_night',
+  // Full pass — Prologues, Act-climax cutscenes, and Landmark scenes
+  'prologue_corridor',
+  'prologue_dispatch',
+  'prologue_street',
+  'prologue_below',
+  'prologue_t_cape',
+  'prologue_t_problem',
+  'prologue_s_dream',
+  'cut_chute_launch',
+  'cut_richmond_451',
+  'cut_meridian_ipo',
+  'cut_first_walk',
+  'cut_ring_alive',
+  'cut_s_hulls',
+  'cut_s_buoys',
+  'cut_s_flag',
+  'cut_s_empty_chair',
+  'cut_s_unmask',
+  'world_first_drop',
+  'world_s_blockade',
 ])
 
 export function cineUrl(id: string | null | undefined): string | null {
