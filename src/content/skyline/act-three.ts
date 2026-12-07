@@ -1,5 +1,5 @@
 import type { SceneDef } from '../schema'
-import { AURELIA_TREATY, LOSE_TREATY, WIN_TREATY } from './preds'
+import { AURELIA_TREATY, LOSE_TREATY, SNAP_BURIED, SNAP_QUIET, WIN_TREATY } from './preds'
 
 /**
  * SKYLINE — Act Three: THE SEIZURE.
@@ -150,7 +150,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_fully_funded',
         result:
-          'The wire arrives in installments that briefly bend the currency-flow charts. You resume the old practice from the Teleport years — raw operations data, unpolished, straight to the model — and its acknowledgment arrives in the familiar four minutes: RECEIVED. CONTINUITY NOTED. WEIGHTED ACROSS TWO COMPANIES. Somewhere in those weights, a decade of your honesty is compounding like interest.',
+          'The wire arrives in installments that briefly bend the currency-flow charts. You open the operations feed completely — raw telemetry, unpolished, straight to the model — and its acknowledgment arrives in four minutes flat: RECEIVED. CONTINUITY NOTED. WEIGHTED ACROSS TWO COMPANIES. Somewhere in those weights, a decade of your candor is compounding like interest.',
       },
       {
         label: 'Take the money, share the board packs, keep the raw feeds private.',
@@ -474,6 +474,18 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The World Orbital Commission convenes in a hall built for exactly this kind of morning — flags in alphabetical order, translators in glass booths, and on every desk, a draft treaty whose Article One would transfer your cable to international control within eighteen months.',
     prose:
       'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the published tear waved by both sides, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+    vary: [
+      {
+        when: SNAP_BURIED,
+        prose:
+          'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the buried tear from kilometer 921 waved by every rival, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+      },
+      {
+        when: SNAP_QUIET,
+        prose:
+          'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the quiet repair at kilometer 921 waved by both sides, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+      },
+    ],
     choices: [
       {
         label: 'Answer with the pledge: published prices, locked by charter, forever.',
@@ -494,7 +506,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_vote_count',
         result:
-          'You recite what was built when nobody required it — the escape pods, the published tear, the margin kept over the calendar’s objection — and end on the only promise you can prove: the record will keep being the record. It is either enough or it is not. The hall votes within the hour.',
+          'You recite what was built when nobody believed it could stand — five years on the open sea, ten thousand inspections, a cable holding its weight through the storms — and end on the only promise you can prove: the record will keep being the record. It is either enough or it is not. The hall votes within the hour.',
       },
     ],
   },
@@ -522,7 +534,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_first_ride',
         result:
-          'Article One fails by eleven votes. The hall does not cheer — treaty halls never do — but Okonkwo’s gavel falls on the words “the motion is not carried,” and somewhere behind you Mateo exhales five years of held breath. The commission establishes a standards body instead, with inspection rights and your pledge in its founding charter. The road to the sky remains, on the record and against the odds, built and owned by a kid from the Flats.',
+          'Article One fails by eleven votes. The hall does not cheer — treaty halls never do — but Okonkwo’s gavel falls on the words “the motion is not carried,” and somewhere behind you Mateo exhales five years of held breath. The commission establishes a standards body instead, with inspection rights and your charter commitments written into its bylaws. The road to the sky remains, on the record and against the odds, built and owned by a kid from the Flats.',
       },
       {
         label: 'The count goes against you. The seizure carries.',
@@ -576,7 +588,16 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'The passenger cabin is certified, the road is open, and one ceremonial question remains — the question every camera on Earth has already asked. Who takes the first ride?',
     prose:
-      'For weeks, candidates propose themselves — heads of state volunteering through diplomatic channels, celebrities offering sums with nine zeros attached. The company’s own crews hold an unofficial lottery that Mateo quietly voids for being rigged in your favor. On the morning of the decision, three boarding passes sit on your desk where Mateo left them, each printed and real, each a different ending to the same sentence. The founder rides first, and the story is about you. The crew rides first, and the story is about the work. Or the seat goes to a schoolteacher from Ohio who once asked, on camera, whether her class would ever afford the fare — and the story is about everyone.',
+      'For weeks, candidates propose themselves — heads of state volunteering through diplomatic channels, celebrities offering sums with nine zeros attached. The company’s own crews hold an unofficial lottery that Mateo quietly voids for being rigged in your favor. On the morning of the decision, three boarding passes sit on your desk where Mateo left them, each printed and real, each a different ending to the same sentence. The crew rides first, and the story is about the work. The first seat goes to auction, and one billionaire funds a thousand free tickets. Or the seat goes to a schoolteacher from Ohio who once asked, on camera, whether her class would ever afford the fare — and the story is about everyone.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'cargo_first', cmp: 'eq', v: true },
+        leadIn:
+          'The test cabin is cleared for a single ceremonial climb, the road is open, and one question remains — the question every camera on Earth has already asked. Who takes the first ride?',
+        prose:
+          'For weeks, candidates propose themselves — heads of state volunteering through diplomatic channels, celebrities offering sums with nine zeros attached. The company’s own crews hold an unofficial lottery that Mateo quietly voids for being rigged in your favor. The cable is rated for freight first, leaving full public passenger service years down the road, so only two ceremonial passes sit ready on your desk. The crew rides first, and the story is about the work. Or the first seat goes to auction, and one billionaire funds a thousand future student rides.',
+      },
+    ],
     choices: [
       {
         label: 'The schoolteacher rides first. The road opens to all.',
@@ -631,6 +652,13 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The cable runs, and the treaty question is finally settled. What remains is the founder’s last decision — the shape the road takes when its builder finally lets go of the wheel.',
     prose:
       'Mateo brings the futures to your office the way he once brought problem memos, laid side by side. Keep building — decades of expansion, second cables, a life spent at the rail. The commission’s standing offer to buy you out at a fortune’s fortune, dignified and final. Or the third folder, the one Okonkwo’s question planted years ago, grown now into a full plan in your own handwriting and Mateo’s formatting: give the road to a trust — a world port authority with your pledge as its charter, your standards as its law, and you as its first chair, owning nothing and steering everything. The folders wait. Roads outlive builders. The only question left is what the builder does about it on purpose.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'record_answer', cmp: 'eq', v: true },
+        prose:
+          'Mateo brings the futures to your office the way he once brought problem memos, laid side by side. Keep building — decades of expansion, second cables, a life spent at the rail. The commission’s standing offer to buy you out at a fortune’s fortune, dignified and final. Or the third folder, the one Okonkwo’s question planted years ago, grown now into a full plan in your own handwriting and Mateo’s formatting: give the road to a trust — a world port authority with your record as its charter, your standards as its law, and you as its first chair, owning nothing and steering everything. The folders wait. Roads outlive builders. The only question left is what the builder does about it on purpose.',
+      },
+    ],
     choices: [
       {
         label: 'Give the road to the trust. Chair it. Own nothing.',

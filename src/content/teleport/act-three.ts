@@ -140,12 +140,12 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_shoebox',
         prose:
-          'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the accident — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the body mid-reach. And on top, taped there recently, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
+          'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the hard headlines — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the body mid-reach. And on top, taped there recently, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
         vary: [
           {
             when: DELAY_NAMED,
             prose:
-              'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the accident — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the crowd mid-count. And on top, taped there recently, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
+              'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the hard headlines — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the crowd mid-count. And on top, taped there recently, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
           },
         ],
       },
@@ -193,12 +193,12 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_shoebox',
         prose:
-          'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the accident — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the body mid-reach. And at the top of the stack, added in the last month of his life, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
+          'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the hard headlines — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the body mid-reach. And at the top of the stack, added in the last month of his life, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
         vary: [
           {
             when: DELAY_NAMED,
             prose:
-              'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the accident — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the crowd mid-count. And at the top of the stack, added in the last month of his life, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
+              'Afterward, in his workshop, your sister hands you a shoebox with your name on it in his handwriting.\n\nEvery clipping is in there. The garage story, the corridor fight, the hard headlines — the bad ones too, creased from being read more than once. The front page from the day your first company’s story ended. A printout of the TELEPORT expo demo, the crowd mid-count. And at the top of the stack, added in the last month of his life, torn from a legal pad, six words in machinist’s block capitals:\n\nHE BUILDS THINGS THAT REACH.',
           },
         ],
       },

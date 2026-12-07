@@ -40,7 +40,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'Tomás writes it up properly at cost — a real note, real interest, real dignity. Money between partners gets written down before it turns poisonous. You both know which kind you want, and sign accordingly.',
+          'Company counsel writes it up properly at cost — a real note, real interest, real dignity. Money between partners gets written down before it turns poisonous. You both know which kind you want, and sign accordingly.',
       },
       {
         label: 'Refuse it. Partners don’t eat each other’s savings.',

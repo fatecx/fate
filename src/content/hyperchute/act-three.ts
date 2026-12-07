@@ -170,6 +170,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
       'The corridors office votes Friday on whether every Hyperchute corridor must shut down during the investigation. Chute’s lobbyists are pushing a “public safety alternative,” which means Chute everywhere, immediately. You can testify yourself, send Tomás, or accept the pause and save your strength.',
+    vary: [
+      {
+        when: { k: 'not', p: { k: 'met', who: 'tomas' } },
+        prose:
+          'The corridors office votes Friday on whether every Hyperchute corridor must shut down during the investigation. Chute’s lobbyists are pushing a “public safety alternative,” which means Chute everywhere, immediately. With no retained counsel on your bench, you can testify yourself or accept the pause and save your strength.',
+      },
+    ],
     choices: [
       {
         label: 'Testify yourself. Name the victim. Admit version nine failed. Show version ten.',

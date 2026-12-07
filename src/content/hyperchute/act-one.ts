@@ -104,6 +104,13 @@ export const ACT_ONE: readonly SceneDef[] = [
     weight: 2,
     leadIn:
       'The Flats talks, and by now half the neighborhood has read the receipt Mrs. Delgado taped up behind her register. Add the public company filing, and your garage has earned itself a reputation — so on Monday, someone far out of your league asks for twenty minutes.',
+    vary: [
+      {
+        when: { k: 'not', p: { k: 'flag', scope: 'company', key: 'delgado_seed', cmp: 'eq', v: true } },
+        leadIn:
+          'The Flats talks, and by now half the neighborhood has watched your prototype sway above Mrs. Delgado’s laundromat. Add the public company filing, and your garage has earned itself a reputation — so on Monday, someone far out of your league asks for twenty minutes.',
+      },
+    ],
     prose:
       'Priya Raghavan routed freight across three continents and survived two bankruptcies caused by other people. She gives the garage four seconds of inspection. “You built a machine that drops boxes out of the sky onto people’s homes. You have no permits, no insurance, and no idea which deputy commissioner already hates you. I can fix all three.” She slides a term sheet across the workbench with the terms — two percent, vesting over twelve months, advisory role, introductions included.',
     choices: [
@@ -165,7 +172,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     speaker: 'tomas',
     leadIn: 'He pours two coffees without asking, sits down, and goes straight to the question that decides the meeting.',
     prose:
-      'Tomás Reyes writes startup contracts out of a converted shipping container downtown. He bills like a man who reads every word before anyone signs. “Everyone wants the big-firm lawyer until the bill lands,” he says. He writes two ways to pay on the garage wall in marker — $18,000 flat, or one percent, “and my rolodex goes with it.”',
+      'Tomás Reyes writes startup contracts out of a converted shipping container downtown. He bills like a man who reads every word before anyone signs. “Everyone wants the big-firm lawyer until the bill lands,” he says. He writes two ways to pay on the container wall in marker — $18,000 flat, or one percent, “and my rolodex goes with it.”',
     choices: [
       {
         label: '$18,000 cash',
@@ -457,7 +464,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'slow_growth', v: true },
         ],
         goto: 'h_b_scale_strain',
-        result: 'Twenty porches and zero failures. Sofia would call that useful data, and Priya would call it money left sitting outside.',
+        result: 'Twenty porches and zero failures. Any engineer would call that useful data, and any advisor would call it money left sitting outside.',
       },
     ],
   },
@@ -800,7 +807,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THINGS THAT WILL KILL YOU FIRST',
     speaker: 'priya',
     prose:
-      'Priya puts paperwork first on her kill list. Permits, insurance, and the deputy commissioner can wait one minute. “Someone serious will ask to see your company files within the month,” she says, already typing the first introduction from your workbench. “Company certificate. Paperwork that gives HYPERCHUTE the invention. A cap table that doesn’t embarrass us.” The second intro replies that night with one question: who is your lawyer? Priya reads it over your shoulder. “The real kind,” she says. “If you need one, there’s a shipping container downtown you should visit before you answer this email.”',
+      'Priya puts paperwork first on her kill list. Permits, insurance, and the deputy commissioner can wait one minute. “Someone serious will ask to see your company files within the month,” she says, already typing the first introduction from your workbench. “Company certificate. Paperwork that gives HYPERCHUTE the invention. A cap table that doesn’t embarrass us.” The second intro replies that night with one question: who is your lawyer? Priya reads it over your shoulder and scribbles an address on the back of a receipt — a shipping container downtown, near the top of your list as soon as the next garage fire lets up.',
+    vary: [
+      {
+        when: { k: 'met', who: 'tomas' },
+        prose:
+          'Priya puts paperwork first on her kill list, then stops when you slide Tomás’s folder across the workbench. She flips through the certificate, the invention assignment, and the cap table, nodding once like an inspector who expected worse. “Good. That buys us a month.” She crosses line one off in red ink and underlines the rest twice — permits, insurance, and the deputy commissioner who owns the sky over the Flats. The first introductions leave your workbench before dark.',
+      },
+      {
+        when: { k: 'seen', scene: 'h_b_container' },
+        prose:
+          'Priya puts paperwork first on her kill list. Permits, insurance, and the deputy commissioner can wait one minute. “Someone serious will ask to see your company files within the month,” she says, already typing the first introduction from your workbench. When you mention the templates you stitched together after walking out of that shipping container downtown, she does not lecture you. She just draws a quiet circle around line one in red ink, then turns back to the permits and the sky.',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
   },
   {
@@ -810,7 +829,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'THE LIST SHE LEFT ANYWAY',
     prose:
-      'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” The list covers permits, insurance, and the deputy commissioner by name, and at the top, underlined twice, it says PAPERWORK, because a company with messy papers is just a hobby with bills. The last line is an address for a shipping container downtown.',
+      'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” The list covers permits, insurance, and the deputy commissioner by name, and at the top, underlined twice, it says PAPERWORK, because a company with messy papers is just a hobby with bills. At the bottom is an address for a shipping container downtown, pinned to your workbench alongside the week’s permit deadlines.',
+    vary: [
+      {
+        when: { k: 'met', who: 'tomas' },
+        prose:
+          'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” Tomás already handled the top line, which leaves permits, insurance, and the deputy commissioner by name. You pin the page above the workbench anyway. Free warnings from someone with nineteen years of freight scars are worth more than the paper they came on.',
+      },
+      {
+        when: { k: 'seen', scene: 'h_b_container' },
+        prose:
+          'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” The list covers permits, insurance, and the deputy commissioner by name, and at the top, underlined twice, it says PAPERWORK. You glance at the homemade templates in your desk drawer, pin her page above the workbench, and turn back to the sky.',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
   },
   {
@@ -821,7 +852,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'ONE HUNDRED PERCENT OF EVERYTHING',
     prose:
-      'Alone means all of it is yours — the equity, the company forms at 1 a.m., the insurance questions, and the parts supplier who refuses to sell until both sides sign a real contract. By Thursday you have signed your own name eleven times and understood maybe seven. The supplier’s ordering system rejects your homemade contract with one automated suggestion, in bold — GET A LAWYER. Everyone you ask downtown mentions the same shipping container.',
+      'Alone means all of it is yours — the equity, the company forms at 1 a.m., the insurance questions, and the parts supplier who refuses to sell until both sides sign a real contract. By Thursday you have signed your own name eleven times and understood maybe seven. The supplier’s ordering system rejects your homemade contract with one automated suggestion, in bold — GET A LAWYER. Everyone you ask downtown mentions the same shipping container, so you write the address onto the whiteboard next to the flight schedule for the week.',
+    vary: [
+      {
+        when: { k: 'met', who: 'tomas' },
+        prose:
+          'Alone means all of it is yours — the equity, the flight filings at 1 a.m., the insurance questions, and the parts supplier who takes three days to check Tomás’s standard contract before approving your account. At least the paperwork holds when someone leans on it. Everything else on the whiteboard — permits, batteries, and the open sky over the Flats — stays entirely on your shoulders.',
+      },
+      {
+        when: { k: 'seen', scene: 'h_b_container' },
+        prose:
+          'Alone means all of it is yours — the equity, the company forms at 1 a.m., the insurance questions, and the parts supplier who refuses to sell until both sides sign a real contract. By Thursday your downloaded templates have taken two red-pen rejections and cost you half a week. You patch the clauses by hand, send the order back in, and turn your eyes to the flight deadlines waiting on the whiteboard.',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
   },
   {

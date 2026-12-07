@@ -76,4 +76,54 @@ describe('resolveScene — films remember the route through prose only', () => {
     expect(resolveScene(y2, funded).screens![0].prose).toMatch(/held the cash reserve steady/)
     expect(resolveScene(close, funded).prose).toMatch(/from customers instead of savings/)
   })
+
+  it('reconciles Hyperchute Priya bridges, Delgado leadIn, and suspension counsel with live state', () => {
+    const pitch = getScene(CONTENT, 'hyperchute', 'h_priya_pitch')
+    const noSeed = newGame(CONTENT, 1)
+    expect(resolveScene(pitch, noSeed).leadIn).toMatch(/watched your prototype sway/)
+    noSeed.company.flags = { delgado_seed: true }
+    expect(resolveScene(pitch, noSeed).leadIn).toMatch(/receipt Mrs\. Delgado taped/)
+
+    for (const id of ['h_b_priya_signed', 'h_b_priya_waitlist', 'h_b_priya_alone'] as const) {
+      const sc = getScene(CONTENT, 'hyperchute', id)
+      const fresh = newGame(CONTENT, 1)
+      expect(resolveScene(sc, fresh).prose).toMatch(/shipping container/)
+
+      const withTomas = newGame(CONTENT, 1)
+      withTomas.world.rels.tomas = { met: true, affinity: 1, respect: 1, standing: 'neutral' }
+      expect(resolveScene(sc, withTomas).prose).toMatch(/Tomás/)
+      expect(resolveScene(sc, withTomas).prose).not.toMatch(/shipping container/)
+
+      const diySeen = newGame(CONTENT, 1)
+      diySeen.company.seen.push('h_b_container')
+      expect(resolveScene(sc, diySeen).prose).toMatch(/templates/)
+    }
+
+    const susp = getScene(CONTENT, 'hyperchute', 'h_suspension')
+    const noTomas = newGame(CONTENT, 1)
+    expect(resolveScene(susp, noTomas).prose).not.toMatch(/Tomás/)
+    noTomas.world.rels.tomas = { met: true, affinity: 1, respect: 1, standing: 'neutral' }
+    expect(resolveScene(susp, noTomas).prose).toMatch(/send Tomás/)
+  })
+
+  it('reconciles Skyline treaty vote, first ride, and endgame prose with prior choices', () => {
+    const treaty = getScene(CONTENT, 'skyline', 's_treaty_vote')
+    const st = newGame(CONTENT, 1)
+    st.company.id = 'skyline'
+    st.company.flags = { snap_buried: true }
+    expect(resolveScene(treaty, st).prose).toMatch(/buried tear from kilometer 921/)
+    st.company.flags = { snap_quiet: true }
+    expect(resolveScene(treaty, st).prose).toMatch(/quiet repair at kilometer 921/)
+    st.company.flags = { s_transparent: true }
+    expect(resolveScene(treaty, st).prose).toMatch(/published tear waved by both sides/)
+
+    const ride = getScene(CONTENT, 'skyline', 's_first_ride')
+    st.company.flags = { cargo_first: true }
+    expect(resolveScene(ride, st).leadIn).toMatch(/test cabin is cleared/)
+    expect(resolveScene(ride, st).prose).toMatch(/only two ceremonial passes/)
+
+    const end = getScene(CONTENT, 'skyline', 's_endgame')
+    st.company.flags = { record_answer: true }
+    expect(resolveScene(end, st).prose).toMatch(/your record as its charter/)
+  })
 })
