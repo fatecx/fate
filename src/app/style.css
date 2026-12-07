@@ -1062,24 +1062,6 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   45% { opacity: 0.88; }
 }
 
-/* Non-blocking 380ms fade-through-ink scene cut on the left art frame */
-.cs-ink-shutter {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background: #14161a;
-  opacity: 0;
-}
-.cs-ink-shutter.dip {
-  animation: csInkDip 0.38s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-}
-@keyframes csInkDip {
-  0% { opacity: 0; }
-  36% { opacity: 0.92; }
-  100% { opacity: 0; }
-}
-
 /* Top-left of art print: Location slate + burning fuse */
 .cs-slate {
   position: absolute;

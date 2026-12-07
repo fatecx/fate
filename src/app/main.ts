@@ -346,7 +346,32 @@ function weekFillerText(deltaWeeks: number): string {
   return src[h % src.length].text
 }
 
-// ---- ambient canvas (cheap aliveness; respects reduced motion) -------------
+// ---- room-aware ambient canvas (diegetic risograph life; respects reduced motion) ----
+let dramaAtmoMode: 'portrait' | 'steam' | 'weather' | 'night' | 'space' | 'interior' = 'interior'
+
+function atmoModeFor(ambience: string | undefined, isPortrait: boolean): typeof dramaAtmoMode {
+  if (isPortrait) return 'portrait'
+  switch (ambience) {
+    case 'garage':
+    case 'warehouse':
+    case 'cafe':
+      return 'steam'
+    case 'street':
+    case 'wind':
+    case 'crowd':
+    case 'accident':
+      return 'weather'
+    case 'night':
+      return 'night'
+    case 'mission':
+    case 'moonlink':
+    case 'cleanroom':
+    case 'hangar':
+      return 'space'
+    default:
+      return 'interior'
+  }
+}
 
 function startAmbient(canvas: HTMLCanvasElement): void {
   if (canvas.dataset.live) return // this card was re-seated, not rebuilt — its loop still runs
@@ -362,12 +387,31 @@ function startAmbient(canvas: HTMLCanvasElement): void {
   }
   resize()
   window.addEventListener('resize', resize)
-  const dots = Array.from({ length: 42 }, () => ({
+  const dpr = devicePixelRatio
+  const motes = Array.from({ length: 34 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    v: 0.00015 + Math.random() * 0.0004,
-    r: (0.6 + Math.random() * 1.6) * devicePixelRatio,
+    vx: (Math.random() - 0.5) * 0.00018,
+    vy: 0.00012 + Math.random() * 0.00032,
+    r: (0.7 + Math.random() * 1.5) * dpr,
+    ph: Math.random() * Math.PI * 2,
   }))
+  const wisps = Array.from({ length: 14 }, (_, i) => ({
+    x: 0.08 + ((i * 0.071) % 0.84),
+    y: Math.random(),
+    vy: 0.00045 + Math.random() * 0.00045,
+    r: (26 + Math.random() * 44) * dpr,
+    ph: Math.random() * Math.PI * 2,
+  }))
+  const streaks = Array.from({ length: 24 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    v: 0.0045 + Math.random() * 0.004,
+    len: (14 + Math.random() * 20) * dpr,
+  }))
+  // Subtle distant courier drone gliding quietly across upper sky in outdoor/night prints
+  const drone = { x: -0.12, y: 0.16, dir: 1, cooldown: 140 }
+
   if (reduced) {
     drawFrame(0)
     return
@@ -379,13 +423,145 @@ function startAmbient(canvas: HTMLCanvasElement): void {
     drawFrame(t)
     requestAnimationFrame(loop)
   })()
+
+  function drawDrone(time: number): void {
+    if (drone.cooldown > 0) {
+      drone.cooldown -= 1
+      return
+    }
+    drone.x += 0.00055 * drone.dir
+    const dy = Math.sin(time * 0.03) * 0.006
+    const px = drone.x * w
+    const py = (drone.y + dy) * h
+    if (drone.x > 1.15 || drone.x < -0.15) {
+      drone.dir = Math.random() > 0.5 ? 1 : -1
+      drone.x = drone.dir === 1 ? -0.1 : 1.1
+      drone.y = 0.1 + Math.random() * 0.16
+      drone.cooldown = 260 + Math.floor(Math.random() * 340)
+      return
+    }
+    ctx!.save()
+    ctx!.translate(px, py)
+    ctx!.fillStyle = 'rgba(20, 22, 26, 0.55)'
+    // Tiny quad silhouette
+    ctx!.fillRect(-7 * dpr, -1.5 * dpr, 14 * dpr, 2.5 * dpr)
+    ctx!.fillRect(-10 * dpr, -3 * dpr, 5 * dpr, 1 * dpr)
+    ctx!.fillRect(5 * dpr, -3 * dpr, 5 * dpr, 1 * dpr)
+    // Soft blinking burnt-orange tail LED
+    const blink = 0.45 + 0.55 * Math.sin(time * 0.16)
+    ctx!.fillStyle = `rgba(225, 108, 28, ${0.75 * blink})`
+    ctx!.beginPath()
+    ctx!.arc(-drone.dir * 5 * dpr, 0, 1.5 * dpr, 0, Math.PI * 2)
+    ctx!.fill()
+    ctx!.restore()
+  }
+
   function drawFrame(time: number): void {
     ctx!.clearRect(0, 0, w, h)
-    for (const d of dots) {
-      const y = (d.y + time * d.v) % 1
-      ctx!.fillStyle = `hsla(${hueFor(st?.company.id ?? 'fate')},30%,60%,0.20)`
+    const mode = dramaAtmoMode
+
+    if (mode === 'portrait') {
+      // Ultra-quiet archival dust motes only — never distract across faces
+      for (let i = 0; i < 14; i++) {
+        const d = motes[i]
+        const x = ((d.x + time * d.vx * 0.6) % 1 + 1) % 1
+        const y = (d.y + time * d.vy * 0.5) % 1
+        ctx!.fillStyle = 'rgba(130, 108, 78, 0.12)'
+        ctx!.beginPath()
+        ctx!.arc(x * w, y * h, d.r * 0.85, 0, Math.PI * 2)
+        ctx!.fill()
+      }
+      return
+    }
+
+    if (mode === 'steam') {
+      // Soft rising laundromat / garage / espresso steam wisps from lower half
+      for (const p of wisps) {
+        const prog = ((p.y - time * p.vy) % 1 + 1) % 1
+        const fade = Math.sin(prog * Math.PI) * (0.55 + 0.45 * (1 - prog))
+        const px = (p.x + Math.sin(time * 0.012 + p.ph) * 0.025) * w
+        const py = (0.35 + prog * 0.7) * h
+        const rad = p.r * (0.75 + (1 - prog) * 0.65)
+        const g = ctx!.createRadialGradient(px, py, 0, px, py, rad)
+        g.addColorStop(0, `rgba(246, 241, 228, ${0.14 * fade})`)
+        g.addColorStop(1, 'rgba(246, 241, 228, 0)')
+        ctx!.fillStyle = g
+        ctx!.beginPath()
+        ctx!.arc(px, py, rad, 0, Math.PI * 2)
+        ctx!.fill()
+      }
+      // Subtle warm floating embers/motes
+      for (let i = 0; i < 16; i++) {
+        const d = motes[i]
+        const y = ((d.y - time * d.vy * 0.9) % 1 + 1) % 1
+        const x = ((d.x + Math.sin(time * 0.015 + d.ph) * 0.015) % 1 + 1) % 1
+        ctx!.fillStyle = 'rgba(220, 150, 90, 0.18)'
+        ctx!.beginPath()
+        ctx!.arc(x * w, y * h, d.r, 0, Math.PI * 2)
+        ctx!.fill()
+      }
+      return
+    }
+
+    if (mode === 'weather') {
+      // Fine diagonal wind/drizzle hairlines + occasional tiny distant sky drone
+      ctx!.strokeStyle = 'rgba(235, 232, 222, 0.18)'
+      ctx!.lineWidth = 0.8 * dpr
       ctx!.beginPath()
-      ctx!.arc(d.x * w, y * h, d.r, 0, Math.PI * 2)
+      for (const s of streaks) {
+        const y = (s.y + time * s.v) % 1.1 - 0.05
+        const x = ((s.x - time * s.v * 0.22) % 1 + 1) % 1
+        ctx!.moveTo(x * w, y * h)
+        ctx!.lineTo(x * w - s.len * 0.22, y * h + s.len)
+      }
+      ctx!.stroke()
+      drawDrone(time)
+      return
+    }
+
+    if (mode === 'night') {
+      // Quiet warm streetlamp dust + occasional distant amber drone blinker
+      for (let i = 0; i < 20; i++) {
+        const d = motes[i]
+        const x = ((d.x + time * d.vx) % 1 + 1) % 1
+        const y = ((d.y - time * d.vy * 0.6) % 1 + 1) % 1
+        const tw = 0.55 + 0.45 * Math.sin(time * 0.04 + d.ph)
+        ctx!.fillStyle = `rgba(238, 174, 102, ${0.18 * tw})`
+        ctx!.beginPath()
+        ctx!.arc(x * w, y * h, d.r, 0, Math.PI * 2)
+        ctx!.fill()
+      }
+      drawDrone(time)
+      return
+    }
+
+    if (mode === 'space') {
+      // Crisp faint orbital scan hairline + starlight/telemetry glints
+      const sy = ((time * 0.0014) % 1.2 - 0.1) * h
+      const sg = ctx!.createLinearGradient(0, sy - 16 * dpr, 0, sy + 2 * dpr)
+      sg.addColorStop(0, 'rgba(230, 140, 72, 0)')
+      sg.addColorStop(1, 'rgba(230, 140, 72, 0.085)')
+      ctx!.fillStyle = sg
+      ctx!.fillRect(0, sy - 16 * dpr, w, 18 * dpr)
+      for (let i = 0; i < 24; i++) {
+        const d = motes[i]
+        const tw = 0.4 + 0.6 * Math.sin(time * 0.03 + d.ph)
+        const y = ((d.y - time * d.vy * 0.25) % 1 + 1) % 1
+        ctx!.fillStyle = i % 5 === 0 ? `rgba(235, 130, 58, ${0.24 * tw})` : `rgba(230, 234, 240, ${0.2 * tw})`
+        ctx!.beginPath()
+        ctx!.arc(d.x * w, y * h, d.r * 0.9, 0, Math.PI * 2)
+        ctx!.fill()
+      }
+      return
+    }
+
+    // Default interior (office / boardroom / corp / exchange): warm sunlit dust motes
+    for (const d of motes) {
+      const x = ((d.x + time * d.vx + Math.sin(time * 0.01 + d.ph) * 0.008) % 1 + 1) % 1
+      const y = (d.y + time * d.vy * 0.65) % 1
+      ctx!.fillStyle = `hsla(${hueFor(st?.company.id ?? 'fate')}, 32%, 56%, 0.16)`
+      ctx!.beginPath()
+      ctx!.arc(x * w, y * h, d.r, 0, Math.PI * 2)
       ctx!.fill()
     }
   }
@@ -1200,8 +1376,6 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   const src = artId ? artUrl(artId) : ''
   if (!src || src === dramaArtCur) return
 
-  const hadPrev = !!dramaArtCur
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const vis = dramaBgSlot === 0 ? bg0 : bg1
   const hid = dramaBgSlot === 0 ? bg1 : bg0
   const nextSlot: 0 | 1 = dramaBgSlot === 0 ? 1 : 0
@@ -1211,11 +1385,12 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   if (isPortrait) hid.classList.add('cs-portrait-frame')
   hid.src = src
 
-  const swapNow = (): void => {
+  const commit = (): void => {
     if (n !== dramaSwapN || !hid.isConnected) return
     dramaArtCur = src
     dramaBgSlot = nextSlot
     void hid.offsetWidth
+    // Crisp risograph press-registration settle — clean direct crossfade, zero lopsided flash
     hid.classList.add('cs-print-snap')
     hid.style.zIndex = '2'
     vis.style.zIndex = '1'
@@ -1223,21 +1398,7 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
     window.setTimeout(() => {
       if (n !== dramaSwapN || !vis.isConnected) return
       vis.style.opacity = '0'
-    }, hadPrev && !reduced ? 220 : 420)
-  }
-
-  const commit = (): void => {
-    if (n !== dramaSwapN || !hid.isConnected) return
-    const shutter = document.getElementById('csInkShutter')
-    if (hadPrev && !reduced && shutter) {
-      // Non-blocking 380ms fade-through-ink scene cut: dips to warm ink, swaps print at peak.
-      shutter.classList.remove('dip')
-      void shutter.offsetWidth
-      shutter.classList.add('dip')
-      window.setTimeout(swapNow, 135)
-    } else {
-      swapNow()
-    }
+    }, 420)
   }
 
   if (hid.decode) hid.decode().then(commit, () => { hid.style.opacity = '0' })
@@ -1247,8 +1408,10 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
 function updateDramaSlate(sceneId: string, beat: StageBeat): void {
   const slate = document.getElementById('csSlate')
   if (!slate) return
-  const place = beat.place ?? placeOf(sceneId)
-  const fuse = fuseInfo()
+  const isOutcome = beat.kind === 'outcome'
+  const place = isOutcome ? (beat.place ?? null) : (beat.place ?? placeOf(sceneId))
+  // Never spoil the incoming scene's fuse timer while still showing the previous scene's OUTCOME.
+  const fuse = isOutcome ? null : fuseInfo()
   const fuseHtml =
     fuse && fuse.total > 0
       ? `<div class="cs-fuse"><span class="cs-fuse-dot"></span>ANSWER WITHIN ${fuse.remaining} WEEK${fuse.remaining === 1 ? '' : 'S'}<span class="cs-fuse-bar"><i style="width:${Math.max(12, Math.round((fuse.remaining / fuse.total) * 100))}%"></i></span></div>`
@@ -1350,6 +1513,9 @@ function showDramaBeat(index: number): void {
 
   setDramaBackdrop(beat.artId, beat.isPortrait)
   updateDramaSlate(dramaSceneId, beat)
+  if (beat.kind !== 'outcome') {
+    dramaAtmoMode = atmoModeFor(scene.ambience, beat.isPortrait)
+  }
 
   const wrap = document.getElementById('csBeatWrap')
   const controls = document.getElementById('csControls')
@@ -1484,7 +1650,6 @@ function renderDramaPlaying(): void {
             <canvas class="cs-atmo"></canvas>
             <div class="cs-art-veil"></div>
             <div class="cs-stress-edge"></div>
-            <div class="cs-ink-shutter" id="csInkShutter"></div>
             <div class="cs-slate" id="csSlate"></div>
             <div class="cs-toasts" id="csToasts"></div>
           </div>
@@ -1579,6 +1744,7 @@ function chooseDrama(index: number): void {
   const commitChoice = (): void => {
     const prevArtId = scene.art ?? scene.speaker ?? null
     const prevIsPortrait = !scene.art && !!scene.speaker
+    const prevPlace = placeOf(sceneId)
     const toasts = buildMemoryToasts(choice.effects, CONTENT.characters, chapterTitle(st.company.id))
     const pills = effectPills(choice.effects)
 
@@ -1649,6 +1815,7 @@ function chooseDrama(index: number): void {
       prevArtId,
       prevIsPortrait,
       prevSpeakerId: scene.speaker,
+      prevPlace,
       weekStamp,
       weekFiller,
     }

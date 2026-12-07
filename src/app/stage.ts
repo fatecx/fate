@@ -41,6 +41,7 @@ export interface TransitionCarry {
   prevArtId: string | null
   prevIsPortrait: boolean
   prevSpeakerId?: string
+  prevPlace?: string | null
   weekStamp?: string
   weekFiller?: string
 }
@@ -215,6 +216,7 @@ export function buildSceneBeats(
       artId: carry.prevArtId ?? artId,
       isPortrait: carry.prevArtId ? carry.prevIsPortrait : isPortrait,
       speakerId: carry.prevSpeakerId,
+      place: carry.prevPlace,
       weekStamp: carry.weekStamp,
     })
   }
