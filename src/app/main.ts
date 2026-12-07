@@ -22,7 +22,7 @@ import { setStage, resetStage, stinger, foley, sceneSound, soundEnabled, setSoun
 import { auditedScore } from '../engine/audit'
 import { MOODS } from '../content/sound'
 import { makeFmt } from '../../scripts/map/format'
-import { artUrl } from './assets'
+import { artUrl, cineUrl } from './assets'
 import { calendarFor, simHudHtml } from './simhud'
 import {
   buildMemoryToasts,
@@ -366,7 +366,6 @@ function atmoModeFor(ambience: string | undefined, isPortrait: boolean): typeof 
     case 'mission':
     case 'moonlink':
     case 'cleanroom':
-    case 'hangar':
       return 'space'
     default:
       return 'interior'
@@ -536,20 +535,14 @@ function startAmbient(canvas: HTMLCanvasElement): void {
     }
 
     if (mode === 'space') {
-      // Crisp faint orbital scan hairline + starlight/telemetry glints
-      const sy = ((time * 0.0014) % 1.2 - 0.1) * h
-      const sg = ctx!.createLinearGradient(0, sy - 16 * dpr, 0, sy + 2 * dpr)
-      sg.addColorStop(0, 'rgba(230, 140, 72, 0)')
-      sg.addColorStop(1, 'rgba(230, 140, 72, 0.085)')
-      ctx!.fillStyle = sg
-      ctx!.fillRect(0, sy - 16 * dpr, w, 18 * dpr)
+      // Quiet starlight & telemetry glints only (no distracting horizontal scan bar)
       for (let i = 0; i < 24; i++) {
         const d = motes[i]
         const tw = 0.4 + 0.6 * Math.sin(time * 0.03 + d.ph)
         const y = ((d.y - time * d.vy * 0.25) % 1 + 1) % 1
-        ctx!.fillStyle = i % 5 === 0 ? `rgba(235, 130, 58, ${0.24 * tw})` : `rgba(230, 234, 240, ${0.2 * tw})`
+        ctx!.fillStyle = i % 5 === 0 ? `rgba(235, 130, 58, ${0.22 * tw})` : `rgba(230, 234, 240, ${0.18 * tw})`
         ctx!.beginPath()
-        ctx!.arc(d.x * w, y * h, d.r * 0.9, 0, Math.PI * 2)
+        ctx!.arc(d.x * w, y * h, d.r * 0.85, 0, Math.PI * 2)
         ctx!.fill()
       }
       return
@@ -1385,6 +1378,36 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   if (isPortrait) hid.classList.add('cs-portrait-frame')
   hid.src = src
 
+  const syncCineVideo = (): void => {
+    const vid = document.getElementById('csCineVid') as HTMLVideoElement | null
+    if (!vid) return
+    const vsrc = !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? cineUrl(artId) : null
+    if (!vsrc) {
+      vid.style.opacity = '0'
+      vid.pause()
+      vid.removeAttribute('src')
+      vid.dataset.cur = ''
+      return
+    }
+    if (vid.dataset.cur === vsrc) {
+      vid.style.opacity = '1'
+      void vid.play().catch(() => {})
+      return
+    }
+    vid.dataset.cur = vsrc
+    vid.style.opacity = '0'
+    vid.classList.toggle('cs-portrait-frame', isPortrait)
+    vid.src = vsrc
+    vid.oncanplay = () => {
+      if (vid.dataset.cur !== vsrc || !vid.isConnected) return
+      vid.style.opacity = '1'
+      void vid.play().catch(() => {})
+    }
+    vid.onerror = () => {
+      vid.style.opacity = '0'
+    }
+  }
+
   const commit = (): void => {
     if (n !== dramaSwapN || !hid.isConnected) return
     dramaArtCur = src
@@ -1395,6 +1418,7 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
     hid.style.zIndex = '2'
     vis.style.zIndex = '1'
     hid.style.opacity = '1'
+    syncCineVideo()
     window.setTimeout(() => {
       if (n !== dramaSwapN || !vis.isConnected) return
       vis.style.opacity = '0'
@@ -1647,6 +1671,7 @@ function renderDramaPlaying(): void {
           <div class="cs-art-frame">
             <img class="cs-bg" id="csBg0" alt="" style="opacity:0">
             <img class="cs-bg" id="csBg1" alt="" style="opacity:0">
+            <video class="cs-cine-vid" id="csCineVid" autoplay loop muted playsinline style="opacity:0"></video>
             <canvas class="cs-atmo"></canvas>
             <div class="cs-art-veil"></div>
             <div class="cs-stress-edge"></div>
@@ -1963,6 +1988,7 @@ function showScreens(
   takeover(
     `
     <img class="cine-bg" alt="" style="opacity: 0"><img class="cine-bg" alt="" style="opacity: 0">
+    <video class="cine-vid" autoplay loop muted playsinline style="opacity: 0"></video>
     <div class="cine-veil"></div>
     <button class="cine-skip" id="scrSkip" title="Skip cutscene (Esc)">SKIP <kbd class="kbd">esc</kbd></button>
     ${cardMarkup}
@@ -1973,6 +1999,7 @@ function showScreens(
   )
   const tk = document.querySelector('.takeover') as HTMLElement
   const bgs = [...tk.querySelectorAll('.cine-bg')] as [HTMLImageElement, HTMLImageElement]
+  const cineVid = tk.querySelector('.cine-vid') as HTMLVideoElement | null
   const sub = tk.querySelector('.cine-sub') as HTMLElement
   const cue = tk.querySelector('.cine-cue') as HTMLElement
   const end = tk.querySelector('.cine-end') as HTMLElement
@@ -2007,11 +2034,33 @@ function showScreens(
     hid.decode().then(
       () => {
         if (!hid.isConnected) return
+        const driftCls = driftToggle++ % 2 === 0 ? 'drift-a' : 'drift-b'
         if (!reduced) {
           void hid.offsetWidth
-          hid.classList.add(driftToggle++ % 2 === 0 ? 'drift-a' : 'drift-b')
+          hid.classList.add(driftCls)
         }
         hid.style.opacity = '1' // rises unseen beneath the seated print
+        if (cineVid) {
+          const vsrc = !reduced ? cineUrl(id) : null
+          if (!vsrc) {
+            cineVid.style.opacity = '0'
+            cineVid.pause()
+            cineVid.removeAttribute('src')
+            cineVid.dataset.cur = ''
+          } else if (cineVid.dataset.cur !== vsrc) {
+            cineVid.dataset.cur = vsrc
+            cineVid.style.opacity = '0'
+            cineVid.classList.remove('drift-a', 'drift-b')
+            cineVid.src = vsrc
+            cineVid.oncanplay = () => {
+              if (cineVid.dataset.cur !== vsrc || !cineVid.isConnected) return
+              void cineVid.offsetWidth
+              cineVid.classList.add(driftCls)
+              cineVid.style.opacity = '1'
+              void cineVid.play().catch(() => {})
+            }
+          }
+        }
         const out = vis
         window.setTimeout(
           () => {

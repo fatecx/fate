@@ -10,7 +10,7 @@
 import { CONTENT } from '../content/world'
 import { getScene } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
-import { artUrl, pubUrl } from './assets'
+import { artUrl, cineUrl, pubUrl } from './assets'
 import {
   HERO_ART,
   EN_LANDING,
@@ -77,9 +77,10 @@ function fxChips(effects: readonly { e: string; d?: number }[], copy: LandingCop
   return chips.length ? `<span class="fx-row">${chips.join('')}</span>` : ''
 }
 
-/** The play surface itself, demonstrating the first scene — a living screenshot.
- *  Prose lands sentence by sentence and the choices appear when it settles,
- *  exactly the mechanics of the real stage. No titles in the stream, no caret. */
+/** The live interactive preview — mirrors the real 50/50 desktop/web stage
+ *  (full-bleed risograph portrait + dark-ink masthead + Company Ledger +
+ *  archival letterpress card) and lets visitors click any choice to see the
+ *  Ledger and Delgado's outcome react live. */
 function demoHtml(copy: LandingCopy): string {
   const scene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
   const demo = copy.cliffhanger.demo
@@ -87,25 +88,41 @@ function demoHtml(copy: LandingCopy): string {
   <section class="ld-scene ld-tall" data-art="" data-demo>
     <div class="ld-beat ld-wide">
       <div class="ld-kicker">${esc(copy.cliffhanger.kicker)}</div>
-      <div class="ld-demo" id="ldDemo">
-        <div class="ld-demo-rail">
-          <span class="ld-demo-mark">FATE<em>·</em></span>
-          <span class="ld-demo-tag">${esc(copy.ui.weekOne)}</span>
-          <span class="ld-demo-meters"><span class="ld-pill dim on">${esc(copy.ui.bank)}</span><span class="ld-pill dim on">${esc(copy.ui.reputation)}</span></span>
-        </div>
-        <div class="ld-demo-stage">
-          <aside class="ld-demo-card">
-            ${scene.speaker ? `<img src="${artUrl(scene.speaker)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-            <div class="ld-cap"><div class="ld-cap-name">${esc(scene.speaker ? demo.speakerName : copy.ui.world)}</div><div class="ld-cap-role">${esc(scene.speaker ? demo.speakerRole : '')}</div></div>
-          </aside>
-          <div class="ld-demo-story">
-            <div class="ld-leadin" data-text="${esc(demo.leadIn)}"></div>
-            <p class="ld-prose" data-text="${esc(demo.prose)}"></p>
+      <div class="ld-demo ld-demo-v2" id="ldDemo">
+        <aside class="ld-demo-art">
+          ${scene.speaker ? `<img src="${artUrl(scene.speaker)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+          <div class="ld-demo-slate">THE GARAGE</div>
+        </aside>
+        <div class="ld-demo-folio">
+          <div class="ld-demo-head">
+            <span class="ld-demo-mark"><i class="ld-pip"></i>FATE, INC.</span>
+            <span class="ld-demo-co">HYPERCHUTE, INC.</span>
+          </div>
+          <div class="ld-demo-ledger">
+            <div class="ld-dl-cell"><span>DATE</span><b>MAR 2031</b></div>
+            <div class="ld-dl-cell" data-ld-bank><span>BANK</span><b>$120k</b></div>
+            <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$4k<i>/wk</i></b></div>
+            <div class="ld-dl-cell" data-ld-stress><span>STRESS</span><b>15</b></div>
+            <div class="ld-dl-cell" data-ld-cred><span>CRED</span><b>+0</b></div>
+          </div>
+          <div class="ld-demo-own">
+            <span>OWNERSHIP</span>
+            <b data-ld-own-pct>100%</b>
+            <div class="ld-own-bar"><i data-ld-own-bar style="width:100%"></i></div>
+            <span class="ld-own-tag" data-ld-own-tag>100% founder-owned</span>
+          </div>
+          <div class="ld-demo-body">
+            <div class="ld-demo-cardbox">
+              <div class="ld-demo-speaker">${esc(demo.speakerName)} <span>${esc(demo.speakerRole)}</span></div>
+              <div class="ld-leadin" data-text="${esc(demo.leadIn)}"></div>
+              <p class="ld-prose" data-text="${esc(demo.prose)}"></p>
+              <div class="ld-demo-outcome" id="ldDemoOutcome" hidden></div>
+            </div>
             <div class="ld-choices" style="visibility:hidden">
               ${scene.choices
                 .map(
                   (c, i) =>
-                    `<button class="ld-choice" disabled><span class="c-label">${esc(demo.choices[i] ?? c.label)}</span>${fxChips(
+                    `<button class="ld-choice" type="button" data-demo-choice="${i}"><span class="ld-cnum">${i + 1}</span><span class="c-label">${esc(demo.choices[i] ?? c.label)}</span>${fxChips(
                       (c.effects ?? []) as { e: string; d?: number }[],
                       copy,
                     )}</button>`,
@@ -240,8 +257,12 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
   el.className = 'landing'
   el.lang = locale
   el.innerHTML = `
+    <div class="ld-progress"><i id="ldProgBar"></i></div>
+    <div class="ld-bar ld-bar-top" aria-hidden="true"></div>
+    <div class="ld-bar ld-bar-bot" aria-hidden="true"></div>
     ${LANDING_LOCALIZATION_ENABLED ? `<button class="ld-lang" type="button" aria-label="${esc(copy.ui.toggleLabel)}" title="${esc(copy.ui.toggleLabel)}" data-locale>${esc(copy.ui.toggle)}</button>` : ''}
-    <div class="ld-bg"><div class="ld-bg-img a"></div><div class="ld-bg-img b"></div><div class="ld-veil"></div></div>
+    <div class="ld-bg"><div class="ld-bg-img a"></div><div class="ld-bg-img b"></div><video class="ld-bg-vid" autoplay loop muted playsinline style="opacity:0"></video><div class="ld-veil"></div></div>
+    <nav class="ld-rail" id="ldRail" aria-label="Chapters"></nav>
     <div class="ld-scroll">
       <section class="ld-scene ld-hero" data-art="${HERO_ART[0]}">
         <div class="ld-beat">
@@ -282,8 +303,9 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
     }),
   )
 
-  // ---- the art wall: two layers crossfade, each print drifts (Ken Burns) ----
+  // ---- the art wall: two layers crossfade + living cinemagraph loops over hero stills ----
   const layers = [el.querySelector('.ld-bg-img.a') as HTMLElement, el.querySelector('.ld-bg-img.b') as HTMLElement]
+  const bgVid = el.querySelector('.ld-bg-vid') as HTMLVideoElement | null
   let front = 0
   let shown = ''
   // Narrow viewports get the phone-weight prints (public/artsm, ~5× lighter);
@@ -292,6 +314,33 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
   const badSmall = new Set<string>()
   const srcOf = (id: string): string => (SMALL && !badSmall.has(id) ? pubUrl(`artsm/${id}.webp`) : artUrl(id))
   const warmed = new Map<string, HTMLImageElement>()
+  function syncBgVideo(id: string): void {
+    if (!bgVid) return
+    const vsrc = !reduced && !SMALL ? cineUrl(id) : null
+    if (!vsrc) {
+      bgVid.style.opacity = '0'
+      bgVid.pause()
+      bgVid.removeAttribute('src')
+      bgVid.dataset.cur = ''
+      return
+    }
+    if (bgVid.dataset.cur === vsrc) {
+      bgVid.style.opacity = '1'
+      void bgVid.play().catch(() => {})
+      return
+    }
+    bgVid.dataset.cur = vsrc
+    bgVid.style.opacity = '0'
+    bgVid.src = vsrc
+    bgVid.oncanplay = () => {
+      if (bgVid.dataset.cur !== vsrc || !bgVid.isConnected) return
+      bgVid.style.opacity = '1'
+      void bgVid.play().catch(() => {})
+    }
+    bgVid.onerror = () => {
+      bgVid.style.opacity = '0'
+    }
+  }
   function warm(id: string): void {
     if (!id || warmed.has(id)) return
     const img = new Image()
@@ -315,6 +364,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
     shown = id
     if (!id) {
       layers[front].style.opacity = '0'
+      syncBgVideo('')
       return
     }
     warm(id)
@@ -328,6 +378,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
       layers[next].style.animation = ''
     }
     front = next
+    syncBgVideo(id)
   }
 
   // ---- the living screenshot: reveal the first scene the way the stage does —
@@ -384,11 +435,80 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
     step()
   }
 
+  // ---- live 1-turn interactive taste on the landing demo ----
+  if (demo) {
+    const firstScene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
+    demo.querySelectorAll<HTMLButtonElement>('[data-demo-choice]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation()
+        finishDemo()
+        const idx = Number(btn.dataset.demoChoice)
+        const ch = firstScene.choices[idx]
+        if (!ch) return
+        let bank = 120_000
+        let stress = 15
+        let cred = 0
+        let stake = 0
+        for (const fx of ch.effects) {
+          if (fx.e === 'treasury') bank += fx.d
+          else if (fx.e === 'stress') stress += fx.d
+          else if (fx.e === 'rep') cred += fx.d
+          else if (fx.e === 'stake') stake += fx.d
+        }
+        const own = 100 - stake
+        const bankEl = demo.querySelector<HTMLElement>('[data-ld-bank]')
+        const stressEl = demo.querySelector<HTMLElement>('[data-ld-stress]')
+        const credEl = demo.querySelector<HTMLElement>('[data-ld-cred]')
+        const ownPct = demo.querySelector<HTMLElement>('[data-ld-own-pct]')
+        const ownBar = demo.querySelector<HTMLElement>('[data-ld-own-bar]')
+        const ownTag = demo.querySelector<HTMLElement>('[data-ld-own-tag]')
+        if (bankEl) {
+          bankEl.querySelector('b')!.textContent = `$${Math.round(bank / 1000)}k`
+          bankEl.classList.toggle('good', bank > 120_000)
+        }
+        if (stressEl) stressEl.querySelector('b')!.textContent = String(stress)
+        if (credEl) credEl.querySelector('b')!.textContent = `${cred >= 0 ? '+' : ''}${cred}`
+        if (ownPct) ownPct.textContent = `${own}%`
+        if (ownBar) ownBar.style.width = `${own}%`
+        if (ownTag) ownTag.textContent = stake > 0 ? `Delgado ${stake}%` : '100% founder-owned'
+        demo.querySelectorAll<HTMLButtonElement>('[data-demo-choice]').forEach((b) => b.classList.toggle('picked', b === btn))
+        const out = demo.querySelector<HTMLElement>('#ldDemoOutcome')
+        if (out && ch.result) {
+          out.innerHTML = `<div class="ld-out-tag">OUTCOME</div><p>${esc(ch.result)}</p>`
+          out.hidden = false
+        }
+      })
+    })
+  }
+
+  // ---- top scroll hairline & restrained right-edge section pips (Arc Galactic feel) ----
+  const scenes = [...el.querySelectorAll<HTMLElement>('.ld-scene')]
+  const progBar = el.querySelector<HTMLElement>('#ldProgBar')
+  const rail = el.querySelector<HTMLElement>('#ldRail')
+  if (rail) {
+    rail.innerHTML = scenes
+      .map((_, idx) => `<button type="button" class="ld-rail-pip${idx === 0 ? ' on' : ''}" data-jump="${idx}" aria-label="Section ${idx + 1}"></button>`)
+      .join('')
+    rail.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const target = scenes[Number(b.dataset.jump)]
+        target?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+      })
+    })
+  }
+  if (scroller && progBar) {
+    const syncProg = (): void => {
+      const max = Math.max(1, scroller.scrollHeight - scroller.clientHeight)
+      progBar.style.width = `${Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)).toFixed(2)}%`
+    }
+    scroller.addEventListener('scroll', syncProg, { passive: true })
+    syncProg()
+  }
+
   // ---- scene activation: the most-visible scene owns the wall, always ----
   // Dominance is recomputed from live ratios on every crossing, so the wall
   // can never hold a stale print on the way up or skip one on a slow way down,
   // and the hero reel runs only while the hero itself rules the screen.
-  const scenes = [...el.querySelectorAll<HTMLElement>('.ld-scene')]
   const hero = scenes[0]
   let heroLive = true
   const ratios = new Map<Element, number>()
@@ -408,6 +528,10 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
         }
       }
       if (!best) return
+      const bestIdx = scenes.indexOf(best)
+      if (rail && bestIdx >= 0) {
+        rail.querySelectorAll<HTMLElement>('.ld-rail-pip').forEach((p, idx) => p.classList.toggle('on', idx === bestIdx))
+      }
       if (best === hero) {
         heroLive = true
         show(HERO_ART[heroIdx])
