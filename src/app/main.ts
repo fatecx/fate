@@ -1141,6 +1141,7 @@ let dramaBeats: StageBeat[] = []
 let dramaIndex = 0
 let dramaSceneId = ''
 let dramaArtCur = ''
+let dramaSlateCur = ''
 let dramaBgSlot: 0 | 1 = 0
 let dramaSwapN = 0
 let dramaLocked = false
@@ -1199,6 +1200,8 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   const src = artId ? artUrl(artId) : ''
   if (!src || src === dramaArtCur) return
 
+  const hadPrev = !!dramaArtCur
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const vis = dramaBgSlot === 0 ? bg0 : bg1
   const hid = dramaBgSlot === 0 ? bg1 : bg0
   const nextSlot: 0 | 1 = dramaBgSlot === 0 ? 1 : 0
@@ -1208,12 +1211,11 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   if (isPortrait) hid.classList.add('cs-portrait-frame')
   hid.src = src
 
-  const commit = (): void => {
+  const swapNow = (): void => {
     if (n !== dramaSwapN || !hid.isConnected) return
     dramaArtCur = src
     dramaBgSlot = nextSlot
     void hid.offsetWidth
-    // Crisp risograph press-registration settle — lands slightly off-register, snaps true
     hid.classList.add('cs-print-snap')
     hid.style.zIndex = '2'
     vis.style.zIndex = '1'
@@ -1221,7 +1223,21 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
     window.setTimeout(() => {
       if (n !== dramaSwapN || !vis.isConnected) return
       vis.style.opacity = '0'
-    }, 420)
+    }, hadPrev && !reduced ? 220 : 420)
+  }
+
+  const commit = (): void => {
+    if (n !== dramaSwapN || !hid.isConnected) return
+    const shutter = document.getElementById('csInkShutter')
+    if (hadPrev && !reduced && shutter) {
+      // Non-blocking 380ms fade-through-ink scene cut: dips to warm ink, swaps print at peak.
+      shutter.classList.remove('dip')
+      void shutter.offsetWidth
+      shutter.classList.add('dip')
+      window.setTimeout(swapNow, 135)
+    } else {
+      swapNow()
+    }
   }
 
   if (hid.decode) hid.decode().then(commit, () => { hid.style.opacity = '0' })
@@ -1237,9 +1253,16 @@ function updateDramaSlate(sceneId: string, beat: StageBeat): void {
     fuse && fuse.total > 0
       ? `<div class="cs-fuse"><span class="cs-fuse-dot"></span>ANSWER WITHIN ${fuse.remaining} WEEK${fuse.remaining === 1 ? '' : 'S'}<span class="cs-fuse-bar"><i style="width:${Math.max(12, Math.round((fuse.remaining / fuse.total) * 100))}%"></i></span></div>`
       : ''
-  // Art corner stays pure location + active fuse; time lives in the center Station Clock.
+  // Art corner stays pure location + active fuse; time lives in the Ledger Date box.
   const placeHtml = place ? `<div class="cs-place-pill">${esc(place)}</div>` : ''
+  const nextKey = `${place ?? ''}|${fuse?.remaining ?? ''}`
   slate.innerHTML = `${placeHtml}${fuseHtml}`
+  if (dramaSlateCur && nextKey !== dramaSlateCur) {
+    slate.classList.remove('cut-in')
+    void slate.offsetWidth
+    slate.classList.add('cut-in')
+  }
+  dramaSlateCur = nextKey
 }
 
 function openCastPanel(focusId?: string): void {
@@ -1363,7 +1386,7 @@ function showDramaBeat(index: number): void {
       : beat.kind === 'outcome'
         ? `<div class="cs-beat-tag outcome-tag">OUTCOME</div>`
         : beat.kind === 'leadin' && !showTitle
-          ? `<div class="cs-beat-tag">${esc(beat.place ?? clockLabel())}</div>`
+          ? `<div class="cs-beat-tag">${esc(calendarFor(st.epoch).monthYear)}${beat.place ? ` · ${esc(beat.place)}` : ''}</div>`
           : ''
 
   // On the final decision beat, clicking a met speaker's portrait opens their Cast dossier.
@@ -1447,6 +1470,7 @@ function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void 
 function renderDramaPlaying(): void {
   const sceneId = st.company.queue[0]
   dramaArtCur = ''
+  dramaSlateCur = ''
   dramaBgSlot = 0
   prevMeters = snapMeters()
   app.innerHTML = `
@@ -1460,6 +1484,7 @@ function renderDramaPlaying(): void {
             <canvas class="cs-atmo"></canvas>
             <div class="cs-art-veil"></div>
             <div class="cs-stress-edge"></div>
+            <div class="cs-ink-shutter" id="csInkShutter"></div>
             <div class="cs-slate" id="csSlate"></div>
             <div class="cs-toasts" id="csToasts"></div>
           </div>
@@ -1805,14 +1830,20 @@ function showScreens(
   // beats, and a slow decode just holds the old print longer.
   let vis: HTMLImageElement = bgs[0]
   let hid: HTMLImageElement = bgs[1]
+  let driftToggle = 0
   const setArt = (id?: string): void => {
     const src = id ? artUrl(id) : ''
     if (!src || src === curArt || !vis.isConnected) return
     curArt = src
+    hid.classList.remove('drift-a', 'drift-b')
     hid.src = src
     hid.decode().then(
       () => {
         if (!hid.isConnected) return
+        if (!reduced) {
+          void hid.offsetWidth
+          hid.classList.add(driftToggle++ % 2 === 0 ? 'drift-a' : 'drift-b')
+        }
         hid.style.opacity = '1' // rises unseen beneath the seated print
         const out = vis
         window.setTimeout(
