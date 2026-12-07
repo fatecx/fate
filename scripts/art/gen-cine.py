@@ -249,49 +249,37 @@ def cine_prologue_garage(phase, base, w, h, t=0.0, ctx=None):
 
 
 # ---------------------------------------------------------------------------
-# 4. cut_year_two: blinking server rack LEDs + travelling amber corridor-map routing pulses
+# 4. cut_year_two: blinking server rack LEDs strictly inside the front rack bays
 # ---------------------------------------------------------------------------
 def cine_year_two(phase, base, w, h, t=0.0, ctx=None):
     if phase == 'init':
         rng = np.random.default_rng(2032)
-        # Server rack bay in center: x=51.4%..57.8%, y=29%..64%
+        # Strictly inside the front face of the server rack bays: x=51.1%..54.5%, y=28.5%..62.5%
         leds = []
-        for row in range(16):
-            y = 0.30 + row * 0.021
+        for row in range(15):
+            y = 0.290 + row * 0.022
             for col in range(3):
-                x = 0.520 + col * 0.019 + rng.uniform(-0.003, 0.003)
+                x = 0.513 + col * 0.0145 + rng.uniform(-0.002, 0.002)
                 freq = int(rng.choice([1, 2, 3, 4]))
                 ph = rng.uniform(0, 2 * math.pi)
                 is_amber = rng.random() < 0.45
                 leds.append((x, y, freq, ph, is_amber))
-        # Orange corridor map nodes on right wall (x=69..95%, y=11..46%)
-        map_nodes = [
-            (0.74, 0.17), (0.81, 0.14), (0.89, 0.12), (0.93, 0.22),
-            (0.84, 0.28), (0.76, 0.31), (0.71, 0.38), (0.82, 0.39), (0.91, 0.38),
-        ]
-        return {'leds': leds, 'nodes': map_nodes}
+        return {'leds': leds}
 
     arr = base.copy()
     ang = 2 * math.pi * t
-    # Blinking server rack status LEDs
+    # Blinking server rack status LEDs strictly inside the front bays
     for (lx, ly, freq, ph, is_amber) in ctx['leds']:
         v = 0.5 + 0.5 * math.sin(ang * freq + ph)
-        if v > 0.62:
-            strength = ((v - 0.62) / 0.38) * 0.85
+        if v > 0.60:
+            strength = ((v - 0.60) / 0.40) * 0.88
             col = (245, 130, 38) if is_amber else (78, 225, 165)
-            add_glow(arr, w * lx, h * ly, 4.5, col, strength)
-
-    # Travelling active-route amber pulses across the corridor map on the right wall
-    for idx, (nx, ny) in enumerate(ctx['nodes']):
-        wave = 0.5 + 0.5 * math.sin(ang * 2.0 - idx * 0.72)
-        if wave > 0.55:
-            s = ((wave - 0.55) / 0.45) * 0.42
-            add_glow(arr, w * nx, h * ny, 14, (242, 118, 28), s)
+            add_glow(arr, w * lx, h * ly, 4.2, col, strength)
 
     # Faint warm monitor screen glow on the 3 foreground monitors
     mon = 0.5 + 0.5 * math.sin(ang * 2.0 + 0.6)
     for (mx, my) in [(0.23, 0.63), (0.63, 0.56), (0.82, 0.56)]:
-        add_glow(arr, w * mx, h * my, 48, (235, 240, 248), 0.055 * mon)
+        add_glow(arr, w * mx, h * my, 46, (235, 240, 248), 0.05 * mon)
     return arr
 
 

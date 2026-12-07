@@ -384,7 +384,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tk-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--accent); text-transform: uppercase; }
 /* Film cinematic: the print owns the whole screen; prose plays as timed
    subtitles over a feathered lower vignette — one thought at a time. */
-.takeover.cine { display: block; overflow: hidden; }
+.takeover.cine {
+  display: block; overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+}
 .takeover.cine.armed { cursor: pointer; }
 .cine .takeover-inner {
   position: relative; max-width: none; width: 100%; height: 100%; padding: 0;
@@ -1826,6 +1829,17 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 
 
 /* ---- dark-ink editorial masthead (right folio only — full-bleed 100vh art on left) ---- */
+.drama-shell {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drama-shell .cs-log-body,
+.drama-shell input,
+.drama-shell textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .drama-shell .drama-rail {
   position: relative;
   flex: none;
@@ -2228,7 +2242,18 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 }
 
 @media (max-width: 780px) {
-  .drama-shell .drama-rail { flex-wrap: wrap; padding: 8px 12px 9px; gap: 6px 8px; }
+  .drama-shell {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drama-shell .cs-log-body,
+.drama-shell input,
+.drama-shell textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.drama-shell .drama-rail { flex-wrap: wrap; padding: 8px 12px 9px; gap: 6px 8px; }
   .drama-shell .drama-rail .cast-word { display: none; }
   .drama-shell .drama-rail .cast { padding: 4px 6px; }
   .drama-shell .rail-right { width: auto; gap: 6px; }
