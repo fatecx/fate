@@ -17,7 +17,20 @@ export const ACT_TWO: readonly SceneDef[] = [
         art: 'cut_year_two',
         bg: 'street',
         prose:
-          'The garage has become an office. Six desks line the floor. A server rack stands where the workbench used to be. The corridor map spills onto a second wall.',
+          'The garage has become an office. Six desks line the floor, and a server rack stands where the workbench used to be. Nine months of drop fees paid for the buildout and held the cash reserve steady as the corridor map spilled onto a second wall.',
+        vary: [
+          {
+            when: {
+              k: 'any',
+              of: [
+                { k: 'treasury', cmp: 'lt', v: 45000 },
+                { k: 'runway', cmp: 'lt', v: 8 },
+              ],
+            },
+            prose:
+              'The garage became an office anyway. Six secondhand desks line the floor, and a used server rack stands where the workbench used to be. Nine months of drop fees covered the buildout and kept the doors open, leaving the bank account right back on the bone as the corridor map spills onto a second wall.',
+          },
+        ],
       },
       {
         title: 'THE CLONE',
@@ -28,7 +41,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
     ],
     prose:
-      'The garage has become an office. Six desks line the floor. A server rack stands where the workbench used to be. The corridor map spills onto a second wall. Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. It sells the same drops for forty percent less and loses money on each one because MERIDIAN can afford it. The war you wanted has arrived, and your company is the target.',
+      'The garage has become an office. Six desks line the floor, and a server rack stands where the workbench used to be. Nine months of drop fees paid for the buildout as the corridor map spilled onto a second wall. Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. It sells the same drops for forty percent less and loses money on each one because MERIDIAN can afford it. The war you wanted has arrived, and your company is the target.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_price_war' }],
   },
   {

@@ -58,4 +58,22 @@ describe('resolveScene — films remember the route through prose only', () => {
       for (const s of ch.scenes) expect(() => resolveScene(s, st)).not.toThrow()
     }
   })
+
+  it('reconciles Hyperchute Year 2 cutscene prose with strapped vs funded bank balances', () => {
+    const y2 = getScene(CONTENT, 'hyperchute', 'h_bridge_y2')
+    const close = getScene(CONTENT, 'hyperchute', 'h_act1_close')
+    const strapped = newGame(CONTENT, 1)
+    strapped.company.treasury = 11_000
+    strapped.company.weeklyBurn = 14_000
+    strapped.company.weeklyRevenue = 2_000
+    expect(resolveScene(y2, strapped).screens![0].prose).toMatch(/secondhand desks/)
+    expect(resolveScene(close, strapped).prose).toMatch(/dangerously thin/)
+
+    const funded = newGame(CONTENT, 1)
+    funded.company.treasury = 150_000
+    funded.company.weeklyBurn = 4_000
+    funded.company.weeklyRevenue = 4_000
+    expect(resolveScene(y2, funded).screens![0].prose).toMatch(/held the cash reserve steady/)
+    expect(resolveScene(close, funded).prose).toMatch(/from customers instead of savings/)
+  })
 })

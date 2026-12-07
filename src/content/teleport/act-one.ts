@@ -717,6 +717,19 @@ export const ACT_ONE: readonly SceneDef[] = [
         art: 'cut_first_light',
         prose:
           'The satellites go up three at a time. Three relays per rocket, four launches, a winter of permits and licenses. Then, one night in the hangar, Omid connects the final satellite to the chain. The ring wakes on the wall map like streetlights around the Moon.',
+        vary: [
+          {
+            when: {
+              k: 'any',
+              of: [
+                { k: 'treasury', cmp: 'lt', v: 200000 },
+                { k: 'runway', cmp: 'lt', v: 10 },
+              ],
+            },
+            prose:
+              'The satellites go up three at a time. Three relays per rocket, four launches, a winter of permits and licenses, and launch bills that eat every spare dollar the contracts bring in. Then, one night in the hangar, Omid connects the final satellite to the chain. The ring wakes on the wall map like streetlights around the Moon.',
+          },
+        ],
       },
       {
         art: 'cut_ring_alive',

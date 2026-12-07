@@ -696,6 +696,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     prose:
       'Mrs. Delgado raises your rent and calls it congratulations. Even investors pay market rate. The waiting list is a spreadsheet now. Money in the account comes from customers instead of savings. In the room next door, letters from the Office of Aerial Corridors have grown thicker than the Bible. Hard things are coming — a copycat, a war, a problem still hidden from you. The railway is real now, and you built it, along with every choice about who got to help.',
+    vary: [
+      {
+        when: {
+          k: 'any',
+          of: [
+            { k: 'treasury', cmp: 'lt', v: 45000 },
+            { k: 'runway', cmp: 'lt', v: 8 },
+          ],
+        },
+        prose:
+          'Mrs. Delgado raises your rent and calls it congratulations. Even investors pay market rate. The waiting list is a spreadsheet now, and drop fees keep the lights on while the bank balance stays dangerously thin. In the room next door, letters from the Office of Aerial Corridors have grown thicker than the Bible. Hard things are coming — a copycat, a war, a problem still hidden from you. The railway is real now, and you built it, along with every choice about who got to help.',
+      },
+    ],
     choices: [
       {
         label: 'Face year two',

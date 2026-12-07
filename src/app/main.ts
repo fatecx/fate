@@ -11,7 +11,7 @@ import { resolveScene } from '../engine/live'
 import type { Effect } from '../engine/effects'
 import type { GameState } from '../engine/types'
 import type { SceneDef } from '../content/schema'
-import { runwayWeeks } from '../engine/types'
+import { netBurn, runwayWeeks } from '../engine/types'
 import type { Session } from '@supabase/supabase-js'
 import { cloudLoad, cloudPush, pickSave, getSession, signOut, founderLabel, pushFounder, pushDecisions, fetchDecisionSplit, supa } from './cloud'
 import { passkeySupported, passkeyRegister, passkeyLogin } from './passkey'
@@ -23,6 +23,15 @@ import { auditedScore } from '../engine/audit'
 import { MOODS } from '../content/sound'
 import { makeFmt } from '../../scripts/map/format'
 import { artUrl } from './assets'
+import { calendarFor, simHudHtml } from './simhud'
+import {
+  buildMemoryToasts,
+  buildSceneBeats,
+  formatBeatHtml,
+  type MemoryToast,
+  type StageBeat,
+  type TransitionCarry,
+} from './stage'
 
 const LEGACY_SAVE_KEY = 'fate-save-v2'
 
@@ -82,8 +91,33 @@ const DESKTOP =
   typeof window !== 'undefined' &&
   ('__TAURI_INTERNALS__' in window || location.protocol === 'tauri:')
 const ITCH = import.meta.env.VITE_ITCH === '1'
-const LOCAL_LIFE = DESKTOP || ITCH
-const LOCAL_UID = DESKTOP ? 'desktop' : 'itch'
+const DEV_DEMO =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  new URLSearchParams(location.search).has('play')
+const LOCAL_LIFE = DESKTOP || ITCH || DEV_DEMO
+const LOCAL_UID = DESKTOP ? 'desktop' : ITCH ? 'itch' : 'dev'
+
+// Stage mode: 'drama' (full-bleed Wolf-Among-Us stage) vs 'classic' (split paper reader)
+const STAGE_MODE_KEY = 'fate-stage-mode'
+function stageMode(): 'drama' | 'classic' {
+  try {
+    const q = new URLSearchParams(location.search).get('mode')
+    if (q === 'classic' || q === 'drama') return q
+    const saved = localStorage.getItem(STAGE_MODE_KEY)
+    if (saved === 'classic' || saved === 'drama') return saved
+  } catch {
+    /* ignore */
+  }
+  return 'drama'
+}
+function setStageMode(mode: 'drama' | 'classic'): void {
+  try {
+    localStorage.setItem(STAGE_MODE_KEY, mode)
+  } catch {
+    /* ignore */
+  }
+}
 
 /** The id this machine's biography is saved under (null = signed out on web). */
 function saveUid(): string | null {
@@ -264,12 +298,13 @@ function castPanelHtml(): string {
       const ch = CONTENT.characters[c.id]
       const stake = st.company.capTable.find((s) => s.who === c.id)?.pct ?? 0
       const stakeTag = stake > 0 ? `<span class="cchip">${stake.toFixed(stake % 1 ? 1 : 0)}%</span>` : ''
-      return `<div class="cast-row">
+      return `<div class="cast-row" data-cast-id="${esc(c.id)}">
         ${castFaceHtml(c.id, 'cast-face lg')}
         <div class="cast-meta">
           <div class="cast-name">${esc(ch.name)} ${standingChip(c.id)}${stakeTag}</div>
           <div class="cast-role">${esc(ch.role)}</div>
           <div class="cast-blurb">${esc(ch.blurb)}</div>
+          ${ch.hiddenTrait ? `<div class="cast-trait">${esc(ch.hiddenTrait)}</div>` : ''}
         </div>
       </div>`
     })
@@ -426,7 +461,20 @@ function flashPlace(sceneId: string): void {
   flipTimer = window.setTimeout(() => swap(clockLabel(), false), reduced ? 2400 : 4000)
 }
 
+function dramaRailHtml(): string {
+  return `
+  <header class="rail drama-rail">
+    <div class="wordmark"><img class="wm-mark" src="/favicon.svg" alt="">FATE, INC.</div>
+    <div class="rail-right">
+      <button class="logbtn" id="logToggle" title="Biography log (L)">LOG</button>
+      ${castClusterHtml()}
+      <button class="chap" id="coToggle" title="Company papers, account, settings"><span class="chap-label">${esc(chapterTitle(st.company.id))}, INC. ▾</span></button>
+    </div>
+  </header>`
+}
+
 function railHtml(): string {
+  if (stageMode() === 'drama') return dramaRailHtml()
   const rw = runwayWeeks(st.company)
   const danger = rw < 10
   const arrears = st.company.treasury < 0
@@ -461,10 +509,122 @@ function railHtml(): string {
   </header>`
 }
 
-/** Re-render just the meter rail (called after every in-place choice). */
+/** Snapshot previous meter values so refreshRail() can flash real deltas. */
+interface MeterSnap {
+  epoch: number
+  founded: number
+  cashFlow: number
+  runway: number
+  stress: number
+  treasury: number
+  rep: number
+  stake: number
+}
+let prevMeters: MeterSnap | null = null
+let clockRollTimer = 0
+/** Queued time-jump animation played the moment the stage returns after a cutscene or chapter skip. */
+let pendingClockRoll: { from: number; to: number } | null = null
+
+function snapMeters(): MeterSnap {
+  const f = st.company.capTable.find((s) => s.who === 'founder')?.pct ?? 100
+  return {
+    epoch: st.epoch,
+    founded: st.company.foundedEpoch,
+    cashFlow: -netBurn(st.company),
+    runway: runwayWeeks(st.company),
+    stress: Math.round(st.company.stress),
+    treasury: st.company.treasury,
+    rep: st.world.reputation,
+    stake: f,
+  }
+}
+
+function animateStationClock(fromEpoch: number, toEpoch: number): void {
+  window.clearInterval(clockRollTimer)
+  const cell = document.getElementById('ledgerDateCell')
+  const dateEl = document.getElementById('scDate')
+  const pipsEl = document.getElementById('scPips')
+  const bar = document.getElementById('yearHorizon') as HTMLElement | null
+  if (!cell || !dateEl) return
+
+  const delta = toEpoch - fromEpoch
+  if (delta <= 0) return
+
+  const fromCal = calendarFor(fromEpoch)
+  const toCal = calendarFor(toEpoch)
+  const crossedYear = toCal.yearNum > fromCal.yearNum
+
+  const syncPips = (q: number): void => {
+    if (!pipsEl) return
+    pipsEl.querySelectorAll('i').forEach((el, idx) => el.classList.toggle('on', idx < q))
+  }
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced || delta <= 2) {
+    cell.classList.remove('date-tick', 'year-crossed')
+    void cell.offsetWidth
+    cell.classList.add(crossedYear ? 'year-crossed' : 'date-tick')
+    return
+  }
+
+  // Multi-week/month jump: visibly roll the calendar across the passing months!
+  const steps = Math.min(18, Math.max(8, Math.round(delta / 2)))
+  let step = 0
+  dateEl.textContent = fromCal.monthYear
+  if (bar) bar.style.width = `${fromCal.yearPct}%`
+  syncPips(fromCal.monthQuarter)
+  cell.classList.add('date-rolling')
+  const tick = (): void => {
+    step++
+    const ep = step >= steps ? toEpoch : Math.round(fromEpoch + (delta * step) / steps)
+    const cal = calendarFor(ep)
+    dateEl.textContent = cal.monthYear
+    if (bar) bar.style.width = `${cal.yearPct}%`
+    syncPips(cal.monthQuarter)
+    if (step >= steps) {
+      window.clearInterval(clockRollTimer)
+      cell.classList.remove('date-rolling')
+      cell.classList.add(crossedYear ? 'year-crossed' : 'date-tick')
+    }
+  }
+  clockRollTimer = window.setInterval(tick, 62)
+}
+
+function pulseCell(stat: string, good: boolean): void {
+  const el = document.querySelector(`#simStrip [data-stat="${stat}"]`)
+  if (!el) return
+  const cls = good ? 'cell-good' : 'cell-bad'
+  el.classList.remove('cell-good', 'cell-bad')
+  void (el as HTMLElement).offsetWidth
+  el.classList.add(cls)
+  window.setTimeout(() => el.classList.remove(cls), 900)
+}
+
+/** Re-render the nav rail and Company Ledger Header, pulsing moved cells in place (zero shift). */
 function refreshRail(): void {
+  const before = prevMeters
+  const now = snapMeters()
+  prevMeters = now
+
   const rail = document.querySelector('.rail')
   if (rail) rail.outerHTML = railHtml()
+  const sim = document.getElementById('simStrip')
+  if (sim) sim.outerHTML = simHudHtml(st, CONTENT.characters, esc)
+
+  if (!before || stageMode() !== 'drama') return
+  if (now.epoch > before.epoch) {
+    animateStationClock(before.epoch, now.epoch)
+  }
+  if (now.treasury !== before.treasury) pulseCell('bank', now.treasury > before.treasury)
+  if (now.cashFlow !== before.cashFlow) {
+    pulseCell('cashflow', now.cashFlow > before.cashFlow)
+  } else if (Number.isFinite(before.runway) && Number.isFinite(now.runway)) {
+    const dr = Math.ceil(now.runway) - Math.ceil(before.runway)
+    if (dr !== 0) pulseCell('cashflow', dr > 0)
+  }
+  if (now.stress !== before.stress) pulseCell('stress', now.stress < before.stress)
+  if (now.rep !== before.rep) pulseCell('cred', now.rep > before.rep)
+  if (+(now.stake - before.stake).toFixed(1) !== 0) pulseCell('stake', now.stake > before.stake)
 }
 
 // ---- incorporation paper -----------------------------------------------------
@@ -626,6 +786,7 @@ function accountHtml(): string {
   <div class="inc-account">
     <div class="inc-grid">
       <span>Founder ID</span>${who}
+      <span>Stage</span><b><button class="paction inline" id="actStageMode">${stageMode() === 'drama' ? 'DRAMA' : 'CLASSIC'}</button></b>
       <span>Sound</span><b><button class="paction inline" id="actSound">${soundEnabled() ? 'ON' : 'OFF'}</button></b>
     </div>
     <div class="pactions">
@@ -877,7 +1038,8 @@ function refreshCard(): void {
  *  unbroken stream. */
 function mountScene(story: HTMLElement, sceneId: string, preSegs: { el: HTMLElement; text: string }[] = []): void {
   refreshCard()
-  flashPlace(sceneId)
+  // Don't flip the top rail in drama mode — place + date live cleanly on the art slate.
+  if (stageMode() !== 'drama') flashPlace(sceneId)
   const scene = liveScene(sceneId)
   sceneSound(sceneId) // the scene's one diegetic action — the pour, the pen, the train
   const tpl = document.createElement('template')
@@ -974,7 +1136,518 @@ function applyStage(film = false): void {
 // while the next print loads; it keeps the old one until the new one decodes.
 let seatedCard: HTMLElement | null = null
 
+// ---- dramatic full-bleed stage ("Wolf Among Us × Citizen Sleeper") -----------
+let dramaBeats: StageBeat[] = []
+let dramaIndex = 0
+let dramaSceneId = ''
+let dramaArtCur = ''
+let dramaBgSlot: 0 | 1 = 0
+let dramaSwapN = 0
+let dramaLocked = false
+
+function dramaChoicesInner(sceneId: string): string {
+  const scene = liveScene(sceneId)
+
+  if (scene.kind === 'bridge' || scene.choices.length === 1) {
+    const label = scene.choices[0]?.label ?? 'Continue'
+    return `<div class="cs-bridge-bar">
+      <button class="cs-continue choice" data-i="0"><span>${esc(label)}</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
+    </div>`
+  }
+
+  const gridCls = scene.choices.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
+  const cards = scene.choices
+    .map((c, i) => {
+      const legal = choiceLegal(st, c)
+      let req = ''
+      let dead = false
+      if (!legal) {
+        if (spendBlocked(st, c)) {
+          req = `<span class="req">needs money the account doesn’t have</span>`
+        } else if (c.requires) {
+          const copy = lockCopy(c.requires, st, fmt.name)
+          if (copy.closed.length) {
+            dead = true
+            req = `<span class="req closed">door closed — ${esc(copy.closed.join(' · '))}</span>`
+          } else {
+            req = `<span class="req">needs ${esc(copy.needs.join(' · '))}</span>`
+          }
+        }
+      }
+      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}" data-i="${i}">
+        <span class="cs-num">${i + 1}</span>
+        <span class="cs-choice-body">
+          <span class="c-label">${esc(c.label)}</span>
+          ${fxChips(c.effects)}
+          ${req}
+        </span>
+      </button>`
+    })
+    .join('')
+
+  return `
+    <div class="cs-choice-head">
+      <span class="cs-prompt-tag">YOUR CALL</span>
+    </div>
+    <div class="${gridCls}">${cards}</div>`
+}
+
+function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
+  const bg0 = document.getElementById('csBg0') as HTMLImageElement | null
+  const bg1 = document.getElementById('csBg1') as HTMLImageElement | null
+  if (!bg0 || !bg1) return
+  const src = artId ? artUrl(artId) : ''
+  if (!src || src === dramaArtCur) return
+  dramaArtCur = src
+
+  const vis = dramaBgSlot === 0 ? bg0 : bg1
+  const hid = dramaBgSlot === 0 ? bg1 : bg0
+  const n = ++dramaSwapN
+
+  hid.classList.remove('cs-pan-a', 'cs-pan-b', 'cs-portrait-frame', 'cs-print-snap')
+  if (isPortrait) hid.classList.add('cs-portrait-frame')
+  hid.src = src
+
+  const commit = (): void => {
+    if (n !== dramaSwapN || !hid.isConnected) return
+    void hid.offsetWidth
+    // Crisp risograph press-registration settle — lands slightly off-register, snaps true
+    hid.classList.add('cs-print-snap')
+    hid.style.zIndex = '2'
+    vis.style.zIndex = '1'
+    hid.style.opacity = '1'
+    window.setTimeout(() => {
+      if (n !== dramaSwapN || !vis.isConnected) return
+      vis.style.opacity = '0'
+      dramaBgSlot = dramaBgSlot === 0 ? 1 : 0
+    }, 420)
+  }
+
+  if (hid.decode) hid.decode().then(commit, () => { hid.style.opacity = '0' })
+  else commit()
+}
+
+function updateDramaSlate(sceneId: string, beat: StageBeat): void {
+  const slate = document.getElementById('csSlate')
+  if (!slate) return
+  const place = beat.place ?? placeOf(sceneId)
+  const fuse = fuseInfo()
+  const fuseHtml =
+    fuse && fuse.total > 0
+      ? `<div class="cs-fuse"><span class="cs-fuse-dot"></span>ANSWER WITHIN ${fuse.remaining} WEEK${fuse.remaining === 1 ? '' : 'S'}<span class="cs-fuse-bar"><i style="width:${Math.max(12, Math.round((fuse.remaining / fuse.total) * 100))}%"></i></span></div>`
+      : ''
+  // Art corner stays pure location + active fuse; time lives in the center Station Clock.
+  const placeHtml = place ? `<div class="cs-place-pill">${esc(place)}</div>` : ''
+  slate.innerHTML = `${placeHtml}${fuseHtml}`
+}
+
+function openCastPanel(focusId?: string): void {
+  const panel = document.getElementById('coPanel')
+  if (!panel) return
+  toggleLog(false)
+  const wasCast = !panel.hidden && panel.classList.contains('cast-mode')
+  if (wasCast && !focusId) {
+    panel.hidden = true
+    return
+  }
+  panel.classList.add('cast-mode')
+  panel.innerHTML = castPanelHtml()
+  const rail = document.querySelector('.rail') as HTMLElement | null
+  if (rail) panel.style.top = `${rail.offsetHeight + 10}px`
+  panel.hidden = false
+  if (focusId) {
+    const row = panel.querySelector<HTMLElement>(`[data-cast-id="${CSS.escape(focusId)}"]`)
+    if (row) {
+      row.classList.add('focus')
+      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }
+}
+
+function toggleLog(force?: boolean): void {
+  const panel = document.getElementById('csLog')
+  if (!panel) return
+  const nextOpen = force !== undefined ? force : panel.hidden
+  panel.hidden = !nextOpen
+  if (nextOpen) {
+    document.getElementById('coPanel')?.setAttribute('hidden', '')
+    panel.innerHTML = `
+      <div class="cs-panel-head">
+        <span>THE BIOGRAPHY · ${esc(chapterTitle(st.company.id))}, INC.</span>
+        <button class="cs-close" id="csLogClose" title="Close (Esc)">✕</button>
+      </div>
+      <div class="cs-log-body" id="csLogBody">${transcriptHtml() || '<div class="cs-log-empty">Your record opens here. Every choice stays permanent.</div>'}</div>`
+    const body = document.getElementById('csLogBody')
+    if (body) body.scrollTop = body.scrollHeight
+  }
+}
+
+function pushDramaToasts(toasts: MemoryToast[], pills: { t: string; bad?: boolean }[]): void {
+  const box = document.getElementById('csToasts')
+  if (!box) return
+  if (!toasts.length && !pills.length) return
+
+  const wrap = document.createElement('div')
+  wrap.className = 'cs-toast-group'
+
+  for (const t of toasts) {
+    const el = document.createElement('div')
+    el.className = `cs-toast cs-toast-${t.tone}`
+    const face = t.who ? castFaceHtml(t.who, 'cast-face sm') : `<span class="cs-toast-dot">◆</span>`
+    el.innerHTML = `${face}<span class="cs-toast-text">${esc(t.headline)}</span>`
+    wrap.appendChild(el)
+  }
+
+  if (pills.length) {
+    const strip = document.createElement('div')
+    strip.className = 'cs-toast-pills'
+    strip.innerHTML = pills
+      .map((p) => `<span class="cs-tpill${p.bad ? ' bad' : ''}">${esc(p.t)}</span>`)
+      .join('')
+    wrap.appendChild(strip)
+  }
+
+  box.prepend(wrap)
+  // Keep stack clean: max 2 active groups
+  while (box.children.length > 2) box.lastElementChild?.remove()
+
+  window.setTimeout(() => {
+    wrap.classList.add('out')
+    window.setTimeout(() => wrap.remove(), 500)
+  }, 4600)
+}
+
+function showDramaBeat(index: number): void {
+  if (!dramaBeats.length) return
+  dramaIndex = Math.max(0, Math.min(index, dramaBeats.length - 1))
+  const beat = dramaBeats[dramaIndex]
+  const isLast = dramaIndex === dramaBeats.length - 1
+  const scene = liveScene(dramaSceneId)
+
+  setDramaBackdrop(beat.artId, beat.isPortrait)
+  updateDramaSlate(dramaSceneId, beat)
+
+  const wrap = document.getElementById('csBeatWrap')
+  const controls = document.getElementById('csControls')
+  const choicesEl = document.getElementById('csChoices')
+  const deck = document.getElementById('csDeck')
+  if (!wrap || !controls || !choicesEl || !deck) return
+
+  const isCrisis =
+    scene.id.endsWith('_insolvency') ||
+    scene.id.endsWith('_burnout') ||
+    scene.id === 'h_permit_wall' ||
+    scene.id === 't_coup_vote' ||
+    scene.id === 's_treaty_vote'
+  const showTitle =
+    beat.kind !== 'outcome' &&
+    (scene.landmark || isCrisis) &&
+    (dramaIndex === 0 || (dramaIndex === 1 && dramaBeats[0]?.kind === 'outcome'))
+  const landmarkHead = showTitle
+    ? `<div class="cs-landmark${isCrisis ? ' crisis' : ''}"><span>${esc(scene.title)}</span></div>`
+    : ''
+
+  const isDialogue = beat.kind === 'dialogue' || (beat.kind !== 'outcome' && beat.kind !== 'leadin' && !!beat.speakerId && beat.isPortrait)
+  const speakerMet = !!beat.speakerId && !!st.world.rels[beat.speakerId]?.met
+  const speakerBadge =
+    isDialogue && beat.speakerId && beat.speakerName
+      ? `<div class="cs-speaker-row${speakerMet ? ' clickable' : ''}"${speakerMet ? ` data-open-cast="${esc(beat.speakerId)}" title="Open ${esc(beat.speakerName)} in Cast"` : ''}>
+          ${castFaceHtml(beat.speakerId, 'cast-face cs-speaker-face')}
+          <div class="cs-speaker-meta">
+            <span class="cs-speaker-name">${esc(beat.speakerName)}</span>
+            ${standingChip(beat.speakerId)}
+            ${beat.speakerRole ? `<span class="cs-speaker-role">${esc(beat.speakerRole)}</span>` : ''}
+          </div>
+        </div>`
+      : beat.kind === 'outcome'
+        ? `<div class="cs-beat-tag outcome-tag">OUTCOME</div>`
+        : beat.kind === 'leadin' && !showTitle
+          ? `<div class="cs-beat-tag">${esc(beat.place ?? clockLabel())}</div>`
+          : ''
+
+  // On the final decision beat, clicking a met speaker's portrait opens their Cast dossier.
+  const artFrame = document.querySelector<HTMLElement>('.cs-art-frame')
+  if (artFrame) {
+    if (isLast && beat.isPortrait && beat.speakerId && speakerMet) {
+      artFrame.dataset.openCast = beat.speakerId
+      artFrame.title = `Open ${beat.speakerName ?? 'dossier'} in Cast`
+    } else {
+      delete artFrame.dataset.openCast
+      artFrame.removeAttribute('title')
+    }
+  }
+
+  wrap.innerHTML = `
+    <div class="cs-card cs-kind-${beat.kind}${isDialogue ? ' cs-is-dialogue' : ''}${isCrisis && beat.kind !== 'outcome' ? ' cs-is-crisis' : ''}">
+      ${landmarkHead}
+      ${speakerBadge}
+      <p class="cs-text">${formatBeatHtml(beat.text, esc)}</p>
+    </div>`
+
+  // Progress pips + back/next controls
+  const pips = dramaBeats
+    .map(
+      (_, i) =>
+        `<button class="cs-pip${i === dramaIndex ? ' on' : i < dramaIndex ? ' done' : ''}" data-beat="${i}" aria-label="Beat ${i + 1}"></button>`,
+    )
+    .join('')
+
+  const backBtn =
+    dramaIndex > 0 ? `<button class="cs-nav-btn" id="csPrev" title="Previous beat (←)">◂</button>` : `<span class="cs-nav-spacer"></span>`
+  const nextBtn = !isLast
+    ? `<button class="cs-next-btn" id="csNext">NEXT <span>▸</span><kbd class="kbd">space</kbd></button>`
+    : `<span class="cs-nav-spacer"></span>`
+
+  controls.innerHTML = `
+    <div class="cs-bar">
+      ${backBtn}
+      <div class="cs-pips">${pips}</div>
+      ${nextBtn}
+    </div>`
+
+  if (isLast) {
+    choicesEl.innerHTML = dramaChoicesInner(dramaSceneId)
+    choicesEl.hidden = false
+    deck.classList.add('deciding')
+  } else {
+    choicesEl.hidden = true
+    choicesEl.innerHTML = ''
+    deck.classList.remove('deciding')
+  }
+}
+
+function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void {
+  dramaSceneId = sceneId
+  dramaLocked = false
+  if (stageMode() !== 'drama') flashPlace(sceneId)
+  sceneSound(sceneId)
+
+  const scene = liveScene(sceneId)
+  const speaker = scene.speaker ? CONTENT.characters[scene.speaker] ?? null : null
+  const place = placeOf(sceneId)
+
+  dramaBeats = buildSceneBeats(scene, speaker, place, carry)
+  showDramaBeat(0)
+
+  // Warm the next possible scene art subtly in background
+  for (const c of scene.choices) {
+    if (!c.goto) continue
+    const nxt = CONTENT.chapters[st.company.id].scenes.find((s) => s.id === c.goto)
+    const art = nxt?.art ?? nxt?.speaker
+    if (art && !ART_CACHE.has(art)) {
+      const img = new Image()
+      img.src = artUrl(art)
+      img.decode?.().catch(() => {})
+      ART_CACHE.set(art, img)
+    }
+  }
+}
+
+function renderDramaPlaying(): void {
+  const sceneId = st.company.queue[0]
+  dramaArtCur = ''
+  dramaBgSlot = 0
+  prevMeters = snapMeters()
+  app.innerHTML = `
+    <div class="shell drama-shell${tensionNow() ? ' tension-hot' : ''}">
+      ${railHtml()}
+      <div class="inc-panel" id="coPanel" hidden></div>
+      <main class="cs-split" id="csStage">
+        <aside class="cs-art-pane">
+          <div class="cs-art-frame">
+            <img class="cs-bg" id="csBg0" alt="" style="opacity:0">
+            <img class="cs-bg" id="csBg1" alt="" style="opacity:0">
+            <canvas class="cs-atmo"></canvas>
+            <div class="cs-art-veil"></div>
+            <div class="cs-stress-edge"></div>
+            <div class="cs-slate" id="csSlate"></div>
+            <div class="cs-toasts" id="csToasts"></div>
+          </div>
+        </aside>
+        <section class="cs-play-pane">
+          ${simHudHtml(st, CONTENT.characters, esc)}
+          <div class="cs-play-body">
+            <div class="cs-deck" id="csDeck">
+              <div class="cs-beat-wrap" id="csBeatWrap"></div>
+              <div class="cs-controls" id="csControls"></div>
+              <div class="cs-choices" id="csChoices" hidden></div>
+            </div>
+            <aside class="cs-log" id="csLog" hidden></aside>
+          </div>
+        </section>
+      </main>
+    </div>`
+
+  const canvas = app.querySelector('.cs-atmo') as HTMLCanvasElement | null
+  if (canvas) startAmbient(canvas)
+
+  renderedChapter = st.chapter
+  const scene = sceneId ? liveScene(sceneId) : null
+  applyStage()
+
+  if (scene?.kind === 'cutscene') {
+    stinger('cut', `cut:${scene.id}`)
+    const chain = [scene]
+    let cur = scene
+    while (cur.choices.length === 1 && cur.choices[0].goto) {
+      const found = CONTENT.chapters[st.company.id].scenes.find((s) => s.id === cur.choices[0].goto)
+      const next = found ? liveScene(found.id) : undefined
+      if (next?.kind !== 'cutscene' || st.company.seen.includes(next.id)) break
+      chain.push(next)
+      cur = next
+    }
+    const beats = chain.flatMap((sc) =>
+      sc.screens?.length
+        ? sc.screens.map((p) => ({ prose: p.prose, art: p.art, bg: p.bg ?? sc.ambience, score: sc.mood }))
+        : [{ prose: sc.prose, art: sc.art, bg: sc.ambience, score: sc.mood }],
+    )
+    const preCutEpoch = st.epoch
+    showScreens(
+      beats,
+      () => {
+        for (const sc of chain) {
+          if (st.company.queue[0] !== sc.id) break
+          if (sc.marker) transcript.push({ kind: 'divider', text: sc.marker })
+          transcript.push({
+            kind: 'scene',
+            title: sc.title,
+            speakerName: sc.speaker ? CONTENT.characters[sc.speaker]?.name : 'THE WORLD',
+            prose: sc.prose,
+          })
+          st = reduce(CONTENT, st, { t: 'choose', index: 0 })
+        }
+        if (st.epoch > preCutEpoch) {
+          pendingClockRoll = { from: preCutEpoch, to: st.epoch }
+        }
+        refreshRail()
+        persist()
+        render()
+      },
+      'Continue →',
+    )
+    return
+  }
+
+  if (sceneId) mountDramaScene(sceneId)
+  if (pendingClockRoll) {
+    const roll = pendingClockRoll
+    pendingClockRoll = null
+    // Let the stage settle for a beat so the player watches the date flip across the skipped months!
+    window.setTimeout(() => animateStationClock(roll.from, roll.to), 220)
+  }
+}
+
+function chooseDrama(index: number): void {
+  if (st.phase !== 'playing' || dramaLocked) return
+  dramaLocked = true
+  const sceneId = st.company.queue[0]
+  const beforeEpoch = st.epoch
+  const scene = liveScene(sceneId)
+  const choice = scene.choices[index]
+  if (!choice) {
+    dramaLocked = false
+    return
+  }
+  if (choice.foley) foley(choice.foley as Parameters<typeof foley>[0])
+
+  const commitChoice = (): void => {
+    const prevArtId = scene.art ?? scene.speaker ?? null
+    const prevIsPortrait = !scene.art && !!scene.speaker
+    const toasts = buildMemoryToasts(choice.effects, CONTENT.characters, chapterTitle(st.company.id))
+    const pills = effectPills(choice.effects)
+
+    st = reduce(CONTENT, st, { t: 'choose', index })
+
+    refreshRail()
+    const shell = document.querySelector('.drama-shell')
+    if (shell) shell.classList.toggle('tension-hot', tensionNow())
+    applyStage()
+    pushDramaToasts(toasts, pills)
+
+    transcript.push({
+      kind: 'scene',
+      title: scene.title,
+      speakerName: scene.speaker ? CONTENT.characters[scene.speaker]?.name : 'THE WORLD',
+      prose: scene.prose,
+      leadIn: scene.leadIn,
+    })
+    transcript.push({ kind: 'you', text: choice.label, pills })
+    if (choice.result) transcript.push({ kind: 'outcome', prose: choice.result })
+
+    let weekStamp: string | undefined
+    let weekFiller: string | undefined
+    if (st.epoch > beforeEpoch) {
+      weekFiller = weekFillerText(st.epoch - beforeEpoch)
+      const bank = st.company.treasury < 0 ? `OVERDRAWN ${fmtMoney(st.company.treasury)}` : `BANK ${fmtMoney(st.company.treasury)}`
+      weekStamp = `${clockLabel()} · ${bank}`
+      transcript.push({ kind: 'week', text: clockLabel(), filler: weekFiller, bank })
+    }
+
+    persist()
+
+    if (st.phase === 'epilogue') {
+      if (choice.result) {
+        dramaBeats = [
+          {
+            kind: 'outcome',
+            text: choice.result,
+            artId: prevArtId,
+            isPortrait: prevIsPortrait,
+            speakerId: scene.speaker,
+          },
+        ]
+        showDramaBeat(0)
+        const choicesEl = document.getElementById('csChoices')
+        if (choicesEl) choicesEl.hidden = true
+        window.setTimeout(showEpilogue, 1200)
+      } else {
+        window.setTimeout(showEpilogue, 500)
+      }
+      return
+    }
+
+    const nextId = st.company.queue[0]
+    if (!nextId) {
+      dramaLocked = false
+      return
+    }
+
+    const next = liveScene(nextId)
+    if (next.kind === 'cutscene') {
+      render()
+      return
+    }
+
+    const carry: TransitionCarry = {
+      outcome: choice.result,
+      prevArtId,
+      prevIsPortrait,
+      prevSpeakerId: scene.speaker,
+      weekStamp,
+      weekFiller,
+    }
+    mountDramaScene(nextId, carry)
+  }
+
+  // Tactile ink-stamp confirmation on real multi-option decisions; bridges stay instant
+  const isRealChoice = scene.kind !== 'bridge' && scene.choices.length > 1
+  const btn = document.querySelector<HTMLElement>(`#csChoices .cs-choice[data-i="${index}"]`)
+  if (isRealChoice && btn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('#csChoices .cs-choice').forEach((el) => {
+      if (el === btn) el.classList.add('cs-stamped')
+      else el.classList.add('cs-faded')
+    })
+    window.setTimeout(commitChoice, 210)
+  } else {
+    commitChoice()
+  }
+}
+
 function renderPlaying(): void {
+  if (stageMode() === 'drama') {
+    renderDramaPlaying()
+    return
+  }
   const sceneId = st.company.queue[0]
   app.innerHTML = `
     <div class="shell">
@@ -1098,6 +1771,7 @@ function showScreens(
     `
     <img class="cine-bg" alt="" style="opacity: 0"><img class="cine-bg" alt="" style="opacity: 0">
     <div class="cine-veil"></div>
+    <button class="cine-skip" id="scrSkip" title="Skip cutscene (Esc)">SKIP <kbd class="kbd">esc</kbd></button>
     ${cardMarkup}
     <p class="cine-sub"></p>
     <div class="cine-cue" hidden><span class="cue-glyph">▸</span><kbd class="kbd cue-kbd">space</kbd></div>
@@ -1184,7 +1858,7 @@ function showScreens(
   }
 
   tk.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('#scrGo')) {
+    if ((e.target as HTMLElement).closest('#scrGo, #scrSkip')) {
       window.clearTimeout(timer)
       tk.remove()
       onDone?.()
@@ -1207,6 +1881,19 @@ function showScreens(
 // One delegated listener for the whole app — survives re-renders.
 app.addEventListener('click', (e) => {
   const target = e.target as HTMLElement
+  // If Cast/Company dropdown or Biography Log is open, an outside click only
+  // dismisses it (never accidentally advancing beats or triggering choices).
+  const isDrawerToggle = !!target.closest('#coToggle, #castToggle, #logToggle, [data-open-cast]')
+  const openCo = document.getElementById('coPanel')
+  if (openCo && !openCo.hidden && !target.closest('.inc-panel') && !isDrawerToggle) {
+    openCo.hidden = true
+    return
+  }
+  const openLog = document.getElementById('csLog')
+  if (openLog && !openLog.hidden && !target.closest('.cs-log') && !isDrawerToggle) {
+    openLog.hidden = true
+    return
+  }
   const choice = target.closest('.choice') as HTMLElement | null
   if (choice) {
     if (choice.classList.contains('locked')) return
@@ -1218,6 +1905,7 @@ app.addEventListener('click', (e) => {
     if (panel) {
       const showing = !panel.hidden && !panel.classList.contains('cast-mode')
       if (!showing) {
+        toggleLog(false)
         panel.classList.remove('cast-mode')
         panel.innerHTML = incPanelHtml() + accountHtml()
         // Anchor just below the rail, whatever height it wrapped to.
@@ -1231,19 +1919,41 @@ app.addEventListener('click', (e) => {
     return
   }
   if (target.closest('#castToggle')) {
-    const panel = document.getElementById('coPanel')
-    if (panel) {
-      const wasCast = !panel.hidden && panel.classList.contains('cast-mode')
-      if (!wasCast) {
-        panel.classList.add('cast-mode')
-        panel.innerHTML = castPanelHtml()
-        const rail = document.querySelector('.rail') as HTMLElement | null
-        if (rail) panel.style.top = `${rail.offsetHeight + 10}px`
-        panel.hidden = false
-      } else {
-        panel.hidden = true
-      }
-    }
+    openCastPanel()
+    return
+  }
+  const openCastEl = target.closest('[data-open-cast]') as HTMLElement | null
+  if (openCastEl && openCastEl.dataset.openCast) {
+    openCastPanel(openCastEl.dataset.openCast)
+    return
+  }
+  if (target.closest('#actStageMode')) {
+    const next = stageMode() === 'drama' ? 'classic' : 'drama'
+    setStageMode(next)
+    document.getElementById('coPanel')?.setAttribute('hidden', '')
+    render()
+    return
+  }
+  if (target.closest('#logToggle')) {
+    document.getElementById('coPanel')?.setAttribute('hidden', '')
+    toggleLog()
+    return
+  }
+  if (target.closest('#csLogClose')) {
+    toggleLog(false)
+    return
+  }
+  const pipBtn = target.closest('[data-beat]') as HTMLElement | null
+  if (pipBtn) {
+    showDramaBeat(Number(pipBtn.dataset.beat))
+    return
+  }
+  if (target.closest('#csPrev')) {
+    if (dramaIndex > 0) showDramaBeat(dramaIndex - 1)
+    return
+  }
+  if (target.closest('#csNext')) {
+    if (dramaIndex < dramaBeats.length - 1) showDramaBeat(dramaIndex + 1)
     return
   }
   if (target.closest('#actSound')) {
@@ -1344,20 +2054,84 @@ app.addEventListener('click', (e) => {
     }
     return
   }
-  if (!target.closest('.inc-panel')) {
-    const panel = document.getElementById('coPanel')
-    if (panel && !panel.hidden) panel.hidden = true
+  if (stageMode() === 'drama' && target.closest('.cs-split')) {
+    if (!target.closest('.cs-choices, .cs-controls, .cs-log, .inc-panel, button, a')) {
+      if (dramaIndex < dramaBeats.length - 1) {
+        showDramaBeat(dramaIndex + 1)
+      } else {
+        // Click anywhere advances single-choice bridges too, just like Space.
+        // Multi-choice decisions still require an intentional pick.
+        const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
+        bridgeBtn?.click()
+      }
+    }
+    return
   }
   if (target.closest('.story')) finishTyping()
 })
 
-// Space advances: skips the reveal, turns bridges and cutscene paragraphs,
-// dismisses single-CTA takeovers. Never decides a real choice.
+// Keyboard controls:
+//  - Space / ArrowRight: advance beats, turn bridges, dismiss single-CTA takeovers.
+//  - ArrowLeft: step back a beat in drama stage.
+//  - 1..4: select choice in drama stage when decisions are visible.
+//  - C / L / Escape: Cast dossier, Biography log, close drawers.
 window.addEventListener('keydown', (e) => {
-  if (e.code !== 'Space') return
   const ae = document.activeElement as HTMLElement | null
-  if (ae && ae.tagName === 'BUTTON') ae.blur() // avoid native double-activation
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return
   const tk = document.querySelector('.takeover') as HTMLElement | null
+
+  if (e.key === 'Escape') {
+    if (tk?.classList.contains('cine')) {
+      e.preventDefault()
+      tk.querySelector<HTMLElement>('#scrSkip')?.click()
+      return
+    }
+    if (!tk && stageMode() === 'drama') {
+      toggleLog(false)
+      const co = document.getElementById('coPanel')
+      if (co) co.hidden = true
+      return
+    }
+  }
+
+  if (!tk && stageMode() === 'drama' && st?.phase === 'playing') {
+    if (e.key === 'l' || e.key === 'L') {
+      e.preventDefault()
+      toggleLog()
+      return
+    }
+    if (e.key === 'c' || e.key === 'C') {
+      e.preventDefault()
+      openCastPanel()
+      return
+    }
+    if (e.key === 'ArrowLeft') {
+      if (dramaIndex > 0) {
+        e.preventDefault()
+        showDramaBeat(dramaIndex - 1)
+      }
+      return
+    }
+    if (e.key === 'ArrowRight') {
+      if (dramaIndex < dramaBeats.length - 1) {
+        e.preventDefault()
+        showDramaBeat(dramaIndex + 1)
+      }
+      return
+    }
+    if (/^[1-4]$/.test(e.key) && dramaIndex === dramaBeats.length - 1) {
+      const idx = Number(e.key) - 1
+      const btn = document.querySelector<HTMLElement>(`#csChoices .choice[data-i="${idx}"]:not(.locked)`)
+      if (btn) {
+        e.preventDefault()
+        btn.click()
+      }
+      return
+    }
+  }
+
+  if (e.code !== 'Space') return
+  if (ae && ae.tagName === 'BUTTON') ae.blur() // avoid native double-activation
   if (tk) {
     if (tk.classList.contains('cine')) {
       // Film sequence: space turns the page like a click; end button when shown.
@@ -1375,6 +2149,15 @@ window.addEventListener('keydown', (e) => {
     return
   }
   e.preventDefault() // story mode: space never scrolls
+  if (stageMode() === 'drama') {
+    if (dramaIndex < dramaBeats.length - 1) {
+      showDramaBeat(dramaIndex + 1)
+      return
+    }
+    const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
+    bridgeBtn?.click()
+    return
+  }
   if (typing) {
     finishTyping()
     return
@@ -1623,7 +2406,11 @@ function proceedNext(): void {
   const spanFrom = 2031 + Math.floor(prevCompany.foundedEpoch / 52)
   const spanTo = 2031 + Math.floor((st.epoch + years * 52) / 52)
 
+  const prevEpoch = st.epoch
   st = reduce(CONTENT, st, { t: 'foundNext' })
+  if (st.epoch > prevEpoch) {
+    pendingClockRoll = { from: prevEpoch, to: st.epoch }
+  }
   // The new memoir card joins the ones before it — every chapter the life has
   // closed stays visible above the stream, oldest first.
   transcript = [
@@ -1908,7 +2695,7 @@ function renderWelcome(saved: Save | null, entitled = false): void {
 ${INTRO}</p>
     ${actions}
     ${signedRowHtml()}`)
-  document.getElementById('wlBegin')?.addEventListener('click', startNewLife)
+  document.getElementById('wlBegin')?.addEventListener('click', () => startNewLife())
   document.getElementById('wlConnect')?.addEventListener('click', () => {
     renderConnect(
       () => renderWelcome(null),
@@ -2047,14 +2834,25 @@ async function enterAsFounder(): Promise<void> {
     entitled = !!best || paidCents !== null || (await claimPendingFee())
     if (entitled && paidCents === null) paidCents = await feeCents()
   } else if (LOCAL_LIFE) {
-    // Desktop / itch: local biography, no fee.
+    // Desktop / itch / dev ?play=1: local biography, no fee.
     best = load(LOCAL_UID)
     entitled = true
+    if (DEV_DEMO) {
+      if (best) {
+        st = best.st
+        transcript = (best.transcript as BeatRec[]) ?? []
+        renderedChapter = -1
+        render()
+      } else {
+        startNewLife(new URLSearchParams(location.search).has('skip'))
+      }
+      return
+    }
   }
   renderWelcome(best, entitled)
 }
 
-function startNewLife(): void {
+function startNewLife(skipPrologue = false): void {
   resetStage() // a new life starts from silence — no room carries over
   filmPlayedFor = ''
   pushedClose = ''
@@ -2066,7 +2864,7 @@ function startNewLife(): void {
   const pro = CONTENT.chapters[st.company.id].prologue
   // Re-render when the prologue closes so the first scene streams in view,
   // not invisibly underneath the takeover.
-  if (pro) {
+  if (pro && !skipPrologue) {
     const ch = CONTENT.chapters[st.company.id]
     showScreens(
       pro.map((p) => ({ kicker: p.kicker, title: p.title, prose: p.prose, art: p.art, bg: p.bg, score: ch.score })),
@@ -2094,6 +2892,10 @@ function render(): void {
 // ---- actions ----------------------------------------------------------------
 
 function choose(index: number): void {
+  if (stageMode() === 'drama') {
+    chooseDrama(index)
+    return
+  }
   if (st.phase !== 'playing' || typing) return
   const story = document.getElementById('story')!
   const sceneId = st.company.queue[0]
