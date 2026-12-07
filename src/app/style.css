@@ -467,7 +467,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   color: rgba(246, 246, 242, 0.85);
   text-shadow: 0 1px 3px rgba(13, 14, 17, 0.9);
   animation: cuePulse 1.6s ease-in-out infinite; pointer-events: none;
+  white-space: nowrap;
 }
+.cine-cue .cue-hint {
+  display: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(246, 246, 242, 0.78);
+}
+.cine-cue.first .cue-hint { display: inline; }
 .cue-glyph { font-size: 22px; line-height: 1; }
 .cue-kbd { opacity: 0.7; }
 .cine-cue[hidden] { display: none; }
@@ -1512,13 +1522,52 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   font-weight: 600;
 }
 
-/* Beat progress bar & controls */
+/* Beat progress bar & controls — pinned cleanly to the bottom of the right folio so NEXT never shifts */
+.cs-controls {
+  position: relative;
+  flex: none;
+  border-top: 1px solid rgba(22, 24, 29, 0.14);
+  background: #f6f2e8;
+  padding: 12px clamp(24px, 4.2vw, 60px) 13px;
+  z-index: 10;
+}
 .cs-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 2px 2px;
+  width: 100%;
+  max-width: 58ch;
+  min-height: 36px;
+}
+.cs-choose-cue {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.cs-advance-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  padding: 0 clamp(24px, 4.2vw, 60px);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.cs-advance-hint.out {
+  opacity: 0;
+}
+.cs-split.can-advance .cs-art-pane,
+.cs-split.can-advance .cs-play-body {
+  cursor: pointer;
 }
 .cs-pips {
   display: flex;
@@ -1808,9 +1857,15 @@ html:has(.landing), html:has(.landing) body { background: #000; }
     overflow: visible;
   }
   .cs-play-body {
-    padding: 16px 14px 36px;
+    padding: 16px 14px 24px;
     overflow: visible;
     justify-content: flex-start;
+  }
+  .cs-controls {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    z-index: 15;
   }
   .cs-deck { margin: 0; gap: 12px; }
   .cs-card { padding: 16px 16px 18px; }

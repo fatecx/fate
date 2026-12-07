@@ -1528,6 +1528,23 @@ function pushDramaToasts(toasts: MemoryToast[], pills: { t: string; bad?: boolea
   }, 4600)
 }
 
+const ADVANCE_HINT_KEY = 'fate.advanceHintSeen'
+let advanceHintSeen = (() => {
+  try {
+    return localStorage.getItem(ADVANCE_HINT_KEY) === '1'
+  } catch {
+    return false
+  }
+})()
+function markAdvanceHintSeen(): void {
+  if (advanceHintSeen) return
+  advanceHintSeen = true
+  try {
+    localStorage.setItem(ADVANCE_HINT_KEY, '1')
+  } catch {}
+  document.getElementById('csAdvanceHint')?.classList.add('out')
+}
+
 function showDramaBeat(index: number): void {
   if (!dramaBeats.length) return
   dramaIndex = Math.max(0, Math.min(index, dramaBeats.length - 1))
@@ -1608,16 +1625,25 @@ function showDramaBeat(index: number): void {
 
   const backBtn =
     dramaIndex > 0 ? `<button class="cs-nav-btn" id="csPrev" title="Previous beat (←)">◂</button>` : `<span class="cs-nav-spacer"></span>`
+  const curScene = liveScene(dramaSceneId)
+  const isBridge = curScene.kind === 'bridge' || curScene.choices.length === 1
   const nextBtn = !isLast
     ? `<button class="cs-next-btn" id="csNext">NEXT <span>▸</span><kbd class="kbd">space</kbd></button>`
-    : `<span class="cs-nav-spacer"></span>`
+    : isBridge
+      ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
+      : `<span class="cs-choose-cue">1–${curScene.choices.length} TO CHOOSE</span>`
+  const advanceHint =
+    !isLast && !advanceHintSeen
+      ? `<div class="cs-advance-hint" id="csAdvanceHint">CLICK ANYWHERE TO ADVANCE · OR PRESS SPACE</div>`
+      : ''
 
   controls.innerHTML = `
     <div class="cs-bar">
       ${backBtn}
       <div class="cs-pips">${pips}</div>
       ${nextBtn}
-    </div>`
+    </div>
+    ${advanceHint}`
 
   if (isLast) {
     choicesEl.innerHTML = dramaChoicesInner(dramaSceneId)
@@ -1627,6 +1653,12 @@ function showDramaBeat(index: number): void {
     choicesEl.hidden = true
     choicesEl.innerHTML = ''
     deck.classList.remove('deciding')
+  }
+
+  const stageEl = document.getElementById('csStage')
+  if (stageEl) {
+    const canAdvance = !isLast || Boolean(choicesEl.querySelector('.cs-continue:not(.locked)'))
+    stageEl.classList.toggle('can-advance', canAdvance)
   }
 }
 
@@ -1685,11 +1717,11 @@ function renderDramaPlaying(): void {
           <div class="cs-play-body">
             <div class="cs-deck" id="csDeck">
               <div class="cs-beat-wrap" id="csBeatWrap"></div>
-              <div class="cs-controls" id="csControls"></div>
               <div class="cs-choices" id="csChoices" hidden></div>
             </div>
             <aside class="cs-log" id="csLog" hidden></aside>
           </div>
+          <div class="cs-controls" id="csControls"></div>
         </section>
       </main>
     </div>`
@@ -1993,7 +2025,7 @@ function showScreens(
     <button class="cine-skip" id="scrSkip" title="Skip cutscene (Esc)">SKIP <kbd class="kbd">esc</kbd></button>
     ${cardMarkup}
     <p class="cine-sub"></p>
-    <div class="cine-cue" hidden><span class="cue-glyph">▸</span><kbd class="kbd cue-kbd">space</kbd></div>
+    <div class="cine-cue" hidden><span class="cue-hint">CLICK ANYWHERE</span><span class="cue-glyph">▸</span><kbd class="kbd cue-kbd">space</kbd></div>
     <div class="cine-end" hidden><button class="cta" id="scrGo">${esc(cta)} <kbd class="kbd">space</kbd></button></div>`,
     'cine',
   )
@@ -2091,6 +2123,7 @@ function showScreens(
       wait(800, () => {
         armed = true
         tk.classList.add('armed')
+        cue.classList.toggle('first', i === 0)
         if (i + 1 < units.length) cue.hidden = false
         else end.hidden = false // the last thought stays; the door opens under it
       })
@@ -2303,14 +2336,18 @@ app.addEventListener('click', (e) => {
     return
   }
   if (stageMode() === 'drama' && target.closest('.cs-split')) {
-    if (!target.closest('.cs-choices, .cs-controls, .cs-log, .inc-panel, button, a')) {
+    if (!target.closest('.drama-rail, .ledger-hud, .cs-choices, .cs-controls, .cs-log, .inc-panel, button, a')) {
       if (dramaIndex < dramaBeats.length - 1) {
+        markAdvanceHintSeen()
         showDramaBeat(dramaIndex + 1)
       } else {
         // Click anywhere advances single-choice bridges too, just like Space.
         // Multi-choice decisions still require an intentional pick.
         const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
-        bridgeBtn?.click()
+        if (bridgeBtn) {
+          markAdvanceHintSeen()
+          bridgeBtn.click()
+        }
       }
     }
     return
@@ -2363,6 +2400,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') {
       if (dramaIndex < dramaBeats.length - 1) {
         e.preventDefault()
+        markAdvanceHintSeen()
         showDramaBeat(dramaIndex + 1)
       }
       return
@@ -2399,11 +2437,15 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault() // story mode: space never scrolls
   if (stageMode() === 'drama') {
     if (dramaIndex < dramaBeats.length - 1) {
+      markAdvanceHintSeen()
       showDramaBeat(dramaIndex + 1)
       return
     }
     const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
-    bridgeBtn?.click()
+    if (bridgeBtn) {
+      markAdvanceHintSeen()
+      bridgeBtn.click()
+    }
     return
   }
   if (typing) {
