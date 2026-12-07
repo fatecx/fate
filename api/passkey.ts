@@ -15,7 +15,7 @@
  * POST { action: 'authopts' }                      → assertion options + challenge token
  * POST { action: 'login', asr, chal }              → { email, pass }  (returning founder)
  */
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -29,7 +29,7 @@ const RP_NAME = 'FATE'
 const RP_IDS = ['fate.cx', 'localhost']
 const ORIGINS = ['https://fate.cx', 'https://www.fate.cx', 'http://localhost:5173', 'http://localhost:4173']
 
-const b64u = (b: Buffer | Uint8Array): string => Buffer.from(b).toString('base64url')
+const b64u = (b: Uint8Array): string => Buffer.from(b).toString('base64url')
 
 function hmac(key: string, msg: string): Buffer {
   return createHmac('sha256', key).update(msg).digest()
@@ -49,8 +49,8 @@ function readChallenge(pepper: string, token: unknown): string | null {
   const exp = Number(expStr)
   if (!Number.isFinite(exp) || Date.now() > exp) return null
   const want = b64u(hmac(pepper, `chal|${challenge}|${exp}`))
-  const a = Buffer.from(sig)
-  const bb = Buffer.from(want)
+  const a = new Uint8Array(Buffer.from(sig))
+  const bb = new Uint8Array(Buffer.from(want))
   if (a.length !== bb.length || !timingSafeEqual(a, bb)) return null
   return challenge
 }
@@ -75,11 +75,12 @@ export default async function handler(req: any, res: any) {
 
   try {
     if (body.action === 'regopts') {
+      const tag = randomBytes(3).toString('hex')
       const options = await generateRegistrationOptions({
         rpName: RP_NAME,
         rpID: RP_IDS[0],
-        userName: 'founder',
-        userDisplayName: 'The Founder',
+        userName: `founder-${tag}`,
+        userDisplayName: `Founder ${tag.toUpperCase()}`,
         attestationType: 'none',
         authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
       })
@@ -107,11 +108,13 @@ export default async function handler(req: any, res: any) {
       if (existing.data) return res.status(409).json({ error: 'this passkey already signs a biography — enter instead' })
 
       const email = emailOf(credId)
-      const created = await admin.auth.admin.createUser({ email, email_confirm: true, password: 'x' })
+      const tmpPass = randomBytes(24).toString('base64url')
+      const created = await admin.auth.admin.createUser({ email, email_confirm: true, password: tmpPass })
       let uid = created.data.user?.id
       if (!uid) return res.status(502).json({ error: `could not create founder: ${created.error?.message ?? 'unknown'}` })
       const pass = derivedPass(uid)
-      await admin.auth.admin.updateUserById(uid, { password: pass })
+      const upd = await admin.auth.admin.updateUserById(uid, { password: pass })
+      if (upd.error) return res.status(502).json({ error: `could not bind signature: ${upd.error.message}` })
       const ins = await admin.from('passkeys').insert({
         cred_id: credId,
         user_id: uid,
@@ -145,7 +148,7 @@ export default async function handler(req: any, res: any) {
         requireUserVerification: false,
         credential: {
           id: credId,
-          publicKey: Buffer.from(row.data.public_key, 'base64url'),
+          publicKey: new Uint8Array(Buffer.from(row.data.public_key, 'base64url')),
           counter: Number(row.data.counter) || 0,
         },
       })

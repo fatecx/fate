@@ -1198,10 +1198,10 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
   if (!bg0 || !bg1) return
   const src = artId ? artUrl(artId) : ''
   if (!src || src === dramaArtCur) return
-  dramaArtCur = src
 
   const vis = dramaBgSlot === 0 ? bg0 : bg1
   const hid = dramaBgSlot === 0 ? bg1 : bg0
+  const nextSlot: 0 | 1 = dramaBgSlot === 0 ? 1 : 0
   const n = ++dramaSwapN
 
   hid.classList.remove('cs-pan-a', 'cs-pan-b', 'cs-portrait-frame', 'cs-print-snap')
@@ -1210,6 +1210,8 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
 
   const commit = (): void => {
     if (n !== dramaSwapN || !hid.isConnected) return
+    dramaArtCur = src
+    dramaBgSlot = nextSlot
     void hid.offsetWidth
     // Crisp risograph press-registration settle — lands slightly off-register, snaps true
     hid.classList.add('cs-print-snap')
@@ -1219,7 +1221,6 @@ function setDramaBackdrop(artId: string | null, isPortrait: boolean): void {
     window.setTimeout(() => {
       if (n !== dramaSwapN || !vis.isConnected) return
       vis.style.opacity = '0'
-      dramaBgSlot = dramaBgSlot === 0 ? 1 : 0
     }, 420)
   }
 
