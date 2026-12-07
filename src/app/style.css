@@ -396,6 +396,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   transition: opacity 0.42s ease;
   will-change: transform, opacity;
 }
+.cine-bg { z-index: 0; }
 .cine-vid { z-index: 1; pointer-events: none; }
 /* Subtle slow cinema camera push/pull on full-screen cutscenes — alive across 4-5 subtitles */
 .cine-bg.drift-a,
@@ -422,11 +423,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 /* So faint the print stays whole — just enough floor for white type. */
 .cine-veil {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(180deg, transparent 58%, rgba(13, 14, 17, 0.16) 76%, rgba(13, 14, 17, 0.5) 100%);
 }
 .cine-sub {
-  position: absolute; left: 50%; bottom: clamp(56px, 14vh, 150px);
+  position: absolute; left: 50%; bottom: clamp(56px, 14vh, 150px); z-index: 3;
   transform: translate(-50%, 10px);
   width: min(48ch, 88vw); text-align: center;
   font-size: clamp(17px, 1.9vw, 22px); line-height: 1.7; font-weight: 500;
@@ -450,14 +451,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .cine-end {
-  position: absolute; left: 0; right: 0; bottom: clamp(26px, 6vh, 56px);
+  position: absolute; left: 0; right: 0; bottom: clamp(26px, 6vh, 56px); z-index: 3;
   display: flex; justify-content: center;
   animation: panelIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .cine-end[hidden] { display: none; }
 /* The turn cue breathes under the held thought. */
 .cine-cue {
-  position: absolute; left: 50%; transform: translateX(-50%);
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 3;
   bottom: clamp(28px, 7vh, 66px);
   display: flex; align-items: center; gap: 10px;
   color: rgba(246, 246, 242, 0.85);
@@ -469,7 +470,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cine-cue[hidden] { display: none; }
 /* Establishing card: place and year on ink, film-style — in and out, no rush. */
 .cine-card {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 12px; text-align: center;
   pointer-events: none; animation: cardFade 4.6s ease both;
 }
@@ -665,7 +666,7 @@ html:has(.landing), html:has(.landing) body { background: #000; }
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.28); backdrop-filter: blur(5px);
 }
 .ld-lang:hover { color: var(--accent); border-color: var(--accent); }
-.ld-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.ld-scroll { position: absolute; inset: 0; z-index: 3; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 /* Restrained cinema letterbox hairlines + scroll progress + section rail (Arc Galactic feel) */
 .ld-progress {
   position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 12;
@@ -694,7 +695,7 @@ html:has(.landing), html:has(.landing) body { background: #000; }
 .ld-rail-pip.on { height: 20px; background: var(--accent); }
 @media (max-width: 720px) { .ld-rail { display: none; } }
 
-.ld-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ld-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .ld-bg-img {
   position: absolute; inset: -7%;
   background-size: cover; background-position: center;
