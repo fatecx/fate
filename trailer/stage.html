@@ -73,10 +73,10 @@ img, video { display: block; }
   letter-spacing: 0.28em; text-indent: 0.28em;
 }
 .cine-card .cc-top {
-  font-size: 32px; letter-spacing: 0.48em; text-indent: 0.48em;
+  font-size: 24px; letter-spacing: 0.34em; text-indent: 0.34em;
 }
 .cine-card .cc-main {
-  font-size: 88px; letter-spacing: 0.22em; text-indent: 0.22em;
+  font-size: 96px; letter-spacing: 0.16em; text-indent: 0.16em;
 }
 
 .cine-sub {
@@ -500,8 +500,8 @@ img, video { display: block; }
   <!-- 0:00 cine-card -->
   <section class="shot" id="s-card">
     <div class="cine-card">
-      <div class="cc-top" id="card-year">2031</div>
-      <div class="cc-main" id="card-place">THE FLATS</div>
+      <div class="cc-main" id="card-place">FATE, INC.</div>
+      <div class="cc-top" id="card-year">THE NARRATIVE FOUNDER SIM</div>
     </div>
   </section>
 
@@ -1124,13 +1124,16 @@ function seekVideo(v, localT) {
   })
 }
 
-function typeText(el, text, t, t0, cps) {
+function showBeatCard(proseId, text, t, t0) {
+  const el = $(proseId)
   if (!el) return
-  if (t < t0) { el.textContent = ''; el.classList.remove('caret'); return }
-  const n = Math.min(text.length, Math.max(0, Math.floor((t - t0) * cps)))
-  el.textContent = text.slice(0, n)
-  const done = n >= text.length
-  el.classList.toggle('caret', !done)
+  el.textContent = text
+  el.classList.remove('caret')
+  const card = el.closest('.cs-card')
+  if (!card) return
+  const u = sm(clamp((t - t0) / 0.22, 0, 1))
+  card.style.opacity = u
+  card.style.transform = `translateY(${lerp(8, 0, u)}px)`
 }
 
 function sub(el, text, t, t0, t1, fadeIn, fadeOut) {
@@ -1144,8 +1147,9 @@ function sub(el, text, t, t0, t1, fadeIn, fadeOut) {
 function setChoices(rootId, t, appear, hover, click) {
   const root = $(rootId)
   if (!root) return
-  const show = t >= appear
-  root.style.opacity = show ? 1 : 0
+  const u = sm(clamp((t - appear) / 0.22, 0, 1))
+  root.style.opacity = u
+  root.style.transform = `translateY(${lerp(8, 0, u)}px)`
   const btns = [...root.querySelectorAll('.cs-choice')]
   btns.forEach((b, i) => {
     const isPick = i === 0
@@ -1275,25 +1279,26 @@ async function seek(t) {
 
   {
     const el = $('s-card')
-    const year = $('card-year')
-    const place = $('card-place')
+    const subline = $('card-year')
+    const title = $('card-place')
     const end = WIN.card[1]
     if (t < end) {
-      const fadeIn = CUT === 90 ? 1.1 : 0.62
-      const holdEnd = CUT === 90 ? 4.4 : 2.80
-      const fadeOut = CUT === 90 ? 1.4 : 1.15
+      const fadeIn = CUT === 90 ? 0.65 : 0.42
+      const holdEnd = CUT === 90 ? 4.6 : 3.05
+      const fadeOut = CUT === 90 ? 1.25 : 0.95
       let o = 0
-      if (t < 0.18) o = 0
-      else if (t < 0.18 + fadeIn) o = (t - 0.18) / fadeIn
+      if (t < 0.05) o = 0.15
+      else if (t < 0.05 + fadeIn) o = lerp(0.15, 1, (t - 0.05) / fadeIn)
       else if (t < holdEnd) o = 1
       else if (t < holdEnd + fadeOut) o = 1 - (t - holdEnd) / fadeOut
       else o = 0
       on(el, true, clamp(o, 0, 1))
-      year.style.opacity = t >= (CUT === 90 ? 0.75 : 0.55) ? clamp(o, 0, 1) : 0
-      const ls = lerp(0.22, 0.34, sm(clamp((t - 0.9) / (end - 1.4), 0, 1)))
-      place.style.letterSpacing = ls + 'em'
-      place.style.textIndent = ls + 'em'
-      place.style.opacity = t >= (CUT === 90 ? 1.55 : 1.15) ? clamp(o, 0, 1) : 0
+      const ls = lerp(0.14, 0.22, sm(clamp(t / (end - 0.8), 0, 1)))
+      title.style.letterSpacing = ls + 'em'
+      title.style.textIndent = ls + 'em'
+      title.style.opacity = clamp(o, 0, 1)
+      const subIn = sm(clamp((t - (CUT === 90 ? 0.70 : 0.48)) / 0.36, 0, 1))
+      subline.style.opacity = clamp(o * subIn, 0, 1)
     }
   }
 
@@ -1303,16 +1308,15 @@ async function seek(t) {
   ken($('img-garage'), t, ...WIN.garage, 1.06, 1.14, 1.4, 0.2, 0.4, -0.8)
   sub($('sub-garage'), 'A garage above a laundromat.\nOne hundred percent of nothing.', t, ...pad(WIN.garage, 0.2, 0.15), 0.35, 0.22)
 
-  // UI 1: Seedling (Mrs. Delgado)
-  const seedCps = CUT === 90 ? 48 : 72
-  const seedChoices = at(WIN.seed, CUT === 90 ? 4.00 : 2.80)
-  const seedHover = at(WIN.seed, CUT === 90 ? 5.10 : 3.40)
+  // UI 1: Seedling (Mrs. Delgado) — instant archival beat card + choice deck
+  const seedChoices = at(WIN.seed, CUT === 90 ? 0.85 : 0.55)
+  const seedHover = at(WIN.seed, CUT === 90 ? 4.80 : 3.20)
   const seedClick = at(WIN.seed, CUT === 90 ? 6.40 : 4.00)
   const seedPills = at(WIN.seed, CUT === 90 ? 6.60 : 4.15)
-  typeText($('seed-prose'), SEED_Q, t, at(WIN.seed, 0.12), seedCps)
+  showBeatCard('seed-prose', SEED_Q, t, at(WIN.seed, 0.04))
   setChoices('seed-choices', t, seedChoices, seedHover, seedClick)
   pills('seed-pills', t, seedPills, 0.14)
-  pointer('ptr-seed', 'seed-choices', t, seedHover - 0.10, seedClick + 0.07)
+  pointer('ptr-seed', 'seed-choices', t, seedHover - 0.12, seedClick + 0.07)
   if (t >= seedPills) {
     $('seed-cash').textContent = '$130k'
     $('seed-bank-cell').classList.toggle('flash-good', t < seedPills + 0.85)
@@ -1335,16 +1339,15 @@ async function seek(t) {
   ken($('img-chute'), t, ...WIN.chute, 1.05, 1.12, 0.5, -0.3, 0, -0.4)
   sub($('sub-chute'), 'A delivery railway in the sky.', t, ...pad(WIN.chute, 0.2, 0.15), 0.3, 0.2)
 
-  // UI 2: The Collective
-  const hplayCps = CUT === 90 ? 52 : 82
-  const hplayChoices = at(WIN.hplay, CUT === 90 ? 2.40 : 1.20)
-  const hplayHover = at(WIN.hplay, CUT === 90 ? 3.40 : 1.75)
+  // UI 2: The Collective — instant archival beat card + choice deck
+  const hplayChoices = at(WIN.hplay, CUT === 90 ? 0.70 : 0.45)
+  const hplayHover = at(WIN.hplay, CUT === 90 ? 3.20 : 1.70)
   const hplayClick = at(WIN.hplay, CUT === 90 ? 4.50 : 2.30)
   const hplayPills = at(WIN.hplay, CUT === 90 ? 4.75 : 2.45)
-  typeText($('hplay-prose'), HPLAY_Q, t, at(WIN.hplay, 0.08), hplayCps)
+  showBeatCard('hplay-prose', HPLAY_Q, t, at(WIN.hplay, 0.04))
   setChoices('hplay-choices', t, hplayChoices, hplayHover, hplayClick)
   pills('hplay-pills', t, hplayPills, 0.12)
-  pointer('ptr-hplay', 'hplay-choices', t, hplayHover - 0.10, hplayClick + 0.07)
+  pointer('ptr-hplay', 'hplay-choices', t, hplayHover - 0.12, hplayClick + 0.07)
   if (t >= hplayPills) {
     $('hplay-stress').textContent = '41'
     $('hplay-cred').textContent = '+4'
@@ -1363,16 +1366,15 @@ async function seek(t) {
   ken($('img-walk'), t, ...WIN.walk, 1.05, 1.12, 0.6, -0.3, 0, -0.3)
   sub($('sub-walk'), 'Walk the Moon from a chair on Earth.', t, ...pad(WIN.walk, 0.2, 0.15), 0.3, 0.2)
 
-  // UI 3: The Blend
-  const blendCps = CUT === 90 ? 52 : 82
-  const blendChoices = at(WIN.blend, CUT === 90 ? 2.80 : 1.25)
-  const blendHover = at(WIN.blend, CUT === 90 ? 3.80 : 1.80)
+  // UI 3: The Blend — instant archival beat card + choice deck
+  const blendChoices = at(WIN.blend, CUT === 90 ? 0.70 : 0.45)
+  const blendHover = at(WIN.blend, CUT === 90 ? 3.60 : 1.75)
   const blendClick = at(WIN.blend, CUT === 90 ? 4.90 : 2.35)
   const blendPills = at(WIN.blend, CUT === 90 ? 5.15 : 2.50)
-  typeText($('blend-prose'), BLEND_Q, t, at(WIN.blend, 0.08), blendCps)
+  showBeatCard('blend-prose', BLEND_Q, t, at(WIN.blend, 0.04))
   setChoices('blend-choices', t, blendChoices, blendHover, blendClick)
   pills('blend-pills', t, blendPills, 0.12)
-  pointer('ptr-blend', 'blend-choices', t, blendHover - 0.10, blendClick + 0.07)
+  pointer('ptr-blend', 'blend-choices', t, blendHover - 0.12, blendClick + 0.07)
   if (t >= blendPills) {
     $('blend-stress').textContent = '37'
     $('blend-cred').textContent = '+4'
@@ -1387,14 +1389,13 @@ async function seek(t) {
   ken($('img-strand'), t, ...WIN.strand, 1.05, 1.12, 0, 0.4, 0.4, -0.3)
   sub($('sub-strand'), 'An elevator to space.', t, ...pad(WIN.strand, 0.2, 0.15), 0.3, 0.2)
 
-  // UI 4: Who Rides First
-  const skyCps = CUT === 90 ? 54 : 86
-  const skyChoices = at(WIN.sky, CUT === 90 ? 2.40 : 1.10)
-  const skyHover = at(WIN.sky, CUT === 90 ? 3.20 : 1.60)
+  // UI 4: Who Rides First — instant archival beat card + choice deck
+  const skyChoices = at(WIN.sky, CUT === 90 ? 0.70 : 0.45)
+  const skyHover = at(WIN.sky, CUT === 90 ? 3.10 : 1.55)
   const skyClick = at(WIN.sky, CUT === 90 ? 4.00 : 2.15)
-  typeText($('sky-prose'), SKY_Q, t, at(WIN.sky, 0.08), skyCps)
+  showBeatCard('sky-prose', SKY_Q, t, at(WIN.sky, 0.04))
   setChoices('sky-choices', t, skyChoices, skyHover, skyClick)
-  pointer('ptr-sky', 'sky-choices', t, skyHover - 0.10, skyClick + 0.07)
+  pointer('ptr-sky', 'sky-choices', t, skyHover - 0.12, skyClick + 0.07)
   const pulse = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 4.2))
   if ($('sky-rw-pill')) $('sky-rw-pill').style.opacity = pulse
   if ($('sky-dot')) $('sky-dot').style.opacity = pulse
