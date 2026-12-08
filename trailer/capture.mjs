@@ -5,8 +5,8 @@ import { fileURLToPath } from 'url'
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const here = path.dirname(fileURLToPath(import.meta.url))
-const cut = process.argv.includes('--30') ? 30 : 60
-const pageUrl = 'file://' + path.join(here, 'stage.html') + `?cut=${cut}`
+const cut = process.argv.includes('--90') ? 90 : 60
+const pageUrl = 'file://' + path.join(here, 'stage.html') + (cut === 90 ? '?cut=90' : '')
 const stills = process.argv.includes('--stills')
 const rangesArg = process.argv.find((a) => a.startsWith('--ranges='))
 const ranges = rangesArg
@@ -15,12 +15,12 @@ const ranges = rangesArg
       .split(',')
       .map((s) => s.split('-').map(Number))
   : null
-const PORT = 9333 + (cut === 30 ? 1 : 0)
+const PORT = 9333 + (cut === 90 ? 1 : 0)
 const FPS = 24
 const DUR = cut
-const TIMES = cut === 30
-  ? [0.5, 2.8, 4.5, 6.2, 10.6, 12.6, 15.2, 21.8, 25.8, 28.8]
-  : [0.8, 4.2, 6.8, 9.4, 14.8, 17.8, 21.0, 23.6, 26.8, 33.4, 35.0, 42.6, 46.8, 53.2, 58.2]
+const TIMES = cut === 90
+  ? [2.5, 8.5, 15.0, 22.0, 25.5, 32.5, 38.0, 44.0, 49.0, 56.0, 62.0, 67.0, 73.0, 81.5, 87.5]
+  : [2.0, 5.8, 8.8, 14.8, 17.0, 19.8, 22.7, 27.2, 29.2, 31.8, 36.2, 38.0, 40.5, 44.4, 46.3, 48.6, 51.2, 53.8, 58.0]
 
 const userData = '/tmp/fate-trailer-cdp-' + process.pid
 fs.mkdirSync(userData, { recursive: true })
@@ -110,7 +110,6 @@ try {
   await send('Page.navigate', { url: pageUrl })
   await sleep(600)
 
-  // Wait for fonts, images, and every cinemagraph video's metadata/first frame
   for (let i = 0; i < 40; i++) {
     const r = await send('Runtime.evaluate', {
       expression: `Promise.all([
@@ -143,21 +142,21 @@ try {
   async function shot(t, dest) {
     await send('Runtime.evaluate', { expression: `seek(${t})`, awaitPromise: true })
     const { data } = await send('Page.captureScreenshot', {
-      format: 'jpeg', quality: 88, fromSurface: true, optimizeForSpeed: true,
+      format: 'jpeg', quality: 86, fromSurface: true, optimizeForSpeed: true,
     })
     fs.writeFileSync(dest, Buffer.from(data, 'base64'))
   }
 
   if (stills) {
-    const dir = path.join(here, cut === 30 ? 'stills-30' : 'stills-60')
+    const dir = path.join(here, 'stills')
     fs.mkdirSync(dir, { recursive: true })
     for (const t of TIMES) {
       const name = `t${t.toFixed(1).replace('.', 'p')}.jpg`
       await shot(t, path.join(dir, name))
-      console.log(`still[${cut}s]`, name)
+      console.log('still', name)
     }
   } else {
-    const dir = path.join(here, cut === 30 ? 'frames-30' : 'frames-60')
+    const dir = path.join(here, cut === 90 ? 'frames-90' : 'frames')
     fs.mkdirSync(dir, { recursive: true })
     const n = FPS * DUR
     const slices = (ranges ?? [[0, DUR]]).map(([a, b]) => [
@@ -174,11 +173,11 @@ try {
         done++
         if (done === 1 || done % 48 === 0 || done === total) {
           const elapsed = (Date.now() - t0) / 1000
-          console.log(`[${cut}s] ${done}/${total} t=${t.toFixed(2)} ${(done / Math.max(0.001, elapsed)).toFixed(1)} f/s`)
+          console.log(`${done}/${total} t=${t.toFixed(2)} ${(done / Math.max(0.001, elapsed)).toFixed(1)} f/s`)
         }
       }
     }
-    console.log(`[${cut}s] frames`, total)
+    console.log('frames', total)
   }
   ws.close()
 } catch (err) {
