@@ -5,8 +5,8 @@ import { fileURLToPath } from 'url'
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const here = path.dirname(fileURLToPath(import.meta.url))
-const cut = process.argv.includes('--90') ? 90 : 60
-const pageUrl = 'file://' + path.join(here, 'stage.html') + (cut === 90 ? '?cut=90' : '')
+const cut = process.argv.includes('--30') ? 30 : 60
+const pageUrl = 'file://' + path.join(here, 'stage.html') + `?cut=${cut}`
 const stills = process.argv.includes('--stills')
 const rangesArg = process.argv.find((a) => a.startsWith('--ranges='))
 const ranges = rangesArg
@@ -15,17 +15,17 @@ const ranges = rangesArg
       .split(',')
       .map((s) => s.split('-').map(Number))
   : null
-const PORT = 9333
+const PORT = 9333 + (cut === 30 ? 1 : 0)
 const FPS = 24
 const DUR = cut
-const TIMES = cut === 90
-  ? [2.5, 8.5, 15.0, 22.0, 25.5, 32.5, 38.0, 44.0, 49.0, 56.0, 62.0, 67.0, 73.0, 81.5, 87.5]
-  : [2.0, 5.8, 12.8, 17.0, 19.8, 22.7, 26.2, 29.2, 31.8, 35.0, 38.0, 40.5, 43.5, 46.3, 48.6, 51.2, 53.8]
+const TIMES = cut === 30
+  ? [0.5, 2.8, 4.5, 6.2, 10.6, 12.6, 15.2, 21.8, 25.8, 28.8]
+  : [0.8, 4.2, 6.8, 9.4, 14.8, 17.8, 21.0, 23.6, 26.8, 33.4, 35.0, 42.6, 46.8, 53.2, 58.2]
 
 const userData = '/tmp/fate-trailer-cdp-' + process.pid
 fs.mkdirSync(userData, { recursive: true })
 
-const chrome = spawn(CHROME, [
+const chromeArgs = [
   '--headless=new',
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${userData}`,
@@ -34,16 +34,20 @@ const chrome = spawn(CHROME, [
   '--no-first-run',
   '--no-default-browser-check',
   '--allow-file-access-from-files',
+  '--autoplay-policy=no-user-gesture-required',
   '--force-device-scale-factor=1',
   '--window-size=1920,1080',
   '--disable-extensions',
   '--disable-sync',
   'about:blank',
-], { stdio: ['ignore', 'ignore', 'pipe'] })
+]
+const chrome = process.platform === 'darwin'
+  ? spawn('/usr/bin/arch', ['-arm64', CHROME, ...chromeArgs], { stdio: ['ignore', 'ignore', 'pipe'] })
+  : spawn(CHROME, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe'] })
 
 chrome.stderr.on('data', (d) => {
   const s = d.toString()
-  if (/ERROR|DevTools|listening/.test(s)) process.stderr.write(s)
+  if (/ERROR|DevTools|listening|FATAL|sandbox/i.test(s)) process.stderr.write(s)
 })
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
@@ -104,36 +108,56 @@ try {
     width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false,
   })
   await send('Page.navigate', { url: pageUrl })
-  await send('Page.loadEventFired').catch(() => {})
-  // loadEventFired is an event, not a command — wait a beat and poll fonts
+  await sleep(600)
+
+  // Wait for fonts, images, and every cinemagraph video's metadata/first frame
   for (let i = 0; i < 40; i++) {
     const r = await send('Runtime.evaluate', {
-      expression: `Promise.all([document.fonts.ready, Promise.all([...document.images].map(img => img.complete ? 1 : new Promise(r => { img.onload = img.onerror = r })))]).then(()=>true)`,
+      expression: `Promise.all([
+        document.fonts.ready,
+        Promise.all([...document.images].map(img => img.complete ? 1 : new Promise(r => { img.onload = img.onerror = r }))),
+        Promise.all([...document.querySelectorAll('video')].map(v => {
+          if (v.readyState >= 2) return 1
+          v.load()
+          return new Promise(r => {
+            const done = () => r(1)
+            v.addEventListener('loadeddata', done, { once: true })
+            v.addEventListener('error', done, { once: true })
+            setTimeout(done, 2500)
+          })
+        }))
+      ]).then(() => ({
+        videos: [...document.querySelectorAll('video')].map(v => ({ id: v.id, rs: v.readyState, dur: v.duration, w: v.videoWidth }))
+      }))`,
       awaitPromise: true,
+      returnByValue: true,
     })
-    if (r.result?.value) break
-    await sleep(100)
+    if (r.result?.value) {
+      console.log('ready', JSON.stringify(r.result.value.videos))
+      break
+    }
+    await sleep(150)
   }
-  await sleep(300)
+  await sleep(200)
 
   async function shot(t, dest) {
-    await send('Runtime.evaluate', { expression: `seek(${t})` })
+    await send('Runtime.evaluate', { expression: `seek(${t})`, awaitPromise: true })
     const { data } = await send('Page.captureScreenshot', {
-      format: 'jpeg', quality: 84, fromSurface: true, optimizeForSpeed: true,
+      format: 'jpeg', quality: 88, fromSurface: true, optimizeForSpeed: true,
     })
     fs.writeFileSync(dest, Buffer.from(data, 'base64'))
   }
 
   if (stills) {
-    const dir = path.join(here, 'stills')
+    const dir = path.join(here, cut === 30 ? 'stills-30' : 'stills-60')
     fs.mkdirSync(dir, { recursive: true })
     for (const t of TIMES) {
       const name = `t${t.toFixed(1).replace('.', 'p')}.jpg`
       await shot(t, path.join(dir, name))
-      console.log('still', name)
+      console.log(`still[${cut}s]`, name)
     }
   } else {
-    const dir = path.join(here, cut === 90 ? 'frames-90' : 'frames')
+    const dir = path.join(here, cut === 30 ? 'frames-30' : 'frames-60')
     fs.mkdirSync(dir, { recursive: true })
     const n = FPS * DUR
     const slices = (ranges ?? [[0, DUR]]).map(([a, b]) => [
@@ -150,11 +174,11 @@ try {
         done++
         if (done === 1 || done % 48 === 0 || done === total) {
           const elapsed = (Date.now() - t0) / 1000
-          console.log(`${done}/${total} t=${t.toFixed(2)} ${(done / Math.max(0.001, elapsed)).toFixed(1)} f/s`)
+          console.log(`[${cut}s] ${done}/${total} t=${t.toFixed(2)} ${(done / Math.max(0.001, elapsed)).toFixed(1)} f/s`)
         }
       }
     }
-    console.log('frames', total)
+    console.log(`[${cut}s] frames`, total)
   }
   ws.close()
 } catch (err) {
@@ -162,5 +186,6 @@ try {
   exitCode = 1
 } finally {
   chrome.kill('SIGTERM')
+  try { fs.rmSync(userData, { recursive: true, force: true }) } catch {}
   setTimeout(() => { try { chrome.kill('SIGKILL') } catch {} process.exit(exitCode) }, 800)
 }
