@@ -37,5 +37,10 @@ afade=t=out:st=29.2:d=0.8[a]" \
   "$OUT"
 
 rm -f "$HIT"
+if [ -d "$HOME/Movies" ]; then
+  mkdir -p "$HOME/Movies/FATE"
+  cp "$OUT" "$HOME/Movies/FATE/"
+  command -v mdimport >/dev/null 2>&1 && mdimport "$HOME/Movies/FATE/$(basename "$OUT")" >/dev/null 2>&1 || true
+fi
 echo "wrote $OUT"
 ls -lh "$OUT"
