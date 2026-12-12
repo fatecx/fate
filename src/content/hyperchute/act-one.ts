@@ -216,6 +216,11 @@ export const ACT_ONE: readonly SceneDef[] = [
   {
     id: 'h_permit_wall',
     ambience: 'garage',
+    landmark: true,
+    stakes: 'crisis',
+    timerSec: 15,
+    timeoutChoice: 1,
+    timeoutLine: 'You stalled while the docket window closed — the crew flew unlicensed over your own block.',
     title: 'NO PROVEN DESCENT SAFETY CASE',
     speaker: 'corr',
     priority: true,
@@ -225,6 +230,41 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'flag', scope: 'company', key: 'pilot_booked', cmp: 'eq', v: true }, { k: 'not', p: { k: 'flag', scope: 'company', key: 'permit_done', cmp: 'eq', v: true } }] },
     prose:
       'The Office of Aerial Corridors denies your pilot application in 0.4 seconds. The rejection notice copies three departments you have never heard of and one that sounds invented, the Department of Sidewalk Integrity. At the bottom, cold machine language says YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
+    confrontation: [
+      {
+        speaker: 'corr',
+        place: 'CORRIDORS PORTAL · LIVE DOCKET',
+        timerSec: 11,
+        prose:
+          'An automated hearing clerk opens a live compliance chat with a sixty-second response banner blinking across the top. “APPLICATION 44-B FLAGGED FOR UNVERIFIED DROP KINETICS. CONFIRM WHETHER YOUR PROTOTYPE HAS FLOWN ABOVE PUBLIC SIDEWALKS BEFORE THIS FILING.”',
+        prompts: [
+          {
+            label: '“Zero public flights. Only tethered tests inside our garage.”',
+            effects: [{ e: 'rel', who: 'corr', resp: 1 }],
+            reply:
+              '“LOGGED. COMPLIANCE STATUS: CLEAN. APPEAL WINDOW REMAINS ELIGIBLE FOR ROOM 4-B REVIEW.” The green check buys you a fair hearing.',
+            flash: 'The corridors authority logged a clean record.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Your portal asks for proof we can’t gather without flying.”',
+            effects: [{ e: 'stress', d: 2 }],
+            reply:
+              '“OBJECTION NOTED AS PROCEDURAL FRICTION. RULE 19 REMAINS IN FORCE.” Arguing with an algorithm raises your pulse and moves nothing.',
+            flash: 'The permit AI flagged your tone as friction.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Close the chat without answering]',
+            effects: [{ e: 'rel', who: 'corr', aff: -1 }, { e: 'stress', d: 2 }],
+            reply:
+              '“SESSION TERMINATED BY APPLICANT. UNRESPONSIVE FLAG ATTACHED TO DOCKET 44-B.” The red banner locks onto your file.',
+            flash: 'An unresponsive flag landed on your permit file.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Appeal the denial with your flight test data',
@@ -287,6 +327,9 @@ export const ACT_ONE: readonly SceneDef[] = [
   {
     id: 'h_hearing',
     ambience: 'hearing',
+    landmark: true,
+    stakes: 'crisis',
+    timerSec: 13,
     title: 'THE DESCENT-SAFETY HEARING',
     art: 'world_hearing_4b',
     priority: true,
@@ -302,6 +345,42 @@ export const ACT_ONE: readonly SceneDef[] = [
     fuseEpochs: 3,
     prose:
       'Room 4-B of the Office of Aerial Corridors smells like toner and judgment. Your forty pages of test data hold up better than anyone expected. The commissioners ask two rounds of questions, then watch your live demo video. One of them says “huh” out loud. Eleven minutes later, they grant the pilot corridor.',
+    confrontation: [
+      {
+        speaker: 'corr',
+        art: 'world_hearing_4b',
+        place: 'ROOM 4-B · LIVE TESTIMONY',
+        timerSec: 11,
+        prose:
+          'Halfway through your packet, the chair stops your demo video on a frame where the shuttle sways in a crosswind. “One question before we vote, founder,” she says into her desk mic. “If a motor dies at two hundred feet above a school bus, what keeps forty pounds of steel from becoming a brick?”',
+        prompts: [
+          {
+            label: '“Dual dead-man brakes and a ballistic chute wired to cut power.”',
+            effects: [{ e: 'rel', who: 'corr', resp: 1 }, { e: 'rep', d: 1 }],
+            reply:
+              'The chair flips to page nineteen, checks the circuit sketch, and nods once. “That’s an engineering answer,” she says, and motions the clerk to call the vote.',
+            flash: 'Your safety answer won the chair over.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Our reliability models show motor failure is under one in a million.”',
+            effects: [{ e: 'rel', who: 'corr', resp: -1 }, { e: 'stress', d: 3 }],
+            reply:
+              '“Every drone company that crashed in this city brought that exact slide,” she replies dryly. “We’ll grant a narrow pilot, and we’ll be watching every flight log.”',
+            flash: 'The chair hated the textbook dodge.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Freeze — flip nervously through your binder]',
+            effects: [{ e: 'stress', d: 4 }],
+            reply:
+              'Five painful seconds tick past before another commissioner mercifully points at your printed diagram on page nineteen. You survived the room on paper, not poise.',
+            flash: 'Your hesitation rattled the bench.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Accept the corridor. Fly legal.',
@@ -373,13 +452,101 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_june_term',
     ambience: 'garage',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 15,
+    timeoutChoice: 2,
+    timeoutLine: 'You hesitated too long over the workbench — June tucked her phone away and closed the offer.',
     title: 'ONE FIFTY FOR EIGHT',
     speaker: 'june',
     prose:
       'June turns her phone around. On the screen is a wiring diagram of your own shuttle, marked up in three colors. “I read everything. Here’s my number. One hundred fifty thousand for eight percent. I don’t lead rounds I can’t defend at dinner parties — and a railway in the sky? I can defend that.”',
+    confrontation: [
+      {
+        speaker: 'june',
+        place: 'THE GARAGE · ANGEL INTERROGATION',
+        timerSec: 11,
+        prose:
+          'Before she writes a single figure, June zooms in on a red circle around your battery harness. “My engineer friend says your hover draw eats half your payload margin in headwinds,” she says, watching your eyes closely. “Tell me how fast this unit burns cash per drop — and don’t round up.”',
+        prompts: [
+          {
+            label: '“Three dollars forty per drop today, under eighty cents at scale.”',
+            effects: [{ e: 'rel', who: 'june', resp: 1 }],
+            reply:
+              'June’s eyebrows lift a fraction. “Actual math without a slide deck,” she says, smiling for the first time since she climbed the stairs. “Keep talking like that.”',
+            flash: 'June respected that you knew your unit math cold.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Once we hit citywide density the battery cost basically disappears.”',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
+              { e: 'rel', who: 'june', resp: -1 },
+              { e: 'stress', d: 2 },
+            ],
+            reply:
+              '“Basically disappears,” June repeats, her warmth dropping ten degrees. “I’ve lost money on three founders who used that exact verb. My number isn’t moving down today.”',
+            flash: 'June caught the hand-wave — your leverage shrank.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Stall — glance back toward your laptop screen]',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
+              { e: 'stress', d: 3 },
+            ],
+            reply:
+              'June taps her phone screen dark. “If you need a spreadsheet to know your own burn per parcel, we’re earlier than you told me,” she says evenly.',
+            flash: 'Your pause made June doubt the numbers.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+      {
+        speaker: 'june',
+        place: 'THE GARAGE · THE REAL QUESTION',
+        timerSec: 11,
+        prose:
+          'She steps closer to the hanging prototype and lowers her voice so the laundromat below cannot hear. “MERIDIAN already flies drones over the rich zip codes. The day they notice you, they can spend my entire net worth on a price war before lunch. Why doesn’t my hundred and fifty thousand evaporate in six months?”',
+        prompts: [
+          {
+            label: '“Drones can’t hold station over dense blocks. Tubes own the Flats.”',
+            effects: [{ e: 'rel', who: 'june', aff: 1 }],
+            reply:
+              '“A physical wedge they’d have to rebuild their whole fleet to copy,” June says quietly, unlocking her phone again. “Good. That’s the sentence I needed.”',
+            flash: 'June bought the thesis.',
+            flashTone: 'good',
+          },
+          {
+            label: '“If they come after us, we’ll just out-hustle them on brand.”',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
+              { e: 'rel', who: 'june', resp: -2 },
+              { e: 'stress', d: 4 },
+            ],
+            reply:
+              'June closes her notebook with a flat snap. “Brand doesn’t stop a ninety-billion-dollar balance sheet,” she says. “My original check is off the table. If you still want my money, it’s smaller and pricier.”',
+            flash: 'June pulled the original $150k offer off the table.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — let the dryer rumble fill the silence]',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
+              { e: 'rel', who: 'june', aff: -1, resp: -1 },
+              { e: 'stress', d: 4 },
+            ],
+            reply:
+              'June watches the silence stretch until the answer is obvious. “You haven’t war-gamed MERIDIAN yet,” she says gently, sliding her notebook back into her coat. “I can’t write eight percent on hope.”',
+            flash: 'Your silence broke June’s first offer.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take the check',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true } },
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 150000 },
@@ -395,6 +562,13 @@ export const ACT_ONE: readonly SceneDef[] = [
       },
       {
         label: '“Six percent.” See if she flinches',
+        requires: {
+          k: 'all',
+          of: [
+            { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true } },
+            { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true } },
+          ],
+        },
         effects: [
           { e: 'treasury', d: 150000 },
           { e: 'meet', who: 'june' },
@@ -417,6 +591,28 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_b_bootstrap',
         result: 'She leaves a card on the workbench anyway. “When you’re ready to move, move fast. Doors like me don’t stay open.”',
+      },
+      {
+        label: 'Take her repriced check: $100k for twelve percent.',
+        requires: {
+          k: 'any',
+          of: [
+            { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true },
+            { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true },
+          ],
+        },
+        foley: 'pen',
+        effects: [
+          { e: 'treasury', d: 100000 },
+          { e: 'meet', who: 'june' },
+          { e: 'stake', who: 'june', d: 12 },
+          { e: 'rel', who: 'june', resp: -1 },
+          { e: 'score', d: 1 },
+          { e: 'stress', d: 2 },
+          { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
+        ],
+        goto: 'h_b_wired',
+        result: 'She writes the smaller check without smiling and takes twelve painful points for the risk you just showed her. You are funded, and you paid tuition in equity.',
       },
     ],
   },
@@ -519,6 +715,11 @@ export const ACT_ONE: readonly SceneDef[] = [
   {
     id: 'h_sofia_hire',
     ambience: 'garage',
+    landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 2,
+    timeoutLine: 'You hesitated over her price — Sofia shrugged and offered month-to-month terms only.',
     title: 'READ YOUR CAP TABLE — IT’S CUTE',
     speaker: 'sofia',
     priority: true,
@@ -534,6 +735,41 @@ export const ACT_ONE: readonly SceneDef[] = [
     fuseEpochs: 4,
     prose:
       'Sofia Brandt spent years writing emergency-stop software for wind turbines — code that keeps a giant spinning machine from hurting people. She reads your flight logs on the stairs, spots a wobble in your landing code, and fixes it before she says hello. Then she names her price without looking up: ninety-five hundred a month. She glances at your company papers. “Or three percent of the company. I read your cap table. It’s cute.”',
+    confrontation: [
+      {
+        speaker: 'sofia',
+        place: 'THE GARAGE · WORKBENCH TEST',
+        timerSec: 11,
+        prose:
+          'Before you talk numbers, Sofia turns her laptop around and highlights one red loop in your controller. “If I sign on and tell you the fleet cannot fly on Tuesday because my stop-code isn’t ready, who wins that argument — me, or your investors?”',
+        prompts: [
+          {
+            label: '“You hold the kill switch. Nothing flies until you can stop it.”',
+            effects: [{ e: 'rel', who: 'sofia', resp: 2 }],
+            reply:
+              'Her expression shifts from amused skepticism to genuine focus. “Say that again when money gets tight and I’ll build you a railway that never hurts a soul,” Sofia says.',
+            flash: 'Sofia took you at your word on safety.',
+            flashTone: 'good',
+          },
+          {
+            label: '“We balance safety with runway. Nobody builds anything bankrupt.”',
+            effects: [{ e: 'rel', who: 'sofia', resp: -1 }, { e: 'stress', d: 2 }],
+            reply:
+              '“Balance is the word managers use right before a rotor shears,” she answers flatly. “At least you told me who you are before I unpacked my toolbox.”',
+            flash: 'Sofia heard the warning bell in that answer.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — look down at the red line of code]',
+            effects: [{ e: 'rel', who: 'sofia', aff: -1 }, { e: 'stress', d: 2 }],
+            reply:
+              '“I’ll take the silence as a maybe,” Sofia mutters, closing her laptop half an inch. “Now tell me how you’re paying me.”',
+            flash: 'Your hesitation cooled Sofia’s interest.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: '$9,500 a month, full-time',
@@ -581,6 +817,11 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_marcus_card',
     ambience: 'street',
     accent: 'corp',
+    landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 1,
+    timeoutLine: 'The silence stretched into hostility — Marcus smiled coldly and took the stairs down.',
     title: 'A BLACK CAR BELOW THE LAUNDROMAT',
     speaker: 'marcus',
     priority: true,
@@ -589,6 +830,41 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 6 }, { k: 'not', p: { k: 'met', who: 'marcus' } }] },
     prose:
       'Marcus Vale sends the car away and takes the stairs himself. That is his whole pitch. VP of Logistics Networks, MERIDIAN. He looks at the shuttle the way a man looks at a rival’s child, measuring how tall it might grow. “We looked at delivery tubes back in ’27. Beautiful physics, terrible economics. Convince me yours makes money.”',
+    confrontation: [
+      {
+        speaker: 'marcus',
+        place: 'ABOVE SUDZ & SPIN · FIRST CONTACT',
+        timerSec: 11,
+        prose:
+          'Marcus runs one manicured thumb along the edge of your salvaged bank-tube chute, smiling without warmth. “My division spends more on coffee each quarter than you have in the bank,” he says lightly. “Before I write my memo back to headquarters, tell me straight: are you building a company, or a feature you want me to buy?”',
+        prompts: [
+          {
+            label: '“I’m building the network your drones are too loud to touch.”',
+            effects: [{ e: 'rel', who: 'marcus', resp: 2 }],
+            reply:
+              'Something genuinely interested flickers behind his poise. “Good posture,” Marcus murmurs. “Let’s see if your balance sheet stands up as straight.”',
+            flash: 'Marcus respected the steel in that answer.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Every network has a price once the math gets big enough.”',
+            effects: [{ e: 'rel', who: 'marcus', aff: 1 }],
+            reply:
+              'His smile turns sleek and satisfied. “Honest,” Marcus says. “I like founders who read the exit sign before the fire starts.”',
+            flash: 'Marcus filed you under purchasable.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — meet his gaze and let him talk]',
+            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
+            reply:
+              'He holds the stare for three clean seconds, then chuckles softly. “Poker face above a laundromat. You might actually be fun to fight.”',
+            flash: 'Marcus noted your composure.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Charm him. Rivals remember manners.',

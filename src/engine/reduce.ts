@@ -201,6 +201,21 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         enterChapter(content, st, 0)
         break
       }
+      case 'confront': {
+        if (st.phase !== 'playing') throw new Error('not playing')
+        const q = st.company.queue
+        if (q.length === 0) throw new Error('no scene pending')
+        const scene = getScene(content, st.company.id, q[0])
+        const beat = scene.confrontation?.[action.step]
+        const prompt = beat?.prompts[action.prompt]
+        if (!beat || !prompt) {
+          throw new Error(`bad confront ${action.step}:${action.prompt} for ${scene.id}`)
+        }
+        if (prompt.effects?.length) {
+          applyEffects(st, prompt.effects)
+        }
+        break
+      }
       case 'choose': {
         if (st.phase !== 'playing') throw new Error('not playing')
         const q = st.company.queue

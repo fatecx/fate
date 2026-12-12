@@ -110,6 +110,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 's_marcus',
     ambience: 'cafe',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 15,
+    timeoutChoice: 2,
+    timeoutLine: 'You let the coffee go cold between you — Marcus folded his placemat and paid the check.',
     priority: true,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 6 }, { k: 'met', who: 'marcus' }] },
     art: 'world_s_marcus',
@@ -119,6 +123,41 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Marcus Vale asks for lunch at a diner near the old Flats corridor, which is his way of saying he knows where everything started. He is grayer now, near the end of his run at MERIDIAN, and he orders pie like a man with nothing left to prove.',
     prose:
       'He gets to it before the coffee arrives. “My analysts flagged your factory’s power bills eight months ago. Nobody buys that much testing equipment to make satellite tethers.” He smiles at your face. “Relax. I have told no one, and I am not here to buy you. I tried that once, and you said the best no I ever heard.” He turns his placemat over and draws two boxes. “A cable to orbit is worthless without a ground network feeding it. I run the biggest one on Earth, and in six years, drones are a commodity and MERIDIAN is a museum. I need a future. You need freight contracts, warehouses at the anchor port, and a friend who knows every regulator you are about to meet.” He slides the placemat across. “Partners. The kind you actually needed last time.”',
+    confrontation: [
+      {
+        speaker: 'marcus',
+        place: 'FLATS DINER · THIRTEEN YEARS LATER',
+        timerSec: 11,
+        prose:
+          'Marcus sets his fork down beside the pie plate and looks across the booth without a trace of his old corporate armor. “You remember the night I climbed your garage stairs with two hundred million,” he says quietly. “Tell me plainly before we talk contracts — do you still see an enemy sitting across from you?”',
+        prompts: [
+          {
+            label: '“I see the only man who knows how badly the big towers play.”',
+            effects: [{ e: 'rel', who: 'marcus', aff: 1, resp: 1 }],
+            reply:
+              'A real, tired laugh escapes him. “Fair,” Marcus says, tapping the drawn boxes on the placemat. “And the towers coming for this cable make my old division look polite.”',
+            flash: 'Old armor came down across the diner table.',
+            flashTone: 'good',
+          },
+          {
+            label: '“You tried to bury my first company. Why should I trust you near my third?”',
+            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
+            reply:
+              '“Because my incentives finally point the exact same direction as yours,” Marcus answers without flinching. “Trust my math, not my soul.”',
+            flash: 'Marcus respected the blunt challenge.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — study the two boxes on the placemat]',
+            effects: [{ e: 'stress', d: 1 }],
+            reply:
+              'Marcus nods slowly, recognizing an old habit. “Still careful,” he murmurs. “Good. You’ll need it when the nations wake up. Make your call.”',
+            flash: 'Marcus waited for your answer.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Alliance. MERIDIAN feeds the cable, you split the road.',
@@ -276,6 +315,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 's_rashid_tea',
     ambience: 'hotel',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 0,
+    timeoutLine: 'You let the polite smile stand — Rashid refilled your cup and kept his real design unspoken.',
     art: 'world_s_rashid',
     title: 'TEA WITH A BELIEVER',
     speaker: 'rashid',
@@ -283,6 +326,41 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Sheikh Rashid al-Mansour receives you in a hotel suite arranged like a living room, with no aides, no lawyers, and a teapot he pours from himself. On the table sits a printed copy of an interview you gave eleven years ago, in the garage years, annotated in the margins by hand.',
     prose:
       '“You said something once that I have never forgotten,” he begins, and reads your own words back to you — the line about starting exactly where the giants refuse to go. “My country grew rich on oil, and oil is ending. I manage the savings of a nation that must now buy its future, and everyone sells me the past — refineries, football clubs, office towers.” He sets down the paper. “You are building the only piece of infrastructure that will matter in a hundred years. I am not asking to invest today. I am asking you to remember, when the numbers get too large for the ordinary funds, that there is money in the world that thinks in generations. Mine.” He refills your cup and smiles like a man who has already seen the ending. “The next round, or the one after. Whenever you are ready.”',
+    confrontation: [
+      {
+        speaker: 'rashid',
+        place: 'THE SUITE · QUIET CHESS',
+        timerSec: 11,
+        prose:
+          'Rashid taps the margin beside your eleven-year-old quote with one warm finger. “American funds think in ten-year vintages,” he says smoothly. “Governments think in election cycles. Tell me, founder — when your cable needs two billion dollars on a stormy Tuesday, who on Earth has the stomach to stay in the boat?”',
+        prompts: [
+          {
+            label: '“Nobody who wants to own the boat out from under the crew.”',
+            effects: [{ e: 'rel', who: 'rashid', resp: 1 }],
+            reply:
+              'His eyes brighten with genuine delight. “Sharp,” Rashid says softly, tilting the teapot toward your cup. “You already hear the subtext before the lawyers arrive.”',
+            flash: 'Rashid recognized an opponent worth respecting.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Capital that stays patient earns its seat at the table.”',
+            effects: [{ e: 'rel', who: 'rashid', aff: 1 }],
+            reply:
+              '“Then we speak the exact same language,” he answers warmly, smiling like a man placing a chess piece three moves early.',
+            flash: 'Rashid felt the door swing wider.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — sip the tea and read his face]',
+            effects: [{ e: 'rel', who: 'rashid', resp: 1 }],
+            reply:
+              'Rashid chuckles gently and leans back in his chair. “A builder who listens before signing,” he observes. “Rare. Ask me whatever is actually on your mind.”',
+            flash: 'Rashid waited to see if you’d ask the real question.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Thank him honestly. Keep the door open.',
@@ -322,6 +400,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 's_site',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     fuseEpochs: 4,
     art: 'world_s_site',
     title: 'WHERE THE ROAD TOUCHES THE EARTH',

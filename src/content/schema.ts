@@ -18,6 +18,8 @@ export interface ConfrontationPrompt {
   replySpeaker?: string
   /** Immediate reaction line in the room — cuts straight into the next beat or final call. */
   reply: string
+  /** Optional deterministic engine effects applied immediately via the `confront` action. */
+  effects?: readonly Effect[]
   /** Optional Telltale memory flash shown as the room reacts. */
   flash?: string
   flashTone?: 'good' | 'bad' | 'warn' | 'neutral'

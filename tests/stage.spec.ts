@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
-import { newGame } from '../src/engine/reduce'
+import { choiceLegal, newGame, reduce } from '../src/engine/reduce'
 import {
   buildMemoryToasts,
   buildSceneBeats,
@@ -116,5 +116,33 @@ describe('dramatic full-bleed stage', () => {
       expect(reckonings.length, `${chId} reckonings`).toBeGreaterThanOrEqual(3)
       expect(confrontations.length, `${chId} confrontations`).toBeGreaterThanOrEqual(3)
     }
+    const hcInflections = CONTENT.chapters.hyperchute.scenes.filter((s) => !!s.stakes)
+    expect(hcInflections.length).toBeGreaterThanOrEqual(14)
+  })
+
+  it('applies deterministic confront effects in h_series_a so a blown pitch closes the $2M lead check', () => {
+    let st = newGame(CONTENT, 42)
+    st.company.queue = ['h_series_a']
+    const sc = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_series_a')!
+
+    // Before confrontation: full $2M and 15% counter are open; repriced rescue is hidden/locked
+    expect(choiceLegal(st, sc.choices[0])).toBe(true)
+    expect(choiceLegal(st, sc.choices[1])).toBe(true)
+    expect(choiceLegal(st, sc.choices[3])).toBe(false)
+
+    // Hedging Beat 1 shakes the room -> 15% counter closes, repriced rescue opens, $2M/20% still holds
+    st = reduce(CONTENT, st, { t: 'confront', step: 0, prompt: 1 })
+    expect(st.company.flags['a_room_shaken']).toBe(true)
+    expect(choiceLegal(st, sc.choices[0])).toBe(true)
+    expect(choiceLegal(st, sc.choices[1])).toBe(false)
+    expect(choiceLegal(st, sc.choices[3])).toBe(true)
+
+    // Bluffing Beat 2 loses the room -> BOTH $2M doors slam shut; only independence or $1.2M/26% remain
+    st = reduce(CONTENT, st, { t: 'confront', step: 1, prompt: 1 })
+    expect(st.company.flags['a_room_lost']).toBe(true)
+    expect(choiceLegal(st, sc.choices[0])).toBe(false)
+    expect(choiceLegal(st, sc.choices[1])).toBe(false)
+    expect(choiceLegal(st, sc.choices[2])).toBe(true)
+    expect(choiceLegal(st, sc.choices[3])).toBe(true)
   })
 })

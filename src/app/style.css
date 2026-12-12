@@ -2757,13 +2757,20 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   75% { transform: translateX(4px); border-color: var(--bad); }
 }
 
-.cs-next-btn.crisis-enter {
+.cs-next-btn.crisis-enter,
+.cs-continue.cs-arm-btn {
   background: var(--bad);
   color: #faf7f0;
   border-color: var(--bad);
 }
-.cs-next-btn.crisis-enter:hover {
+.cs-next-btn.crisis-enter:hover,
+.cs-continue.cs-arm-btn:hover {
   background: #8f1d17;
+}
+.cs-continue.cs-arm-btn .kbd {
+  background: rgba(255, 255, 255, 0.16);
+  color: #faf7f0;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 /* Cast fog-of-war traits & irreversible biographical scars */

@@ -149,6 +149,11 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'crowd',
     place: 'THE FLATS',
     accent: 'street',
+    landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 1,
+    timeoutLine: 'You stayed behind the glass while the chants grew louder — the Flats began boycotting your tubes.',
     art: 'world_strike',
     title: 'THE PORCHES GO QUIET',
     priority: true,
@@ -158,6 +163,42 @@ export const ACT_TWO: readonly SceneDef[] = [
     when: { k: 'flag', scope: 'company', key: 'couriers_enemy', cmp: 'eq', v: true },
     prose:
       'The strike is calm and devastating. Couriers refuse every Hyperchute address, and they explain why at each porch. Chute pays its couriers double to cross your picket lines. The neighborhood watches what you do next.',
+    confrontation: [
+      {
+        speaker: 'marisol',
+        art: 'world_strike',
+        place: 'THE FLATS · PICKET LINE',
+        timerSec: 11,
+        prose:
+          'Mrs. Delgado stands on her laundromat steps holding one of the flyers, while three striking couriers watch from the curb across the street. “You told me this railway was for the Flats,” she says quietly, loud enough for the block to hear. “Half these drivers carry my granddaughter’s groceries up four flights. Tell them to their face whether they are partners or spare parts.”',
+        prompts: [
+          {
+            label: '“We messed up. Pull up two chairs and write the deal with me.”',
+            effects: [{ e: 'rel', who: 'marisol', resp: 1 }, { e: 'rep', d: 1 }],
+            reply:
+              'Mrs. Delgado unlocks the laundromat door and props it open with a milk crate. “Good,” she says firmly. “Now put ink on paper before Chute’s vans take another porch.”',
+            flash: 'Mrs. Delgado backed your willingness to face the block.',
+            flashTone: 'good',
+          },
+          {
+            label: '“If payroll doubles tomorrow, the whole company dies by Friday.”',
+            effects: [{ e: 'rel', who: 'marisol', aff: -1 }, { e: 'stress', d: 2 }],
+            reply:
+              '“Then maybe you built a machine that only works when the bottom floor pays for it,” she answers evenly. The couriers on the curb cross their arms.',
+            flash: 'The picket line hardened against you.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — walk back up the garage stairs]',
+            effects: [{ e: 'rel', who: 'marisol', aff: -2 }, { e: 'stress', d: 3 }],
+            reply:
+              'Nobody shouts at your back, which is worse. Behind you, someone tapes a fresh flyer straight onto your downstairs mailbox.',
+            flash: 'Walking away cost you the street.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Negotiate. You were wrong about the stairs.',
@@ -319,6 +360,8 @@ export const ACT_TWO: readonly SceneDef[] = [
     fuseEpochs: 3,
     leadIn:
       'A MERIDIAN recruiter has called the garage’s landline twice this month asking for “the descent engineer.” Sofia hung up both times. The third approach comes by courier, on paper, in an envelope too nice to ignore.',
+    stakes: 'reckoning',
+    landmark: true,
     when: {
       k: 'all',
       of: [
@@ -329,6 +372,41 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     prose:
       'Sofia puts the offer letter on your desk without being asked. MERIDIAN offers double salary, a team of nine, and a title with “Principal” in it. “I’m staying,” she says. “And I read every line.” She wrote the safety code that tells every shuttle how to land, and now she is holding an escape hatch.',
+    confrontation: [
+      {
+        speaker: 'sofia',
+        place: 'THE GARAGE · OFFER LETTER ON THE BENCH',
+        timerSec: 11,
+        prose:
+          'She taps the embossed MERIDIAN header with one solder-stained knuckle. “I didn’t bring this up here to start a bidding war,” Sofia says quietly. “I brought it because Marcus Vale told my recruiter you still think of me as hired help. Tell me whether I’m building my own company here or just yours.”',
+        prompts: [
+          {
+            label: '“There is no Hyperchute without your code. Name the stake.”',
+            effects: [{ e: 'rel', who: 'sofia', aff: 1, resp: 1 }],
+            reply:
+              'Her eyes soften for the briefest instant. “Don’t make promises you can’t sign,” she warns, though she slides the envelope an inch closer to the trash.',
+            flash: 'Sofia heard the respect she came for.',
+            flashTone: 'good',
+          },
+          {
+            label: '“I can’t print MERIDIAN money yet, Sofia. You know the bank balance.”',
+            effects: [{ e: 'stress', d: 2 }],
+            reply:
+              '“I know the bank balance better than you think,” she replies evenly. “That’s why I’m asking what I actually own in this room.”',
+            flash: 'Sofia waited for a real answer.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — stare at the double-salary line]',
+            effects: [{ e: 'rel', who: 'sofia', aff: -1 }, { e: 'stress', d: 2 }],
+            reply:
+              'Sofia folds the letter neatly along its original crease. “That’s a loud pause,” she murmurs. “Your move.”',
+            flash: 'Your hesitation stung Sofia.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Two more percent. Make her a real co-founder.',
@@ -411,6 +489,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     accent: 'corp',
     mood: 'negotiate',
     landmark: true,
+    stakes: 'reckoning',
     title: 'TWO MILLION, TWENTY POINTS',
     art: 'world_series_a',
     speaker: 'june',
@@ -430,9 +509,96 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     prose:
       'June brings a partner from Sandhill and lets him talk for twenty minutes. Then she cuts in. “Two million. Twenty points. A real board, clear rules, and enough runway to fight the war instead of surviving it. This is the door I told you about. It only opens once.”',
+    confrontation: [
+      {
+        speaker: 'june',
+        art: 'world_series_a',
+        place: 'SANDHILL CONFERENCE ROOM · KILL QUESTION 1',
+        timerSec: 12,
+        prose:
+          'Before June reaches for the term sheet, the Sandhill partner taps a printed chart of MERIDIAN’s clone launch across the glass table. “Chute is subsidizing every parcel in your zip codes by four dollars,” he says flatly. “Our investment committee meets at four. Give me one concrete reason our two million doesn’t just fund MERIDIAN’s marketing war.”',
+        prompts: [
+          {
+            label: '“Our tube cost drops forty percent at density. Their drones stay loud and broke.”',
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'rep', d: 1 }],
+            reply:
+              'The partner stops tapping his pen and underlines one row on your unit-economics sheet. June lets out a breath she had been holding. “Keep going,” the partner says.',
+            flash: 'The Sandhill partner leaned forward.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Once consumers experience our brand, they won’t switch back for a discount.”',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'a_room_shaken', v: true },
+              { e: 'rel', who: 'june', resp: -1 },
+              { e: 'stress', d: 3 },
+            ],
+            reply:
+              'The partner caps his pen and glances sideways at June with cool disappointment. “Consumers switch for ninety-nine cents,” he says dryly. “That answer just cost you pricing leverage.”',
+            flash: 'The Sandhill partner stopped taking notes.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Freeze — look to June to bail you out]',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'a_room_shaken', v: true },
+              { e: 'rel', who: 'june', aff: -1 },
+              { e: 'stress', d: 4 },
+            ],
+            reply:
+              'June jumps in to cover the gap, though both of you feel the temperature in the conference room plummet. “I can’t pitch your company for you at four o’clock,” she murmurs under her breath.',
+            flash: 'June had to rescue your silence — the partner cooled.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+      {
+        speaker: 'june',
+        art: 'world_series_a',
+        place: 'SANDHILL CONFERENCE ROOM · KILL QUESTION 2',
+        timerSec: 12,
+        prose:
+          'The partner flips to the last tab in his binder — your permit audits, burn rate, and hardware delays. “Every hardware startup runs out of cash twice before scale,” he says, eyes locked on yours. “When the city stalls a corridor and your bank drops under eight weeks, what do you actually cut — headcount, safety testing, or your own equity?”',
+        prompts: [
+          {
+            label: '“Never safety. We cut marketing, trim non-core routes, and tell the board early.”',
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'score', d: 1 }],
+            reply:
+              'June nods once, unmistakable pride in her gaze, while the partner slides the clean folder back toward the center of the glass. “That’s a founder who can carry a real check,” he says.',
+            flash: 'You held the Sandhill room.',
+            flashTone: 'good',
+          },
+          {
+            label: '“With two million wired, we won’t hit an eight-week crunch.”',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'a_room_lost', v: true },
+              { e: 'rel', who: 'june', resp: -2 },
+              { e: 'stress', d: 5 },
+            ],
+            reply:
+              'The partner closes his laptop with a soft, final click. “Every founder who burned my fund said that exact sentence,” he says politely, standing up. “June, if you still want to write a smaller bridge at twenty-six points, be my guest. Our lead check is out.”',
+            flash: 'The Sandhill partner closed his laptop — the $2M lead fell through.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — let the burn chart speak for itself]',
+            effects: [
+              { e: 'flag', scope: 'company', key: 'a_room_lost', v: true },
+              { e: 'rel', who: 'june', aff: -1, resp: -1 },
+              { e: 'stress', d: 5 },
+            ],
+            reply:
+              'The silence lasts six brutal seconds before the partner slides his binder back into his briefcase. “We pass on the two million,” he tells June calmly. “If she wants a lifeline at twenty-six percent, that’s your call.”',
+            flash: 'Your silence killed the $2M lead check.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take it. Win the war.',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true } },
         foley: 'pen',
         goto: 'h_b_after_a',
         effects: [
@@ -446,6 +612,13 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
       {
         label: 'Counter at fifteen percent.',
+        requires: {
+          k: 'all',
+          of: [
+            { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_shaken', cmp: 'eq', v: true } },
+            { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true } },
+          ],
+        },
         goto: 'h_b_after_a',
         effects: [
           { e: 'treasury', d: 2000000 },
@@ -467,6 +640,27 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         result: 'June nods slowly. “Then you’re betting the company every single week. Some founders are wired that way.” She closes the door politely, forever.',
       },
+      {
+        label: 'Take the repriced rescue: $1.2M for twenty-six percent.',
+        requires: {
+          k: 'any',
+          of: [
+            { k: 'flag', scope: 'company', key: 'a_room_shaken', cmp: 'eq', v: true },
+            { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true },
+          ],
+        },
+        foley: 'pen',
+        goto: 'h_b_after_a',
+        effects: [
+          { e: 'treasury', d: 1200000 },
+          { e: 'stake', who: 'june', d: 26 },
+          { e: 'rel', who: 'june', resp: -1 },
+          { e: 'score', d: 1 },
+          { e: 'stress', d: 5 },
+          { e: 'flag', scope: 'company', key: 'series_a', v: true },
+        ],
+        result: 'June puts her own reputation on the line to salvage a smaller wire on brutal terms. Twenty-six points leave your cap table in one signature, and you leave the glass room alive but bleeding.',
+      },
     ],
   },
   {
@@ -474,6 +668,8 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'office',
     accent: 'corp',
     mood: 'negotiate',
+    landmark: true,
+    stakes: 'reckoning',
     art: 'world_gavel',
     title: 'WHO HOLDS THE GAVEL',
     priority: true,

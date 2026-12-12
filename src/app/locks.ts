@@ -14,6 +14,10 @@ import type { GameState } from '../engine/types'
 export const FLAG_PHRASES: Record<string, string> = {
   lawyer_ally: 'Tomás retained for points, not cash',
   transparent: 'the fleet grounded and the fault report published',
+  seed_room_shaken: 'June wavering on the garage terms',
+  seed_room_lost: 'June closing her notebook on the first offer',
+  a_room_shaken: 'the Sandhill partner cooling in the room',
+  a_room_lost: 'the Sandhill partner pulling the lead check',
   // ---- teleport ---------------------------------------------------------------
   delay_named: 'the delay named out loud at the expo',
   indep_yours: 'the independent seat kept in founder hands at the term sheet',
@@ -44,6 +48,10 @@ export const FLAG_CLOSED: Record<string, string> = {
   lawyer_ally: 'Tomás is already on your cap table; allies don’t bill twice',
   bridge_used: 'the bridge loan is spent; nobody lends against everything twice',
   down_used: 'June already doubled down once this life',
+  seed_room_shaken: 'June caught the hedge — she won’t budge on equity now',
+  seed_room_lost: 'you lost June in the garage — the original check is off the table',
+  a_room_shaken: 'the Sandhill partner cooled in the room — pushing for 15% kills the deal',
+  a_room_lost: 'the Sandhill partner closed his laptop — the $2M round fell through',
 }
 
 const CLOSED_FALLBACK = 'a road you took earlier sealed this one'
