@@ -62,6 +62,22 @@ describe('content integrity', () => {
 
       for (const s of ch.scenes) {
         if (s.speaker) expect(CONTENT.characters[s.speaker], `${id}/${s.id} speaker`).toBeDefined()
+        if (s.timeoutChoice !== undefined) {
+          expect(s.timeoutChoice, `${id}/${s.id} timeoutChoice`).toBeGreaterThanOrEqual(0)
+          expect(s.timeoutChoice, `${id}/${s.id} timeoutChoice`).toBeLessThan(s.choices.length)
+        }
+        for (const [ci, cb] of (s.confrontation ?? []).entries()) {
+          if (cb.speaker) expect(CONTENT.characters[cb.speaker], `${id}/${s.id}.confront[${ci}] speaker`).toBeDefined()
+          expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeGreaterThanOrEqual(2)
+          expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeLessThanOrEqual(3)
+          for (const [pi, p] of cb.prompts.entries()) {
+            if (p.replySpeaker) {
+              expect(CONTENT.characters[p.replySpeaker], `${id}/${s.id}.confront[${ci}].p[${pi}] replySpeaker`).toBeDefined()
+            }
+            expect(p.label.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] label`).toBeGreaterThan(0)
+            expect(p.reply.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] reply`).toBeGreaterThan(0)
+          }
+        }
         for (const c of s.choices) {
           if (c.goto) expect(sceneIds.has(c.goto), `${id}/${s.id} -> ${c.goto}`).toBe(true)
           for (const target of effectSceneTargets(c.effects)) {

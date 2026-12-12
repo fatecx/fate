@@ -2565,3 +2565,260 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   .ledger-sub { padding: 8px 12px; gap: 6px 12px; }
   .cap-bar { width: 110px; }
 }
+
+/* ---- High-Stakes Staging: Live Crisis Timer, Hold-to-Seal Reckoning, Cast Scars ---- */
+
+.drama-shell.stakes-crisis .cs-art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: inset 0 0 95px rgba(179, 38, 30, 0.42), inset 0 0 0 2px rgba(179, 38, 30, 0.38);
+  animation: crisisVignette 1.8s ease-in-out infinite;
+}
+.drama-shell.stakes-reckoning .cs-art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: inset 0 0 110px rgba(14, 15, 19, 0.62), inset 0 0 0 2px rgba(180, 84, 10, 0.36);
+}
+@keyframes crisisVignette {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.cs-landmark.reckoning span {
+  background: #16181d;
+  color: #f4efe2;
+  border-color: rgba(180, 84, 10, 0.55);
+}
+.cs-card.cs-is-reckoning {
+  border-left: 3px solid #16181d;
+}
+.cs-card.cs-is-confrontation {
+  border-left: 3px solid var(--bad);
+  background: rgba(255, 250, 246, 0.92);
+}
+
+.cs-place-pill.crisis-pill {
+  background: rgba(179, 38, 30, 0.9);
+  color: #faf7f0;
+  border-color: rgba(255, 220, 210, 0.35);
+}
+.cs-fuse.live-tag {
+  background: rgba(22, 24, 29, 0.9);
+  border-color: rgba(179, 38, 30, 0.55);
+}
+
+/* Telltale real-time countdown bar */
+.cs-timer-wrap {
+  margin-bottom: 10px;
+  padding: 8px 11px 9px;
+  background: #16181d;
+  color: #f4efe2;
+  border: 1px solid rgba(179, 38, 30, 0.5);
+  border-radius: 3px;
+}
+.cs-timer-wrap.urgent {
+  border-color: #d93829;
+  box-shadow: 0 0 0 1px rgba(217, 56, 41, 0.35);
+  animation: timerShake 0.45s ease-in-out infinite;
+}
+.cs-timer-wrap.untimed {
+  border-color: rgba(244, 239, 226, 0.2);
+}
+.cs-timer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-bottom: 6px;
+}
+.cs-timer-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f4efe2;
+}
+.cs-timer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e04a3a;
+  box-shadow: 0 0 8px rgba(224, 74, 58, 0.8);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+.cs-timer-wrap.untimed .cs-timer-dot {
+  background: var(--accent);
+  box-shadow: none;
+  animation: none;
+}
+.cs-timer-sec {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: #f5b971;
+}
+.cs-timer-wrap.urgent .cs-timer-sec {
+  color: #ff6b5c;
+}
+.cs-timer-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.cs-timer-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d93829 0%, #e07b28 100%);
+  transform-origin: left center;
+  transition: none;
+}
+.cs-timer-wrap.urgent .cs-timer-fill {
+  background: #ff4433;
+}
+@keyframes timerShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.2px); }
+  75% { transform: translateX(1.2px); }
+}
+
+/* Point-of-No-Return hold-to-seal choices */
+.cs-prompt-tag.reckoning {
+  color: var(--bad);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.cs-choose-cue.reckoning-cue {
+  color: var(--bad);
+  font-weight: 700;
+}
+.cs-choice.cs-reckoning-choice {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(22, 24, 29, 0.34);
+  background: #f5f0e3;
+}
+.cs-choice.cs-reckoning-choice:hover:not(.locked) {
+  border-color: #16181d;
+}
+.cs-choice.cs-crisis-choice {
+  border-color: rgba(179, 38, 30, 0.35);
+}
+.cs-choice.cs-crisis-choice:hover:not(.locked) {
+  border-color: var(--bad);
+  background: #fdf4f1;
+}
+.cs-hold-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(179, 38, 30, 0.2), rgba(180, 84, 10, 0.34));
+  pointer-events: none;
+  z-index: 0;
+}
+.cs-choice.cs-reckoning-choice > :not(.cs-hold-fill) {
+  position: relative;
+  z-index: 1;
+}
+.cs-choice.cs-holding {
+  border-color: var(--bad) !important;
+  transform: scale(0.992);
+}
+.cs-hold-hint {
+  position: absolute !important;
+  top: 7px;
+  right: 9px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  opacity: 0.82;
+  pointer-events: none;
+}
+.cs-choice.cs-holding .cs-hold-hint {
+  color: var(--bad);
+  opacity: 1;
+}
+.cs-choice.cs-hold-nudge {
+  animation: holdNudge 0.32s ease;
+}
+@keyframes holdNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); border-color: var(--bad); }
+  75% { transform: translateX(4px); border-color: var(--bad); }
+}
+
+.cs-next-btn.crisis-enter {
+  background: var(--bad);
+  color: #faf7f0;
+  border-color: var(--bad);
+}
+.cs-next-btn.crisis-enter:hover {
+  background: #8f1d17;
+}
+
+/* Cast fog-of-war traits & irreversible biographical scars */
+.cast-trait.veiled {
+  font-style: italic;
+  color: var(--dim);
+  opacity: 0.72;
+  border-left: 2px dashed var(--line);
+  padding-left: 8px;
+}
+.cast-trait.unlocked i {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 1px 5px;
+  margin-right: 5px;
+  background: rgba(180, 84, 10, 0.14);
+  color: var(--accent);
+  border-radius: 2px;
+}
+.cast-row.scarred .cast-face img {
+  filter: grayscale(0.85) contrast(1.08);
+  opacity: 0.78;
+}
+.cast-row.scar-lost .cast-name {
+  text-decoration: line-through;
+  text-decoration-color: rgba(179, 38, 30, 0.65);
+}
+.cchip.scar {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.cchip.scar-lost {
+  background: #16181d;
+  color: #f4efe2;
+  border-color: #16181d;
+}
+.cchip.scar-hostile,
+.cchip.scar-estranged {
+  background: #fdeeee;
+  color: var(--bad);
+  border-color: rgba(179, 38, 30, 0.4);
+}
+.cchip.scar-departed {
+  background: #f0ebe0;
+  color: #5c574d;
+  border-color: rgba(22, 24, 29, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drama-shell.stakes-crisis .cs-art-frame::after,
+  .cs-timer-wrap.urgent,
+  .cs-timer-dot,
+  .cs-choice.cs-hold-nudge {
+    animation: none !important;
+  }
+}

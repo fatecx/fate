@@ -9,6 +9,37 @@ import type { CompanyId, Standing } from '../engine/types'
 
 export type SceneKind = 'scene' | 'bridge' | 'cutscene'
 
+export type StakesLevel = 'crisis' | 'reckoning'
+
+export interface ConfrontationPrompt {
+  /** Raw spoken retort shown on the button (Telltale style). */
+  label: string
+  /** Speaker answering back (defaults to the beat's speaker). */
+  replySpeaker?: string
+  /** Immediate reaction line in the room — cuts straight into the next beat or final call. */
+  reply: string
+  /** Optional Telltale memory flash shown as the room reacts. */
+  flash?: string
+  flashTone?: 'good' | 'bad' | 'warn' | 'neutral'
+}
+
+export interface ConfrontationBeat {
+  /** Who is speaking on this beat — cuts the left stage to their portrait/frame. */
+  speaker?: string
+  /** Optional scene art override for this beat. */
+  art?: string
+  /** Optional place/timestamp slate override (e.g. "RICHMOND ST · 5:20 P.M."). */
+  place?: string
+  /** Pressure line inside the room before the player responds. */
+  prose: string
+  /** Optional real-time Telltale countdown (seconds) for this verbal exchange. */
+  timerSec?: number
+  /** 2–3 spoken retorts; letting the clock expire triggers `timeoutIndex` (or last prompt). */
+  prompts: readonly ConfrontationPrompt[]
+  /** Prompt index triggered on silence/timeout (defaults to last prompt). */
+  timeoutIndex?: number
+}
+
 export interface PrologueBeat {
   kicker?: string
   title?: string
@@ -88,6 +119,20 @@ export interface SceneDef {
   weight?: number
   /** If set, once dealt the player has N epochs to answer before lateness penalties. */
   fuseEpochs?: number
+  /**
+   * High-stakes staging mode:
+   * - 'crisis': live Telltale real-time countdown bar, heartbeat audio, and silence/timeout auto-commit.
+   * - 'reckoning': Point-of-No-Return hold-to-commit ink seal with rising tension audio.
+   */
+  stakes?: StakesLevel
+  /** Real-time countdown seconds on 'crisis' scenes (default 15). */
+  timerSec?: number
+  /** Choice index auto-committed if the crisis clock expires (falls back to last legal choice). */
+  timeoutChoice?: number
+  /** Authored line flashed when the player freezes and the clock expires. */
+  timeoutLine?: string
+  /** Multi-beat live verbal confrontation in the room before the decisive choices land. */
+  confrontation?: readonly ConfrontationBeat[]
   /**
    * Conditional overlays, evaluated against live state when the scene renders.
    * The FIRST matching variant replaces the listed fields. LAW: the base scene

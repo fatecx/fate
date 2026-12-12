@@ -9,6 +9,7 @@
  */
 import type { CharacterDef, SceneDef } from '../content/schema'
 import type { Effect } from '../engine/effects'
+import type { GameState } from '../engine/types'
 
 export type BeatKind = 'outcome' | 'leadin' | 'narration' | 'dialogue' | 'bridge'
 
@@ -335,4 +336,76 @@ export function buildMemoryToasts(
   }
 
   return toasts.slice(0, 3)
+}
+
+/**
+ * Resolve which choice index auto-commits when a live Telltale crisis clock
+ * burns to zero. Prefers authored `timeoutChoice` when legal; otherwise falls
+ * back to the last legal choice so a timer can never deadlock or throw.
+ */
+export function resolveTimeoutChoiceIndex(scene: SceneDef, legalIndices: readonly number[]): number | null {
+  if (!legalIndices.length) return null
+  if (scene.timeoutChoice !== undefined && legalIndices.includes(scene.timeoutChoice)) {
+    return scene.timeoutChoice
+  }
+  return legalIndices[legalIndices.length - 1]
+}
+
+/**
+ * Fog-of-war rule for character dossiers: hidden traits are earned through
+ * lived standing (deep trust or an open break), never spoiled on first glance.
+ */
+export function traitUnlocked(id: string, st: GameState): boolean {
+  const r = st.world.rels[id]
+  if (!r || !r.met) return false
+  if (r.standing === 'ally' || r.standing === 'hostile') return true
+  return r.affinity + r.respect >= 5
+}
+
+export interface CharacterScar {
+  label: string
+  tone: 'lost' | 'hostile' | 'departed' | 'estranged'
+}
+
+/**
+ * Permanent biographical scar stamped onto a character in the Cast drawer
+ * when earlier choices killed, broke, alienated, or drove them out.
+ */
+export function characterScar(id: string, st: GameState): CharacterScar | null {
+  const cf = st.company.flags
+  const wf = st.world.flags
+  const flag = (k: string): boolean => cf[k] === true || wf[k] === true
+  if (id === 'jonah' && flag('jonah_dead')) return { label: 'LOST · SHACKLETON', tone: 'lost' }
+  if (id === 'father' && flag('father_gone')) return { label: 'PASSED', tone: 'lost' }
+  if (id === 'sofia' && flag('sofia_gone')) return { label: 'WALKED OUT', tone: 'departed' }
+  if (id === 'farrokh' && flag('farrokh_gone')) return { label: 'BOUGHT OUT', tone: 'departed' }
+  if (id === 'farrokh' && flag('farrokh_broken')) return { label: 'CAGED · ESTRANGED', tone: 'estranged' }
+  if (id === 'cass' && flag('blamed_cass')) return { label: 'SCAPEGOATED', tone: 'estranged' }
+  const rel = st.world.rels[id]
+  if (rel?.standing === 'hostile') return { label: 'BURNED BRIDGE', tone: 'hostile' }
+  return null
+}
+
+/**
+ * Pre-choice contractual terms only: cash, equity, revenue, and burn.
+ * Stress, cred, and relationship consequences stay hidden until committed so
+ * players read people instead of shopping green/red pills.
+ */
+export function contractualPreview(effects: readonly Effect[]): {
+  money: number
+  stake: number
+  rev: number
+  burn: number
+} {
+  let money = 0
+  let stake = 0
+  let rev = 0
+  let burn = 0
+  for (const fx of effects) {
+    if (fx.e === 'treasury') money += fx.d
+    else if (fx.e === 'stake') stake += fx.d
+    else if (fx.e === 'revenue') rev += fx.d
+    else if (fx.e === 'burn') burn += fx.d
+  }
+  return { money, stake, rev, burn }
 }

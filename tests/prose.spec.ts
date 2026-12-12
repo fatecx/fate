@@ -50,6 +50,14 @@ function collect(): { where: string; text: string }[] {
         ;(b.vary ?? []).forEach((v, j) => add(`${ch.id}/${s.id}.screen[${i}].vary[${j}]`, v.prose))
       })
       s.choices.forEach((c, i) => add(`${ch.id}/${s.id}.result[${i}]`, c.result))
+      add(`${ch.id}/${s.id}.timeoutLine`, s.timeoutLine)
+      ;(s.confrontation ?? []).forEach((cb, i) => {
+        add(`${ch.id}/${s.id}.confront[${i}].prose`, cb.prose)
+        cb.prompts.forEach((p, j) => {
+          add(`${ch.id}/${s.id}.confront[${i}].reply[${j}]`, p.reply)
+          add(`${ch.id}/${s.id}.confront[${i}].flash[${j}]`, p.flash)
+        })
+      })
       ;(s.vary ?? []).forEach((v, i) => {
         add(`${ch.id}/${s.id}.vary[${i}].leadIn`, v.leadIn)
         add(`${ch.id}/${s.id}.vary[${i}].prose`, v.prose)

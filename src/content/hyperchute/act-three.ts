@@ -25,8 +25,12 @@ export const ACT_THREE: readonly SceneDef[] = [
   {
     id: 'h_accident',
     ambience: 'accident',
-    place: 'HYPERCHUTE HQ',
+    place: 'RICHMOND STREET',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 16,
+    timeoutChoice: 2,
+    timeoutLine: 'You froze on the curb — your legal response defaulted to blaming the contractor.',
     art: 'world_richmond',
     title: 'THE FIRST FORTY-EIGHT HOURS',
     priority: true,
@@ -35,6 +39,61 @@ export const ACT_THREE: readonly SceneDef[] = [
       'You get the call at 4:53 and reach Richmond Street by 5:20, before the second news van. The parcel still lies on the pavement inside a chalk rectangle. The shuttle’s beacon is off. Then you realize you turned it off from your phone during the drive over.',
     prose:
       'The lawyers tell you to stay silent. The insurance company tells you to wait before paying. Your gut says the machine was yours. The corridors office has opened an emergency investigation. Chute’s couriers are quietly delivering flowers to Ms. Chen’s block. It is cynical, and it is working.',
+    confrontation: [
+      {
+        speaker: 'tomas',
+        place: 'RICHMOND ST · 5:21 P.M.',
+        timerSec: 12,
+        prose:
+          'Your phone buzzes hard in your hand while paramedics load the gurney twenty yards away. “Listen to me carefully,” Tomás says, his voice clipped and fast. “A reporter just parked behind you. Do not apologize on camera, do not name the firmware, and do not touch that shuttle until I am standing beside you.”',
+        prompts: [
+          {
+            label: '“A woman is hurt because of my machine, Tomás.”',
+            reply:
+              '“Then keep the company alive long enough to pay her hospital bills,” he answers, not unkindly. “Say the wrong sentence into a live mic and the receivers take the rest.”',
+            flash: 'Tomás heard your conscience override his counsel.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Draft the liability shield. Keep the cameras off me.”',
+            reply:
+              '“Already typing,” he says, and you hear a keyboard clatter in the background. “Stick to the contractor sleeve until we see what the city finds.”',
+            flash: 'Tomás went straight to defense mode.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '[Say nothing — watch the ambulance pull away]',
+            reply:
+              'The line stays open while the siren fades down Richmond Street. “Don’t freeze on me now,” Tomás says quietly. “Because the city isn’t waiting.”',
+            flash: 'Your silence worried Tomás.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+      {
+        speaker: 'sofia',
+        place: 'GARAGE LINE · 5:28 P.M.',
+        timerSec: 12,
+        prose:
+          'Before you hang up, Sofia cuts into the call from the bench, breathing ragged over the hum of diagnostic logs. “I found the fault in the descent loop,” she whispers. “I told you last month that edge case needed two more weeks of drop tests, and we shipped anyway. Are we burying my log or putting our names on it?”',
+        prompts: [
+          {
+            label: '“Send me the raw file. Every line goes out.”',
+            reply:
+              'She exhales once into the receiver, steadier now. “Uploading it to your tablet,” she says. “Whatever happens to us tomorrow, at least the truth leaves this building first.”',
+            flash: 'Sofia is watching whether you keep your word.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Lock the drive and don’t email a single line.”',
+            reply:
+              'Silence stretches across the speaker until you think the call dropped. “That was my code on that street,” she says softly, and the line clicks dead.',
+            flash: 'Sofia will remember that order.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Ground the fleet. Cooperate with everything.',
@@ -72,6 +131,10 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'cafe',
     accent: 'street',
     mood: 'siege',
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 2,
+    timeoutLine: 'You let the silence sit across the booth — Nadia closed her notebook and ran without you.',
     title: 'SHE HAS THE REPORT',
     speaker: 'nadia',
     priority: true,
@@ -80,6 +143,38 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
       'Nadia’s email is two words. “Coffee. Now.” She has the early investigation draft, leaked by someone inside the corridors office. She has forty-eight hours before she publishes what she knows. “I’d rather have it from you,” she says. “I’ll run it either way.”',
+    confrontation: [
+      {
+        speaker: 'nadia',
+        place: 'THE DINER · 48 HOURS TO PRINT',
+        timerSec: 11,
+        prose:
+          'She slides a folded printout across the formica with one paragraph underlined in blue ink. “Look me in the eye before my editor calls,” Nadia says. “Did anyone in that garage know the descent controller could drop a parcel before Thursday?”',
+        prompts: [
+          {
+            label: '“We pushed the schedule hard. That call was mine.”',
+            reply:
+              'She does not smile, but her pen stops tapping the margin. “At least you didn’t insult both of us with a talking point,” she says. “Now tell me what goes on the record.”',
+            flash: 'Nadia respected the direct answer.',
+            flashTone: 'good',
+          },
+          {
+            label: '“You’re reading an unverified draft from a hostile leak.”',
+            reply:
+              '“I verified three timestamps before I ordered coffee,” Nadia replies coldly. “You have about ten seconds to decide if your name appears as a source or a target.”',
+            flash: 'Nadia hardened her tone.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — stare at the underlined paragraph]',
+            reply:
+              'Nadia caps her pen with a sharp click. “No comment is still a quote,” she says, reaching for her bag. “Last chance before I write it myself.”',
+            flash: 'Nadia took your silence as an answer.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Hand her everything, on record.',
@@ -115,6 +210,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     id: 'h_sofia_verdict',
     ambience: 'garage',
     accent: 'night',
+    stakes: 'reckoning',
     title: 'VERSION NINE',
     speaker: 'sofia',
     priority: true,
@@ -160,6 +256,10 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'hearing',
     accent: 'crowd',
     mood: 'siege',
+    stakes: 'crisis',
+    timerSec: 15,
+    timeoutChoice: 2,
+    timeoutLine: 'The chair called the roll while you hesitated — the ninety-day pause passed uncontested.',
     art: 'world_suspension',
     landmark: true,
     title: 'EMERGENCY SUSPENSION HEARING',
@@ -214,6 +314,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'garage',
     accent: 'night',
     mood: 'negotiate',
+    stakes: 'reckoning',
     landmark: true,
     title: 'THE OFFER, MID-STORM',
     speaker: 'marcus',
@@ -231,6 +332,38 @@ export const ACT_THREE: readonly SceneDef[] = [
     },
     prose:
       'Marcus Vale comes to the garage on foot, carrying one folder. His face does something you have never seen before. He hesitates. “Acquisition. Two hundred million. Your team joins mine, and the tubes turn blue. Or keep bleeding through an investigation while my company pushes the city office against you. This is arithmetic.” He slides the folder across your own workbench. “Take the arithmetic.”',
+    confrontation: [
+      {
+        speaker: 'marcus',
+        place: 'THE GARAGE · SUNDAY NIGHT',
+        timerSec: 12,
+        prose:
+          'Marcus rests two fingers on the manila cover and looks up at the prototype rope still bolted to your ceiling beam. “Two hundred million pays Mrs. Delgado back a hundred times over and makes every engineer downstairs rich before Friday,” he says softly. “Tell me honestly what pride buys that this check cannot.”',
+        prompts: [
+          {
+            label: '“You cloned us and you still had to climb these stairs.”',
+            reply:
+              'A flash of real respect crosses his mouth before his composure locks back in. “Fair,” Marcus says. “And I still have ten billion more patience than your bank account does. Decide.”',
+            flash: 'Marcus felt the sting of that line.',
+            flashTone: 'good',
+          },
+          {
+            label: '“What happens to the Flats corridors after the tubes turn blue?”',
+            reply:
+              'He holds your gaze without blinking. “Whatever clears our quarterly margin hurdle,” he answers plainly. “I didn’t walk up here to lie to you about who we are.”',
+            flash: 'Marcus gave you the unvarnished truth.',
+            flashTone: 'warn',
+          },
+          {
+            label: '[Say nothing — stare at the number on the cover]',
+            reply:
+              '“Smart,” Marcus murmurs, tapping the page once. “People who talk fast in this room usually regret the price they leave behind. Take your breath and sign, or send me down the stairs.”',
+            flash: 'Marcus read your silence as calculation.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Sell. Two hundred million ends every problem.',
@@ -352,6 +485,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'roadshow',
     accent: 'corp',
     mood: 'endgame',
+    stakes: 'reckoning',
     art: 'world_return_table',
     landmark: true,
     title: 'THE RETURN TO THE TABLE',

@@ -184,6 +184,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 't_moon_v_mars',
     ambience: 'mission',
     landmark: true,
+    stakes: 'reckoning',
     art: 'world_moon_v_mars',
     title: 'MOON VERSUS MARS',
     speaker: 'farrokh',
@@ -477,6 +478,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 't_expo_demo',
     ambience: 'expo',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 1,
+    timeoutLine: 'You hesitated under the spotlights — your booth team defaulted to scripted patter.',
     art: 'world_expo_demo',
     title: 'A CHAIR ON EARTH',
     leadIn:

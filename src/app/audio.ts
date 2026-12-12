@@ -366,6 +366,106 @@ export function foley(name: keyof typeof FOLEY): void {
   playOnce(FOLEY[name])
 }
 
+/** Sub-bass dual-thump heartbeat synthesized cleanly on the master bus for live crisis timers. */
+export function crisisPulse(urgent = false): void {
+  const c = ensureCtx()
+  if (!c || !master || c.state !== 'running') return
+  const now = c.currentTime
+  const beat = (offset: number, startHz: number, endHz: number, peak: number): void => {
+    const osc = c.createOscillator()
+    const g = c.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(startHz, now + offset)
+    osc.frequency.exponentialRampToValueAtTime(endHz, now + offset + 0.14)
+    g.gain.setValueAtTime(0.0001, now + offset)
+    g.gain.linearRampToValueAtTime(peak, now + offset + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.22)
+    osc.connect(g)
+    g.connect(master!)
+    osc.start(now + offset)
+    osc.stop(now + offset + 0.24)
+  }
+  const level = urgent ? 0.24 : 0.14
+  beat(0, urgent ? 66 : 56, 34, level)
+  beat(0.17, urgent ? 58 : 48, 30, level * 0.72)
+}
+
+/** Cold sub-bass air drop when entering a live crisis or point-of-no-return reckoning. */
+export function crisisDrop(): void {
+  const c = ensureCtx()
+  if (!c || !master || c.state !== 'running') return
+  const now = c.currentTime
+  const osc = c.createOscillator()
+  const g = c.createGain()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(88, now)
+  osc.frequency.exponentialRampToValueAtTime(34, now + 0.45)
+  g.gain.setValueAtTime(0.0001, now)
+  g.gain.linearRampToValueAtTime(0.18, now + 0.03)
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52)
+  osc.connect(g)
+  g.connect(master)
+  osc.start(now)
+  osc.stop(now + 0.55)
+}
+
+let holdNodes: { osc: OscillatorNode; gain: GainNode } | null = null
+
+/** Rising tension hum while pressing & holding a Point-of-No-Return seal. */
+export function holdToneStart(durationMs = 1100): void {
+  holdToneStop(false)
+  const c = ensureCtx()
+  if (!c || !master || c.state !== 'running') return
+  const now = c.currentTime
+  const dur = Math.max(0.3, durationMs / 1000)
+  const osc = c.createOscillator()
+  const gain = c.createGain()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(72, now)
+  osc.frequency.exponentialRampToValueAtTime(168, now + dur)
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.linearRampToValueAtTime(0.14, now + dur)
+  osc.connect(gain)
+  gain.connect(master)
+  osc.start(now)
+  holdNodes = { osc, gain }
+}
+
+/** Release or lock-in the Point-of-No-Return hold tone (with tactile ink-stamp thud on commit). */
+export function holdToneStop(committed: boolean): void {
+  const c = ctx
+  if (holdNodes && c) {
+    const now = c.currentTime
+    const { osc, gain } = holdNodes
+    holdNodes = null
+    try {
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08)
+      osc.stop(now + 0.1)
+    } catch {
+      /* already stopped */
+    }
+  } else {
+    holdNodes = null
+  }
+  if (committed && c && master && c.state === 'running') {
+    const now = c.currentTime
+    const osc = c.createOscillator()
+    const g = c.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(110, now)
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.18)
+    g.gain.setValueAtTime(0.0001, now)
+    g.gain.linearRampToValueAtTime(0.26, now + 0.012)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22)
+    osc.connect(g)
+    g.connect(master)
+    osc.start(now)
+    osc.stop(now + 0.25)
+  }
+}
+
 function playOnce(def: SoundDef | undefined): void {
   const c = ensureCtx()
   if (!def || !c || !master) return

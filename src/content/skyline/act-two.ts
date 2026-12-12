@@ -192,6 +192,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 's_fork',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     fuseEpochs: 4,
     art: 'world_s_fork',
     title: 'CARGO OR PEOPLE',
@@ -241,6 +242,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 's_pirates',
     ambience: 'mission',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 1,
+    timeoutLine: 'You froze at the ops table — Mateo patched Admiral Reyes-Cain through to clear the lane.',
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 74 }, { k: 'seen', scene: 's_fork' }] },
     priority: true,
     art: 'world_s_pirates',
@@ -289,6 +294,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'accident',
     place: 'FIRST RUNG',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 15,
+    timeoutChoice: 1,
+    timeoutLine: 'You stayed quiet at the rail — the operations desk filed the tear through closed regulatory channels.',
     priority: true,
     fuseEpochs: 2,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 84 }, { k: 'seen', scene: 's_fork' }] },
@@ -298,6 +307,61 @@ export const ACT_TWO: readonly SceneDef[] = [
       'A storm system the forecasts called manageable arrives eleven percent stronger than manageable. At 11:52 p.m., with a test climber at kilometer 900, the cable does something no simulation ever showed you. It starts to sing.',
     prose:
       'The sound comes through the platform’s bones before the instruments explain it — a low note like a whale made of metal, the whole line vibrating in the storm wind. At kilometer 900, climber STEADY GIRL grips the shaking cable with two technicians aboard, riding out forces the manual calls impossible. Anders is in ops in ninety seconds, barefoot, calling the storm’s bluff one command at a time — he slows the climber, angles the platform, and damps the vibration with the winches like a man calming an animal he raised. It takes four hours. At dawn the cable stands quiet, the technicians come down gray-faced and alive, and the inspection drones go up. On strand bundle nine, at kilometer 921, they find it: a partial tear, healed over by the emergency clamps. The cable held. It also, for the first time, got hurt.',
+    confrontation: [
+      {
+        speaker: 'anders',
+        place: 'OPS FLOOR · 11:54 P.M.',
+        timerSec: 11,
+        prose:
+          'Rain hammers the steel bulkheads while the low harmonic rattles every mug off the console. Anders stands barefoot over the winch board, knuckles white. “Harmonic load just crossed ninety-four percent!” he shouts over the alarm. “If I dump winch tension fast we save bundle nine, but STEADY GIRL drops six hundred meters before her brakes catch — with two people inside! Hold her steady and we risk snapping the strand!”',
+        prompts: [
+          {
+            label: '“Hold the car! Bring our people down alive, Anders!”',
+            reply:
+              'Anders lets out a sharp breath that is almost a laugh and slams both hands onto the manual damper. “Then pray my safety margin holds — because we are about to spend every millimeter of it!”',
+            flash: 'Anders fought the storm on your order.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Dump tension! Save the cable — tell them to brace!”',
+            reply:
+              'His eyes flare with cold fury, though his hands obey the geometry. “Brace, STEADY GIRL!” he barks into the mic, and the platform deck shudders like a struck bell.',
+            flash: 'Anders felt the coldness of that command.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — grip the rail while the steel screams]',
+            reply:
+              '“Fine, it’s on me!” Anders roars, feathering the winches inch by excruciating inch until the harmonic breaks an octave lower.',
+            flash: 'Anders took the wheel while you froze.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+      {
+        speaker: 'mateo',
+        place: 'FIRST RUNG · DAWN',
+        timerSec: 11,
+        prose:
+          'Four hours later, both techs are safe in medical and the drone feed of bundle nine glows red on the wall. Mateo closes the ops door so the harbor crew cannot hear. “Two regulators have already emailed asking why our platform transponder spiked,” Mateo says quietly. “Before the morning markets open, tell me how far outside this steel wall that photograph travels.”',
+        prompts: [
+          {
+            label: '“Send the photograph to every engineer and journalist on Earth.”',
+            reply:
+              'Mateo blinks once, then straightens his shoulders. “That’s going to torch our freight quarter,” he says, unlocking his terminal. “And it’s the only reason I still work for you.”',
+            flash: 'Mateo stood behind the sunlight.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Keep it off the public wire until Anders finishes the clamp review.”',
+            reply:
+              'Mateo pauses with his thumb over the send key. “Every hour we sit on a red inspection image is an hour someone else gets to name it,” he warns softly. “Your signature goes on the folder.”',
+            flash: 'Mateo warned you what delay looks like.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Publish the tear. Full report, world audience, your name on it.',

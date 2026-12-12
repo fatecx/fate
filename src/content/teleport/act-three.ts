@@ -220,6 +220,10 @@ export const ACT_THREE: readonly SceneDef[] = [
     mood: 'dread',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 16,
+    timeoutChoice: 1,
+    timeoutLine: 'You stayed silent across the linen tablecloth — Hale slid the chairman compromise forward.',
     priority: true,
     fuseEpochs: 2,
     when: {
@@ -237,6 +241,38 @@ export const ACT_THREE: readonly SceneDef[] = [
       'Three weeks after the funeral, a board meeting appears on your calendar that you did not call. The agenda item makes you read twice: EXECUTIVE LEADERSHIP REVIEW. Conrad Hale asks to see you the night before, alone.',
     prose:
       'He meets you at a quiet restaurant and leaves his food untouched. “I want you to hear it from a person,” he says, and slides over a single page — an ALEPH memo, timestamped 4 a.m. LEADERSHIP VARIANCE EXCEEDS MODEL TOLERANCE. FOUNDER DECISION DELAY UP 340 PERCENT OVER TRAILING QUARTER. RECOMMEND TRANSITION TO PROFESSIONAL MANAGEMENT. Decision delay. It measured your grief and called it inefficiency. “The model has no idea what a father is,” Hale says quietly. “I told it. It priced the information.” He folds his hands. “The motion is drafted. There are directors who will vote for it. Tomorrow, the room decides who runs this company. Board votes move by seats, one at a time. You spent three years building that board. Tomorrow you find out what you built.”',
+    confrontation: [
+      {
+        speaker: 'hale',
+        place: 'THE RESTAURANT · 9:40 P.M.',
+        timerSec: 12,
+        prose:
+          'You stare at the 4 a.m. timestamp while waiters move like ghosts behind the booths. “I didn’t have to show you this tonight,” Hale says in a low voice. “If you call a floor fight tomorrow and lose the count, the removal goes in the public record as cause. Tell me what you’re walking into that room to do.”',
+        prompts: [
+          {
+            label: '“My father died and your machine timed my response latency.”',
+            reply:
+              'Hale closes his eyes for a fraction of a second, genuinely pained. “Yes,” he says. “And tomorrow morning at nine, it will still cast its vote. Don’t bring anger to a seat count.”',
+            flash: 'Hale flinched — just once.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“If you think I’m handing over the keys without a roll call, you misread me.”',
+            reply:
+              'A quiet glint enters his gaze. “Good,” Hale answers, lowering his voice further. “Then make sure you know who actually sits in the chairs you handed out.”',
+            flash: 'Hale respected the backbone.',
+            flashTone: 'good',
+          },
+          {
+            label: '[Say nothing — fold the memo in half]',
+            reply:
+              'Hale watches the crease sharpen under your thumb. “Silence works in negotiations,” he says gently. “It does not work when a motion is already printed. Make your call.”',
+            flash: 'Hale waited for your move.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Fight. Call the vote yourself, at the head of the table.',
@@ -568,6 +604,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     art: 'world_dark_listing',
+    stakes: 'reckoning',
     title: 'THE SEAMLESS STORY',
     leadIn:
       'The bankers love this version of the company. Of course they do. Seamless presence, sealed lawsuits, and a press climate the warning section calls “managed.” The orders pour in. Every sentence in the listing papers is almost true, and the lawyers have initialed the almost.',
@@ -638,6 +675,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     fuseEpochs: 4,
     when: { k: 'age', cmp: 'gte', v: 148 },
     art: 'world_endgame',
+    stakes: 'reckoning',
     title: 'WHAT IT BECOMES',
     leadIn:
       'Three years can found a company. Four years make it part of the world. TELEPORT has outlived every prediction except yours, and the question on the table has changed. What does it become next?',

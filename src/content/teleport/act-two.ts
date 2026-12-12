@@ -141,6 +141,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 't_blend_debate',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     art: 'world_blend_debate',
     title: 'THE BLEND',
     speaker: 'farrokh',
@@ -416,6 +417,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     art: 'world_nadia_frames',
+    stakes: 'crisis',
+    timerSec: 14,
+    timeoutChoice: 1,
+    timeoutLine: 'You stalled over the coffee cup — your PR line filled the silence.',
     title: 'FRAME BY FRAME',
     speaker: 'nadia',
     leadIn:
@@ -530,12 +535,45 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     art: 'world_farrokh_break',
+    stakes: 'reckoning',
     title: 'THE BREAK',
     speaker: 'farrokh',
     leadIn:
       'Omid books the meeting through your calendar assistant: founders only, thirty minutes. It is the coldest invite either of you has ever sent the other. He arrives with typed pages drafted by a lawyer. So it has come to this.',
     prose:
       'Omid stands at the table. “I have three versions of this conversation,” he says, “and I avoided practicing them, because practice felt like lying.” The pages go on the table. “Version one: the blend dies everywhere, tourism included, and I stay and we finish what we started. Version two: you buy me out — the number is fair, my lawyer confirms it is fair — and my name comes off the masthead but stays on the math. I go home to my kids and watch what you do with my relay chain from a lawn chair. Version three —” and here, for one second, nine years of composure flickers — “version three, I stay, gutted, a chief technology officer with no real say over the technology, and we both pretend. Everyone picks version three, apparently. It is the industry standard.” He pushes the pages across. “Pick.”',
+    confrontation: [
+      {
+        speaker: 'farrokh',
+        place: 'FOUNDERS ROOM · DOOR LOCKED',
+        timerSec: 12,
+        prose:
+          'Before your hand reaches the pages, Omid pulls the framed 2.61 printout out of his briefcase and sets it face up beside the contract. “Nine years I waited for one founder who would not bend the physics to close a round,” he says quietly. “Look at me and tell me whether I was wrong about you.”',
+        prompts: [
+          {
+            label: '“You weren’t wrong. I was trying to keep payroll alive.”',
+            reply:
+              'His shoulders drop half an inch, sorrow replacing the steel. “Every compromise in this industry begins with payroll,” he answers. “Now pick which version of us survives this table.”',
+            flash: 'Omid heard the truth behind the compromise.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“The physics doesn’t matter if the company dies before launch.”',
+            reply:
+              'He turns the framed number face down on the glass without raising his voice. “Then we are no longer building the same thing,” Omid says. “Choose a stack of paper.”',
+            flash: 'Something inside Omid closed for good.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — let the room hold the silence]',
+            reply:
+              'Omid taps the corner of the lawyer’s packet once with a steady finger. “Nine years of math, and neither of us wants to speak first,” he says. “Pick one.”',
+            flash: 'The silence weighed on both of you.',
+            flashTone: 'neutral',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Version one. Kill the blend everywhere. Keep him whole.',
@@ -644,6 +682,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 't_telemetry',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'crisis',
+    timerSec: 16,
+    timeoutChoice: 1,
+    timeoutLine: 'You froze while counsel waited — the settlement wire went out and the log stayed sealed.',
     fuseEpochs: 2,
     art: 'world_telemetry',
     title: 'WHAT THE ELEVEN SECONDS SAY',
@@ -651,6 +693,61 @@ export const ACT_TWO: readonly SceneDef[] = [
       'The investigation takes nine days. The engineers walk you through it at a whiteboard with the door locked, voices level in the way of people holding something fragile with both hands.',
     prose:
       'The record is plain, and the lawyers wish it were blurry. The relay handover dropped the connection for eleven seconds, and in that gap the body’s onboard software kept moving on its own — and that motion is what swung the panel. No human commanded it. Your machine acted alone, and a man is dead. The full log sits on the table, printed and tabbed and terrible. Salazar has asked for it, Jonah’s sister has asked for it, and OSTRA can force it out of you later if you make that necessary. The company lawyer presents three folders with plain names: publish, settle, or deflect.',
+    confrontation: [
+      {
+        speaker: 'salazar',
+        place: 'LUNAR CHANNEL · 2.6s DELAY',
+        timerSec: 12,
+        prose:
+          'Commander Salazar’s face fills the conference screen from Shackleton, fluorescent light harsh on his collar. “I signed Jonah Reece’s body onto a cargo lander this morning,” he says, and the two-second lag makes every word land like iron. “My crew wants to know if your machines are coming off my floor tonight, or if you’re sending me lawyers instead of the telemetry.”',
+        prompts: [
+          {
+            label: '“You’re getting every line of telemetry, Commander. Today.”',
+            reply:
+              'Two point six seconds pass while your sentence crosses the dark. Salazar nods once, jaw tight. “Then send it before my next shift clocks in,” he says, and kills the video.',
+            flash: 'Salazar is holding you to that promise.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Counsel needs to review the handover packet before release.”',
+            reply:
+              'Two point six seconds of static, then Salazar’s eyes go flat as lunar dust. “A man died on my deck and you’re checking with lawyers,” he says. “I’ll remember that sentence.”',
+            flash: 'Salazar will never forget that answer.',
+            flashTone: 'bad',
+          },
+          {
+            label: '[Say nothing — watch the delay counter blink]',
+            reply:
+              'The link holds open across two hundred and forty thousand miles of quiet. “I’ve got twelve other techs out in suits right now,” Salazar says grimly. “Give me an answer.”',
+            flash: 'The silence crossed the Moon untouched.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+      {
+        speaker: 'hale',
+        place: 'BOARD LINE · 4 MINUTES LATER',
+        timerSec: 11,
+        prose:
+          'The instant Salazar drops, Conrad Hale dials in from ALEPH, calm as an actuary. “I read the preliminary summary,” Hale says. “Publish the raw log and tourism bookings vanish before Friday, taking half your runway with them. Settle privately, keep the seal tight, and the Series B survives. Decide what kind of founder sits in that chair.”',
+        prompts: [
+          {
+            label: '“ALEPH told me it prices honesty. Let it price this.”',
+            reply:
+              'A small, genuine pause comes down the line. “Fair,” Hale says quietly. “Then put your signature on the folder you can live with.”',
+            flash: 'Hale noted your challenge to the model.',
+            flashTone: 'good',
+          },
+          {
+            label: '“If we die on Friday, nobody gets paid — including Jonah’s family.”',
+            reply:
+              '“That is the exact calculus every board arrives at,” Hale answers, neither approving nor condemning. “The three folders are in front of you.”',
+            flash: 'Hale heard the survivor speaking.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Publish everything. Ground tourism ops yourself.',
