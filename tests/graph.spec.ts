@@ -204,12 +204,12 @@ describe('content integrity', () => {
     }
   })
 
-  it('bridges are single-exit and unconditional — pure connective tissue', () => {
+  it('bridges and film sequences have a single unconditional exit', () => {
     for (const { chapter, scene } of ALL_SCENES) {
-      if (scene.kind !== 'bridge') continue
+      if (scene.kind !== 'bridge' && scene.kind !== 'cutscene') continue
       expect(scene.choices.length, `${chapter}/${scene.id}: bridges carry exactly one choice`).toBe(1)
       expect(scene.choices[0].requires, `${chapter}/${scene.id}: bridge exit must be unconditional`).toBeUndefined()
-      expect(scene.prose.trim().length, `${chapter}/${scene.id}: bridge needs real prose`).toBeGreaterThan(120)
+      if (scene.kind === 'bridge') expect(scene.prose.trim().length, scene.id).toBeGreaterThan(120)
     }
   })
 

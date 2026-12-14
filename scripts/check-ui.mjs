@@ -10,7 +10,39 @@ const game = buildSync({
     contents: `
       import './src/app/main'
       import { CONTENT } from './src/content/world'
-      import { newGame, reduce } from './src/engine/reduce'
+      import { newGame, reduce, getScene, visiblePrompts, negotiationStep } from './src/engine/reduce'
+      import { playAudit } from './scripts/sim/playAudit'
+      import audit from './sim/audit.json'
+      window.pathFixtures = () => {
+        const cases = new Map()
+        const seeds = new Set(Object.values(audit.witnesses).flatMap(Object.values))
+        for (const seed of seeds) playAudit(seed, () => {}, false, (st, index) => {
+          const chapter = st.company.id
+          let scene = getScene(CONTENT, chapter, st.company.queue[0])
+          const reply = !!visiblePrompts(CONTENT, st).length
+          const step = negotiationStep(st, scene)
+          const key = (reply ? [scene.id,step,index] : [scene.id,index]).join('/')
+          if (cases.has(key)) return
+          const action = reply ? {t:'confront',step,prompt:index} : {t:'choose',index}
+          let next = reduce(CONTENT, st, action)
+          // Consecutive film panels share one screen sequence and one save.
+          while (scene.kind === 'cutscene' && next.phase === 'playing' &&
+                 next.company.queue[0] === scene.choices[0].goto) {
+            scene = getScene(CONTENT, chapter, next.company.queue[0])
+            if (scene.kind !== 'cutscene') break
+            next = reduce(CONTENT, next, {t:'choose', index:0})
+          }
+          cases.set(key, {key,st,index,reply,next})
+          if (next.phase === 'epilogue') {
+            const ending = CONTENT.chapters[chapter].endings.find(e => e.id === next.company.endingId)
+            const id = chapter + '/' + ending.id
+            cases.set(id, {key:id,st:next,ending:ending.title})
+          }
+        })
+        const count = ['choices','prompts','endings'].reduce((n,k) => n + audit.summary[k].total,0)
+        if (cases.size !== count) throw new Error('Missing saved browser cases')
+        return JSON.stringify([...cases.values()])
+      }
       window.fixtures = () => {
         let state = newGame(CONTENT, 492)
         const cases = []
@@ -78,7 +110,7 @@ async function check(browser, mode, viewport) {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/') return route.fulfill({
       contentType: 'text/html',
-      body: '<!doctype html><link rel="stylesheet" href="/game.css"><div id="app"></div><script src="/game.js"></script>',
+      body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/game.css"><div id="app"></div><script src="/game.js"></script>',
     })
     const file = game.outputFiles.find((f) => f.path.endsWith(pathname))
     if (file) return route.fulfill({ body: file.text, contentType: pathname.endsWith('css') ? 'text/css' : 'text/javascript' })
@@ -138,7 +170,39 @@ async function check(browser, mode, viewport) {
   await page.locator('#retryRecord').waitFor()
   assert.deepEqual(await save(page), damaged)
   console.log(mode, 'completed a biography, resumed each negotiation and checked', fixtures.length, 'saved positions')
+  if (process.argv.includes('--all')) await checkPaths(page, mode)
   await page.close()
+}
+
+// Use real pre-decision states from the 70 complete replays. Check that clicking
+// each displayed answer commits exactly the same state as the headless reducer.
+async function checkPaths(page, mode) {
+  const cases = JSON.parse(await page.evaluate(() => window.pathFixtures()))
+  for (const test of cases) {
+    await resume(page, { st: test.st, transcript: [] })
+    const actual = await page.evaluate(async ({ index, reply, ending, revision }) => {
+      const load = () => JSON.parse(localStorage.getItem('fate-save-u-itch')).st
+      for (let i = 0; i < 75; i++) {
+        if (document.querySelector('.crashcard')) break
+        if (ending && document.getElementById('record')) return document.querySelector('.tk-title').textContent
+        if (!ending && load().revision > revision) return load()
+        const selector = reply ? '.cs-confront-btn[data-ci="' + index + '"]' : '.choice[data-i="' + index + '"]'
+        const next = document.querySelector('#scrSkip, #csNext, #csEnterConfront, #csConfrontNext')
+        const button = next ?? document.querySelector(selector)
+        if (!button?.getClientRects().length) {
+          await new Promise(resolve => setTimeout(resolve, 10))
+          continue
+        }
+        if (button.classList.contains('locked')) throw new Error('Legal action was locked')
+        button.click()
+        document.querySelector('.ritual-veil [data-yes]')?.click()
+        if (button.dataset.hold) await new Promise(resolve => setTimeout(resolve, 0))
+      }
+      throw new Error(document.body.innerText.slice(-350))
+    }, { index: test.index, reply: test.reply, ending: test.ending, revision: test.st.revision })
+    assert.deepEqual(actual, test.ending ?? test.next, mode + ' ' + test.key)
+  }
+  console.log(mode, 'matched all', cases.length, 'choices, replies and endings')
 }
 
 const browser = await chromium.launch()
