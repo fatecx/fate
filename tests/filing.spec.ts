@@ -11,6 +11,9 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: () => db }))
 const request = { method: 'POST', body: { jwt: 'test', receipt: 'receipt' } }
 const response = { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn() }
 const payment = { data: { tx: 'receipt', amount: 2000, chain: 'whop' } }
+const paid = { id: 'receipt', status: 'paid', substatus: 'succeeded', variant_id: 'plan_oXvp9t9S4YzeQ',
+  total: { amount: '20.00', currency: 'usd' } }
+const refunded = { ...paid, substatus: 'refunded' }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -49,7 +52,7 @@ it('does not erase the record for an ambiguous processor error', async () => {
 
 it('retains the receipt when cleanup fails and surfaces the failure', async () => {
   db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:null})
-  vi.mocked(fetch).mockResolvedValueOnce(new Response('{}'))
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(refunded))
   db.delete.mockReturnValueOnce({ eq: async () => ({error:{}}) })
   await refund(request,response)
   expect(response.status).toHaveBeenLastCalledWith(503)
@@ -58,12 +61,56 @@ it('retains the receipt when cleanup fails and surfaces the failure', async () =
 })
 
 it('requires a matching plan and never replaces an existing receipt', async () => {
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ status:'paid' }))
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, variant_id:'other' }))
   await claim(request,response)
   expect(response.status).toHaveBeenLastCalledWith(402)
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json({status:'paid',plan_id:'plan_oXvp9t9S4YzeQ'}))
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(paid))
   db.maybeSingle.mockResolvedValueOnce({ data:{user_id:'founder'} })
   await claim(request,response)
   expect(response.status).toHaveBeenLastCalledWith(200)
   expect(db.insert).not.toHaveBeenCalled()
+})
+
+it('records the verified filing in cents, including discounts and waivers', async () => {
+  for (const [body, amount] of [
+    [paid, 2000],
+    [{ ...paid, total: { amount:'9.75', currency:'usd' } }, 975],
+    [{ ...paid, total: { amount:'0.00', currency:'usd' } }, 0],
+    [{ id:'receipt', status:'paid', plan:{ id:paid.variant_id }, total:10, currency:'usd' }, 1000],
+  ] as const) {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(body))
+    db.maybeSingle.mockResolvedValueOnce({ data:null })
+    db.insert.mockResolvedValueOnce({})
+    await claim(request,response)
+    expect(fetch).toHaveBeenLastCalledWith('https://api.whop.com/api/v1/payments/receipt',expect.anything())
+    expect(response.status).toHaveBeenLastCalledWith(200)
+    expect(db.insert).toHaveBeenLastCalledWith(expect.objectContaining({ amount }))
+  }
+})
+
+it('cannot open a game with an outstanding, refunded, mismatched or unpriced receipt', async () => {
+  for (const fields of [
+    { status:'pending' }, { substatus:'refunded' }, { refunded_amount:{amount:'1.00'} },
+    { id:'different' }, { total:null }, { total:{amount:'',currency:'usd'} }, { total:{amount:'10',currency:'eur'} },
+  ]) {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, ...fields }))
+    await claim(request,response)
+    expect(response.status.mock.lastCall?.[0]).toBeGreaterThanOrEqual(400)
+  }
+  expect(db.insert).not.toHaveBeenCalled()
+})
+
+it('keeps the save until the exact receipt has a confirmed full refund, even on retry', async () => {
+  for (const [prior, status] of [
+    [{ ...paid, substatus:'partially_refunded' },502], [{ ...refunded, id:'other' },502], [refunded,200],
+  ] as const) {
+    db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({ data:null })
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json(prior))
+    await refund(request,response)
+    expect(response.status).toHaveBeenLastCalledWith(status)
+    expect(db.delete).toHaveBeenCalledTimes(status === 200 ? 4 : 0)
+  }
+  for (const [, init] of vi.mocked(fetch).mock.calls.filter(([, i]) => i?.method === 'POST')) {
+    expect(init?.headers).toMatchObject({ 'Idempotency-Key':'filing-receipt' })
+  }
 })

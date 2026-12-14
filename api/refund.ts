@@ -41,7 +41,10 @@ export default async function handler(req: any, res: any) {
     if (!pay.data) return res.status(400).json({ error: 'no filing fee on record' })
     if (pay.data.chain !== 'whop')
       return res.status(400).json({ error: 'this filing predates the guarantee — write to dev@fate.cx' })
-    // A fee waived in full (100% promo) moved no money; the filing is simply permanent.
+    if (typeof pay.data.tx !== 'string' || !/^[a-zA-Z0-9_-]{4,80}$/.test(pay.data.tx) || pay.data.amount == null ||
+        !Number.isFinite(Number(pay.data.amount)) || Number(pay.data.amount) < 0)
+      return res.status(503).json({ error: 'could not verify the filing amount' })
+    // A fee waived in full (100% promo) moved no money.
     if (Number(pay.data.amount) === 0)
       return res.status(400).json({ error: 'the fee was waived — there is nothing to return' })
 
@@ -61,41 +64,25 @@ export default async function handler(req: any, res: any) {
         return res.status(409).json({ error: 'the papers are stamped — the filing is permanent now' })
     }
 
-    // Full refund through Whop; the money goes back the way it came.
-    let refunded = false
-    let lastErr = ''
-    let cryptoWall = false
-    for (const path of [
-      `/api/v1/payments/${pay.data.tx}/refund`,
-      `/api/v2/payments/${pay.data.tx}/refund`,
-      `/api/v5/company/payments/${pay.data.tx}/refund`,
-    ]) {
-      const r = await fetch(`https://api.whop.com${path}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${whopKey}`, 'Content-Type': 'application/json' },
-        body: '{}',
-      })
-      if (r.ok) {
-        refunded = true
-        break
+    // One full refund per filing. A retry after a failed cleanup uses the same key.
+    const receipt = pay.data.tx
+    const paymentUrl = `https://api.whop.com/api/v1/payments/${receipt}`
+    const auth = { Authorization: `Bearer ${whopKey}` }
+    const result = await fetch(paymentUrl + '/refund', {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json', 'Idempotency-Key': 'filing-' + receipt },
+      body: '{}',
+    })
+    const fullyRefunded = (row: { id?: string; substatus?: string } | null) =>
+      row?.id === receipt && (row?.substatus === 'refunded' || row?.substatus === 'auto_refunded')
+    if (!result.ok || !fullyRefunded(await result.json().catch(() => null))) {
+      // If the first request succeeded but the response was lost, verify the
+      // payment itself before clearing the save. A partial refund keeps it.
+      const check = await fetch(paymentUrl, { headers: auth })
+      const prior = check.ok ? await check.json() : null
+      if (!fullyRefunded(prior)) {
+        return res.status(502).json({ error: 'Could not confirm a full refund. Your filing is intact. Write to dev@fate.cx.' })
       }
-      const text = (await r.text()).slice(0, 160)
-      // Whop's crypto rail can't reverse: "CoinFlow refunds are not yet supported."
-      if (/coinflow|crypto/i.test(text)) cryptoWall = true
-      // Keep the most informative failure — an empty 404 must not clobber a spoken 400.
-      if (text.trim() || !lastErr) lastErr = `${r.status} ${text.slice(0, 120)}`
-      if (r.status === 400 && /already (?:been )?(?:fully )?refunded/i.test(text)) {
-        refunded = true // idempotent retry after a half-completed withdrawal
-        break
-      }
-    }
-    if (!refunded) {
-      if (cryptoWall)
-        return res.status(409).json({
-          error:
-            'this fee was paid in crypto, and the register can’t reverse a crypto payment automatically. Write to dev@fate.cx and it comes back by hand — usually within a day. Your filing stays intact until then.',
-        })
-      return res.status(502).json({ error: `the processor declined the refund (${lastErr}) — write to dev@fate.cx` })
     }
 
     // The record dissolves: no fee, no biography, no ledger row.

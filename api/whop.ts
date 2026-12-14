@@ -38,30 +38,27 @@ export default async function handler(req: any, res: any) {
     const uid = who.data.user?.id
     if (!uid) return res.status(401).json({ error: 'not signed in' })
 
-    // Ask Whop about the receipt. v5 first; v2 as the fallback dialect.
-    let paid = false
-    let plan = ''
-    let cents = 2000
-    for (const path of [`/api/v5/company/payments/${receipt}`, `/api/v2/payments/${receipt}`]) {
-      const r = await fetch(`https://api.whop.com${path}`, {
-        headers: { Authorization: `Bearer ${whopKey}` },
-      })
-      if (!r.ok) continue
-      const j = (await r.json()) as Record<string, any>
-      plan = j.plan_id ?? j.plan?.id ?? j.data?.plan_id ?? j.data?.plan?.id ?? ''
-      const status = String(j.status ?? j.data?.status ?? '')
-      paid = ['paid', 'succeeded', 'successful', 'completed'].includes(status.toLowerCase())
-      // What actually settled — promo codes make it less than the sticker.
-      // Whop reports dollars (20, 10, 0); guard the cents dialect too: the
-      // plan tops out at $20, so anything ≥100 can only be cents.
-      const raw = j.final_amount ?? j.data?.final_amount ?? j.total ?? j.data?.total ?? j.subtotal ?? j.data?.subtotal
-      const n = Number(raw)
-      if (raw !== undefined && raw !== null && Number.isFinite(n) && n >= 0)
-        cents = n >= 100 ? Math.round(n) : Math.round(n * 100)
-      if (plan || paid) break
+    // Whop v1 returns money in major units. Older account versions use a
+    // numeric total and a nested plan. A missing total is never the list price.
+    const response = await fetch(`https://api.whop.com/api/v1/payments/${receipt}`, {
+      headers: { Authorization: `Bearer ${whopKey}` },
+    })
+    if (!response.ok) return res.status(503).json({ error: 'Could not verify the payment. Reload to retry.' })
+    const payment = await response.json()
+    if (payment.id !== receipt || payment.status !== 'paid' || /refund/i.test(payment.substatus ?? '') ||
+        payment.auto_refunded || Number(payment.refunded_amount?.amount ?? payment.refunded_amount) > 0) {
+      return res.status(402).json({ error: 'Whop has no settled payment under that receipt' })
     }
-    if (!paid) return res.status(402).json({ error: 'Whop has no settled payment under that receipt' })
+    const plan = payment.variant_id ?? payment.plan?.id ?? payment.plan_id
     if (plan !== PLAN_ID) return res.status(402).json({ error: 'receipt is for a different product' })
+    const total = payment.usd_total ?? payment.total ?? payment.final_amount
+    const raw = total?.amount ?? total
+    const currency = total?.currency ?? payment.currency
+    if (String(currency).toLowerCase() !== 'usd' || !['number', 'string'].includes(typeof raw) ||
+        !String(raw).trim() || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
+      return res.status(502).json({ error: 'Could not confirm the USD filing amount. Contact dev@fate.cx.' })
+    }
+    const cents = Math.round(Number(raw) * 100)
 
     // One receipt, one founder — first claim wins, replays are no-ops for the same founder.
     const prior = await admin.from('payments').select('user_id').eq('tx', receipt).maybeSingle()
