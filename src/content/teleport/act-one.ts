@@ -1,5 +1,5 @@
 import type { SceneDef } from '../schema'
-import { NO_ALEPH } from './preds'
+import { CAN_KEEP_SEAT, HALE_REFUSES, NO_ALEPH } from './preds'
 
 /**
  * TELEPORT — Act One: THE PACT AND THE EXPO.
@@ -659,15 +659,15 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.',
     prose:
-      'Hale sets his tablet down between you. “I’ve got the full amount approved. What do you want me to put on the signature page?”',
+      'Hale sets his tablet down between you. “I got the full amount approved. They still want their pick of the fifth director.”',
     vary: [
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'lte', v: -1 },
+        when: HALE_REFUSES,
         prose:
           '“ALEPH will wire the $2.5 million as written,” Hale says. “If you want clause 8(c) struck, we’re done here.”',
       },
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
+        when: CAN_KEEP_SEAT,
         prose:
           '“I can get you the fifth seat,” Hale says. “Same check. I’ll need your answer before I make that call.”',
       },
@@ -765,19 +765,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     choices: [
       {
         label: 'Take $2.5M, but keep the fifth board seat',
-        requires: {
-          k: 'any',
-          of: [
-            {
-              k: 'all',
-              of: [
-                { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true },
-                { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'lte', v: -1 } },
-              ],
-            },
-            { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
-          ],
-        },
+        requires: CAN_KEEP_SEAT,
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2500000 },

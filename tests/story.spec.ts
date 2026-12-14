@@ -102,8 +102,36 @@ describe('Teleport', () => {
       const st = start('teleport')
       if (met) applyEffects(st, [{ e: 'meet', who: 'priya' }])
       st.company.flags.indep_yours = clause
-      expect(seat.choices.map(c => choiceLegal(st, c))).toEqual([clause, met && !clause, true])
+      for (const score of [-2, -1, 0, 1, 2]) {
+        st.company.flags.neg_t_indep_seat = score
+        expect(seat.choices.map(c => choiceLegal(st, c))).toEqual([clause, met && !clause && score <= 0, true, score > 0])
+      }
     }
+  })
+
+  it('trades half the bonus for Priya and gives a strong appeal a chance to flip the vote', () => {
+    const st = start('teleport')
+    const cash = st.company.treasury
+    st.company.flags.neg_t_indep_seat = 1
+    answer(st, 't_indep_seat', 3)
+    expect(st.company.treasury).toBe(cash + 125_000)
+    expect(st.company.flags.indep_priya).toBe(true)
+    const handover = getScene(CONTENT, 'teleport', 't_coup_move').choices[1]
+    const appeal = getScene(CONTENT, 'teleport', 't_coup_vote').choices[2]
+    for (const score of [-2, -1, 0, 1, 2]) {
+      st.company.flags.neg_t_coup_move = score
+      expect(choiceLegal(st, handover)).toBe(score >= 0)
+      expect(choiceLegal(st, appeal)).toBe(score > 0)
+      st.company.flags.aleph_raw = true
+      expect(choiceLegal(st, appeal)).toBe(true)
+      delete st.company.flags.aleph_raw
+    }
+    applyEffects(st, [{ e: 'rel', who: 'aleph', resp: 2 }])
+    answer(st, 't_coup_move', 0)
+    const count = getScene(CONTENT, 'teleport', 't_coup_win').when!
+    expect(evalPred(count, st)).toBe(false)
+    answer(st, 't_coup_vote', 2)
+    expect(evalPred(count, st)).toBe(true)
   })
 
   it('allows exactly one shoebox scene for each answer to the call', () => {

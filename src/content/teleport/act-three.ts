@@ -1,5 +1,8 @@
 import type { SceneDef } from '../schema'
-import { BLAMED_CASS, DELAY_MASKED, DELAY_NAMED, DELAY_RAW, FARROKH_LOYAL, LOG_SEALED, LOSE_VOTE, SURVIVE_VOTE, TRANSPARENT } from './preds'
+import {
+  BLAMED_CASS, DELAY_MASKED, DELAY_NAMED, DELAY_RAW, FARROKH_LOYAL, HANDOVER_WITHDRAWN,
+  INDEP_PRIYA, LOG_SEALED, LOSE_VOTE, REOPEN_REVIEW, SURVIVE_VOTE, TRANSPARENT,
+} from './preds'
 
 /**
  * TELEPORT — Act Three: THE GRIEF AND THE ROOM.
@@ -243,12 +246,22 @@ export const ACT_THREE: readonly SceneDef[] = [
       'Hale meets you in the back of a restaurant. The memo he slides under your menu says you took 340% longer to answer messages while your father was sick. At four this morning, ALEPH recommended replacing you.',
     prose:
       '“I’ll be in that room at nine,” Hale says. “Tell me whether I’m walking in with a handover, a resignation, or a fight.”',
+    vary: [
+      {
+        when: HANDOVER_WITHDRAWN,
+        prose: 'Hale crosses out the line about staying on as chairman. “I can still take your resignation tonight. Otherwise the board votes on your removal at nine.”',
+      },
+      {
+        when: REOPEN_REVIEW,
+        prose: '“If you fight this, I can get ALEPH to read one last report before the vote,” Hale says. “If you’d rather hand over the job, you can stay on as chairman.”',
+      },
+    ],
     axis: {
       left: 'UNDER PRESSURE',
       right: 'STANDING FIRM',
       start: 0,
       startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true }, delta: 1, reason: 'YOUR 5TH SEAT' },
+        { when: INDEP_PRIYA, delta: 1, reason: 'PRIYA ON BOARD' },
         { when: { k: 'flag', scope: 'company', key: 'farrokh_gone', cmp: 'eq', v: true }, delta: -1, reason: 'OMID GONE' },
       ],
     },
@@ -323,8 +336,8 @@ export const ACT_THREE: readonly SceneDef[] = [
             swing: -1,
             effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: -2 }],
             reply:
-              '“Your equity, your office, and a seat at the table. Somebody else would run the company on Monday.”',
-            flash: 'Hale spelled out the handover.',
+              '“I’d have to clear that with the fund. Are you ready to hand somebody else the keys on Monday?”',
+            flash: 'Hale heard a willingness to step down.',
             flashTone: 'warn',
           },
           {
@@ -353,6 +366,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
       {
         label: 'Step back to chairman and hire a CEO.',
+        requires: { k: 'not', p: HANDOVER_WITHDRAWN },
         effects: [
           { e: 'flag', scope: 'company', key: 'chairman', v: true },
           { e: 'stress', d: -6 },
@@ -403,7 +417,10 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
       {
         label: 'Send ALEPH raw data from the last quarter.',
-        requires: { k: 'flag', scope: 'company', key: 'aleph_raw', cmp: 'eq', v: true },
+        requires: {
+          k: 'any',
+          of: [{ k: 'flag', scope: 'company', key: 'aleph_raw', cmp: 'eq', v: true }, REOPEN_REVIEW],
+        },
         effects: [
           { e: 'rel', who: 'aleph', resp: 1 },
           { e: 'stress', d: 2 },

@@ -26,6 +26,11 @@ export const FARROKH_LOYAL: Pred = any(flag('farrokh_stays'), flag('farrokh_mend
 /** The independent seat belongs to Priya Raghavan. */
 export const INDEP_PRIYA: Pred = flag('indep_priya')
 
+/** Hale can concede a joint nomination, then later reopen the file before the vote. */
+export const JOINT_NOMINATION: Pred = { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'gte', v: 1 }
+export const REOPEN_REVIEW: Pred = { k: 'flag', scope: 'company', key: 'neg_t_coup_move', cmp: 'gte', v: 1 }
+export const HANDOVER_WITHDRAWN: Pred = { k: 'flag', scope: 'company', key: 'neg_t_coup_move', cmp: 'lte', v: -1 }
+
 /** ALEPH's model trusts you — earned only by numbers that matched sentences. */
 export const ALEPH_LOYAL: Pred = { k: 'rel', who: 'aleph', field: 'respect', cmp: 'gte', v: 3 }
 
@@ -56,6 +61,12 @@ export const BLAMED_CASS: Pred = flag('blamed_cass')
 export const DELAY_NAMED: Pred = flag('delay_named')
 export const DELAY_MASKED: Pred = flag('delay_masked')
 export const DELAY_RAW: Pred = flag('delay_raw')
+
+export const HALE_REFUSES: Pred = { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'lte', v: -1 }
+export const CAN_KEEP_SEAT: Pred = any(
+  all(DELAY_NAMED, not(HALE_REFUSES)),
+  { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
+)
 
 /** The product tells the truth about distance — the blend never wore the brand alone. */
 export const HONEST_PRODUCT: Pred = not(flag('blend_full'))

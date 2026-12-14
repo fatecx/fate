@@ -1,4 +1,5 @@
 import type { SceneDef } from '../schema'
+import { JOINT_NOMINATION } from './preds'
 
 /**
  * TELEPORT — Act Two: MOON MONEY, THE BLEND, THE BREAK.
@@ -210,14 +211,14 @@ export const ACT_TWO: readonly SceneDef[] = [
       'The company secretary turns to the appointment clause you signed at Series A and waits for a name.',
     vary: [
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'gte', v: 1 },
+        when: JOINT_NOMINATION,
         prose:
-          'Hale moves his nominee’s folder aside. For the first time today, the secretary has room to open Priya’s file.',
+          'Hale takes out his phone and divides the figure by two. “I can get you half the money with Priya if she’ll review the books with us every quarter. The full amount still goes with our CFO.”',
       },
       {
         when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'lte', v: -1 },
         prose:
-          'Hale leaves his nominee’s file open in front of you. Someone has already typed the man’s name into the minutes.',
+          'Hale leaves his nominee’s file open in front of you. “The money goes with him. If you want Priya, you’ll have to make your own case.”',
       },
     ],
     axis: {
@@ -325,12 +326,13 @@ export const ACT_TWO: readonly SceneDef[] = [
           'You invoke the board clause you won at Series A, and Priya joins with a thin paper folder and no laptop. Her first move as a director is asking for raw operations data before anyone polishes it for slides. Hale watches closely and takes notes.',
       },
       {
-        label: 'Fight Hale and force Priya onto the board',
+        label: 'Go over Hale’s head to seat Priya. Forfeit the bonus.',
         requires: {
           k: 'all',
           of: [
             { k: 'met', who: 'priya' },
             { k: 'not', p: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true } },
+            { k: 'not', p: JOINT_NOMINATION },
           ],
         },
         effects: [
@@ -344,7 +346,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           'You ask Priya to make her case directly to the fund. Three weeks of letters and one angry phone call later, ALEPH agrees to nominate her and logs the fight in your permanent file.',
       },
       {
-        label: 'Accept ALEPH’s candidate to keep the peace',
+        label: 'Accept ALEPH’s candidate and the $250,000.',
         effects: [
           { e: 'flag', scope: 'company', key: 'indep_hale', v: true },
           { e: 'rel', who: 'hale', aff: 2 },
@@ -353,6 +355,18 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         result:
           'The former CFO joins with a polite handshake, and ALEPH wires an extra $250,000 bonus for board alignment. Board meetings become smooth and half an hour shorter, and you have just handed investors a reliable tie-breaking vote.',
+      },
+      {
+        label: 'Seat Priya and accept quarterly reviews for $125,000.',
+        requires: JOINT_NOMINATION,
+        effects: [
+          { e: 'flag', scope: 'company', key: 'indep_priya', v: true },
+          { e: 'rel', who: 'priya', resp: 1 },
+          { e: 'treasury', d: 125000 },
+          { e: 'stress', d: 2 },
+        ],
+        result:
+          'Priya signs beside both your names and asks for the invoices behind the fuel budget. By the time the wire clears, you’ve spent four hours explaining one late shipment to her and Hale.',
       },
     ],
   },
