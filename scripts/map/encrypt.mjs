@@ -38,20 +38,28 @@ const b64 = (u) => Buffer.from(u).toString('base64')
 
 const page = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>FATE · restricted</title>
+<meta name="robots" content="noindex,nofollow"><title>Fate Studio</title>
 <style>
-body{background:#14161a;color:#ecedea;font-family:ui-monospace,Menlo,monospace;display:grid;place-items:center;min-height:100vh;margin:0}
-form{display:flex;flex-direction:column;gap:14px;width:min(320px,86vw)}
-h1{font-size:13px;letter-spacing:.2em;font-weight:600;color:#e57a2e}
-input{background:#1b1e23;border:1px solid #33363c;color:#ecedea;border-radius:4px;padding:11px 13px;font:inherit;font-size:14px}
-input:focus{outline:2px solid #e57a2e}
-button{background:#e57a2e;color:#14161a;border:0;border-radius:4px;padding:11px;font:inherit;font-weight:700;letter-spacing:.08em;cursor:pointer}
-p{font-size:11px;color:#8b8d85;line-height:1.6}#err{color:#c4554d;font-size:12px;display:none}
+body{background:#f8f7f3;color:#192229;font:15px/1.5 "Helvetica Neue",Arial,sans-serif;display:grid;place-items:center;min-height:100dvh;margin:0}
+form{display:flex;flex-direction:column;width:min(330px,84vw);padding:30px 0}
+i{height:27px;width:27px;border-radius:50%;background:#192229;position:relative}
+i::after{content:'';position:absolute;inset:-9px 10px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#da5223}
+h1{font:400 50px/1.1 Georgia,serif;letter-spacing:-.05em;margin:26px 0 8px}
+p{color:#666b6a;margin:0 0 28px}
+label{font-size:14px}
+input,button{border-radius:6px;font:inherit;padding:12px 14px}
+input{margin:7px 0 16px;border:1px solid #c7c8c1;background:#fffefa;font-size:16px;color:inherit;min-width:0}
+:focus-visible{outline:2px solid #da5223;outline-offset:2px}
+button{background:#192229;color:white;font-weight:500;border:0;cursor:pointer}
+button:hover{background:#34444d}
+button:disabled{opacity:.65;cursor:progress}
+#err{color:#a03410;font-size:14px;margin-top:12px;min-height:22px}
 </style></head><body>
-<form id="f"><h1>FATE · STORYLINE MAP</h1>
-<input id="p" type="password" placeholder="passphrase" autofocus autocomplete="current-password">
-<button>UNLOCK</button><span id="err">Wrong passphrase.</span>
-<p>The map and the full script are production notes. If you weren't given the phrase, there is nothing here for you.</p></form>
+<form id="f"><i aria-hidden="true"></i><h1>Fate Studio</h1>
+<p>Private workspace for the game team.</p>
+<label for="p">Passphrase</label>
+<input id="p" type="password" required autofocus autocomplete="current-password" aria-describedby="err">
+<button>Unlock Studio</button><span id="err" role="alert"></span></form>
 <script>
 const SALT='${b64(salt)}',IV='${b64(iv)}',DATA='${b64(cipher)}',ITER=${ITER};
 const un=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
@@ -60,21 +68,31 @@ async function unlock(pass){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:un(SALT),iterations:ITER,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(IV)},key,un(DATA));
   const html=new TextDecoder().decode(plain);
-  sessionStorage.setItem('fate-map-pass',pass);
+  try { sessionStorage.setItem('fate-map-pass',pass); } catch {}
   // Render in a full-viewport srcdoc iframe: the URL stays fate.cx/map, the
   // map's scripts run, and (same origin) storage + /api/save keep working.
-  document.title='Fate Storyline Map';
   document.body.innerHTML='';
   document.body.style.cssText='margin:0;overflow:hidden';
   const fr=document.createElement('iframe');
-  fr.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#fafaf7';
+  fr.title='Fate Studio';
+  fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f7f3';
   fr.srcdoc=html;
   document.body.appendChild(fr);
 }
-document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
-  unlock(document.getElementById('p').value).catch(()=>{document.getElementById('err').style.display='block';});});
-const saved=sessionStorage.getItem('fate-map-pass');
-if(saved)unlock(saved).catch(()=>sessionStorage.removeItem('fate-map-pass'));
+const entry=document.getElementById('p'),submit=document.querySelector('button'),err=document.getElementById('err');
+async function enter(pass,remembered=false){
+  if(submit.disabled)return;
+  submit.disabled=true;submit.textContent='Unlocking…';err.textContent='';
+  try { await unlock(pass); }
+  catch {
+    try { sessionStorage.removeItem('fate-map-pass'); } catch {}
+    submit.disabled=false;submit.textContent='Unlock Studio';
+    if(!remembered)err.textContent='Couldn’t unlock Studio. Check your passphrase.';
+    entry.focus();entry.select();
+  }
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();enter(entry.value);});
+try { const saved=sessionStorage.getItem('fate-map-pass');if(saved)enter(saved,true); } catch {}
 </script></body></html>`
 
 mkdirSync('dist/map', { recursive: true })

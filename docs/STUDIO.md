@@ -1,0 +1,49 @@
+# Fate Studio
+
+Open [map.html](../map.html) in a browser from the checkout. Artwork and audio live in `public/`. The HTML contains the full script and spoilers. The web build encrypts Studio at `/map` when `FATE_MAP_PASS` is set.
+
+![Fate Studio with three illustrated chapters and the Hyperchute scene list](studio.webp)
+
+## Review a decision
+
+1. Press **/** or **⌘K** (**Ctrl K** on Windows). Find `h_june_term` or search for a line of dialogue.
+2. In **June’s Offer**, open a round to see the replies and their requirements. **Final choices** shows the terms the founder can eventually accept.
+3. **Try reply** starts from a position where that reply is legal. Try a different answer, continue, undo or reset. Closing the preview drops the rehearsal. It never loads or writes a player save.
+4. **View path** shows how the founder got there. Drag along the stress chart or expand **All decisions along this path**. Pick any step to inspect or play from there. The highlighted answer is the recorded one.
+
+**Story** lists scenes in script order. **Story map** shows direct links and possible dependencies. A dotted link means a scene checks a condition another choice can affect. The engine resolves the actual sequence from the queue, eligibility, prior choices and seed.
+
+**Cast** links characters to scenes through speakers, replies, effects and conditions. **Mechanics** explains the economy and links achievements to the chapter close that earned them. **Game brief** records the creative intent, including why a founder who loses all three companies should still have a memorable life.
+
+## Which data to trust
+
+| Question | Source |
+| --- | --- |
+| What does a scene say? | [Game content](../src/content) supplies the current script, characters, films, alternate lines, outcomes and conditions. |
+| What happens if I choose this? | [The game reducer](../src/engine/reduce.ts) applies the action in memory. Studio condenses the presentation and exposes extra information for review. |
+| Has the branch been reached? | [Current audit](../sim/audit.json) records 10,000 completed lives, including targeted play. The explorer reconstructs the 70 runs that demonstrate coverage. These counts measure reachability. |
+| How did the original million runs end? | **Simulations → Original million** reads the [archived totals](../sim/community.json). Those strategies played earlier rules. Choice wording changed, and `h_june_term` and `h_series_a` each gained a fourth option. Studio keeps historical visits at scene level. |
+
+Studio is generated. Change the game at its source, then rebuild. The creative brief and the short explanations in [pages.ts](../scripts/map/pages.ts) are written by hand. Review those when the design changes.
+
+## Editing and privacy
+
+**Library** contains Script, Artwork, Music and the original graph. Each scene links to its script block and map node. Unpublished drafts stay in the open browser tab when switching tools. Bookmarks and recent scene IDs use browser storage.
+
+The existing **Publish** and media review save actions can write to the configured repository. The local file can contact the live save endpoint when you explicitly use these actions. A push to main starts the production workflow. The inspector shows the built version until a rebuild and reload.
+
+## Verify or revert
+
+Run from the project root. The last command uses the optional Playwright Core and Chromium setup in [browser checks](ui-audit.md).
+
+```sh
+npm run map
+npm run typecheck
+npm test
+npm run audit -- --verify
+node scripts/check-studio.mjs
+```
+
+The Studio change replaces the map entrance and unlock page, adds the reader, replay, search and bookmarks, and retains drafts during navigation. The script editor also preserves paragraph breaks when pasting multiline text. [Studio tests](../tests/studio.spec.ts) compare reconstructed lives with the audit.
+
+The preceding game audit ends at `b9859d4`. Run `git log --oneline b9859d4..HEAD -- scripts/map` to find the Studio commit. Revert that commit to restore the previous map. If content has changed since then, run `npm run map` to rebuild the restored map. The [launch audit](LAUNCH_AUDIT.md) covers earlier gameplay changes separately.

@@ -4,9 +4,11 @@ You start Hyperchute in a garage in 2031. The people you meet and the promises y
 
 See the [launch audit](docs/LAUNCH_AUDIT.md) for findings, verification, and rollback. The [design brief](DESIGN.md) contains early proposals, including a fourth company. The playable game has three.
 
-## Review a path
+## Fate Studio
 
-Open [map.html](map.html) locally. Choose a scene to see its conditions, negotiation rounds, replies, and consequences. Open **View playthrough** to read a complete route with the selected step highlighted. Each recorded decision also has a replay command. For example, this route takes the first two companies public and carries passengers to orbit.
+Open [map.html](map.html) locally. Start with **Game brief** or press **/** to find a scene, a line or a character. Use **Try this choice** to play from a recorded position. **View path** shows the decisions that brought the founder there. The [Studio guide](docs/STUDIO.md) covers editing, verification and rollback.
+
+**Story map** shows links across scenes. In its side panel, **View playthrough** highlights the selected decision and gives its replay command. This route takes the first two companies public and carries passengers to orbit.
 
 ```sh
 npm run audit -- --seed=3

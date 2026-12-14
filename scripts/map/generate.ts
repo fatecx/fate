@@ -1,10 +1,11 @@
 /**
- * Storyline map generator. Walks CONTENT, lays out each chapter with dagre,
- * emits one self-contained map.html (inline JSON + CSS + JS, no runtime deps).
+ * Build Fate Studio, its chapter graphs and the existing production tools.
+ * The local file and the encrypted web page share one HTML document.
  *
  * Run: npm run map
  */
 import { writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { CONTENT } from '../../src/content/world'
 import { MOODS, TENSION } from '../../src/content/sound'
@@ -13,6 +14,7 @@ import type { Pred } from '../../src/engine/predicates'
 import { makeFmt } from './format'
 import { playAudit } from '../sim/playAudit'
 import audit from '../../sim/audit.json'
+import archive from '../../sim/community.json'
 
 interface MapNode {
   id: string
@@ -757,7 +759,7 @@ function scriptHtml(): string {
     }
     out.push(`<h2 class="s-sc">${hesc(ch.title)} · ENDINGS</h2>`)
     for (const e of ch.endings) {
-      out.push(`<h3 class="s-end">${hesc(e.title)} <span>· ${hesc(e.id)} · ${hesc(e.kind)}</span></h3>`)
+      out.push(`<h3 class="s-end" id="s-${ch.id}-${e.id}">${hesc(e.title)} <span>· ${hesc(e.id)} · ${hesc(e.kind)}</span></h3>`)
       block('epilogue', `${ch.id}/end.${e.id}.prose`, e.prose)
       e.screens?.forEach((p, i) => block(`film screen ${i + 1}`, `${ch.id}/end.${e.id}.screen[${i}].prose`, p.prose))
       if (e.interlude) block('interlude — the years after', `${ch.id}/end.${e.id}.interlude.prose`, e.interlude.prose)
@@ -786,24 +788,37 @@ function renderHtml(chapters: MapChapter[]): string {
     art: artCards(),
     flags: ART_FLAGS,
     sim: SIM_REPORT,
+    archive,
     audit,
     routes,
     music: musicData(),
     repo: 'fatecx/fate',
     branch: 'main',
   })
-  return TEMPLATE.split('__DATA__').join(esc(data))
+  // The generator itself can be running from /tmp. Resolve the project's
+  // existing compiler from the checkout and bundle the preview engine locally.
+  const { buildSync } = createRequire(join(process.cwd(), 'package.json'))('esbuild') as typeof import('esbuild')
+  const studio = buildSync({
+    entryPoints: ['scripts/map/studio.ts'], bundle: true, write: false,
+    target: 'es2022', format: 'iife', minify: true, charset: 'utf8', legalComments: 'none',
+  }).outputFiles[0].text
+  const styles = readFileSync('scripts/map/studio.css', 'utf8')
+  const fonts = [['Orbitron', 'orbitron-800', 800], ['IBM Plex Mono', 'ibm-plex-mono-500', 500]].map(([family, file, weight]) => {
+    const bytes = readFileSync(`trailer/fonts/${file}.woff2`).toString('base64')
+    return `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${bytes}) format('woff2')}`
+  }).join('\n')
+  return TEMPLATE.replace('__STYLES__', () => fonts + styles)
+    .replace('__STUDIO__', () => studio.replace(/<\/script/gi, '<\\/script'))
+    .replace('__DATA__', () => esc(data))
 }
 
 const TEMPLATE = String.raw`<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fate Storyline Map</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
+<title>Fate Studio</title>
 <style>
 :root{
   --paper:#FAFAF7; --panel:#FFFFFF; --ink:#16181D; --dim:#7C7E76; --line:#DADBD3;
@@ -889,7 +904,8 @@ svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rstep .rt{font:600 12px/1.35 var(--mono)}
 .rstep .rvia{font:400 11px/1.5 var(--mono);color:var(--dim);margin-top:2px}
 .rstep .rgate{display:inline-block;font:600 9.5px/1 var(--mono);letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 8px;margin:4px 4px 0 0}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);overflow-y:auto;z-index:10}
+/* An offscreen absolute drawer widens the layout viewport on mobile. */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);overflow-y:auto;z-index:10}
 .drawer.open{transform:none;box-shadow:-12px 0 32px rgba(0,0,0,.08)}
 .dhead{padding:14px 18px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
 .dkicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
@@ -1083,18 +1099,17 @@ body[data-edit] .scriptpane .sb-t:not([data-path]),body[data-edit] .scriptpane .
 .moldhead .mprogress::before{background:var(--line)}
 @media(max-width:680px){.musicpane{padding:12px 12px 80px}.musicgrid{grid-template-columns:1fr}.mreviewcount{margin-left:0}.musicbar{position:relative}.mintro{display:block}.mintro .model{margin-top:6px}}
 @media (prefers-reduced-motion:no-preference){.node{transition:box-shadow .12s,opacity .15s}.drawer{transition:transform .18s ease}}
+__STYLES__
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="masthead">FATE<span>·</span>STORYLINE MAP</div>
-  <nav class="tabs" id="pages">
-    <button class="tab pg on" data-page="map">MAP</button>
-    <button class="tab pg" data-page="art">ART</button>
-    <button class="tab pg" data-page="music">MUSIC</button>
-    <button class="tab pg" data-page="script">SCRIPT</button>
-    <button class="tab pg" data-page="sim">SIM</button>
-  </nav>
+<header id="studioBar" class="studio"></header>
+<main id="workbench" class="studio" tabindex="-1"></main>
+<dialog id="find" class="studio" aria-label="Search Fate"></dialog>
+<dialog id="preview" class="studio" aria-label="Play a scene"></dialog>
+<header class="topbar" hidden>
+  <button id="toolBack"></button>
+  <h1 id="toolTitle"></h1>
   <div class="search"><input id="q" type="search" placeholder="search scenes…" aria-label="Search scenes"></div>
   <div class="edbar" id="edbar" style="display:none">
     <button class="tab" id="edtoggle">EDIT</button>
@@ -1136,7 +1151,7 @@ body[data-edit] .scriptpane .sb-t:not([data-path]),body[data-edit] .scriptpane .
   <div class="musicgrid" id="musicgrid"></div>
 </div></main>
 <div class="lightbox" id="lightbox"><button class="lbnav lbprev" id="lbprev" aria-label="Previous">‹</button><img id="lbimg" alt=""><button class="lbnav lbnext" id="lbnext" aria-label="Next">›</button><div class="lbmeta" id="lbmeta"></div></div>
-<aside class="drawer" id="drawer">
+<aside class="drawer" id="drawer" aria-labelledby="dtitle" inert>
   <div class="dhead"><div class="dkicker" id="dkicker"></div><div class="dtitle" id="dtitle"></div><button class="dclose" id="dclose" aria-label="Close">✕</button></div>
   <div class="dbody" id="dbody"></div>
 </aside>
@@ -1193,17 +1208,26 @@ for(const ch of DATA.chapters)for(const n of ch.nodes){
   const id=n.id.split(':').pop();
   byStep.set(n.kind==='ending'?ch.id+'/'+id:id,n);
 }
+// Each negotiation contains several replies, then the final decision. A
+// modifier applies on entry. A line variant is resolved at the final choice.
+function routePosition(seed,group,key){
+  const route=DATA.routes[seed];
+  if(!route)return -1;
+  if(group==='choices'||group==='prompts'||group==='endings')return route.indexOf(key);
+  const prefix=key.split('/')[0]+'/';
+  return route.findIndex(k=>k.startsWith(prefix)&&(group!=='variants'||k.split('/').length===2));
+}
 function showRoute(details){
   if(!details.open||details.querySelector('ol'))return;
   const {seed,step,group}=details.dataset;
   const steps=DATA.routes[seed];
+  const index=routePosition(seed,group,step);
   const list=document.createElement('ol');
-  list.innerHTML=steps.map(id=>{
+  list.innerHTML=steps.map((id,at)=>{
     const [scene,i,j]=id.split('/');
     const n=byStep.get(id)||byStep.get(scene);
     const ending=n.kind==='ending';
-    const selected=group==='endings'||group==='choices'||group==='prompts'
-      ? id===step : scene===step.split('/')[0]&&j===undefined;
+    const selected=index===at;
     const label=ending?n.title:j===undefined?n.choices[i].label:n.negotiation.rounds[i].prompts[j].label;
     const title=ending?scene.toUpperCase()+' · ENDING':n.title+(j===undefined?'':' · REPLY '+(+i+1));
     return '<li class="'+(selected?'current ':'')+(ending?'ending':'')+'"><b>'+eh(title)+'</b>'+eh(label)+'</li>';
@@ -1217,6 +1241,7 @@ function openDrawer(n,ch){
   document.getElementById('dtitle').textContent=n.title;
   const body=document.getElementById('dbody');let html='';
   const key=n.kind==='ending'?ch.id+'/'+n.id.split(':').pop():n.id.split(':').pop();
+  html+='<button class="inStudio" data-go="scene/'+eh(n.id)+'">Inspect in Studio ↗</button>';
   const proof=(group,id)=>{
     const seed=DATA.audit.witnesses[group][id];
     if(!seed)return '<div class="creq">No observed route</div>';
@@ -1252,7 +1277,7 @@ function openDrawer(n,ch){
         +(c.requires?'<div class="creq">requires '+eh(c.requires)+'</div>':'')
         +(c.effects.length?'<div class="ceffects">'+c.effects.map(x=>'<span>'+eh(x)+'</span>').join('')+'</div>':'')
         +(c.result?'<div class="cresult">'+eh(c.result)+'</div>':'')
-        +(jump?'<div class="ctargets">→ '+c.targets.map(nameOf).join(', ')+'</div>':'')
+        +(jump?'<button class="ctargets">→ '+c.targets.map(nameOf).map(eh).join(', ')+'</button>':'')
         +(c.ripens&&c.ripens.length?'<div class="ctargets">⚑ may enable '+c.ripens.map(nameOf).join(', ')+'</div>':'')
       +'</div>';});
     html+='</div>';}
@@ -1272,20 +1297,25 @@ function openDrawer(n,ch){
       });
       html+='</div>';}
   }
-  body.innerHTML=html;drawer.classList.add('open');
+  body.innerHTML=html;drawer.inert=false;drawer.classList.add('open');
   drawer.scrollTop=0;
+  if(document.activeElement!==q)document.getElementById('dclose').focus({preventScroll:true});
   body.querySelectorAll('details.replay').forEach(el=>{
     el.addEventListener('click',e=>e.stopPropagation());
     el.addEventListener('toggle',()=>showRoute(el));
   });
   body.querySelectorAll('.choice.jump').forEach(el=>el.addEventListener('click',()=>{const t=nodeEl(el.dataset.tid);if(t)t.click();}));
 }
+function closeDrawer(){
+  if(drawer.contains(document.activeElement))document.querySelector('.node.sel')?.focus({preventScroll:true});
+  drawer.inert=true;drawer.classList.remove('open');clearFocus();
+}
 // Chapter FILTERS (subbar) — they scope the map; the pages live in the header.
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;
   currentTab=b.dataset.ch;
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t===b));
   document.querySelectorAll('.lane').forEach(l=>{l.style.display=(currentTab==='all'||l.dataset.ch===currentTab)?'':'none';});
-  clearFocus();drawer.classList.remove('open');});
+  closeDrawer();});
 {const all=document.createElement('button');all.className='tab on';all.dataset.ch='all';all.textContent='ALL CHAPTERS';tabs.prepend(all);}
 // ZOOM — scale the canvases; FIT sizes the widest visible chapter to the screen.
 let ZOOM=1;
@@ -1305,10 +1335,13 @@ document.getElementById('zfit').addEventListener('click',()=>{
     if(l.style.display==='none')return;
     const c=l.querySelector('.canvas');if(c)w=Math.max(w,parseFloat(c.style.width));});
   if(w)setZoom((stage.clientWidth-70)/w);});
-// PAGES (header) — MAP, SCRIPT, ART, MUSIC and SIM are different rooms, not filters.
-document.getElementById('pages').addEventListener('click',e=>{const b=e.target.closest('.pg');if(!b)return;
-  const page=b.dataset.page,scriptOn=page==='script',artOn=page==='art',musicOn=page==='music',simOn=page==='sim',mapOn=page==='map';
-  document.querySelectorAll('.pg').forEach(t=>t.classList.toggle('on',t===b));
+// Keep the production tools mounted so navigation never discards a draft.
+function showTool(page){
+  const scriptOn=page==='script',artOn=page==='art',musicOn=page==='music',simOn=page==='sim',mapOn=page==='map';
+  stage.hidden=!page;
+  document.querySelector('.topbar').hidden=!page;
+  document.getElementById('pubdrop').classList.remove('open');
+  document.getElementById('lightbox').classList.remove('open');
   const pane=document.getElementById('scriptpane');
   pane.style.display=scriptOn?'':'none';
   if(scriptOn&&!pane.dataset.built){pane.innerHTML=DATA.script;pane.dataset.built='1';
@@ -1329,10 +1362,16 @@ document.getElementById('pages').addEventListener('click',e=>{const b=e.target.c
   q.placeholder=artOn?'search art…':musicOn?'search music…':'search scenes…';
   document.querySelector('.hint').style.display=mapOn?'':'none';
   document.querySelectorAll('.lane').forEach(l=>{l.style.display=(mapOn&&(currentTab==='all'||l.dataset.ch===currentTab))?'':'none';});
-  clearFocus();drawer.classList.remove('open');});
-document.getElementById('dclose').addEventListener('click',()=>{drawer.classList.remove('open');clearFocus();});
-stage.addEventListener('click',e=>{if(e.target===stage||e.target.classList.contains('canvas')){drawer.classList.remove('open');clearFocus();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer.classList.remove('open');document.getElementById('pubdrop').classList.remove('open');document.getElementById('lightbox').classList.remove('open');clearFocus();}});
+  closeDrawer();
+}
+document.getElementById('dclose').addEventListener('click',closeDrawer);
+stage.addEventListener('click',e=>{if(e.target===stage||e.target.classList.contains('canvas'))closeDrawer();});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||document.querySelector('dialog[open]')||!document.getElementById('shelf').hidden)return;
+  closeDrawer();
+  document.getElementById('pubdrop').classList.remove('open');
+  document.getElementById('lightbox').classList.remove('open');
+});
 q.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||!q.value.trim())return;
   const hits=[...stage.querySelectorAll('.node:not(.q-dim)')].filter(n=>n.getClientRects().length);
@@ -1342,7 +1381,7 @@ q.addEventListener('keydown',e=>{
   const index=hits.findIndex(n=>n.classList.contains('sel'));
   if(hits.length)hits[(index+1)%hits.length].click();
 });
-q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();clearFocus();drawer.classList.remove('open');document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||[n.id,n.title,n.prose,n.speaker,n.dealt,JSON.stringify(n.choices),JSON.stringify(n.negotiation),JSON.stringify(n.variants)].join(' ').toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();closeDrawer();document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||[n.id,n.title,n.prose,n.speaker,n.dealt,JSON.stringify(n.choices),JSON.stringify(n.negotiation),JSON.stringify(n.variants)].join(' ').toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
   if(document.getElementById('artpane').dataset.built)applyArtFilter();
   if(document.getElementById('musicpane').dataset.built)applyMusicFilter();});
 
@@ -1631,7 +1670,20 @@ const publog=document.getElementById('publog'),pdgo=document.getElementById('pdg
 let publishing=false;
 const CE=(()=>{const d=document.createElement('div');try{d.contentEditable='plaintext-only';return 'plaintext-only';}catch(e){return 'true';}})();
 const toLit=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
-const blockText=el=>el.innerText.replace(/\u00A0/g,' ').replace(/^\s+|\s+$/g,'');
+// Chromium inserts <div><br></div> for an empty line while pasting. innerText
+// can count both the wrapper and the placeholder, changing a clean draft.
+function draftText(el){
+  if(el.childNodes.length===1&&el.firstChild.nodeName==='BR')return '';
+  let text='',afterBlock=false;
+  for(const node of el.childNodes){
+    const block=node.nodeName==='DIV'||node.nodeName==='P';
+    if(node.previousSibling&&(block||afterBlock))text+='\n';
+    text+=node.nodeType===Node.TEXT_NODE?node.textContent:node.nodeName==='BR'?'\n':draftText(node);
+    afterBlock=block;
+  }
+  return text;
+}
+const blockText=el=>draftText(el).replace(/\u00A0/g,' ').trim();
 function applyEditable(on){document.querySelectorAll('#scriptpane [data-path]').forEach(el=>{
   if(on)el.setAttribute('contenteditable',CE);else el.removeAttribute('contenteditable');});}
 function refreshDirty(){const out={};let n=0;
@@ -1651,6 +1703,10 @@ edtoggle.addEventListener('click',()=>{
   edtoggle.classList.toggle('on',on);
   applyEditable(on);refreshDirty();});
 document.getElementById('scriptpane').addEventListener('input',e=>{if(e.target.closest('[data-path]'))refreshDirty();});
+window.addEventListener('beforeunload',e=>{
+  if(!edsave.classList.contains('has')&&!flagDirty()&&!musicDirty())return;
+  e.preventDefault();e.returnValue=true;
+});
 edsave.addEventListener('click',()=>{refreshDirty();pubdrop.classList.toggle('open');});
 document.addEventListener('click',e=>{if(!e.target.closest('.pubwrap'))pubdrop.classList.remove('open');});
 function mapPass(){let p=sessionStorage.getItem('fate-map-pass');
@@ -1701,6 +1757,7 @@ pdgo.addEventListener('click',async()=>{
   pdgo.textContent='PUSH LIVE';
   refreshDirty();});
 </script>
+<script>__STUDIO__</script>
 </body>
 </html>`;
 
