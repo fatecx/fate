@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest'
+import { playAudit } from '../scripts/sim/playAudit'
 import { CONTENT } from '../src/content/world'
 import { applyEffects } from '../src/engine/effects'
 import { evalPred } from '../src/engine/predicates'
-import { getScene, newGame } from '../src/engine/reduce'
+import { getScene, newGame, reduce, visibleChoices } from '../src/engine/reduce'
+import type { GameState } from '../src/engine/types'
 
 // Check the authored outcomes independently of the way the DSL groups its clauses.
 it('two allies defeat the coup in exactly one of the two result scenes', () => {
@@ -19,7 +21,7 @@ it('two allies defeat the coup in exactly one of the two result scenes', () => {
   }
 })
 
-it('the treaty needs the judge and two distinct blocs, with exactly one legal tally', () => {
+it('the treaty needs the ambassador and two distinct blocs, with exactly one legal tally', () => {
   const scene = getScene(CONTENT,'skyline','s_vote_count')
   for (let mask = 0; mask < 64; mask++) {
     const st = newGame(CONTENT, 3)
@@ -35,4 +37,35 @@ it('the treaty needs the judge and two distinct blocs, with exactly one legal ta
     expect(scene.choices.map(c => evalPred(c.requires!,st))).toEqual([win,!win])
     expect(scene.choices[win ? 0 : 1].goto).toBe(win ? 's_first_ride' : 's_seizure_terms')
   }
+})
+
+// Fork one real decision. Leave every earlier reply, relationship and contract intact.
+function decision(seed: number, scene: string) {
+  let state: GameState | undefined
+  playAudit(seed, () => {}, false, st => {
+    if (st.company.queue[0] === scene && visibleChoices(CONTENT, st).length) state = st
+  })
+  if (!state) throw new Error(`Seed ${seed} missed ${scene}`)
+  return state
+}
+
+it('the last report can save the founder after Hale reopens a closed file', () => {
+  const st = decision(4662, 't_coup_vote')
+  expect(st.company.flags.aleph_raw).not.toBe(true)
+  expect(st.company.flags.neg_t_coup_move).toBe(1)
+  const vote = (index: number) => reduce(CONTENT, st, { t: 'choose', index }).company.queue[0]
+  expect(vote(3)).toBe('t_coup_loss')
+  expect(vote(2)).toBe('t_coup_win')
+})
+
+it.each([[326, 3], [1086, 2]])('a concession changes the actual treaty result in seed %i', (seed, concession) => {
+  const st = decision(seed, 's_treaty_vote')
+  const vote = (index: number) => {
+    const result = reduce(CONTENT, st, { t: 'choose', index })
+    expect(result.company.queue[0]).toBe('s_vote_count')
+    expect(result.company.flags.s_transparent).not.toBe(true)
+    return visibleChoices(CONTENT, result)
+  }
+  expect(vote(1)).toEqual([1])
+  expect(vote(concession)).toEqual([0])
 })
