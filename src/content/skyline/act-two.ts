@@ -1,5 +1,8 @@
 import type { SceneDef } from '../schema'
-import { ASKED_RASHID, NO_AURELIA, S_TRANSPARENT, SITE_KIRIBELA, SITE_OPEN_SEA, SITE_US, SNAP_BURIED, SNAP_QUIET, TERRITORY_CLAUSE, TERRITORY_STRUCK } from './preds'
+import {
+  ASKED_RASHID, CAN_STRIKE_CLAUSE, NO_AURELIA, RASHID_REFUSES, S_TRANSPARENT, SITE_KIRIBELA,
+  SITE_OPEN_SEA, SITE_US, SNAP_BURIED, SNAP_QUIET, TERRITORY_CLAUSE, TERRITORY_STRUCK,
+} from './preds'
 
 /**
  * SKYLINE — Act Two: THE BUILD AND THE FLAG.
@@ -69,15 +72,15 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'The shipyards want $390 million up front. Sheikh Rashid brings you a draft for $600 million in exchange for fourteen percent and a single board seat. Mateo circles a line on page nine. Aurelia gets first refusal on hosting your anchor port in its territory.',
     prose:
-      'Rashid leaves the draft open to page nine. “You’ve seen what I’d like to buy. How much of it are you willing to sell?”',
+      'Rashid taps the line Mateo circled. “I have six hundred million ready to wire. The first call on the port is part of the price.”',
     vary: [
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'lte', v: -1 },
+        when: RASHID_REFUSES,
         prose:
           'Rashid puts the cap back on his pen. “The port option stays. I’ll understand if you have to make another call.”',
       },
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'gte', v: 2 },
+        when: CAN_STRIKE_CLAUSE,
         prose:
           'Rashid takes out a pen and holds the tip just above the line Mateo circled. “Say the word and I’ll cross it out. Same check, same stake.”',
       },
@@ -177,19 +180,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     choices: [
       {
         label: 'Take $600M and cut the territory clause.',
-        requires: {
-          k: 'any',
-          of: [
-            {
-              k: 'all',
-              of: [
-                { k: 'flag', scope: 'company', key: 'asked_rashid', cmp: 'eq', v: true },
-                { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'lte', v: -1 } },
-              ],
-            },
-            { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'gte', v: 2 },
-          ],
-        },
+        requires: CAN_STRIKE_CLAUSE,
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 600000000 },

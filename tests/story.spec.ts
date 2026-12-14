@@ -150,6 +150,45 @@ describe('Teleport', () => {
   })
 })
 
+describe('Skyline', () => {
+  it('prices the same $2.1B wire against access, reporting and actual dilution', () => {
+    const room = getScene(CONTENT, 'skyline', 's_aleph_anchor')
+    for (const score of [-2, -1, 0, 1, 2]) {
+      const st = start('skyline')
+      st.company.flags.neg_s_aleph_anchor = score
+      const legal = room.choices.map(c => choiceLegal(st, c))
+      expect(legal).toEqual([true, score === 0, true, score > 0])
+      for (const [i, allowed] of legal.entries()) {
+        if (!allowed) continue
+        const signed = structuredClone(st)
+        answer(signed, room.id, i)
+        expect(signed.company.treasury - st.company.treasury).toBe(i === 2 ? 0 : 2_100_000_000)
+        const shares = signed.company.capTable.find(h => h.who === 'aleph')
+        expect(shares?.pct ?? 0).toBe(i === 2 ? 0 : i === 3 ? 12 : 14)
+      }
+    }
+  })
+
+  it('offers a fare veto only with support and a regulatory concession on a loss', () => {
+    const room = getScene(CONTENT, 'skyline', 's_treaty_vote')
+    for (const score of [-2, -1, 0, 1, 2]) {
+      const st = start('skyline')
+      Object.assign(st.company.flags, { neg_s_treaty_vote: score, marcus_alliance: true })
+      st.company.queue = [room.id]
+      expect(room.choices.map(c => choiceLegal(st, c))).toEqual([score >= 0, true, score > 0, score < 0])
+      if (score > 0) {
+        for (const index of [1, 2]) {
+          const vote = reduce(CONTENT, st, { t: 'choose', index })
+          expect(vote.company.queue[0]).toBe('s_vote_count')
+          expect(vote.company.flags.s_transparent).toBeUndefined()
+          const tally = getScene(CONTENT, 'skyline', 's_vote_count')
+          expect(tally.choices.map(c => choiceLegal(vote, c))).toEqual([index === 2, index === 1])
+        }
+      }
+    }
+  })
+})
+
 describe('Decisions and achievements', () => {
   it('carries the first half of both two-chapter achievements into the next company', () => {
     for (const [company, before, after, badge] of [

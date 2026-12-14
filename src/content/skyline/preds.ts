@@ -26,8 +26,15 @@ export const ALEPH_BACKING: Pred = { k: 'rel', who: 'aleph', field: 'respect', c
 /** Chen's bloc abstains — earned by matching his plain honesty at dinner. */
 export const CHEN_NEUTRAL: Pred = flag('chen_respected')
 
-/** The small nations trust you — the strand failure was published, marked in your hand. */
+/** Publishing the tear and signing a treaty are separate commitments. */
 export const S_TRANSPARENT: Pred = flag('s_transparent')
+export const ACCESS_COMPACT: Pred = flag('access_compact')
+const SMALL_NATIONS = any(S_TRANSPARENT, ACCESS_COMPACT)
+
+export const AUDITED_TERMS: Pred = { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'gte', v: 1 }
+export const LIVE_FEED_ONLY: Pred = { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'lte', v: -1 }
+export const HALL_SUPPORT: Pred = { k: 'flag', scope: 'company', key: 'neg_s_treaty_vote', cmp: 'gte', v: 1 }
+export const HALL_OPPOSED: Pred = { k: 'flag', scope: 'company', key: 'neg_s_treaty_vote', cmp: 'lte', v: -1 }
 
 /** Okonkwo, the judge, is convinced. Never bought — convinced. */
 export const OKONKWO_CONVINCED: Pred = { k: 'rel', who: 'okonkwo', field: 'respect', cmp: 'gte', v: 2 }
@@ -41,10 +48,10 @@ export const WIN_TREATY: Pred = all(
   any(
     all(MARCUS_BLOC, ALEPH_BACKING),
     all(MARCUS_BLOC, CHEN_NEUTRAL),
-    all(MARCUS_BLOC, S_TRANSPARENT),
+    all(MARCUS_BLOC, SMALL_NATIONS),
     all(ALEPH_BACKING, CHEN_NEUTRAL),
-    all(ALEPH_BACKING, S_TRANSPARENT),
-    all(CHEN_NEUTRAL, S_TRANSPARENT),
+    all(ALEPH_BACKING, SMALL_NATIONS),
+    all(CHEN_NEUTRAL, SMALL_NATIONS),
   ),
 )
 
@@ -68,6 +75,12 @@ export const NO_AURELIA: Pred = flag('no_aurelia')
 
 /** At tea, you asked Rashid what Aurelia wanted to become — and he told you. */
 export const ASKED_RASHID: Pred = flag('asked_rashid')
+
+export const RASHID_REFUSES: Pred = { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'lte', v: -1 }
+export const CAN_STRIKE_CLAUSE: Pred = any(
+  all(ASKED_RASHID, not(RASHID_REFUSES)),
+  { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'gte', v: 2 },
+)
 
 /** How the tear at kilometer 921 was told: through channels only, or not at all. */
 export const SNAP_QUIET: Pred = flag('snap_quiet')

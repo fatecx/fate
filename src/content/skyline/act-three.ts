@@ -1,5 +1,8 @@
 import type { SceneDef } from '../schema'
-import { AURELIA_TREATY, LOSE_TREATY, SNAP_BURIED, SNAP_QUIET, WIN_TREATY } from './preds'
+import {
+  ACCESS_COMPACT, AUDITED_TERMS, AURELIA_TREATY, HALL_OPPOSED, HALL_SUPPORT, LIVE_FEED_ONLY,
+  LOSE_TREATY, SNAP_BURIED, SNAP_QUIET, WIN_TREATY,
+} from './preds'
 
 /**
  * SKYLINE — Act Three: THE SEIZURE.
@@ -140,14 +143,14 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The terms appear on the glass. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU MAY CHOOSE THE LEVEL OF DATA ACCESS.”',
     vary: [
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'gte', v: 1 },
+        when: AUDITED_TERMS,
         prose:
-          'The green line on the glass settles. “I CAN DEFEND YOUR NUMBERS. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU SET THE REPORTING TERMS.”',
+          'The glass splits into two columns. “TWO POINT ONE BILLION DOLLARS. ONE BOARD SEAT. FOURTEEN PERCENT WITH A LIVE FEED, OR TWELVE PERCENT IF YOUR TEAM WILL CERTIFY THE NUMBERS EVERY MONTH.”',
       },
       {
-        when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'lte', v: -1 },
+        when: LIVE_FEED_ONLY,
         prose:
-          'The risk estimate on the glass ticks up. “I WILL KEEP MY OWN FORECAST. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. SPECIFY DATA ACCESS.”',
+          'The risk estimate on the glass ticks up. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. I REQUIRE A LIVE FEED OF THE RAW OPERATIONS DATA.”',
       },
     ],
     axis: {
@@ -241,7 +244,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     ],
     choices: [
       {
-        label: 'Take $2.1B and share raw operations data.',
+        label: 'Take $2.1B for 14% and share raw operations data.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2100000000 },
@@ -256,7 +259,8 @@ export const ACT_THREE: readonly SceneDef[] = [
           'The $2.1 billion arrives in massive installments. You grant the fund live access to the raw data from FIRST RUNG. Four minutes later a message appears on the screen. FEED VERIFIED. The model can now follow every test from the first reading to the final sign-off.',
       },
       {
-        label: 'Take $2.1B and share standard reports only.',
+        label: 'Take $2.1B for 14% with standard reports only.',
+        requires: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'eq', v: 0 },
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2100000000 },
@@ -280,6 +284,21 @@ export const ACT_THREE: readonly SceneDef[] = [
         goto: 's_b_fully_funded',
         result:
           'You cut the weekly budget and delay the last stage of construction. The fund will have to follow the project from outside the boardroom. ALEPH sends a one-line reply that you print and frame: DECLINED CAPITAL IS ALSO SIGNAL. RESPECT REGISTERED. PRICING UPDATED.',
+      },
+      {
+        label: 'Take $2.1B for 12% and certify the books monthly.',
+        requires: AUDITED_TERMS,
+        foley: 'pen',
+        effects: [
+          { e: 'treasury', d: 2100000000 },
+          { e: 'stake', who: 'aleph', d: 12 },
+          { e: 'burn', d: 400000 },
+          { e: 'flag', scope: 'company', key: 'aleph_anchor', v: true },
+          { e: 'stress', d: 3 },
+        ],
+        goto: 's_b_fully_funded',
+        result:
+          'The money clears and ALEPH takes its seat. At the end of the first month the same crane appears on two invoices. You and Mateo spend Saturday on the phone with the shipyard before you can sign the report.',
       },
     ],
   },
@@ -687,8 +706,10 @@ export const ACT_THREE: readonly SceneDef[] = [
     choices: [
       {
         label: 'Lock fair ticket prices into the charter.',
+        requires: { k: 'not', p: HALL_OPPOSED },
         effects: [
           { e: 'flag', scope: 'company', key: 'pledge_given', v: true },
+          { e: 'rel', who: 'okonkwo', resp: 1 },
           { e: 'stress', d: 5 },
           { e: 'score', d: 2 },
         ],
@@ -706,6 +727,31 @@ export const ACT_THREE: readonly SceneDef[] = [
         result:
           'You walk through everything your crews built—long months at sea, ten thousand inspections, and a cable that survived severe storms—and promise to keep upholding that standard. You sit down with nothing left to add. The delegates begin voting within the hour.',
       },
+      {
+        label: 'Give smaller nations a veto on fares for their votes.',
+        requires: HALL_SUPPORT,
+        effects: [
+          { e: 'flag', scope: 'company', key: 'pledge_given', v: true },
+          { e: 'flag', scope: 'company', key: 'access_compact', v: true },
+          { e: 'rel', who: 'okonkwo', resp: 2 },
+          { e: 'stress', d: 7 },
+        ],
+        goto: 's_vote_count',
+        result:
+          'You write a veto into the charter and hand the pen to the smallest delegation in the hall. Its ambassador signs first. The smaller nations agree to vote with you, and your successors will need their consent to raise a fare.',
+      },
+      {
+        label: 'Let the commission set passenger fares.',
+        requires: HALL_OPPOSED,
+        effects: [
+          { e: 'flag', scope: 'company', key: 'pledge_given', v: true },
+          { e: 'rel', who: 'okonkwo', resp: 1 },
+          { e: 'stress', d: 8 },
+        ],
+        goto: 's_vote_count',
+        result:
+          'You give the commission the power to set every passenger fare, even after a sale. Okonkwo asks for a signed copy of the charter. Mateo reaches over and crosses out a whole column of his forecast.',
+      },
     ],
   },
   {
@@ -720,6 +766,12 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The giant voting board lights up nation by nation in green and red. Every alliance you built and every rival you made shows up on the wall.',
     prose:
       'Trade blocs follow the deals their leaders struck months ago. Delegations weigh private dinners and public hearings. Smaller nations review your safety record one last time before pressing their buttons. Behind the scenes, ALEPH’s financial models advise forty governments that hold its bonds, weighing your record as a founder. Ambassador Okonkwo waits by his gavel as the last few seats register their votes.',
+    vary: [
+      {
+        when: ACCESS_COMPACT,
+        prose: 'The smaller nations vote together, just as their ambassador promised. Mateo draws one line on his pad for the entire group. You still need Okonkwo and one other bloc. On the wall, three rows of lights are still dark.',
+      },
+    ],
     choices: [
       {
         label: 'Read the tally: the seizure fails.',

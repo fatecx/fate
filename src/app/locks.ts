@@ -31,6 +31,7 @@ export const FLAG_PHRASES: Record<string, string> = {
   asked_rashid: 'Rashid asked directly what Aurelia wants',
   territory_struck: 'the territory clause cut from Aurelia’s deal',
   s_transparent: 'the cable tear published openly',
+  access_compact: 'the smaller nations given a veto over fares',
   margin_kept: 'Anders’s safety margin kept',
   humans_rated: 'the cable rated for human passengers',
   refused_garrison: 'the Admiral’s garrison offer turned down',
