@@ -55,6 +55,33 @@ describe('content integrity', () => {
     }
   })
 
+  it('always offers an unconditional non-spending choice outside the two funded invoices and the treaty tally', () => {
+    const exceptions = ALL_SCENES.filter(({ scene }) => !scene.choices.some(c =>
+      !c.requires && !c.effects.some(fx => fx.e === 'treasury' && fx.d < 0)))
+    expect(exceptions.map(({ scene }) => scene.id).sort()).toEqual(['s_b_sovereign','s_site','s_vote_count'])
+    // The two invoices can only arrive from the matching funding round.
+    // Every branch must wire cash before the invoice, including the tea diversion.
+    const chapter = CONTENT.chapters.skyline
+    function checkFunding(id: string, round: string, minimum: number): void {
+      const target = chapter.scenes.find(s => s.id === id)!
+      expect(target.when, id).toBeUndefined()
+      const incoming = chapter.scenes.flatMap(s => s.choices
+        .filter(c => c.goto === id || effectSceneTargets(c.effects).includes(id))
+        .map(c => ({ from: s.id, choice: c })))
+      expect(incoming.length, id).toBeGreaterThan(0)
+      for (const { from, choice } of incoming) {
+        const deposit = choice.effects.reduce((sum, fx) => sum + (fx.e === 'treasury' ? fx.d : 0), 0)
+        if (from === round) expect(deposit, from).toBeGreaterThanOrEqual(minimum)
+        else {
+          expect(deposit, from).toBeGreaterThanOrEqual(0)
+          checkFunding(from, round, minimum)
+        }
+      }
+    }
+    checkFunding('s_site', 's_series_a', 140_000_000)
+    checkFunding('s_b_sovereign', 's_aurelia_b', 350_000_000)
+  })
+
   it('no dangling references: gotos, enqueues, fuses, speakers, characters, endings', () => {
     for (const id of COMPANY_ORDER) {
       const ch: ChapterDef = CONTENT.chapters[id]

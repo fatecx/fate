@@ -11,6 +11,7 @@ import { MOODS, TENSION } from '../../src/content/sound'
 import type { ChapterDef } from '../../src/content/schema'
 import type { Pred } from '../../src/engine/predicates'
 import { makeFmt } from './format'
+import { playAudit } from '../sim/playAudit'
 import audit from '../../sim/audit.json'
 
 interface MapNode {
@@ -27,7 +28,7 @@ interface MapNode {
   priority?: boolean
   fuse?: number
   skipToWeek?: number
-  variants?: string[]
+  variants: { label: string; key: string }[]
   negotiation?: {
     start: number
     modifiers: string[]
@@ -84,7 +85,12 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
       priority: s.priority === true,
       fuse: s.fuseEpochs,
       skipToWeek: s.skipToWeek,
-      variants: s.vary?.map(v => fmt.fmtPred(v.when)),
+      variants: [
+        ...(s.vary ?? []).map((v,i) => ({ label: 'Scene · ' + fmt.fmtPred(v.when), key: [s.id,i].join('/') })),
+        ...(s.screens ?? []).flatMap((b,j) => (b.vary ?? []).map((v,i) => ({
+          label: 'Film panel ' + (j+1) + ' · ' + fmt.fmtPred(v.when), key: [s.id,j,i].join('/'),
+        }))),
+      ],
       negotiation: s.confrontation && {
         start: s.axis?.start ?? 0,
         modifiers: (s.axis?.startMods ?? []).map(m => `${m.reason} (${m.delta}) if ${fmt.fmtPred(m.when)}`),
@@ -101,7 +107,10 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
       dealt: s.when ? fmt.fmtPred(s.when) : undefined,
       choices: s.choices.map((c) => ({
         label: c.label,
-        requires: c.requires ? fmt.fmtPred(c.requires) : undefined,
+        requires: [
+          c.requires && fmt.fmtPred(c.requires),
+          c.effects.some(fx => fx.e === 'treasury' && fx.d < 0) && 'company is not in arrears',
+        ].filter(Boolean).join(' AND ') || undefined,
         effects: c.effects.map(fmt.fmtEffect),
         result: c.result,
         targets: [
@@ -121,6 +130,7 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
     const n: Omit<MapNode, 'x' | 'y' | 'w' | 'h'> = {
       id: pid(`end:${e.id}`),
       kind: 'ending',
+      variants: [],
       title: e.title,
       prose: e.prose,
       endKind: e.kind,
@@ -400,7 +410,7 @@ function publicAudio(rel: string, fallbackSeconds: number): { seconds: number; p
   const probe = spawnSync(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nk=1:nw=1', file],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: 5000 },
   )
   const seconds = Number(probe.stdout)
   return {
@@ -758,6 +768,16 @@ function scriptHtml(): string {
 
 function renderHtml(chapters: MapChapter[]): string {
   const script = scriptHtml()
+  // The same complete lives used by CI, with labels resolved from the map.
+  const routes: Record<number, string[]> = {}
+  for (const seed of new Set(Object.values(audit.witnesses).flatMap(Object.values))) {
+    if (!seed) continue
+    const route: string[] = []
+    routes[seed] = route
+    playAudit(seed, (group, key) => {
+      if (group === 'choices' || group === 'prompts' || group === 'endings') route.push(key)
+    })
+  }
   const data = JSON.stringify({
     chapters,
     script,
@@ -767,6 +787,7 @@ function renderHtml(chapters: MapChapter[]): string {
     flags: ART_FLAGS,
     sim: SIM_REPORT,
     audit,
+    routes,
     music: musicData(),
     repo: 'fatecx/fate',
     branch: 'main',
@@ -884,10 +905,32 @@ svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .choice.jump:hover{border-left-color:var(--accent);background:var(--accent-soft)}
 .clabel{font-weight:600;font-size:13px}
 .creq{font-family:var(--mono);font-size:10.5px;color:var(--accent);margin-top:3px}
+.replay{margin:5px 0 10px;cursor:auto}
+.replay summary{cursor:pointer;color:var(--accent);font:600 11px/1.6 var(--mono)}
+.replay ol{max-height:42vh;overflow:auto;overscroll-behavior:contain;padding:0 8px 0 34px;margin:6px 0;background:var(--panel);border:1px solid var(--line)}
+.replay li{padding:7px 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:12px;line-height:1.45}
+.replay li b{display:block;font:600 10px/1.45 var(--mono)}
+.replay li.current{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.replay li.ending{color:var(--accent)}
 .ceffects{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px;display:flex;flex-direction:column;gap:1px}
 .cresult{font-size:12px;color:var(--dim);margin-top:5px;font-style:italic}
 .ctargets{font-family:var(--mono);font-size:10px;margin-top:5px;color:var(--dim)}
-.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;font-family:var(--mono);font-size:11px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 16px;z-index:20}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;font-family:var(--mono);font-size:11px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 16px;pointer-events:none}
+body[data-focus] .hint{display:none}
+.node:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){
+  .topbar,.subbar{gap:7px;padding:7px 10px}
+  .masthead{font-size:11px}
+  .search{order:1}.search input{width:125px}
+  #pages{order:2}
+  #pages,#tabs{width:100%;gap:3px}
+  #pages .tab,#tabs .tab{padding:7px 3px;flex:1;font-size:10px;white-space:nowrap}
+  .legend,.hint{display:none}
+  .lane{margin:14px 12px}
+  .lane-head{width:calc(100vw - 24px);flex-wrap:wrap;gap:3px}
+  .lane-tag{display:none}.lane-stats{margin:0;font-size:10px}
+  .dhead{z-index:1}
+}
 .scriptpane{max-width:76ch;margin:0 auto;padding:34px 26px 120px}
 .s-ch{font-family:'Orbitron',var(--mono);font-size:20px;letter-spacing:.1em;margin:44px 0 6px;padding-top:26px;border-top:2px solid var(--ink)}
 .s-ch span{font-family:inherit;font-size:12px;color:var(--dim);letter-spacing:.02em}
@@ -1097,7 +1140,7 @@ body[data-edit] .scriptpane .sb-t:not([data-path]),body[data-edit] .scriptpane .
   <div class="dhead"><div class="dkicker" id="dkicker"></div><div class="dtitle" id="dtitle"></div><button class="dclose" id="dclose" aria-label="Close">✕</button></div>
   <div class="dbody" id="dbody"></div>
 </aside>
-<div class="hint">click any beat → its downstream tree lights up · click an ending → every road that reaches it + the ROADS TO HERE chain in the drawer · Esc clears</div>
+<div class="hint">Choose a beat or ending to see possible links. Open a playthrough to see the exact decisions. Esc clears.</div>
 <script>
 const DATA = __DATA__;
 const stage=document.getElementById('stage'),tabs=document.getElementById('tabs'),q=document.getElementById('q');
@@ -1127,7 +1170,9 @@ DATA.chapters.forEach(ch=>{
   // Mount FIRST so edge-path lookups can find nodes in the document.
   wrap.appendChild(canvas);lane.appendChild(wrap);stage.appendChild(lane);
   ch.nodes.forEach(n=>{const el=document.createElement('div');el.className='node '+n.kind+(n.kind==='scene'&&n.dealt?' pool':'')+(n.endKind?' k-'+n.endKind:'');el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=n.w+'px';el.style.minHeight=n.h+'px';
-    let inner='<div class="ntitle">'+n.title+'</div>';
+    el.tabIndex=0;el.setAttribute('role','button');
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+    let inner='<div class="ntitle">'+eh(n.title)+'</div>';
     if(n.kind==='scene'&&n.prose)inner+='<div class="ngist">'+eh(n.prose.slice(0,150))+'…</div>';
     const chips=[];if(n.negotiation)chips.push('<span class="chip spk">NEGOTIATION</span>');if(n.kind==='ending'&&n.endKind)chips.push('<span class="chip spk">'+n.endKind.toUpperCase()+'</span>');if(n.ruin)chips.push('<span class="chip ruinc">'+n.ruin+' →</span>');if(n.speaker)chips.push('<span class="chip spk">'+n.speaker+'</span>');if(n.fuse)chips.push('<span class="chip">⏱ FUSE</span>');
     if(chips.length)inner+='<div class="chiprow">'+chips.join('')+'</div>';
@@ -1143,6 +1188,30 @@ function nodeEl(id){return document.querySelector('.node[data-id="'+CSS.escape(i
 function pathFor(ch,e){const a=nodeEl(e.from),b=nodeEl(e.to);if(!a||!b)return null;const n1=a._node,n2=b._node;
   const x1=n1.x+n1.w/2,y1=n1.y+n1.h,x2=n2.x+n2.w/2,y2=n2.y;const dy=Math.max(30,(y2-y1)*0.45);
   return 'M'+x1+','+y1+' C'+x1+','+(y1+dy)+' '+x2+','+(y2-dy)+' '+x2+','+y2;}
+const byStep=new Map();
+for(const ch of DATA.chapters)for(const n of ch.nodes){
+  const id=n.id.split(':').pop();
+  byStep.set(n.kind==='ending'?ch.id+'/'+id:id,n);
+}
+function showRoute(details){
+  if(!details.open||details.querySelector('ol'))return;
+  const {seed,step,group}=details.dataset;
+  const steps=DATA.routes[seed];
+  const list=document.createElement('ol');
+  list.innerHTML=steps.map(id=>{
+    const [scene,i,j]=id.split('/');
+    const n=byStep.get(id)||byStep.get(scene);
+    const ending=n.kind==='ending';
+    const selected=group==='endings'||group==='choices'||group==='prompts'
+      ? id===step : scene===step.split('/')[0]&&j===undefined;
+    const label=ending?n.title:j===undefined?n.choices[i].label:n.negotiation.rounds[i].prompts[j].label;
+    const title=ending?scene.toUpperCase()+' · ENDING':n.title+(j===undefined?'':' · REPLY '+(+i+1));
+    return '<li class="'+(selected?'current ':'')+(ending?'ending':'')+'"><b>'+eh(title)+'</b>'+eh(label)+'</li>';
+  }).join('');
+  details.appendChild(list);
+  const here=list.querySelector('.current');
+  if(here)list.scrollTop=here.offsetTop-list.offsetTop-list.clientHeight/2+here.clientHeight/2;
+}
 function openDrawer(n,ch){
   dk.textContent=(n.kind==='ending'?('ENDING · '+n.endKind):ch.title)+(n.speaker?(' · '+n.speaker):'');
   document.getElementById('dtitle').textContent=n.title;
@@ -1150,18 +1219,20 @@ function openDrawer(n,ch){
   const key=n.kind==='ending'?ch.id+'/'+n.id.split(':').pop():n.id.split(':').pop();
   const proof=(group,id)=>{
     const seed=DATA.audit.witnesses[group][id];
-    return '<div class="creq">'+(seed?'Replay · npm run audit -- --seed='+seed:'No observed route')+'</div>';
+    if(!seed)return '<div class="creq">No observed route</div>';
+    return '<details class="replay" data-seed="'+seed+'" data-step="'+eh(id)+'" data-group="'+group+'"><summary>View playthrough · seed '+seed+'</summary>'
+      +'<div class="creq">npm run audit -- --seed='+seed+'</div></details>';
   };
   html+='<div class="dspeaker">'+eh(n.id)+'</div>'+proof(n.kind==='ending'?'endings':'scenes',key);
-  if(n.dealt)html+='<div class="dwhen">THE WORLD deals this in · when '+eh(n.dealt)+'</div>';
+  if(n.dealt)html+='<div class="dwhen">'+(n.priority?'Priority':'Random')+' draw when '+eh(n.dealt)+'. Direct links can arrive earlier.</div>';
   if(n.ruin)html+='<div class="dwhen ruinc">EMERGENCY · '+(n.ruin==='$0'?'at weekly close with no cash':'stress reaches 100')+'</div>';
   if(n.prose)html+='<div class="dspeaker">'+(n.speaker?n.speaker+' — ':'')+(n.kind==='ending'?'':'')+'</div><p class="dprose">' +eh(n.prose)+'</p>';
   if(n.skipToWeek)html+='<div class="dwhen">Clock advances to company week '+n.skipToWeek+'</div>';
-  if(n.fuse)html+='<div class="dwhen">Deadline · '+n.fuse+' weeks</div>';
-  if(n.variants?.length)html+='<div class="dwhen">First matching variant<br>'+n.variants.map((v,i)=>(i+1)+'. '+eh(v)).join('<br>')+'</div>';
+  if(n.fuse)html+='<div class="dwhen">Deadline on a draw · '+n.fuse+' game weeks</div>';
+  if(n.variants.length)html+='<div class="dwhen">First match per scene or panel<br>'+n.variants.map(v=>eh(v.label)+proof('variants',v.key)).join('')+'</div>';
   if(n.negotiation){
     const d=n.negotiation;
-    html+='<div class="dwhen">NEGOTIATION · starts at '+d.start+' · clamp each move to −2 … +2<br>'+d.modifiers.map(eh).join('<br>')+'</div>';
+    html+='<div class="dwhen">NEGOTIATION · starts at '+d.start+' · clamp each move to −2 … +2<br>'+d.modifiers.map((m,i)=>eh(m)+proof('modifiers',key+'/'+i)).join('')+'</div>';
     d.rounds.forEach((b,i)=>{
       html+='<div class="dspeaker">ROUND '+(i+1)+' · '+eh(b.speaker)+' · pull '+b.pull+'</div><p class="dprose">'+eh(b.prose)+'</p>';
       b.prompts.forEach((p,j)=>{
@@ -1202,6 +1273,11 @@ function openDrawer(n,ch){
       html+='</div>';}
   }
   body.innerHTML=html;drawer.classList.add('open');
+  drawer.scrollTop=0;
+  body.querySelectorAll('details.replay').forEach(el=>{
+    el.addEventListener('click',e=>e.stopPropagation());
+    el.addEventListener('toggle',()=>showRoute(el));
+  });
   body.querySelectorAll('.choice.jump').forEach(el=>el.addEventListener('click',()=>{const t=nodeEl(el.dataset.tid);if(t)t.click();}));
 }
 // Chapter FILTERS (subbar) — they scope the map; the pages live in the header.
@@ -1257,7 +1333,16 @@ document.getElementById('pages').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('dclose').addEventListener('click',()=>{drawer.classList.remove('open');clearFocus();});
 stage.addEventListener('click',e=>{if(e.target===stage||e.target.classList.contains('canvas')){drawer.classList.remove('open');clearFocus();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer.classList.remove('open');document.getElementById('pubdrop').classList.remove('open');document.getElementById('lightbox').classList.remove('open');clearFocus();}});
-q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||[n.id,n.title,n.prose,n.speaker,n.dealt,JSON.stringify(n.choices),JSON.stringify(n.negotiation)].join(' ').toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
+q.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!q.value.trim())return;
+  const hits=[...stage.querySelectorAll('.node:not(.q-dim)')].filter(n=>n.getClientRects().length);
+  const term=q.value.trim().toLowerCase();
+  const exact=n=>[n.dataset.id,n.dataset.id.split(':').pop(),n._node.title].some(s=>s.toLowerCase()===term);
+  hits.sort((a,b)=>Number(exact(b))-Number(exact(a)));
+  const index=hits.findIndex(n=>n.classList.contains('sel'));
+  if(hits.length)hits[(index+1)%hits.length].click();
+});
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();clearFocus();drawer.classList.remove('open');document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||[n.id,n.title,n.prose,n.speaker,n.dealt,JSON.stringify(n.choices),JSON.stringify(n.negotiation),JSON.stringify(n.variants)].join(' ').toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
   if(document.getElementById('artpane').dataset.built)applyArtFilter();
   if(document.getElementById('musicpane').dataset.built)applyMusicFilter();});
 
