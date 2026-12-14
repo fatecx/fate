@@ -4,6 +4,12 @@ Open [map.html](../map.html) in a browser from the checkout. Artwork and audio l
 
 ![Fate Studio with three illustrated chapters and the Hyperchute scene list](studio.webp)
 
+## Live review · December 14, 2026
+
+[Open the Studio preview](https://fate-4w7jfvffn-buxors.vercel.app/map) with the existing map passphrase. This snapshot of `e5b0e6f` runs on the Fate project's Vercel preview environment. It contains the encrypted panel and its media. Publishing and media saves are disabled. Drafts stay in the tab.
+
+The existing [production map](https://www.fate.cx/map) and DNS stayed unchanged. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project. This preview contains no player or backend, so keep it separate from production.
+
 ## Review a decision
 
 1. Press **/** or **⌘K** (**Ctrl K** on Windows). Find `h_june_term` or search for a line of dialogue.
