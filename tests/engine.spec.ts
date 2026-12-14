@@ -56,6 +56,23 @@ describe('negotiation progress', () => {
     expect(choose(st, 3).revision).toBe(st.history.length + 1)
   })
 
+  it('restores the two pre-bar funding offers from their original room outcomes', () => {
+    for (const [id, prefix] of [['h_june_term', 'seed'], ['h_series_a', 'a']]) {
+      const st = at(id)
+      delete st.revision
+      expect(visiblePrompts(CONTENT, normalizeSave(st, CONTENT)).length).toBeGreaterThan(0)
+      st.company.flags[prefix + '_room_shaken'] = true
+      const shaken = normalizeSave(st, CONTENT)
+      expect(visibleChoices(CONTENT, shaken)).toEqual([0, 2])
+      st.company.flags[prefix + '_room_lost'] = true
+      const lost = normalizeSave(st, CONTENT)
+      expect(visibleChoices(CONTENT, lost)).toEqual([2, 3])
+      expect(normalizeSave(lost, CONTENT)).toEqual(lost)
+      st.company.flags['neg_' + id] = 1
+      expect(visibleChoices(CONTENT, normalizeSave(st, CONTENT))).toEqual([0, 1, 2])
+    }
+  })
+
   it('every pair of replies in each fully unlocked room leads to a legal decision', () => {
     for (const ch of Object.values(CONTENT.chapters)) {
       for (const scene of ch.scenes) {
