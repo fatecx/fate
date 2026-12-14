@@ -66,6 +66,18 @@ for (const ch of Object.values(CONTENT.chapters)) {
       block(`${ch.id}/${s.id}.vary[${i}].leadIn`, v.leadIn)
       block(`${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
     })
+    s.confrontation?.forEach((b, i) => {
+      const path = `${ch.id}/${s.id}.round[${i}]`
+      md.push(`### ${s.id} · negotiation round ${i + 1}`)
+      block(path + '.prose', b.prose)
+      b.prompts.forEach((p, j) => {
+        const key = `${path}.prompt[${j}]`
+        md.push(`#### response ${j + 1}`)
+        block(key + '.label', p.label)
+        block(key + '.reply', p.reply)
+        block(key + '.flash', p.flash)
+      })
+    })
     s.choices.forEach((c, i) => {
       const arrow = c.goto ? ` → ${c.goto}` : ''
       md.push(`### ${s.id} · choice ${i + 1}${arrow}`)
