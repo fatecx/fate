@@ -434,9 +434,117 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     prose:
       'The Sandhill partner asks twenty minutes of tough questions, and then June makes the offer. “Two million dollars for twenty percent of the company,” she says. “You get a real board, clear rules, and enough runway to beat MERIDIAN. Take this deal now, because it only comes once.”',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'lte', v: -1 },
+        prose:
+          'The Sandhill partner packs his laptop and leaves the conference room. June stays behind across the table. “The two million lead offer is gone,” she says plainly. “I can put together a $1.2 million rescue for twenty-six percent, or you stay independent.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'eq', v: 0 },
+        prose:
+          'The Sandhill partner caps his pen and looks at June. “Two million dollars for twenty percent stays on the table, firm,” June tells you. “Fifteen percent is off the table after that discussion. Sign or go alone.”',
+      },
+    ],
+    axis: {
+      left: 'LOST LEVERAGE',
+      right: 'STRONG TERMS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'went_national', cmp: 'eq', v: true }, delta: 1, reason: 'NATIONAL PRESS' },
+        { when: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true }, delta: -1, reason: 'SOFIA LEFT' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'june',
+        art: 'world_series_a',
+        place: 'SANDHILL ROOM · PRICE WAR',
+        pull: -1,
+        prose:
+          'The Sandhill partner taps a chart of Chute’s clone service. “They discount every delivery by four dollars. What stops our two million from funding a losing price war?”',
+        prompts: [
+          {
+            label: '“Higher route density cuts our unit cost forty percent.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'rep', d: 1 }],
+            reply: 'The partner circles one line on your cost sheet and nods. June looks relieved. “Go on,” he says.',
+            flash: 'Your unit economics kept Sandhill engaged.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Local customers prefer our service over a cheap discount.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'june', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'The partner caps his pen. “Customers switch for ninety-nine cents. That answer weakens your valuation.”',
+            flash: 'Sandhill pushed back on your brand argument.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“June can walk you through our neighborhood numbers.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'june', aff: -1 }, { e: 'stress', d: 3 }],
+            reply: 'June jumps in to cover for you, though the partner looks cold. “You need to own your own numbers,” June whispers.',
+            flash: 'Passing the question to June hurt your leverage.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“Sofia’s landing software runs twice as fast in crosswinds.”',
+            leverageTag: 'SOFIA',
+            requires: {
+              k: 'all',
+              of: [
+                { k: 'flag', scope: 'company', key: 'sofia_resolved', cmp: 'eq', v: true },
+                { k: 'not', p: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true } },
+              ],
+            },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'The partner checks Sofia’s name on your team list and nods. “Real technical edge. That helps.”',
+            flash: 'Sofia’s engineering record boosted your Series A position.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'june',
+        art: 'world_series_a',
+        place: 'SANDHILL ROOM · CASH CRUNCH',
+        pull: -1,
+        prose:
+          'He turns to your cash burn sheet. “If a city audit drops you to eight weeks of runway, what do you cut first—staff, safety tests, or routes?”',
+        prompts: [
+          {
+            label: '“Never safety. Cut ads, trim weak routes, tell the board.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'score', d: 1 }],
+            reply: 'June smiles with real confidence as the partner pushes the clean term sheet forward. “That is a disciplined answer.”',
+            flash: 'You held strong in the Sandhill room.',
+            flashTone: 'good',
+          },
+          {
+            label: '“With two million wired, we will not hit that crunch.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'june', resp: -2 }, { e: 'stress', d: 4 }],
+            reply: 'The partner shuts his laptop. “Every hardware founder who ran out of cash said that exact line. We are passing on the lead.”',
+            flash: 'Sandhill pulled out of the $2M lead check.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“We will decide what to cut if that problem happens.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'june', aff: -1, resp: -1 }, { e: 'stress', d: 4 }],
+            reply: 'He packs his binder into his bag. “We do not wire two million without a real downside plan. Good luck.”',
+            flash: 'Having no downside plan cost you the $2M round.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Accept $2M for 20% equity.',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'lte', v: -1 } },
         foley: 'pen',
         goto: 'h_b_after_a',
         effects: [
@@ -450,6 +558,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
       {
         label: 'Counter at $2M for 15% equity.',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'lte', v: 0 } },
         goto: 'h_b_after_a',
         effects: [
           { e: 'treasury', d: 2000000 },
@@ -470,6 +579,21 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rel', who: 'june', aff: -1 },
         ],
         result: 'June nods and closes her folder. “Then you are betting the company on customer cash every single week,” she says, and leaves without looking back.',
+      },
+      {
+        label: 'Take $1.2M rescue for 26% equity.',
+        requires: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'lte', v: -1 },
+        foley: 'pen',
+        goto: 'h_b_after_a',
+        effects: [
+          { e: 'treasury', d: 1200000 },
+          { e: 'stake', who: 'june', d: 26 },
+          { e: 'rel', who: 'june', resp: -1 },
+          { e: 'score', d: 1 },
+          { e: 'stress', d: 5 },
+          { e: 'flag', scope: 'company', key: 'series_a', v: true },
+        ],
+        result: 'June backs a smaller rescue wire on tough terms. Giving up twenty-six percent hurts your ownership, yet the company survives to fight MERIDIAN.',
       },
     ],
   },

@@ -657,10 +657,122 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Vance’s $400,000 wire clears, and the Verge pilot is turning into a contract. Then ALEPH sends a Series A term sheet along with an AI analysis of your company.',
     prose:
       'Conrad Hale sits across from you in a borrowed conference room and points to the numbers. ALEPH is offering $2.5 million at a fair valuation. The catch sits in clause 8(c): Hale gets one board seat, and ALEPH gets the right to pick the fifth independent director when the board expands. Whoever picks that fifth seat can control any tie vote later. “Our model insists on clean board control,” Hale says. “It set those terms after reading every file you ever signed.”',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'lte', v: -1 },
+        prose:
+          'Hale closes his tablet and leaves the standard term sheet between you. “ALEPH will not concede clause 8(c) after that conversation,” he says calmly. “Take the $2.5 million as written, or grow on revenue without us.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
+        prose:
+          'Hale checks a brief update on his tablet and looks up with genuine surprise. “The model updated its governance weight,” he says. “You earned the right to keep the fifth board seat if you want to take the $2.5 million.”',
+      },
+    ],
+    axis: {
+      left: 'MODEL CONTROLS',
+      right: 'FOUNDER HOLDS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true }, delta: 1, reason: 'NAMED DELAY' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'hale',
+        art: 'world_hale_terms',
+        place: 'CONFERENCE ROOM · CLAUSE 8(C)',
+        pull: -1,
+        prose:
+          'Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Why should a five-person startup get our first exception?”',
+        prompts: [
+          {
+            label: '“Your model cannot run a lunar base when hardware breaks.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rel', who: 'aleph', resp: 1 }],
+            reply: 'Hale pauses with a slight nod. “Direct and accurate. The model tracks founders who speak plainly.”',
+            flash: 'Hale respected your pushback on clause 8(c).',
+            flashTone: 'good',
+          },
+          {
+            label: '“Let us run the board and we will double your return.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'hale', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Every founder promises double returns,” Hale replies evenly. “Our model prices control, not optimism.”',
+            flash: 'Hale brushed off the return promise.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“We need the cash fast so we can start building.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'hale', aff: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Then signing our standard paperwork is the fastest path,” Hale says, sliding the pen toward you.',
+            flash: 'Showing urgency handed Hale the advantage.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“Salazar signed for me on a crate, not for a fund.”',
+            leverageTag: 'SALAZAR LOI',
+            requires: { k: 'flag', scope: 'company', key: 'verge_loi', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: 'Hale glances at the signed Verge letter in his binder. “Salazar only signs for operators he trusts. Fair point.”',
+            flash: 'Salazar’s signed pilot gave you real leverage.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'hale',
+        art: 'world_hale_terms',
+        place: 'CONFERENCE ROOM · DEADLOCK',
+        pull: -1,
+        prose:
+          'Hale checks his notes. “If you and Omid split over strategy next year, who breaks a deadlocked board without an investor seat?”',
+        prompts: [
+          {
+            label: '“A real industry operator we agree on, not a fund proxy.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 1 }, { e: 'rel', who: 'aleph', resp: 1 }],
+            reply: 'Hale taps the table once. “An independent operator with real accountability. That is a case I can take back to the model.”',
+            flash: 'You made a strong governance case to ALEPH.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Omid and I will handle our own disagreements privately.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'hale', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Cofounders always believe that in year one,” Hale says mildly. “Our model has seen too many splits.”',
+            flash: 'Hale doubted informal cofounder promises.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“We can worry about the fifth seat after Series B.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'aleph', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'Hale closes the binder. “Deferring governance until a crisis is exactly why ALEPH keeps clause 8(c).”',
+            flash: 'Putting off governance locked clause 8(c).',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take $2.5M, but keep the fifth board seat',
-        requires: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true },
+        requires: {
+          k: 'any',
+          of: [
+            {
+              k: 'all',
+              of: [
+                { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true },
+                { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'lte', v: -1 } },
+              ],
+            },
+            { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
+          ],
+        },
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2500000 },

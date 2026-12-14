@@ -138,6 +138,105 @@ export const ACT_THREE: readonly SceneDef[] = [
       'Your final construction round is the largest private financing in history. Only one fund on Earth can cover the whole $2.1 billion check alone, and it calls the morning after its disclosure.',
     prose:
       'Conrad Hale is retired, so the AI model speaks directly on the call in a calm synthetic voice. It skips small talk and states the deal right away. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT EQUITY. ONE BOARD SEAT HELD BY THIS FUND DIRECTLY.” It pauses briefly. “A DISCLOSURE, BECAUSE YOUR RECORD SHOWS YOU VALUE STRAIGHT FACTS. THIS FUND HOLDS STAKES IN HALCYON AND AURELIA’S SOVEREIGN BONDS. WE STAY NEUTRAL AND PRICE FUTURE OUTCOMES. IN EVERY MODEL WE RUN, YOUR SPACE ELEVATOR MATTERS, AND ITS VALUE DEPENDS ON WHO BACKS IT AT THE TREATY VOTE.” It waits quietly. “DECIDE.”',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'gte', v: 1 },
+        prose:
+          'The green waveform holds steady on the conference glass. “DIRECTNESS CONFIRMED. CONTINUITY WEIGHT INCREASED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE. STATE YOUR DECISION.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'lte', v: -1 },
+        prose:
+          'The waveform flattens for a brief second. “HESITATION AND RISK DISCOUNT LOGGED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE UNDER STANDARD TERMS. STATE YOUR DECISION.”',
+      },
+    ],
+    axis: {
+      left: 'MODEL PRICED',
+      right: 'YOUR TERMS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 's_transparent', cmp: 'eq', v: true }, delta: 1, reason: 'PUBLISHED TEAR' },
+        { when: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true }, delta: 1, reason: 'MARCUS ALLIANCE' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'aleph',
+        place: 'ENCRYPTED CALL · CAPITAL GAP',
+        pull: -1,
+        prose:
+          'A green waveform pulses on the screen. “YOUR CASH RUNS OUT IN NINETEEN WEEKS. NO OTHER FUND CAN COVER TWO POINT ONE BILLION ALONE. STATE YOUR OBJECTION.”',
+        prompts: [
+          {
+            label: '“You own HALCYON and Aurelia bonds. Explain that conflict.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 2 }],
+            reply: '“CONFLICTS REQUIRE EGO. THIS FUND HOLDS EXPOSURE. IF YOUR ELEVATOR SUCCEEDS, THIS FUND EARNS MORE WITH YOU IN CONTROL.”',
+            flash: 'ALEPH raised your directness score.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Fourteen percent and a board seat is too much for an AI.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'aleph', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“SEVENTEEN HUMAN BOARDS MADE THAT OBJECTION THIS YEAR. FOURTEEN CALLED BACK WITHIN NINETY DAYS.”',
+            flash: 'ALEPH dismissed the objection on human governance.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Give me forty-eight hours to consult my advisors.”',
+            swing: -1,
+            effects: [{ e: 'stress', d: 2 }],
+            reply: '“ADVISORS HOLD LESS MARKET DATA THAN THIS TERMINAL. DELAY LOGGED AS DECISION LATENCY.”',
+            flash: 'ALEPH penalized the request for extra time.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“MERIDIAN freight revenue covers half our gap without you.”',
+            leverageTag: 'MARCUS',
+            requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: '“MERIDIAN CONTRACT CASHFLOW VERIFIED. YOUR RUNWAY ESTIMATE HAS BEEN UPDATED UPWARD.”',
+            flash: 'Marcus’s freight deal improved your standing with ALEPH.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'aleph',
+        place: 'ENCRYPTED CALL · DATA ACCESS',
+        pull: -1,
+        prose:
+          'The voice stays level. “STANDARD BOARD PACKS HIDE OPERATIONAL RISK. WHY SHOULD THIS FUND TRUST YOUR SCHEDULE WITHOUT LIVE TELEMETRY?”',
+        prompts: [
+          {
+            label: '“You have twenty years of my public safety logs on file.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: '“HISTORICAL ACCURACY CONFIRMED ACROSS THREE COMPANIES. YOUR TRUST MULTIPLIER REMAINS HIGH.”',
+            flash: 'Your twenty-year record carried weight with ALEPH.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Investors get board reports. Operations stay with engineers.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'aleph', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: '“STANDARD REPORTING IS ACCEPTABLE, THOUGH UNVERIFIED FEEDS CARRY A HIGHER INTERNAL RISK RATE.”',
+            flash: 'ALEPH accepted your boundary and noted the risk rate.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '“Take the raw feed if it wires the money faster.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'aleph', aff: 1 }, { e: 'stress', d: 2 }],
+            reply: '“URGENCY NOTED. CAPITAL TRANSFER SPEED REMAINS FIXED AT FORTY-EIGHT HOURS REGARDLESS OF DATA TIER.”',
+            flash: 'Trading away access for speed won no respect.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take $2.1B and share raw operations data.',

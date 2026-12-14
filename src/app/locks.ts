@@ -75,12 +75,24 @@ export const FLAG_CLOSED: Record<string, string> = {
 
 const CLOSED_FALLBACK = 'an earlier choice closed this option'
 
+/** True when a predicate depends on a live negotiation bar outcome (`neg_*`). */
+export function hasNegGate(p: Pred | undefined): boolean {
+  if (!p) return false
+  if (p.k === 'flag' && p.key.startsWith('neg_')) return true
+  if (p.k === 'not') return hasNegGate(p.p)
+  if (p.k === 'all' || p.k === 'any') return p.of.some(hasNegGate)
+  return false
+}
+
 /** If a legal choice was unlocked by an earlier ally, flag, or relationship, return a short badge label. */
 export function earnedBadge(p: Pred | undefined, st: GameState, name: (id: string) => string): string | null {
   if (!p || !evalPred(p, st)) return null
   const pick = (node: Pred): string | null => {
     switch (node.k) {
       case 'flag':
+        if (node.key.startsWith('neg_')) {
+          return typeof node.v === 'number' && node.v >= 1 ? 'NEGOTIATION WON' : null
+        }
         return EARNED_FLAG_TAGS[node.key] ?? null
       case 'met':
         return name(node.who).split(' ')[0].toUpperCase()
@@ -126,6 +138,9 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
   switch (leaf.k) {
     case 'not': {
       const inner = leaf.p
+      if (inner.k === 'flag' && inner.key.startsWith('neg_')) {
+        return { register: 'closed', text: 'lost leverage during the negotiation' }
+      }
       if (inner.k === 'flag' && FLAG_CLOSED[inner.key]) {
         return { register: 'closed', text: FLAG_CLOSED[inner.key] }
       }
@@ -142,6 +157,12 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
         text: leaf.field === 'respect' ? `${name(leaf.who)}’s respect` : `${name(leaf.who)}’s trust`,
       }
     case 'flag':
+      if (leaf.key.startsWith('neg_')) {
+        return {
+          register: 'needs',
+          text: typeof leaf.v === 'number' && leaf.v >= 1 ? 'strong leverage in the negotiation' : 'the negotiation to fall through',
+        }
+      }
       return { register: 'needs', text: FLAG_PHRASES[leaf.key] ?? CLOSED_FALLBACK }
     case 'stress':
       return {

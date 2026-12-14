@@ -208,6 +208,106 @@ export const ACT_TWO: readonly SceneDef[] = [
       'Your Series A paperwork expands the board to five seats this year: two founder seats, Hale for ALEPH, and one independent director. In any split board vote, that fifth chair decides the outcome.',
     prose:
       'Two candidates are on the table. Your pick is Priya Raghavan, who spent nineteen years in logistics, survived two tough bankruptcies, and asks sharper questions than any investor. ALEPH’s pick is a former aerospace CFO whose background file notes he voted with investors in 94 percent of split board votes. Conrad Hale presents him calmly. “Our model prefers him,” Hale says. “Your paperwork says we discuss this seat together.” Depending on what you negotiated at Series A, you either have the power to choose or a fight ahead.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'gte', v: 1 },
+        prose:
+          'Hale folds his hands and nods across the boardroom table. “You made a serious case for an independent operator,” he says evenly. “Now put your decision on the minutes.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'lte', v: -1 },
+        prose:
+          'Hale slides his nominee’s file back to the center of the table. “ALEPH’s position is firm,” he says quietly. “Accept our candidate for the alignment bonus, or fight us for Priya’s seat.”',
+      },
+    ],
+    axis: {
+      left: 'ALEPH SEAT',
+      right: 'YOUR SEAT',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true }, delta: 1, reason: 'YOUR 5TH SEAT' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'hale',
+        art: 'world_indep_seat',
+        place: 'BOARDROOM · THE NOMINEES',
+        pull: -1,
+        prose:
+          'Hale slides his nominee’s bio across the table. “Twenty years in aerospace finance and clean audits. Why pass on him for Priya?”',
+        prompts: [
+          {
+            label: '“He voted with investors ninety-four percent of the time.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Hale pauses for a beat. “You read page two of our own packet. Most founders stop at the resume.”',
+            flash: 'Calling out the 94% stat put Hale on defense.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Priya asks practical questions and understands operations.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'hale', resp: 1 }],
+            reply: '“Operational advice helps,” Hale says calmly. “Board governance still needs financial discipline.”',
+            flash: 'Hale heard your point and held his line.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '“I do not want another finance executive on our board.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'hale', aff: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Dismissing financial oversight raises red flags in our risk model,” Hale replies smoothly.',
+            flash: 'ALEPH logged your pushback against oversight.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“Priya helped take my last company from a garage to IPO.”',
+            leverageTag: 'PRIYA',
+            requires: { k: 'met', who: 'priya' },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'priya', aff: 1 }, { e: 'rel', who: 'hale', resp: 1 }, { e: 'stress', d: -2 }],
+            reply: 'Hale notes that in his margin. “A proven track record with this exact founder carries weight.”',
+            flash: 'Priya’s record strengthened your hand.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'hale',
+        art: 'world_indep_seat',
+        place: 'BOARDROOM · ALIGNMENT',
+        pull: -1,
+        prose:
+          'Hale lowers his voice. “If you force Priya onto this board against ALEPH’s recommendation, the fund will remember that on every future vote.”',
+        prompts: [
+          {
+            label: '“An independent seat should stay independent from both of us.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 1 }, { e: 'rel', who: 'hale', resp: 1 }],
+            reply: '“Fair principle,” Hale answers quietly. “Now let us see which signature goes into the minutes.”',
+            flash: 'Hale respected your stand on independence.',
+            flashTone: 'good',
+          },
+          {
+            label: '“I am sticking to the Series A terms we signed.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'hale', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: 'Hale nods once. “Contracts work both ways. Make your call.”',
+            flash: 'You anchored the room on the contract.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '“Maybe keeping peace on the board is worth more right now.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: 2 }],
+            reply: 'Hale smiles slightly. “Our alignment bonus is ready whenever you want to sign.”',
+            flash: 'Hale sensed you were ready to compromise.',
+            flashTone: 'warn',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Use your Series A clause to seat Priya',

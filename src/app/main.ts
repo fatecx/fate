@@ -17,7 +17,7 @@ import { cloudLoad, cloudPush, pickSave, getSession, signOut, founderLabel, push
 import { passkeySupported, passkeyRegister, passkeyLogin } from './passkey'
 import { feeCents, claimFeeReceipt, claimPendingFee, WHOP_PLAN_ID } from './fee'
 import { renderLanding } from './landing'
-import { earnedBadge, lockCopy } from './locks'
+import { earnedBadge, hasNegGate, lockCopy } from './locks'
 import {
   setStage,
   resetStage,
@@ -1397,11 +1397,11 @@ function axisBarHtml(scene: SceneDef, score: number, delta: number, note: string
   const deltaCls = delta < 0 ? 'neg' : delta > 0 ? 'pos' : 'neu'
   const statusLabel = locked
     ? score >= 1
-      ? 'TABLE SET · HOLD TO SEAL'
+      ? 'STRONG TERMS · HOLD TO SEAL'
       : score <= -1
         ? 'BACK FOOT · HOLD TO SEAL'
-        : 'EVEN ROOM · HOLD TO SEAL'
-    : 'INFLECTION · LIVE'
+        : 'EVEN TERMS · HOLD TO SEAL'
+    : 'NEGOTIATION · LIVE'
   const notches = [-2, -1, 0, 1, 2]
     .map((n) => {
       const on = n === score
@@ -1469,8 +1469,8 @@ function dramaChoicesInner(sceneId: string): string {
         }
       }
     }
-    // After an Inflection closes earlier doors, hide those dead options so only live table options remain.
-    if (dead && afterConfront) return
+    // After a Negotiation sets the table, hide options closed or bypassed by the negotiation bar.
+    if (afterConfront && !legal && (dead || hasNegGate(c.requires))) return
     visibleEntries.push({ c, origIdx: i, legal, dead, req })
   })
 
@@ -1500,7 +1500,7 @@ function dramaChoicesInner(sceneId: string): string {
     afterConfront && scene.axis
       ? axisBarHtml(scene, axisScore, axisDelta, axisNote, true)
       : isHighStakes
-        ? `<div class="cs-choice-head reckoning"><span class="cs-prompt-tag reckoning">${isReckoning ? 'INFLECTION · POINT OF NO RETURN · HOLD TO SEAL' : 'INFLECTION · HOLD TO SEAL'}</span></div>`
+        ? `<div class="cs-choice-head reckoning"><span class="cs-prompt-tag reckoning">${isReckoning ? 'POINT OF NO RETURN · HOLD TO SEAL' : 'HIGH STAKES · HOLD TO SEAL'}</span></div>`
         : `<div class="cs-choice-head"><span class="cs-prompt-tag">YOUR CALL</span></div>`
 
   return `
@@ -1727,7 +1727,7 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
   const slate = document.getElementById('csSlate')
   if (slate) {
     const placeLabel = beat.place ?? placeOf(dramaSceneId) ?? scene.title
-    slate.innerHTML = `<div class="cs-place-pill crisis-pill">${esc(placeLabel)}</div><div class="cs-fuse live-tag"><span class="cs-fuse-dot"></span>INFLECTION · ${step + 1}/${list.length}</div>`
+    slate.innerHTML = `<div class="cs-place-pill crisis-pill">${esc(placeLabel)}</div><div class="cs-fuse live-tag"><span class="cs-fuse-dot"></span>NEGOTIATION · ${step + 1}/${list.length}</div>`
   }
   dramaAtmoMode = atmoModeFor(scene.ambience, isPortrait)
 
@@ -1741,12 +1741,12 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
             ${speaker.role ? `<span class="cs-speaker-role">${esc(speaker.role)}</span>` : ''}
           </div>
         </div>`
-      : `<div class="cs-beat-tag crisis-tag">INFLECTION · ${step + 1} / ${list.length}</div>`
+      : `<div class="cs-beat-tag crisis-tag">NEGOTIATION · ${step + 1} / ${list.length}</div>`
 
   const bodyText = phase === 'reply' ? confrontReplyText : beat.prose
   wrap.innerHTML = `
     <div class="cs-card cs-kind-dialogue cs-is-dialogue cs-is-crisis cs-is-confrontation">
-      <div class="cs-landmark crisis"><span>${esc(scene.title)} · INFLECTION</span></div>
+      <div class="cs-landmark crisis"><span>${esc(scene.title)} · NEGOTIATION</span></div>
       ${speakerBadge}
       <p class="cs-text">${formatBeatHtml(bodyText, esc)}</p>
     </div>`
@@ -1838,9 +1838,17 @@ function pickConfrontationPrompt(promptIndex: number): void {
   if (!p) return
   if (p.requires && !evalPred(p.requires, st)) return
 
-  // Swing the 5-notch Tug-of-War Axis immediately on response.
+  // Apply deterministic Negotiation step in the engine — the engine owns both the 5-notch bar and effects.
   const swing = p.swing ?? 1
-  axisScore = clampAxis(axisScore + swing)
+  let pills: { t: string; bad?: boolean }[] = []
+  let fxToasts: MemoryToast[] = []
+  if (p.effects?.length) {
+    fxToasts = buildMemoryToasts(p.effects, CONTENT.characters, chapterTitle(st.company.id))
+    pills = effectPills(p.effects)
+  }
+  st = reduce(CONTENT, st, { t: 'confront', step: confrontStep, prompt: promptIndex })
+  const engineScore = st.company.flags[`neg_${scene.id}`]
+  axisScore = typeof engineScore === 'number' ? clampAxis(engineScore) : clampAxis(axisScore + swing)
   axisDelta = swing
   if (p.leverageTag && swing > 0) {
     axisNote = `+${swing} ${p.leverageTag}`
@@ -1855,18 +1863,10 @@ function pickConfrontationPrompt(promptIndex: number): void {
   }
   if (swing < 0) crisisPulse(axisScore <= -2)
 
-  // Apply deterministic engine effects immediately so live answers reshape the table!
-  let pills: { t: string; bad?: boolean }[] = []
-  let fxToasts: MemoryToast[] = []
-  if (p.effects?.length) {
-    fxToasts = buildMemoryToasts(p.effects, CONTENT.characters, chapterTitle(st.company.id))
-    pills = effectPills(p.effects)
-    st = reduce(CONTENT, st, { t: 'confront', step: confrontStep, prompt: promptIndex })
-    refreshRail()
-    const shell = document.querySelector('.drama-shell')
-    if (shell) shell.classList.toggle('tension-hot', tensionNow())
-    persist()
-  }
+  refreshRail()
+  const shell = document.querySelector('.drama-shell')
+  if (shell) shell.classList.toggle('tension-hot', tensionNow())
+  persist()
 
   confrontReplySpeaker = p.replySpeaker ?? beat.speaker ?? scene.speaker
   confrontReplyText = p.reply
@@ -1953,11 +1953,13 @@ function showDramaBeat(index: number): void {
     (scene.landmark || isCrisis || isReckoning) &&
     (dramaIndex === 0 || (dramaIndex === 1 && dramaBeats[0]?.kind === 'outcome'))
   const stakesBadge =
-    scene.stakes === 'crisis'
-      ? ' · INFLECTION'
+    scene.confrontation?.length
+      ? ' · NEGOTIATION'
       : scene.stakes === 'reckoning'
-        ? ' · INFLECTION · POINT OF NO RETURN'
-        : ''
+        ? ' · POINT OF NO RETURN'
+        : scene.stakes === 'crisis'
+          ? ' · HIGH STAKES'
+          : ''
   const landmarkHead = showTitle
     ? `<div class="cs-landmark${isCrisis ? ' crisis' : ''}${isReckoning ? ' reckoning' : ''}"><span>${esc(scene.title)}${stakesBadge}</span></div>`
     : ''
@@ -2026,7 +2028,7 @@ function showDramaBeat(index: number): void {
   const nextBtn = !isLast
     ? `<button class="cs-next-btn" id="csNext">NEXT <span>▸</span><kbd class="kbd">space</kbd></button>`
     : hasPendingConfrontation
-      ? `<button class="cs-next-btn crisis-enter" id="csEnterConfront">ENTER INFLECTION <span>▸</span><kbd class="kbd">space</kbd></button>`
+      ? `<button class="cs-next-btn crisis-enter" id="csEnterConfront">ENTER NEGOTIATION <span>▸</span><kbd class="kbd">space</kbd></button>`
       : isBridge
         ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
         : isHighStakes

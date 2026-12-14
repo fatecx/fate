@@ -381,9 +381,109 @@ export const ACT_ONE: readonly SceneDef[] = [
     speaker: 'june',
     prose:
       'June turns her phone toward you to show a wiring diagram of your shuttle marked up with her own notes. “I did my homework,” she says. “Here is my offer: one hundred fifty thousand dollars for eight percent of the company. I only back ideas I can explain clearly to other investors, and local overhead delivery makes sense to me.”',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'lte', v: -1 },
+        prose:
+          'June closes her notebook and sets her phone face down. “My first offer is off the table,” she says plainly. “After that discussion, the best I can offer is one hundred thousand dollars for twelve percent. Take it or build on your own.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'eq', v: 0 },
+        prose:
+          'June taps her phone and leaves her original offer on the screen. “One hundred fifty thousand dollars for eight percent, firm,” she says. “You did not win enough ground to push me lower today. Take the deal or bootstrap.”',
+      },
+    ],
+    axis: {
+      left: 'LOST LEVERAGE',
+      right: 'STRONG TERMS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS INTRO' },
+        { when: { k: 'flag', scope: 'company', key: 'corridor', cmp: 'eq', v: 'rogue' }, delta: -1, reason: 'ROGUE FLIGHTS' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'june',
+        place: 'THE GARAGE · UNIT COSTS',
+        pull: -1,
+        prose:
+          'June zooms in on your battery pack. “My engineer says wind cuts your battery range in half. What does one delivery cost you right now?”',
+        prompts: [
+          {
+            label: '“Three forty today. Under eighty cents at scale.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 1 }],
+            reply: 'June nods with real interest. “Exact numbers without checking a slide deck. That is a good start.”',
+            flash: 'June respected that you knew your exact unit costs.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Battery cost drops fast once we cover more blocks.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'june', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Every hardware founder says scale will fix their costs,” June replies flatly. “Give me real math next time.”',
+            flash: 'June wanted exact numbers, not projections.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Let me pull up the spreadsheet on my laptop.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'june', resp: -1 }, { e: 'stress', d: 3 }],
+            reply: 'June sets her phone down. “If you need a laptop to know your cost per drop, you are too early for my valuation.”',
+            flash: 'Checking your laptop cost you leverage with June.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“Tomás already audited our flight logs. Three forty flat.”',
+            leverageTag: 'TOMÁS',
+            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'stress', d: -1 }],
+            reply: 'June smiles slightly. “Tomás never puts his name behind bad numbers. Now you have my full attention.”',
+            flash: 'Tomás’s backing gave you an edge with June.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'june',
+        place: 'THE GARAGE · COMPETITION',
+        pull: -1,
+        prose:
+          'June steps closer to the prototype. “MERIDIAN can outcompete you in a week with a price war. What is going to protect my investment?”',
+        prompts: [
+          {
+            label: '“Their drones are too loud for dense blocks. Our tubes work there.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', aff: 1 }],
+            reply: '“A physical advantage they cannot copy without new hardware,” June says, unlocking her phone. “That is the answer I wanted.”',
+            flash: 'June bought your competitive advantage.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Local customers will stay loyal to our brand.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'june', resp: -2 }, { e: 'stress', d: 3 }],
+            reply: 'June shakes her head. “Brand loyalty does not stop a ninety-billion-dollar competitor from undercutting your price.”',
+            flash: 'June saw a weak defense against MERIDIAN.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“We will figure out how to respond if they notice us.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'june', aff: -1, resp: -1 }, { e: 'stress', d: 4 }],
+            reply: 'June closes her notebook. “If you have no plan for MERIDIAN, I cannot price this risk at eight percent.”',
+            flash: 'Having no answer for MERIDIAN broke June’s first offer.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take $150k for 8%',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'lte', v: -1 } },
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 150000 },
@@ -399,6 +499,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       },
       {
         label: 'Counter at 6%',
+        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'lte', v: 0 } },
         effects: [
           { e: 'treasury', d: 150000 },
           { e: 'meet', who: 'june' },
@@ -421,6 +522,22 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_b_bootstrap',
         result: 'She leaves her business card on the workbench anyway. “Move fast if you change your mind,” she says. “My offer will not stay open forever.”',
+      },
+      {
+        label: 'Take her repriced $100k for 12%',
+        requires: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'lte', v: -1 },
+        foley: 'pen',
+        effects: [
+          { e: 'treasury', d: 100000 },
+          { e: 'meet', who: 'june' },
+          { e: 'stake', who: 'june', d: 12 },
+          { e: 'rel', who: 'june', resp: -1 },
+          { e: 'score', d: 1 },
+          { e: 'stress', d: 2 },
+          { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
+        ],
+        goto: 'h_b_wired',
+        result: 'June writes the smaller check for twelve percent to cover the risk she saw in your pitch. You have cash to operate, and you gave up extra equity to get it.',
       },
     ],
   },

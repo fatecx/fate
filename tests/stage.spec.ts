@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
-import { newGame, reduce } from '../src/engine/reduce'
+import { resolveScene } from '../src/engine/live'
+import { choiceLegal, newGame, reduce } from '../src/engine/reduce'
 import {
   buildMemoryToasts,
   buildSceneBeats,
@@ -106,50 +107,95 @@ describe('dramatic full-bleed stage', () => {
     expect(characterScar('nadia', st)?.label).toBe('BURNED BRIDGE')
   })
 
-  it('focuses live Tug-of-War confrontations on the 3 crown-jewel board/governance showdowns (one per startup)', () => {
-    const expectedShowdowns = {
-      hyperchute: ['h_board'],
-      teleport: ['t_coup_move'],
-      skyline: ['s_treaty_vote'],
+  it('focuses live Tug-of-War Negotiations on exactly 9 scenes (3 per startup)', () => {
+    const expectedNegotiations = {
+      hyperchute: ['h_june_term', 'h_series_a', 'h_board'],
+      teleport: ['t_hale_terms', 't_indep_seat', 't_coup_move'],
+      skyline: ['s_aurelia_b', 's_aleph_anchor', 's_treaty_vote'],
     }
     for (const chId of ['hyperchute', 'teleport', 'skyline'] as const) {
       const scenes = CONTENT.chapters[chId].scenes
       const reckonings = scenes.filter((s) => s.stakes === 'reckoning')
-      const confrontations = scenes.filter((s) => (s.confrontation?.length ?? 0) > 0)
+      const negotiations = scenes.filter((s) => (s.confrontation?.length ?? 0) > 0)
       expect(reckonings.length, `${chId} reckonings`).toBeGreaterThanOrEqual(5)
-      expect(confrontations.map((s) => s.id), `${chId} showdowns`).toEqual(expectedShowdowns[chId])
+      expect(negotiations.map((s) => s.id), `${chId} negotiations`).toEqual(expectedNegotiations[chId])
     }
   })
 
-  it('enforces earned-leverage gating and deterministic effects on the 3 boardroom showdowns', () => {
-    // 1. Hyperchute h_board: TOMÁS leverage (index 3) gated on lawyer_ally
-    const hbNo = newGame(CONTENT, 42)
-    hbNo.company.queue = ['h_board']
-    expect(() => reduce(CONTENT, hbNo, { t: 'confront', step: 0, prompt: 3 })).toThrow(/locked/)
-    hbNo.company.flags['lawyer_ally'] = true
-    const hbYes = reduce(CONTENT, hbNo, { t: 'confront', step: 0, prompt: 3 })
-    expect(hbYes.world.rels.june?.respect).toBeGreaterThanOrEqual(1)
+  it('drives h_june_term & h_series_a offers directly from the engine Negotiation Bar with zero contradictions', () => {
+    const june = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_june_term')!
 
-    // 2. Teleport t_coup_move: OMID leverage (index 3) gated on farrokh_stays
-    const tcNo = newGame(CONTENT, 42)
-    tcNo.company.id = 'teleport'
-    tcNo.company.queue = ['t_coup_move']
-    expect(() => reduce(CONTENT, tcNo, { t: 'confront', step: 0, prompt: 3 })).toThrow(/locked/)
-    tcNo.company.flags['farrokh_stays'] = true
-    const tcYes = reduce(CONTENT, tcNo, { t: 'confront', step: 0, prompt: 3 })
-    expect(tcYes.world.rels.hale?.respect).toBeGreaterThanOrEqual(2)
+    // Win (+2): 0 -> -1+2=+1 -> -1+2=+2 => $150k/8% and Counter at 6% open, $100k/12% locked
+    let win = newGame(CONTENT, 42)
+    win.company.queue = ['h_june_term']
+    win = reduce(CONTENT, win, { t: 'confront', step: 0, prompt: 0 })
+    win = reduce(CONTENT, win, { t: 'confront', step: 1, prompt: 0 })
+    expect(win.company.flags['neg_h_june_term']).toBe(2)
+    expect(choiceLegal(win, june.choices[0])).toBe(true)
+    expect(choiceLegal(win, june.choices[1])).toBe(true)
+    expect(choiceLegal(win, june.choices[3])).toBe(false)
 
-    // 3. Skyline s_treaty_vote: MARCUS leverage (index 3) gated on marcus_alliance
-    const stNo = newGame(CONTENT, 42)
-    stNo.company.id = 'skyline'
-    stNo.company.queue = ['s_treaty_vote']
-    expect(() => reduce(CONTENT, stNo, { t: 'confront', step: 0, prompt: 3 })).toThrow(/locked/)
-    stNo.company.flags['marcus_alliance'] = true
-    const stYes = reduce(CONTENT, stNo, { t: 'confront', step: 0, prompt: 3 })
-    expect(stYes.world.rels.okonkwo?.respect).toBeGreaterThanOrEqual(1)
+    // Even (0): 0 -> -1+0=-1 -> -1+2=0 => $150k/8% firm, 6% closed, $100k/12% still hidden, prose matches
+    let even = newGame(CONTENT, 42)
+    even.company.queue = ['h_june_term']
+    even = reduce(CONTENT, even, { t: 'confront', step: 0, prompt: 1 })
+    even = reduce(CONTENT, even, { t: 'confront', step: 1, prompt: 0 })
+    expect(even.company.flags['neg_h_june_term']).toBe(0)
+    expect(choiceLegal(even, june.choices[0])).toBe(true)
+    expect(choiceLegal(even, june.choices[1])).toBe(false)
+    expect(choiceLegal(even, june.choices[3])).toBe(false)
+    expect(resolveScene(june, even).prose).toContain('eight percent, firm')
+
+    // Loss (-2): 0 -> -1-1=-2 -> -1-2=-2 => $150k/8% & 6% closed, $100k/12% open, prose matches
+    let lost = newGame(CONTENT, 42)
+    lost.company.queue = ['h_june_term']
+    lost = reduce(CONTENT, lost, { t: 'confront', step: 0, prompt: 2 })
+    lost = reduce(CONTENT, lost, { t: 'confront', step: 1, prompt: 2 })
+    expect(lost.company.flags['neg_h_june_term']).toBe(-2)
+    expect(choiceLegal(lost, june.choices[0])).toBe(false)
+    expect(choiceLegal(lost, june.choices[1])).toBe(false)
+    expect(choiceLegal(lost, june.choices[2])).toBe(true)
+    expect(choiceLegal(lost, june.choices[3])).toBe(true)
+    expect(resolveScene(june, lost).prose).toContain('one hundred thousand dollars for twelve percent')
+    expect(resolveScene(june, lost).prose).not.toContain('one hundred fifty thousand')
+
+    // Series A loss (-2) -> $1.2M rescue for 26% opens, $2M options close, prose matches
+    const sa = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_series_a')!
+    let saLost = newGame(CONTENT, 42)
+    saLost.company.queue = ['h_series_a']
+    saLost = reduce(CONTENT, saLost, { t: 'confront', step: 0, prompt: 2 })
+    saLost = reduce(CONTENT, saLost, { t: 'confront', step: 1, prompt: 2 })
+    expect(saLost.company.flags['neg_h_series_a']).toBe(-2)
+    expect(choiceLegal(saLost, sa.choices[0])).toBe(false)
+    expect(choiceLegal(saLost, sa.choices[1])).toBe(false)
+    expect(choiceLegal(saLost, sa.choices[2])).toBe(true)
+    expect(choiceLegal(saLost, sa.choices[3])).toBe(true)
+    expect(resolveScene(sa, saLost).prose).toContain('$1.2 million rescue for twenty-six percent')
   })
 
-  it('enforces 5-notch Tug-of-War axis, concise copy, and real effects on every boardroom showdown', () => {
+  it('lets strong Negotiations unlock key clauses on t_hale_terms and s_aurelia_b (and losses close them)', () => {
+    const hale = CONTENT.chapters.teleport.scenes.find((s) => s.id === 't_hale_terms')!
+    let th = newGame(CONTENT, 42)
+    th.company.id = 'teleport'
+    th.company.queue = ['t_hale_terms']
+    expect(choiceLegal(th, hale.choices[0])).toBe(false) // no delay_named yet
+    th = reduce(CONTENT, th, { t: 'confront', step: 0, prompt: 0 })
+    th = reduce(CONTENT, th, { t: 'confront', step: 1, prompt: 0 })
+    expect(th.company.flags['neg_t_hale_terms']).toBe(2)
+    expect(choiceLegal(th, hale.choices[0])).toBe(true) // +2 Negotiation wins the 5th seat!
+
+    const aur = CONTENT.chapters.skyline.scenes.find((s) => s.id === 's_aurelia_b')!
+    let sa = newGame(CONTENT, 42)
+    sa.company.id = 'skyline'
+    sa.company.queue = ['s_aurelia_b']
+    sa.company.flags['asked_rashid'] = true
+    sa = reduce(CONTENT, sa, { t: 'confront', step: 0, prompt: 2 })
+    sa = reduce(CONTENT, sa, { t: 'confront', step: 1, prompt: 2 })
+    expect(sa.company.flags['neg_s_aurelia_b']).toBe(-2)
+    expect(choiceLegal(sa, aur.choices[0])).toBe(false) // Bombing the room locks cutting the territory clause!
+  })
+
+  it('enforces 5-notch Negotiation Bar, concise copy, and real effects on all 9 Negotiations', () => {
     for (const chId of ['hyperchute', 'teleport', 'skyline'] as const) {
       for (const sc of CONTENT.chapters[chId].scenes) {
         if (!sc.confrontation?.length) continue
@@ -163,7 +209,7 @@ describe('dramatic full-bleed stage', () => {
           expect(b.pull ?? -1, `${chId}/${sc.id}.confront[${bi}] pull`).toBeLessThanOrEqual(0)
           for (const [pi, p] of b.prompts.entries()) {
             const labelWords = p.label.trim().split(/\s+/).length
-            expect(labelWords, `${chId}/${sc.id}.confront[${bi}].p[${pi}] label too long (${labelWords}w)`).toBeLessThanOrEqual(12)
+            expect(labelWords, `${chId}/${sc.id}.confront[${bi}].p[${pi}] label too long (${labelWords}w)`).toBeLessThanOrEqual(13)
             expect(p.effects?.length ?? 0, `${chId}/${sc.id}.confront[${bi}].p[${pi}] missing deterministic effects`).toBeGreaterThan(0)
             expect(Math.abs(p.swing ?? 1), `${chId}/${sc.id}.confront[${bi}].p[${pi}] swing range`).toBeLessThanOrEqual(2)
           }

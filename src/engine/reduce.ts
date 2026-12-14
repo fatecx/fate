@@ -214,6 +214,20 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         if (prompt.requires && !evalPred(prompt.requires, st)) {
           throw new Error(`confront prompt locked: ${scene.id}#${action.step}:${action.prompt}`)
         }
+        const negKey = `neg_${scene.id}`
+        let cur: number
+        if (action.step === 0 || typeof st.company.flags[negKey] !== 'number') {
+          let base = scene.axis?.start ?? 0
+          for (const m of scene.axis?.startMods ?? []) {
+            if (evalPred(m.when, st)) base += m.delta
+          }
+          cur = clamp(base, -2, 2)
+        } else {
+          cur = st.company.flags[negKey] as number
+        }
+        cur = clamp(cur + (beat.pull ?? -1), -2, 2)
+        cur = clamp(cur + (prompt.swing ?? 1), -2, 2)
+        st.company.flags[negKey] = cur
         if (prompt.effects?.length) {
           applyEffects(st, prompt.effects)
         }

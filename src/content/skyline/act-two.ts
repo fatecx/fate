@@ -70,10 +70,123 @@ export const ACT_TWO: readonly SceneDef[] = [
       'Your Series B needs $600 million to finish construction. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
     prose:
       'Rashid handles the vision while Volkov lays out the paperwork in neat rows. “Six hundred million dollars,” Volkov says. “Fourteen percent equity, generous timelines, and one board seat for the Sheikh with no board control.” The terms look cleaner than any venture deal you have seen. Then Mateo points to a short paragraph at the bottom of page nine: Aurelia gets first option to host your anchor operations inside any special economic zone it administers. Mateo writes one word on his notepad and angles it toward you: TERRITORY?',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'lte', v: -1 },
+        prose:
+          'Volkov caps her pen and slides the original agreement back across the table. “The territory clause stays non-negotiable,” she says evenly. “Sign the $600 million deal as written, or raise less money from ordinary funds.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'gte', v: 2 },
+        prose:
+          'Sheikh Rashid laughs softly and picks up his fountain pen while Volkov watches closely. “You caught page nine and stood your ground,” Rashid says. “Tell me to strike the territory clause, and the $600 million still wires clean.”',
+      },
+    ],
+    axis: {
+      left: 'SOVEREIGN TERMS',
+      right: 'CLEAN MONEY',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'asked_rashid', cmp: 'eq', v: true }, delta: 1, reason: 'ASKED RASHID' },
+        { when: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true }, delta: 1, reason: 'MARCUS ALLIANCE' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'volkov',
+        art: 'world_s_aurelia_b',
+        place: 'BOARDROOM · PAGE NINE',
+        pull: -1,
+        prose:
+          'Katarina Volkov taps page nine. “Our sovereign charter requires a host-port option on infrastructure deals above five hundred million. Why should we cut it?”',
+        prompts: [
+          {
+            label: '“If one country controls our port, other nations block us.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'rashid', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Rashid nods appreciatively while Volkov writes a crisp line in her notebook. “Neutral access protects our return too,” Rashid admits.',
+            flash: 'Your geopolitical argument landed with Rashid.',
+            flashTone: 'good',
+          },
+          {
+            label: '“We need full freedom to pick the safest ocean site.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'rashid', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: '“You still choose the engineering site,” Volkov replies smoothly. “Our clause only governs port administration.”',
+            flash: 'Volkov defended the legal wording smoothly.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '“Why does an investment fund need legal territory at all?”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'volkov', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'Volkov’s expression stays cool. “Because sovereign funds protect national interests, not just quarterly spreadsheets.”',
+            flash: 'Volkov held firm on Aurelia’s terms.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“MERIDIAN already runs our port network across forty countries.”',
+            leverageTag: 'MARCUS',
+            requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'rashid', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: 'Volkov glances up sharply. “Existing global freight contracts reduce our leverage here,” she tells Rashid quietly.',
+            flash: 'Your alliance with Marcus weakened Volkov’s hand.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'rashid',
+        art: 'world_s_aurelia_b',
+        place: 'BOARDROOM · THE WIRE',
+        pull: -1,
+        prose:
+          'Rashid sets down his pen. “Six hundred million clears in one wire today. Venture funds take four months for half that. Is page nine worth delaying the build?”',
+        prompts: [
+          {
+            label: '“Yes. Cut the clause, or I raise the money slower.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'rashid', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Rashid smiles genuinely. “A founder willing to walk away from six hundred million is rare.”',
+            flash: 'Walking-away discipline earned Rashid’s respect.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Limit the clause to port logistics, never legal control.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'rashid', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: '“Our lawyers spent three months drafting that paragraph,” Volkov cuts in. “It stays whole or goes whole.”',
+            flash: 'Volkov refused a partial rewrite.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“We cannot afford a four-month construction delay right now.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'rashid', aff: 1 }, { e: 'rel', who: 'volkov', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'Volkov slides the unedited agreement back to you. “Then we have a standard closing ready for your signature.”',
+            flash: 'Admitting time pressure locked the territory clause.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take $600M and cut the territory clause.',
-        requires: { k: 'flag', scope: 'company', key: 'asked_rashid', cmp: 'eq', v: true },
+        requires: {
+          k: 'any',
+          of: [
+            {
+              k: 'all',
+              of: [
+                { k: 'flag', scope: 'company', key: 'asked_rashid', cmp: 'eq', v: true },
+                { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'lte', v: -1 } },
+              ],
+            },
+            { k: 'flag', scope: 'company', key: 'neg_s_aurelia_b', cmp: 'gte', v: 2 },
+          ],
+        },
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 600000000 },
