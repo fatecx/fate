@@ -32,3 +32,5 @@ trailer/art/world_coup_vote-hi.webp
 trailer/package.json
 trailer/package-lock.json
 sim/ghosts.sql
+
+sim/local-report.json
