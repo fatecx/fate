@@ -1049,6 +1049,7 @@ function DEV_TOOLS(): boolean {
 function preStamp(state = st): boolean {
   if (!state || state.phase !== 'playing') return false
   if (state.company.id !== 'hyperchute' || state.ledger.completed.length > 0) return false
+  if (state.company.seen.includes('h_tomas_terms') || state.history.some((h) => h.scene === 'h_tomas_terms')) return false
   const f = state.company.flags
   return !(f.legal_solid === true || f.lawyer_ally === true || f.diy_legal === true)
 }

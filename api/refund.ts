@@ -11,6 +11,7 @@
  * POST { jwt } → { ok: true }
  */
 import { createClient } from '@supabase/supabase-js'
+import type { GameState } from '../src/engine/types'
 
 const STAMPS = ['legal_solid', 'lawyer_ally', 'diy_legal']
 
@@ -50,18 +51,19 @@ export default async function handler(req: any, res: any) {
 
     // The judge reads the record: still the first company, still unstamped.
     const save = await admin.from('saves').select('state').eq('user_id', uid).maybeSingle()
-    if (save.error || (save.data && (!save.data.state?.company?.flags || !Array.isArray(save.data.state.ledger?.completed))))
-      return res.status(503).json({ error: 'could not verify the biography' })
-    if (save.data?.state) {
-      const st = save.data.state as {
-        company?: { id?: string; flags?: Record<string, unknown> }
-        ledger?: { completed?: unknown[] }
-      }
-      const stamped = STAMPS.some((f) => st.company?.flags?.[f] === true)
-      const closed = (st.ledger?.completed?.length ?? 0) > 0
-      const moved = st.company?.id && st.company.id !== 'hyperchute'
-      if (stamped || closed || moved)
+    if (save.error) return res.status(503).json({ error: 'could not verify the biography' })
+    if (save.data) {
+      const st = save.data.state as GameState | undefined
+      const c = st?.company
+      if (!st || !c?.id || !c.flags || typeof c.flags !== 'object' || Array.isArray(c.flags) ||
+          !Array.isArray(c.seen) || !Array.isArray(st.ledger?.completed) || !Array.isArray(st.history))
+        return res.status(503).json({ error: 'could not verify the biography' })
+      const stamped = STAMPS.some((f) => c.flags[f] === true) ||
+        c.seen.includes('h_tomas_terms') || st.history.some((h) => h?.scene === 'h_tomas_terms')
+      if (stamped || st.ledger.completed.length > 0 || c.id !== 'hyperchute')
         return res.status(409).json({ error: 'the papers are stamped — the filing is permanent now' })
+      if (st.phase !== 'playing' || st.chapter !== 0 || c.status !== 'active' || c.endingId)
+        return res.status(503).json({ error: 'could not verify the biography' })
     }
 
     // One full refund per filing. A retry after a failed cleanup uses the same key.

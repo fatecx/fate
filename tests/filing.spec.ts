@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import refund from '../api/refund'
 import claim from '../api/whop'
+import { CONTENT } from '../src/content/world'
+import { newGame, reduce } from '../src/engine/reduce'
 
 const db = vi.hoisted(() => ({
   auth: { getUser: async () => ({ data: { user: { id: 'founder' } } }) },
@@ -23,7 +25,11 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 it('cannot authorize withdrawal from a failed or malformed save read', async () => {
-  for (const read of [{error:{}}, {data:{state:{}}}]) {
+  const state = newGame(CONTENT, 7)
+  for (const read of [
+    {error:{}}, {data:{state:{}}}, {data:{state:{...state, company:{flags:{}}}}},
+    {data:{state:{...state, history:null}}}, {data:{state:{...state, phase:'complete'}}},
+  ]) {
     db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce(read)
     await refund(request,response)
     expect(response.status).toHaveBeenLastCalledWith(503)
@@ -33,13 +39,29 @@ it('cannot authorize withdrawal from a failed or malformed save read', async () 
 })
 
 it('protects filed lives and closed chapters', async () => {
-  for (const [flags, completed] of [[{legal_solid:true},[]],[{},[{}]]]) {
-    const state = { company:{id:'hyperchute', flags}, ledger:{completed} }
+  const start = newGame(CONTENT, 7)
+  const closed = reduce(CONTENT, start, {t:'surrender'})
+  const terms = newGame(CONTENT, 7)
+  terms.company.queue = ['h_tomas_terms']
+  const filed = [0, 1, 2].map(index => reduce(CONTENT, terms, {t:'choose', index}))
+  const missingFlags = structuredClone(filed[0])
+  missingFlags.company.flags = {}
+  missingFlags.company.seen = []
+  for (const state of [closed, reduce(CONTENT, closed, {t:'foundNext'}), ...filed, missingFlags]) {
     db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:{state}})
     await refund(request,response)
     expect(response.status).toHaveBeenLastCalledWith(409)
   }
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('allows a verified withdrawal while the first company is still unstamped', async () => {
+  const state = newGame(CONTENT, 7)
+  db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:{state}})
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(refunded))
+  await refund(request,response)
+  expect(response.status).toHaveBeenLastCalledWith(200)
+  expect(db.delete).toHaveBeenCalledTimes(4)
 })
 
 it('does not erase the record for an ambiguous processor error', async () => {
