@@ -73,7 +73,18 @@ describe('negotiation progress', () => {
     }
   })
 
-  it('every pair of replies in each fully unlocked room leads to a legal decision', () => {
+  it('allows a compromise after dilution even when Sofia left and Tomás never joined', () => {
+    const st = at('h_board')
+    st.company.capTable = [{ who: 'founder', pct: 53.24 }, { who: 'june', pct: 46.76 }]
+    st.company.flags.sofia_gone = true
+    expect(visiblePrompts(CONTENT, st)).toEqual([0, 1, 2])
+    const draw = reply(reply(st, 0, 0), 1, 1)
+    expect(draw.company.flags.neg_h_board).toBe(0)
+    expect(visibleChoices(CONTENT, draw)).toEqual([1, 3])
+    expect(visibleChoices(CONTENT, reply(reply(st, 0, 2), 1, 2))).toEqual([1])
+  })
+
+  it('every reply pair leaves a legal decision and each negotiation changes the terms', () => {
     for (const ch of Object.values(CONTENT.chapters)) {
       for (const scene of ch.scenes) {
         if (!scene.confrontation) continue
@@ -91,10 +102,14 @@ describe('negotiation progress', () => {
             return responses.map((prompt) => reply(state, step, prompt))
           })
         }
+        const offers = new Set<string>()
         for (const path of paths) {
-          expect(visibleChoices(CONTENT, path).length, scene.id).toBeGreaterThan(0)
+          const legal = visibleChoices(CONTENT, path)
+          expect(legal.length, scene.id).toBeGreaterThan(0)
+          offers.add(legal.join(','))
           expect([-2, -1, 0, 1, 2]).toContain(path.company.flags[`neg_${scene.id}`])
         }
+        expect(offers.size, scene.id).toBeGreaterThan(1)
       }
     }
   })

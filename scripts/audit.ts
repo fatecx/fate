@@ -38,7 +38,27 @@ for (const ch of Object.values(CONTENT.chapters)) {
 
 // At each recorded position, restore the save and try every other answer.
 // Continue each legal alternative with its own deterministic sequence of decisions.
-const extra = { positions: 0, locked: 0, alternatives: 0 }
+const extra = { positions: 0, locked: 0, alternatives: 0, negotiations: 0, replyPairs: 0 }
+
+// Keep everything the founder brought to the table fixed. A negotiation must
+// change the actual offers available from this position, even after reloading.
+function checkOffers(start: GameState, seed: number) {
+  const scene = start.company.queue[0]
+  const menus = new Set<string>()
+  for (const first of visiblePrompts(CONTENT, start)) {
+    const mid = reduce(CONTENT, start, { t: 'confront', step: 0, prompt: first })
+    for (const second of visiblePrompts(CONTENT, mid)) {
+      const done = reduce(CONTENT, mid, { t: 'confront', step: 1, prompt: second })
+      const legal = visibleChoices(CONTENT, done)
+      if (!legal.length) throw new Error(`seed ${seed} ${scene} replies ${first},${second}: no offer`)
+      menus.add(legal.join(','))
+      extra.replyPairs++
+    }
+  }
+  if (menus.size < 2) throw new Error(`seed ${seed} ${scene}: all replies leave the same offers`)
+  extra.negotiations++
+}
+
 function forkCheck(seed: number) {
   const rng = new Rng(seed ^ 7156138)
   return (original: GameState, chosen: number) => {
@@ -47,6 +67,7 @@ function forkCheck(seed: number) {
     const scene = getScene(CONTENT, st.company.id, st.company.queue[0])
     const step = negotiationStep(st, scene)
     const beat = scene.confrontation?.[step]
+    if (beat && step === 0) checkOffers(st, seed)
     const legal = beat ? visiblePrompts(CONTENT, st) : visibleChoices(CONTENT, st)
     const quit = reduce(CONTENT, st, { t: 'surrender' })
     strictEqual(quit.company.endingId, 'bankrupt')

@@ -95,6 +95,25 @@ describe('Hyperchute', () => {
   })
 })
 
+describe('Closing terms', () => {
+  it('makes Hale and Rashid offer exactly the concessions the founder earned', () => {
+    for (const [chapter, id, flag, line] of [
+      ['teleport', 't_hale_terms', 'delay_named', 'I can get you the fifth seat'],
+      ['skyline', 's_aurelia_b', 'asked_rashid', 'I’ll cross it out'],
+    ] as const) {
+      const scene = getScene(CONTENT, chapter, id)
+      for (const prepared of [false, true]) for (const score of [-2, -1, 0, 1, 2]) {
+        const st = start(chapter)
+        st.company.flags[flag] = prepared
+        st.company.flags['neg_' + id] = score
+        const earned = score === 2 || (prepared && score >= 0)
+        expect(choiceLegal(st, scene.choices[0])).toBe(earned)
+        expect(resolveScene(scene, st).prose.includes(line)).toBe(earned)
+      }
+    }
+  })
+})
+
 describe('Teleport', () => {
   it('uses the board clause first and needs a prior introduction only to fight Hale', () => {
     const seat = getScene(CONTENT, 'teleport', 't_indep_seat')
