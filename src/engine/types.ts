@@ -68,10 +68,12 @@ export interface HistoryEntry {
   scene: string
   choice: number
   label: string
+  prompts?: number[] // keep the answers after leaving a negotiation
 }
 
 export interface GameState {
   seed: number // PRNG cursor; writeback after every transition
+  initialSeed?: number // stays fixed so separate starts cannot be mistaken for one path
   revision?: number // successful actions since founding; absent in older saves
   chapter: number // index into COMPANY_ORDER
   epoch: number // biography-wide weeks since incorporation #1

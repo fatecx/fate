@@ -228,6 +228,7 @@ export function reduce(content: Content, state: GameState, action: Action): Game
   try {
     switch (action.t) {
       case 'newGame': {
+        st.initialSeed = action.seed
         st.epoch = 0
         st.chapter = 0
         st.world = { reputation: 0, rels: {}, corpses: [], flags: {} }
@@ -280,11 +281,12 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         // and the following shift() consumes the wrong node (self-reresolution loop).
         if (!st.company.seen.includes(scene.id)) st.company.seen.push(scene.id)
         q.shift()
+        const negotiation = st.company.negotiation
         delete st.company.negotiation
         st.company.fuses = st.company.fuses.filter((f) => f.sceneId !== scene.id)
 
         const ends: DeferredEnd[] = applyEffects(st, choice.effects)
-        st.history.push({ epoch: st.epoch, scene: scene.id, choice: action.index, label: choice.label })
+        st.history.push({ epoch: st.epoch, scene: scene.id, choice: action.index, label: choice.label, ...negotiation })
         if (st.history.length > HISTORY_CAP) st.history.splice(0, st.history.length - HISTORY_CAP)
 
         // A cash rescue can invalidate another random scene drawn in the same week.

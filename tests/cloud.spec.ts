@@ -91,3 +91,26 @@ it('does not replace a committed negotiation or chapter exit with a longer confl
   b.st.ledger.completed.push({company:'hyperchute',endingId:'bankrupt',epoch:0})
   expect(pickSave(a,b)).toBe(b)
 })
+
+it('preserves the signed path across a different start or an earlier negotiation fork', async () => {
+  const { pickSave } = await import('../src/app/cloud')
+  const local = save(), remote = save()
+  local.st.revision = 4
+  remote.st.revision = 1
+  remote.st.initialSeed = 42
+  expect(pickSave(local, remote)).toBe(remote)
+  remote.st.initialSeed = local.st.initialSeed
+  const scene = 'h_june_term'
+  const deal = { epoch: 0, scene, choice: 2, label: 'Same deal' }
+  local.st.history.push({ ...deal, prompts: [1, 0] })
+  remote.st.company.queue = [scene]
+  remote.st.company.negotiation = { prompts: [0] }
+  expect(pickSave(local, remote)).toBe(remote)
+  remote.st.company.negotiation = { prompts: [1] }
+  expect(pickSave(local, remote)).toBe(local)
+  delete remote.st.company.negotiation
+  remote.st.history.push({ ...deal, prompts: [1, 2] })
+  expect(pickSave(local, remote)).toBe(remote)
+  remote.st.history[0].prompts = [1, 0]
+  expect(pickSave(local, remote)).toBe(local)
+})

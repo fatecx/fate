@@ -40,6 +40,7 @@ describe('negotiation progress', () => {
     expect(visiblePrompts(CONTENT, done)).toEqual([])
     const signed = choose(done)
     expect(signed.company.negotiation).toBeUndefined()
+    expect(signed.history[0].prompts).toEqual([3, 0])
     expect(signed.company.flags.neg_h_june_term).toBe(2)
     expect(signed.revision).toBe(3)
   })

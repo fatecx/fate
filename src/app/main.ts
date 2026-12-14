@@ -157,7 +157,7 @@ function saveUid(): string | null {
 // ---- persistence -----------------------------------------------------------
 // The signed founder's biography: localStorage cache + cloud row, immutable.
 
-function warnSave(message: string): void {
+function warnSave(message: string, retryable = true): void {
   let banner = document.getElementById('saveWarning')
   if (!banner) {
     banner = document.createElement('div')
@@ -166,7 +166,7 @@ function warnSave(message: string): void {
     document.body.appendChild(banner)
   }
   banner.textContent = message
-  if (session) {
+  if (session && retryable) {
     const retry = document.createElement('button')
     retry.textContent = 'Retry sync'
     retry.onclick = async () => {
@@ -174,6 +174,7 @@ function warnSave(message: string): void {
       try {
         await flushCloud()
         banner?.remove()
+        if (st?.phase === 'epilogue' || st?.phase === 'complete') void pushChapterClose()
       } catch {
         retry.disabled = false
       }
@@ -220,7 +221,8 @@ function validateSave(save: Save): Save {
   if (!company.capTable.some((s) => s?.who === 'founder') ||
       company.capTable.some((s) => typeof s?.who !== 'string' || !Number.isFinite(s.pct)) ||
       company.fuses.some((f) => typeof f?.sceneId !== 'string' || !Number.isInteger(f.expiresEpoch)) ||
-      state.history.some((h) => typeof h?.scene !== 'string' || !Number.isInteger(h.choice)) ||
+      state.history.some((h) => typeof h?.scene !== 'string' || !Number.isInteger(h.choice) ||
+        (h.prompts !== undefined && (!Array.isArray(h.prompts) || !h.prompts.every(Number.isInteger)))) ||
       state.world.corpses.some((c) => !CHAPTERS.includes(c?.company)) ||
       save.transcript.some((b) => !b?.kind || (b.kind === 'chapter' && !CHAPTERS.some((id) => id === b.company)) ||
         (b.pills && (!Array.isArray(b.pills) || b.pills.some((p) => typeof p?.t !== 'string'))) ||
@@ -3217,15 +3219,21 @@ function pushChapterClose(): Promise<void> {
   const decided = new Map<string, number>()
   for (const h of st.history) if (sceneIds.has(h.scene)) decided.set(h.scene, h.choice)
   const rows = [...decided.entries()].map(([scene, choice]) => ({ company: c.company, scene, choice }))
-  pushedClosePromise = Promise.all([
-    pushDecisions(rows),
-    pushFounder({
-      score: auditedScore(record),
-      chapters: st.ledger.completed.length,
-      weeks: record.epoch,
-      endings: st.ledger.completed.map((x) => `${x.company}:${x.endingId}`),
-    }),
-  ]).then(() => undefined)
+  // A second tab must not publish an ending that failed the save version check.
+  pushedClosePromise = flushCloud().then(async () => {
+    await Promise.all([
+      pushDecisions(rows),
+      pushFounder({
+        score: auditedScore(record),
+        chapters: record.ledger.completed.length,
+        weeks: record.epoch,
+        endings: record.ledger.completed.map((x) => `${x.company}:${x.endingId}`),
+      }),
+    ])
+  }).catch((error) => {
+    if (pushedClose === key) pushedClose = ''
+    warnSave(error.message)
+  })
   return pushedClosePromise
 }
 
@@ -3695,9 +3703,15 @@ async function enterAsFounder(): Promise<void> {
   try {
     if (session) {
       const uid = session.user.id
-      const local = load(uid)
       const loaded = (await cloudLoad(uid)) as Save | null
       const remote = loaded && validateSave(loaded)
+      let local: Save | null = null
+      try {
+        local = load(uid)
+      } catch (error) {
+        if (!remote) throw error
+        warnSave('The device copy was unreadable. Continue to restore the verified cloud copy.', false)
+      }
       paidCents = await feeCents(uid)
       if (!remote && paidCents === null && (await claimPendingFee(uid))) {
         paidCents = await feeCents(uid)

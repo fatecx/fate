@@ -78,10 +78,16 @@ export function pickSave(local: SaveBlob | null, remote: SaveBlob | null): SaveB
   const a = local.st
   const b = remote.st
   // Never merge two divergent biographies by taking the longer path.
-  if (b.history.some((h, i) => a.history[i]?.scene !== h.scene || a.history[i]?.choice !== h.choice)) return remote
+  if (a.initialSeed !== b.initialSeed) return remote
+  if (b.history.some((h, i) => a.history[i]?.scene !== h.scene || a.history[i]?.choice !== h.choice ||
+      h.prompts?.some((answer, j) => a.history[i].prompts?.[j] !== answer))) return remote
   if (b.ledger.completed.some((row, i) => a.ledger.completed[i]?.endingId !== row.endingId)) return remote
-  if (a.company.queue[0] === b.company.queue[0] &&
-      b.company.negotiation?.prompts.some((answer, i) => a.company.negotiation?.prompts[i] !== answer)) return remote
+  if (b.company.negotiation) {
+    const next = a.history[b.history.length]
+    const answers = a.company.queue[0] === b.company.queue[0] ? a.company.negotiation?.prompts
+      : next?.scene === b.company.queue[0] ? next.prompts : undefined
+    if (b.company.negotiation.prompts.some((answer, i) => answers?.[i] !== answer)) return remote
+  }
   if (a.revision !== undefined || b.revision !== undefined) {
     return (a.revision ?? a.history.length) > (b.revision ?? b.history.length) ? local : remote
   }
