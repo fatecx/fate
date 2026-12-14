@@ -48,7 +48,7 @@ export default async function handler(req: any, res: any) {
       })
       if (!r.ok) continue
       const j = (await r.json()) as Record<string, any>
-      plan = j.plan_id ?? j.plan?.id ?? j.data?.plan_id ?? ''
+      plan = j.plan_id ?? j.plan?.id ?? j.data?.plan_id ?? j.data?.plan?.id ?? ''
       const status = String(j.status ?? j.data?.status ?? '')
       paid = ['paid', 'succeeded', 'successful', 'completed'].includes(status.toLowerCase())
       // What actually settled — promo codes make it less than the sticker.
@@ -61,18 +61,19 @@ export default async function handler(req: any, res: any) {
       if (plan || paid) break
     }
     if (!paid) return res.status(402).json({ error: 'Whop has no settled payment under that receipt' })
-    if (plan && plan !== PLAN_ID) return res.status(402).json({ error: 'receipt is for a different product' })
+    if (plan !== PLAN_ID) return res.status(402).json({ error: 'receipt is for a different product' })
 
     // One receipt, one founder — first claim wins, replays are no-ops for the same founder.
     const prior = await admin.from('payments').select('user_id').eq('tx', receipt).maybeSingle()
+    if (prior.error) return res.status(503).json({ error: 'could not check the receipt' })
     if (prior.data && prior.data.user_id !== uid)
       return res.status(409).json({ error: 'this receipt already incorporated another founder' })
 
-    const ins = await admin.from('payments').upsert(
+    if (prior.data) return res.status(200).json({ ok: true })
+    const ins = await admin.from('payments').insert(
       { user_id: uid, wallet: '', payer: 'whop', chain: 'whop', tx: receipt, asset: 'usd', amount: cents },
-      { onConflict: 'user_id' },
     )
-    if (ins.error) return res.status(502).json({ error: ins.error.message })
+    if (ins.error) return res.status(502).json({ error: 'Could not record the receipt. Reload to check your filing.' })
     return res.status(200).json({ ok: true })
   } catch (err: any) {
     return res.status(502).json({ error: String(err?.message ?? err) })

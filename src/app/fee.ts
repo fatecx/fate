@@ -17,35 +17,28 @@ const API = (): string =>
     ? `${self.origin}/api/whop`
     : 'https://www.fate.cx/api/whop'
 
-/** True when this founder has a payment on the record. */
-export async function hasPaid(): Promise<boolean> {
-  return (await feeCents()) !== null
-}
-
 /**
  * What the fee actually settled at, in cents — null when no payment is on
  * record. Promo codes make this less than 2000; a 100%-off code makes it 0,
  * and a $0 filing has nothing to withdraw.
  */
-export async function feeCents(): Promise<number | null> {
-  if (!supa) return null
-  try {
-    const { data } = await supa.from('payments').select('amount').limit(1)
-    if (!data?.length) return null
-    const n = Number((data[0] as { amount?: unknown }).amount)
-    return Number.isFinite(n) && n >= 0 ? n : 2000
-  } catch {
-    return null
-  }
+export async function feeCents(uid: string): Promise<number | null> {
+  if (!supa || (await supa.auth.getSession()).data.session?.user.id !== uid) throw new Error('Sign in again to check your filing.')
+  const { data, error } = await supa.from('payments').select('amount').eq('user_id', uid).maybeSingle()
+  if (error) throw new Error('Could not verify your filing. Reconnect and retry.')
+  if (!data) return null
+  const amount = Number(data.amount)
+  if (data.amount == null || !Number.isFinite(amount) || amount < 0) throw new Error('Could not read your filing fee.')
+  return amount
 }
 
 /** Verify a fresh receipt server-side and write the payments row. */
-export async function claimFeeReceipt(receipt: string): Promise<void> {
+export async function claimFeeReceipt(receipt: string, uid: string): Promise<void> {
   if (!supa) throw new Error('auth is not configured')
   const session = (await supa.auth.getSession()).data.session
-  if (!session) throw new Error('not signed in')
+  if (session?.user.id !== uid) throw new Error('Sign in with the original signature to verify your receipt.')
   try {
-    localStorage.setItem(RECEIPT_KEY, JSON.stringify({ receipt, uid: session.user.id }))
+    localStorage.setItem(RECEIPT_KEY + session.user.id, JSON.stringify({ receipt, uid: session.user.id }))
   } catch {
     /* private mode — the claim below still runs */
   }
@@ -57,23 +50,27 @@ export async function claimFeeReceipt(receipt: string): Promise<void> {
   const j = (await res.json().catch(() => ({}))) as { error?: string }
   if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`)
   try {
-    localStorage.removeItem(RECEIPT_KEY)
+    localStorage.removeItem(RECEIPT_KEY + session.user.id)
   } catch {
     /* ignore */
   }
 }
 
 /** A confirmed fee whose row never landed gets claimed on the next visit. */
-export async function claimPendingFee(): Promise<boolean> {
+export async function claimPendingFee(uid: string): Promise<boolean> {
+  if (!supa) return false
+  const session = (await supa.auth.getSession()).data.session
+  if (session?.user.id !== uid) throw new Error('Sign in again to check your receipt.')
+  let raw: string | null
   try {
-    const raw = localStorage.getItem(RECEIPT_KEY)
-    if (!raw || !supa) return false
-    const r = JSON.parse(raw) as { receipt?: string; uid?: string }
-    const session = (await supa.auth.getSession()).data.session
-    if (!r?.receipt || !session || r.uid !== session.user.id) return false
-    await claimFeeReceipt(r.receipt)
-    return true
+    raw = localStorage.getItem(RECEIPT_KEY + uid) ?? localStorage.getItem(RECEIPT_KEY)
   } catch {
     return false
   }
+  if (!raw) return false
+  const r = JSON.parse(raw) as { receipt?: string; uid?: string }
+  if (!r?.receipt || r.uid !== uid) return false
+  await claimFeeReceipt(r.receipt, uid)
+  if (localStorage.getItem(RECEIPT_KEY) === raw) localStorage.removeItem(RECEIPT_KEY)
+  return true
 }

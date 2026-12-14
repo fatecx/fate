@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CONTENT } from '../src/content/world'
+import { newGame } from '../src/engine/reduce'
+
+const db = vi.hoisted(() => ({
+  auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'alice' } } } })) },
+  from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+  update: vi.fn().mockReturnThis(), insert: vi.fn().mockReturnThis(), maybeSingle: vi.fn(), single: vi.fn(),
+}))
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => db }))
+
+beforeEach(() => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://example.invalid')
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'test')
+})
+
+function save() { return { st: newGame(CONTENT, 7), transcript: ['first'] } }
+const stamp = '2026-01-01T00:00:00.000Z'
+
+describe('one biography per signature', () => {
+  it('uses action progress for same-week replies and prefers cloud on ties', async () => {
+    const { pickSave } = await import('../src/app/cloud')
+    const a = save(), b = save()
+    expect(pickSave(a,b)).toBe(b)
+    a.st.revision = 1
+    expect(pickSave(a,b)).toBe(a)
+    b.st.revision = 2
+    expect(pickSave(a,b)).toBe(b)
+  })
+
+  it('distinguishes an empty account from failed save and payment reads', async () => {
+    const { cloudLoad } = await import('../src/app/cloud')
+    const { feeCents } = await import('../src/app/fee')
+    for (const read of [cloudLoad, feeCents]) {
+      db.maybeSingle.mockResolvedValueOnce({ error: { message: 'offline' } })
+      await expect(read('alice')).rejects.toThrow()
+      db.maybeSingle.mockResolvedValueOnce({ data: null })
+      expect(await read('alice')).toBeNull()
+      await expect(read('bob')).rejects.toThrow()
+    }
+    db.maybeSingle.mockResolvedValueOnce({ data: { amount: 0 } })
+    expect(await feeCents('alice')).toBe(0)
+  })
+
+  it('binds writes to the loaded user, snapshots transcripts and checks the prior version', async () => {
+    const { cloudLoad, cloudPush, flushCloud } = await import('../src/app/cloud')
+    db.maybeSingle.mockResolvedValueOnce({ data: null })
+    await cloudLoad('alice')
+    const blob = save()
+    expect(() => cloudPush(blob,'bob')).toThrow()
+    cloudPush(blob,'alice')
+    blob.transcript.push('next')
+    db.single.mockResolvedValueOnce({ data: { updated_at: stamp } })
+    await flushCloud()
+    expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id:'alice', transcript:['first'] }))
+    cloudPush(blob,'alice')
+    db.single.mockResolvedValueOnce({ data:null, error:{ message:'stale' } })
+    await expect(flushCloud()).rejects.toThrow()
+    expect(db.eq).toHaveBeenCalledWith('updated_at',stamp)
+    expect(db.insert).toHaveBeenCalledTimes(1)
+  })
+
+  it('serializes overlapping writes and retains the newest snapshot', async () => {
+    const { cloudLoad, cloudPush, flushCloud } = await import('../src/app/cloud')
+    db.maybeSingle.mockResolvedValueOnce({ data:null })
+    await cloudLoad('alice')
+    const blob = save()
+    cloudPush(blob,'alice')
+    db.single.mockResolvedValue({ data:{ updated_at:stamp } })
+    const a = flushCloud()
+    blob.transcript.push('second')
+    cloudPush(blob,'alice')
+    await Promise.all([a,flushCloud()])
+    expect(db.insert).toHaveBeenCalledTimes(1)
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ transcript:['first','second'] }))
+  })
+})

@@ -17,10 +17,6 @@ export interface SaveBlob {
   transcript: unknown[]
 }
 
-function progress(s: SaveBlob): number {
-  return s.st.epoch * 100 + s.st.ledger.completed.length
-}
-
 // ---- identity ---------------------------------------------------------------
 
 export async function getSession(): Promise<Session | null> {
@@ -33,6 +29,7 @@ export async function getSession(): Promise<Session | null> {
 }
 
 export async function signOut(): Promise<void> {
+  await flushCloud()
   try {
     await supa?.auth.signOut()
   } catch {
@@ -58,59 +55,87 @@ export function founderLabel(session: Session): string {
 
 // ---- save transport -----------------------------------------------------------
 
-/** Fetch the remote save for the signed-in founder (null when signed out). */
-export async function cloudLoad(): Promise<SaveBlob | null> {
-  if (!supa) return null
-  try {
-    const session = await getSession()
-    if (!session) return null
-    const { data } = await supa.from('saves').select('state,transcript').limit(1)
-    const row = data?.[0]
-    if (!row?.state) return null
-    return { st: row.state as GameState, transcript: (row.transcript as unknown[]) ?? [] }
-  } catch {
-    return null // offline / blocked: the local copy still carries the game
-  }
-}
-
-/** Returns the save that should win (greater progress; ties go to local). */
-export function pickSave(local: SaveBlob | null, remote: SaveBlob | null): SaveBlob | null {
-  if (!local) return remote
-  if (!remote) return local
-  return progress(remote) > progress(local) ? remote : local
-}
-
-let pending: SaveBlob | null = null
+// Compare against the timestamp we actually read. A stale tab may neither
+// replace a newer biography nor resurrect one removed by withdrawal.
+let current: { uid: string; version: string | null } | undefined
+let pending: { uid: string; save: SaveBlob } | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
+let writing: Promise<void> | undefined
 
-async function flush(): Promise<void> {
-  if (!supa || !pending) return
-  const save = pending
-  pending = null
-  clearTimeout(timer)
-  try {
-    const user = (await supa.auth.getUser()).data.user
-    if (!user) return
-    await supa
-      .from('saves')
-      .upsert({ user_id: user.id, state: save.st, transcript: save.transcript, updated_at: new Date().toISOString() })
-  } catch {
-    /* non-fatal — localStorage still has it */
+export async function cloudLoad(uid: string): Promise<SaveBlob | null> {
+  if (!supa || (await getSession())?.user.id !== uid) throw new Error('Sign in again to read your biography.')
+  await flushCloud()
+  const { data, error } = await supa.from('saves').select('state,transcript,updated_at').eq('user_id', uid).maybeSingle()
+  if (error || (data && (!data.state?.company || !data.updated_at))) {
+    throw new Error('Could not read your biography. Reconnect and retry.')
+  }
+  current = { uid, version: data?.updated_at ?? null }
+  return data ? { st: data.state, transcript: data.transcript ?? [] } : null
+}
+
+/** Multiple actions can share one week. On a tie the committed record wins. */
+export function pickSave(local: SaveBlob | null, remote: SaveBlob | null): SaveBlob | null {
+  if (!local || !remote) return remote ?? local
+  const a = local.st
+  const b = remote.st
+  // Never merge two divergent biographies by taking the longer path.
+  if (b.history.some((h, i) => a.history[i]?.scene !== h.scene || a.history[i]?.choice !== h.choice)) return remote
+  if (a.revision !== undefined || b.revision !== undefined) {
+    return (a.revision ?? a.history.length) > (b.revision ?? b.history.length) ? local : remote
+  }
+  if (a.epoch !== b.epoch) return a.epoch > b.epoch ? local : remote
+  if (a.ledger.completed.length !== b.ledger.completed.length)
+    return a.ledger.completed.length > b.ledger.completed.length ? local : remote
+  return a.history.length > b.history.length ? local : remote
+}
+
+async function drain(): Promise<void> {
+  while (pending) {
+    const job = pending
+    const record = current
+    if (!supa || !record || record.uid !== job.uid || (await getSession())?.user.id !== job.uid)
+      throw new Error('Session changed. Reload before continuing.')
+    const { st, transcript } = job.save
+    const updated_at = new Date(Math.max(Date.now(), record.version ? Date.parse(record.version) + 1 : 0)).toISOString()
+    const table = supa.from('saves')
+    const row = { state: st, transcript, updated_at }
+    const query = record.version
+      ? table.update(row).eq('user_id', job.uid).eq('updated_at', record.version)
+      : table.insert({ ...row, user_id: job.uid })
+    const { data, error } = await query.select('updated_at').single()
+    if (error || !data?.updated_at) throw new Error('Cloud save failed. Check your connection or reload if playing elsewhere.')
+    record.version = data.updated_at
+    if (job === pending) pending = undefined
   }
 }
 
-/** Debounced upsert of the current save (flushed early when the tab hides). */
-export function cloudPush(save: SaveBlob): void {
-  if (!supa) return
-  pending = save
+export async function flushCloud(): Promise<void> {
   clearTimeout(timer)
-  timer = setTimeout(() => void flush(), 1500)
+  if (!writing) writing = drain().finally(() => { writing = undefined })
+  await writing
+  if (pending) await flushCloud()
+}
+
+function backgroundSave(): void {
+  void flushCloud().catch((error) => {
+    console.warn(error.message)
+    if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('fate-save-error', { detail: error.message }))
+  })
+}
+
+export function cloudPush(save: SaveBlob, uid: string): void {
+  if (!supa) return
+  if (current?.uid !== uid) throw new Error('Reload to verify this signature.')
+  pending = { uid, save: structuredClone(save) }
+  clearTimeout(timer)
+  timer = setTimeout(backgroundSave, 1500)
 }
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') void flush()
+    if (document.visibilityState === 'hidden') backgroundSave()
   })
+  window.addEventListener('online', backgroundSave)
 }
 
 // ---- the public record ---------------------------------------------------------

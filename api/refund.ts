@@ -37,6 +37,7 @@ export default async function handler(req: any, res: any) {
     if (!uid) return res.status(401).json({ error: 'not signed in' })
 
     const pay = await admin.from('payments').select('tx,chain,amount').eq('user_id', uid).maybeSingle()
+    if (pay.error) return res.status(503).json({ error: 'could not check the filing fee' })
     if (!pay.data) return res.status(400).json({ error: 'no filing fee on record' })
     if (pay.data.chain !== 'whop')
       return res.status(400).json({ error: 'this filing predates the guarantee — write to dev@fate.cx' })
@@ -46,6 +47,8 @@ export default async function handler(req: any, res: any) {
 
     // The judge reads the record: still the first company, still unstamped.
     const save = await admin.from('saves').select('state').eq('user_id', uid).maybeSingle()
+    if (save.error || (save.data && (!save.data.state?.company?.flags || !Array.isArray(save.data.state.ledger?.completed))))
+      return res.status(503).json({ error: 'could not verify the biography' })
     if (save.data?.state) {
       const st = save.data.state as {
         company?: { id?: string; flags?: Record<string, unknown> }
@@ -81,7 +84,7 @@ export default async function handler(req: any, res: any) {
       if (/coinflow|crypto/i.test(text)) cryptoWall = true
       // Keep the most informative failure — an empty 404 must not clobber a spoken 400.
       if (text.trim() || !lastErr) lastErr = `${r.status} ${text.slice(0, 120)}`
-      if (r.status === 400 && /already|refunded/i.test(text)) {
+      if (r.status === 400 && /already (?:been )?(?:fully )?refunded/i.test(text)) {
         refunded = true // idempotent retry after a half-completed withdrawal
         break
       }
@@ -96,9 +99,11 @@ export default async function handler(req: any, res: any) {
     }
 
     // The record dissolves: no fee, no biography, no ledger row.
-    await admin.from('saves').delete().eq('user_id', uid)
-    await admin.from('payments').delete().eq('user_id', uid)
-    await admin.from('founders').delete().eq('user_id', uid)
+    // Keep the receipt until last so an interrupted cleanup can be retried.
+    for (const table of ['decisions', 'founders', 'saves', 'payments']) {
+      const { error } = await admin.from(table).delete().eq('user_id', uid)
+      if (error) return res.status(503).json({ error: 'Refund accepted. Record cleanup is pending. Contact dev@fate.cx.' })
+    }
     return res.status(200).json({ ok: true })
   } catch (err: any) {
     return res.status(502).json({ error: String(err?.message ?? err) })
