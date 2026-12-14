@@ -217,10 +217,18 @@ function validateSave(save: Save): Save {
         state.ledger.founderScore].every(Number.isFinite) ||
       (state.revision !== undefined && !Number.isSafeInteger(state.revision)) ||
       !['playing', 'epilogue', 'complete'].includes(state.phase)) throw invalid()
+  if (!company.capTable.some((s) => s?.who === 'founder') ||
+      company.capTable.some((s) => typeof s?.who !== 'string' || !Number.isFinite(s.pct)) ||
+      company.fuses.some((f) => typeof f?.sceneId !== 'string' || !Number.isInteger(f.expiresEpoch)) ||
+      state.history.some((h) => typeof h?.scene !== 'string' || !Number.isInteger(h.choice)) ||
+      state.world.corpses.some((c) => !CHAPTERS.includes(c?.company)) ||
+      save.transcript.some((b) => !b?.kind || (b.kind === 'chapter' && !CHAPTERS.some((id) => id === b.company)) ||
+        (b.pills && (!Array.isArray(b.pills) || b.pills.some((p) => typeof p?.t !== 'string'))) ||
+        [b.weeks, b.cash, b.cred, b.score].some((n) => n !== undefined && !Number.isFinite(n)))) throw invalid()
   const closed = state.phase !== 'playing'
   if (state.ledger.completed.length !== state.chapter + Number(closed) ||
       (state.phase === 'complete' && state.chapter !== CHAPTERS.length - 1) ||
-      state.ledger.completed.some((row, i) => CHAPTERS[i] !== row.company ||
+      state.ledger.completed.some((row, i) => CHAPTERS[i] !== row?.company || !Number.isInteger(row.epoch) ||
         !CONTENT.chapters[row.company].endings.some((ending) => ending.id === row.endingId))) throw invalid()
   if (!closed) {
     if (!company.queue.length || company.queue.some((id) => !chapter.scenes.some((s) => s.id === id))) throw invalid()
@@ -273,9 +281,11 @@ function hueFor(id: string): number {
   return h
 }
 
-function fmtRunway(): string {
+function fmtRunway(suffix = ''): string {
   const rw = runwayWeeks(st.company)
-  return Number.isFinite(rw) ? String(Math.max(1, Math.ceil(rw))) : 'PROFITABLE'
+  if (st.company.treasury < 0) return 'IN ARREARS'
+  if (!Number.isFinite(rw)) return netBurn(st.company) < 0 ? 'PROFITABLE' : 'BREAK-EVEN'
+  return String(Math.max(1, Math.ceil(rw))) + suffix
 }
 
 function fuseInfo(): { remaining: number; total: number } | null {
@@ -305,7 +315,7 @@ function castRoster(): CastEntry[] {
     const sp = chapter.scenes.find((s) => s.id === sid)?.speaker
     if (sp) seenSpeakers.add(sp)
   }
-  const onScreen = st.company.queue[0]
+  const onScreen = st.phase === 'playing' && st.company.queue[0]
     ? chapter.scenes.find((s) => s.id === st.company.queue[0])?.speaker
     : undefined
   if (onScreen) seenSpeakers.add(onScreen)
@@ -651,7 +661,7 @@ function startAmbient(canvas: HTMLCanvasElement): void {
 // ---- render -----------------------------------------------------------------
 
 function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** The clock, as people say it: which year of the company, which week of that year. */
@@ -737,15 +747,16 @@ function railHtml(): string {
   const arrears = st.company.treasury < 0
   const stress = Math.round(st.company.stress)
   const rep = st.world.reputation
+  const profitable = netBurn(st.company) < 0
   const cells = Array.from({ length: 10 }, (_, k) => {
     const filled = stress > k * 10
     return `<i class="${filled ? (k >= 7 ? 'on hot' : 'on') : ''}"></i>`
   }).join('')
   const runwayBlock = arrears
     ? `<div class="runway danger"><b>—</b><span>IN<br/>ARREARS</span></div>`
-    : Number.isFinite(runwayWeeks(st.company))
+    : Number.isFinite(rw)
       ? `<div class="runway ${danger ? 'danger' : ''}"><b>${fmtRunway()}</b><span>RUNWAY<br/>WEEKS</span></div>`
-      : `<div class="runway"><b>+</b><span>PROFIT-<br/>ABLE</span></div>`
+      : `<div class="runway"><b>${profitable ? '+' : '='}</b><span>${profitable ? 'PROFIT-<br/>ABLE' : 'BREAK-<br/>EVEN'}</span></div>`
   return `
   <header class="rail">
     <div class="wordmark"><img class="wm-mark" src="/favicon.svg" alt="">FATE, INC.</div>
@@ -985,7 +996,7 @@ function teamLine(): string {
     if (seen.includes('s_mateo')) hires.push('Mateo Reyes')
   }
   if (flags.sofia_resolved && !flags.sofia_gone) {
-    const mode = st.company.flags['sofia_full'] ? 'full-time' : st.company.flags['sofia_equity'] ? '3 pts' : 'contract'
+    const mode = st.company.flags['sofia_full'] ? 'full-time' : st.company.flags['sofia_equity'] ? 'equity deal' : 'contract'
     hires.push(`Sofia Brandt <span class="dim">— flight controls, ${mode}</span>`)
   }
   return hires.length ? hires.join('<br>') : 'Just you'
@@ -1016,7 +1027,7 @@ function incPanelHtml(): string {
     <span>Advisor</span><b>${advisorLine()}</b>` : ''}
     <span>Team</span><b>${teamLine()}</b>
   </div>
-  <div class="inc-cap"><div class="mlabel" style="margin-bottom:6px"><span>CAP TABLE</span><span>${fmtRunway()} WKS RUNWAY</span></div>${capTableLines()}</div>`
+  <div class="inc-cap"><div class="mlabel" style="margin-bottom:6px"><span>CAP TABLE</span><span>${fmtRunway(' WKS RUNWAY')}</span></div>${capTableLines()}</div>`
 }
 
 // Dev tools ride the build flag — never shipped once the launch checklist runs.
@@ -1091,7 +1102,7 @@ function transcriptHtml(): string {
                 <span><b>${(b.cred ?? 0) >= 0 ? '+' : ''}${b.cred ?? '—'}</b> cred</span>
                 <span><b>${b.score ?? '—'}</b> founder score</span>
               </div>
-              <a class="memoir-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>`
+              ${LOCAL_LIFE ? '' : '<a class="memoir-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}`
             : ''
           return `<section class="memoir past">
             <div class="beat-kicker">CHAPTER ${chNo} · ${esc(b.span ?? '')}</div>
@@ -1101,7 +1112,7 @@ function transcriptHtml(): string {
         }
         case 'week': {
           // Newer saves store the formatted label; older ones stored a raw epoch.
-          const wk = b.text ?? ''
+          const wk = String(b.text ?? '')
           const label = wk.includes('·') ? wk : `WEEK ${Number(wk) + 1}`
           const bank = b.bank ? ` · ${esc(b.bank)}` : ''
           return `<div class="weekbeat past"><div class="weekmark">— ${esc(label)}${bank} —</div>${
@@ -3129,7 +3140,7 @@ function biographyStrip(): string {
     st.ledger.completed
       .map(
         (c) =>
-          `<span class="tk-chip">${esc(chapterTitle(c.company))} — ${esc(c.endingId.replace(/_/g, ' '))}</span>`,
+          `<span class="tk-chip">${esc(chapterTitle(c.company))} — ${esc(resolveEnding(c.company, c.endingId).title)}</span>`,
       )
       .join('') +
     '</div>'
@@ -3144,7 +3155,7 @@ const KIND_LABEL: Record<string, string> = {
   noble: 'BANKRUPTCY',
   disgrace: 'DISGRACE',
   transformation: 'TRANSFORMATION',
-  ousted: 'REMOVED BY THE BOARD',
+  ousted: 'LEADERSHIP CHANGE',
   ruin: 'RUIN',
 }
 

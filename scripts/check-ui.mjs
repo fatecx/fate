@@ -52,6 +52,7 @@ async function step(page) {
     const button = document.querySelector('#scrSkip, #record, #next') ??
       document.querySelector('#csNext, #csEnterConfront, #csConfrontNext, .cs-confront-btn') ??
       document.querySelector('.cs-choices:not([hidden]) .choice:not(.locked), .choices:not(.past) .choice:not(.locked):not(.picked)')
+    if (document.querySelector('a[href="/ledger"]')) throw new Error('Online ledger in local game')
     if (document.querySelector('.crashcard') || !button?.getClientRects().length) {
       throw new Error(document.body.innerText.slice(-650))
     }
@@ -131,6 +132,11 @@ async function check(browser, mode, viewport) {
     for (let i = 0; i < 30 && await page.locator('#csNext').count(); i++) await step(page)
     assert.ok(await page.locator('#csChoices .choice').count(), 'Legacy bar must open at the offer')
   }
+  const damaged = { ...end, transcript: [null] }
+  await page.evaluate((s) => localStorage.setItem('fate-save-u-itch', JSON.stringify(s)), damaged)
+  await page.reload()
+  await page.locator('#retryRecord').waitFor()
+  assert.deepEqual(await save(page), damaged)
   console.log(mode, 'completed a biography, resumed each negotiation and checked', fixtures.length, 'saved positions')
   await page.close()
 }

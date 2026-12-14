@@ -147,7 +147,7 @@ export function simHudHtml(
           <b class="ledger-val ledger-date-val" id="scDate">${cal.monthYear}</b>
           <span class="cell-horizon"><i id="yearHorizon" style="width:${cal.yearPct}%"></i></span>
         </div>
-        <div class="ledger-cell${rwDanger ? ' danger' : ''}" data-stat="bank" title="${arrears ? 'In arrears' : Number.isFinite(rw) ? `~${Math.max(1, Math.ceil(rw))} weeks of runway at current burn` : 'Cash-flow positive'}">
+        <div class="ledger-cell${rwDanger ? ' danger' : ''}" data-stat="bank" title="${arrears ? 'In arrears' : Number.isFinite(rw) ? `~${Math.max(1, Math.ceil(rw))} weeks of runway at current burn` : cashFlow > 0 ? 'Cash-flow positive' : 'Break-even'}">
           <span class="ledger-label">BANK ${bankBadge}</span>
           <b class="ledger-val">${esc(fmtMoney(st.company.treasury))}</b>
           <span class="cell-horizon"><i class="fuel-${fuelTone}" style="width:${fuelPct}%"></i></span>
