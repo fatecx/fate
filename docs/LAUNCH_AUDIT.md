@@ -1,15 +1,17 @@
 # FATE launch audit
 
-Audited on December 14, 2026. The starting checkout was `1d207ec` in `fatecx/fate`. The existing Vercel project is `fate`. This audit changes the local checkout only. Repository ownership, production data, credentials and hosting are unchanged.
+Audited on December 14, 2026. The starting checkout and previous production release were `1d207ec` in `fatecx/fate`. The existing Vercel project is `fate`.
 
 ## Release decision
 
-The local game is ready for a human launch rehearsal. Keep paid release on hold until a staging rehearsal confirms the external account and payment flow. The browser checks use isolated fixtures. They cannot confirm production provider settings or storage policies.
+Ship the audited [player](https://www.fate.cx/) and [Studio](https://www.fate.cx/map) together through the existing [main workflow](../.github/workflows/ship.yml). The update retains the same domain, ownership and historical million-life sample. It requires no data migration. For an urgent rollback, restore the previous Vercel production deployment for `1d207ec` and follow up with the corresponding Git revert before the next push.
+
+The combined build passed type checking, 162 tests and 70 recorded biographies from a clean install. We checked the live checkout plan and save schema without making a purchase or editing a save. The account and payment tests use fixtures. Complete this staging rehearsal before promoting the game to a wider audience.
 
 1. Register a real test passkey, resume on a second device, then verify a stale tab cannot replace the newer record. Check the same flow with a pre-audit biography.
 2. Confirm a test purchase, retry its receipt once, and verify one payment and one biography. Test a discounted payment and a zero-fee filing. Confirm the provider returns the expected plan and settled amount.
 3. Use a refundable test payment. Withdraw before answering Tomás, verify the processor and all four record tables, and confirm the old cache cannot reopen the filing. With another test account, check that filing and early bankruptcy both close the withdrawal window.
-4. Confirm production configuration for the intended owner, including the map password, passkey origin, Vercel project and data permissions. Check team access to the private map before pushing. A push to main triggers deployment.
+4. After deployment, check the player, ledger, passkey origin and Studio unlock on the live domain. Recheck provider credentials and data permissions before any future ownership change.
 
 ## Evidence
 

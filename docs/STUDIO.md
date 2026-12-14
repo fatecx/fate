@@ -1,6 +1,6 @@
 # Fate Studio
 
-Open [map.html](../map.html) in a browser from the checkout. Artwork and audio live in `public/`. The HTML contains the full script and spoilers. The web build encrypts Studio at `/map` when `FATE_MAP_PASS` is set.
+Open [Fate Studio](https://www.fate.cx/map) with the existing map passphrase, or open [map.html](../map.html) from the checkout. Artwork and audio live in `public/`. The web build encrypts the hosted panel when `FATE_MAP_PASS` is set. The public repository includes the script and the unencrypted map. Keep confidential material out of both.
 
 ![Fate Studio with three illustrated chapters and the Hyperchute scene list](studio.webp)
 
@@ -8,7 +8,7 @@ Open [map.html](../map.html) in a browser from the checkout. Artwork and audio l
 
 [Open the Studio preview](https://fate-4w7jfvffn-buxors.vercel.app/map) with the existing map passphrase. This snapshot of `e5b0e6f` runs on the Fate project's Vercel preview environment. It contains the encrypted panel and its media. Publishing and media saves are disabled. Drafts stay in the tab.
 
-The existing [production map](https://www.fate.cx/map) and DNS stayed unchanged. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project. This preview contains no player or backend, so keep it separate from production.
+The main release uses the same `/map` path on the player domain. The review snapshot remains separate and contains no player or backend. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project.
 
 ## Review a decision
 
