@@ -27,6 +27,16 @@ function leaves(p: Pred, negate = false): Pred[] {
 const name = (id: string): string => CONTENT.characters[id]?.name ?? id
 
 describe('lock copy coverage', () => {
+  it('distinguishes an even result and a joint nomination from losing leverage', () => {
+    const st = newGame(CONTENT, 3)
+    const review = getScene(CONTENT, 'hyperchute', 'h_board').choices[3].requires!
+    const appeal = getScene(CONTENT, 'teleport', 't_indep_seat').choices[1].requires!
+    st.company.flags.neg_h_board = -1
+    st.company.flags.neg_t_indep_seat = 1
+    expect(lockCopy(review, st, name).needs).toEqual(['an even result in the negotiation'])
+    expect(lockCopy(appeal, st, name).closed).toEqual(['Hale agreed to nominate Priya with you'])
+  })
+
   it('explains the veto even if Marcus would hire the founder', () => {
     const st = newGame(CONTENT, 3)
     st.company.flags.control = 'shared'

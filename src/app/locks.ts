@@ -72,6 +72,8 @@ export const FLAG_CLOSED: Record<string, string> = {
   lawyer_ally: 'Tomás is already on your cap table',
   bridge_used: 'you already used your bridge loan',
   down_used: 'June already funded a down round',
+  indep_yours: 'you already hold the appointment right',
+  neg_t_indep_seat: 'Hale agreed to nominate Priya with you',
 }
 
 const CLOSED_FALLBACK = 'an earlier choice closed this option'
@@ -140,14 +142,14 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
   switch (leaf.k) {
     case 'not': {
       const inner = leaf.p
+      if (inner.k === 'flag' && FLAG_CLOSED[inner.key]) {
+        return { register: 'closed', text: FLAG_CLOSED[inner.key] }
+      }
       if (inner.k === 'flag' && inner.key.startsWith('neg_')) {
         return { register: 'closed', text: 'lost leverage during the negotiation' }
       }
       if (inner.k === 'flag' && inner.key === 'control' && inner.v === 'shared') {
         return { register: 'closed', text: 'your independent director vetoed a separate job deal' }
-      }
-      if (inner.k === 'flag' && FLAG_CLOSED[inner.key]) {
-        return { register: 'closed', text: FLAG_CLOSED[inner.key] }
       }
       if (inner.k === 'met') {
         return { register: 'closed', text: `${name(inner.who)} already knows you — that ship sailed` }
@@ -163,6 +165,7 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
       }
     case 'flag':
       if (leaf.key.startsWith('neg_')) {
+        if (leaf.cmp === 'eq' && leaf.v === 0) return { register: 'needs', text: 'an even result in the negotiation' }
         return {
           register: 'needs',
           text: typeof leaf.v === 'number' && leaf.v >= 1 ? 'strong leverage in the negotiation' : 'the negotiation to fall through',
