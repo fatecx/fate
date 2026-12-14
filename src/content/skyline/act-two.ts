@@ -67,7 +67,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'SIX HUNDRED MILLION',
     speaker: 'rashid',
     leadIn:
-      'You are raising $600 million for the next stage of construction. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
+      'You need $390 million up front for cable, anchors, and shipyards. You are raising $600 million so you can cover the build and still make payroll. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
     prose:
       'Rashid handles the vision while Volkov lays out the paperwork in neat rows. “Six hundred million dollars,” Volkov says. “Fourteen percent equity, generous timelines, and one board seat for the Sheikh with no board control.” The terms look cleaner than any venture deal you have seen. Then Mateo points to a short paragraph at the bottom of page nine: Aurelia gets first option to host your anchor operations inside any special economic zone it administers. Mateo writes one word on his notepad and angles it toward you: TERRITORY?',
     vary: [
@@ -219,7 +219,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           'The $600 million wire lands in one transfer that briefly flags your bank’s fraud desk. Rashid celebrates with pomegranate juice. The territory clause on page nine goes straight into your signed closing binder, and Katarina Volkov starts a fresh notebook.',
       },
       {
-        label: 'Refuse Aurelia and raise $350M elsewhere.',
+        label: 'Refuse Aurelia and raise $350M. Spend $40M of your cash.',
         effects: [
           { e: 'treasury', d: 350000000 },
           { e: 'meet', who: 'rashid' },
@@ -242,8 +242,8 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_ports',
     title: 'THE BUYING SPREE',
     prose:
-      'Whether you took their money or walked away, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, every single asset sits within nine hundred kilometers of your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
-    choices: [{ label: 'Continue', effects: [], goto: 's_uproot' }],
+      'The shipyards send their first invoice and wait for your $390 million payment to start the build. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, every single asset sits within nine hundred kilometers of your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
+    choices: [{ label: 'Pay the $390M construction bill', effects: [{ e: 'treasury', d: -390000000 }], goto: 's_uproot' }],
   },
   {
     id: 's_uproot',
