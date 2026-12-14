@@ -82,13 +82,13 @@ export const LATE_STUBS: readonly SceneDef[] = [
       'The diagnosis is mild for now, and the doctor tells you that is your one warning before a real emergency. You have spent too many nights sleeping at your desk in the hangar. Every machine in your control room gets regular maintenance, and the doctor makes it clear that you need the same.',
     choices: [
       {
-        label: 'Take three full weeks off to recover',
+        label: 'Pay $30,000 for three weeks of cover',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -30000 },
         ],
         result:
-          'You hand off daily decisions and stay off your phone for three weeks. When you get back, the company is still running smoothly without you. Learning that the team can handle things on its own helps you almost as much as the rest.',
+          'You approve three weeks of overtime and check the new shift schedule. For once, your name is missing from the list. You leave your phone in the kitchen and go back to bed.',
       },
       {
         label: 'Ignore the doctor and keep working anyway',

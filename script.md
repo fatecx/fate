@@ -1755,10 +1755,10 @@ The doctor asks when you last slept through the night. You have to pull out your
 
 ### h_burnout · choice 1
 <!-- fate:hyperchute/h_burnout.choice[0].label -->
-Take three weeks off on doctor’s orders
+Pay $6,000 for three weeks of cover
 
 <!-- fate:hyperchute/h_burnout.choice[0].result -->
-The company keeps running for three weeks without you, which is humbling and reassuring at the same time. You return rested and immediately write down every key process so it is no longer trapped in your head.
+You pay a temporary manager to take your shifts. On your way out you write down every key process, including the trick for restarting the shuttle. For the first time in months, you can switch off your phone.
 
 ### h_burnout · choice 2
 <!-- fate:hyperchute/h_burnout.choice[1].label -->
@@ -3510,10 +3510,10 @@ The diagnosis is mild for now, and the doctor tells you that is your one warning
 
 ### t_burnout · choice 1
 <!-- fate:teleport/t_burnout.choice[0].label -->
-Take three full weeks off to recover
+Pay $30,000 for three weeks of cover
 
 <!-- fate:teleport/t_burnout.choice[0].result -->
-You hand off daily decisions and stay off your phone for three weeks. When you get back, the company is still running smoothly without you. Learning that the team can handle things on its own helps you almost as much as the rest.
+You approve three weeks of overtime and check the new shift schedule. For once, your name is missing from the list. You leave your phone in the kitchen and go back to bed.
 
 ### t_burnout · choice 2
 <!-- fate:teleport/t_burnout.choice[1].label -->
@@ -5081,10 +5081,10 @@ The platform doctor spent years on oil rigs and navy ships, and she has seen you
 
 ### s_burnout · choice 1
 <!-- fate:skyline/s_burnout.choice[0].label -->
-Take a full month off on shore to recover
+Pay $1M for a month of relief crews
 
 <!-- fate:skyline/s_burnout.choice[0].result -->
-You spend a full month in a quiet house on shore with your phone locked in a drawer. By week two you are sleeping nine hours a night, and by week four your head is finally clear. Mateo keeps the entire operation running smoothly while you recover.
+You put Mateo in charge and authorize the relief crews. On shore, you lock your phone in a drawer. That night you sleep nine hours without once dreaming of the cable.
 
 ### s_burnout · choice 2
 <!-- fate:skyline/s_burnout.choice[1].label -->

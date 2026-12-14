@@ -78,14 +78,14 @@ export const LATE_STUBS: readonly SceneDef[] = [
       'The doctor asks when you last slept through the night. You have to pull out your calendar to work it out. The entire company depends on your health, and you are out of strength. Something has to change this week.',
     choices: [
       {
-        label: 'Take three weeks off on doctor’s orders',
+        label: 'Pay $6,000 for three weeks of cover',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -6000 },
           { e: 'flag', scope: 'company', key: 'burnout_rested', v: true },
         ],
         result:
-          'The company keeps running for three weeks without you, which is humbling and reassuring at the same time. You return rested and immediately write down every key process so it is no longer trapped in your head.',
+          'You pay a temporary manager to take your shifts. On your way out you write down every key process, including the trick for restarting the shuttle. For the first time in months, you can switch off your phone.',
       },
       {
         label: 'Push through the exhaustion and keep working',

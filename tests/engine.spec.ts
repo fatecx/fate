@@ -113,6 +113,22 @@ describe('chapter continuity', () => {
     expect(choose(st).company.queue[0]).toBe('h_couriers')
   })
 
+  it('records the reason for a forced closure without mislabeling a voluntary exit', () => {
+    const st = at('h_insolvency')
+    st.company.flags.insolvency_open = true
+    st.company.treasury = -42_000
+    expect(choose(st).company.closureReason).toBe('insolvency')
+    expect(choose(st, 3).company.closureReason).toBeUndefined()
+    st.company.treasury = -1_000
+    st.company.stress = 88
+    st.company.seen.push('h_burnout')
+    st.company.flags.burnout_open = true
+    const closed = choose(st)
+    expect(closed.phase).toBe('epilogue')
+    expect(closed.company.closureReason).toBe('burnout')
+    expect(reduce(CONTENT, closed, {t:'foundNext'}).company.closureReason).toBeUndefined()
+  })
+
   it('a founder who never met Marcus can enter the Skyline story after two immediate closures', () => {
     let st = newGame(CONTENT, 7)
     for (let i = 0; i < 2; i++) {

@@ -39,7 +39,7 @@ export const IPO_ROAD: RegExp[] = [
   /Ask Tomás to call in a favor/,
   /Accept the flight corridor/,
   /Open the waitlist/,
-  /Take three weeks off/,
+  /Pay \$6,000 for three weeks of cover/,
   /Hire Sofia full-time for \$9,500/,
   /Stay polite and answer his questions/,
   /Give Nadia full access/,

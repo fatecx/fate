@@ -1038,21 +1038,27 @@ function DEV_TOOLS(): boolean {
 }
 
 /** THE FILING GUARANTEE window: first company, papers not yet stamped. */
-function preStamp(): boolean {
-  if (!st || st.phase !== 'playing') return false
-  if (st.company.id !== 'hyperchute' || st.ledger.completed.length > 0) return false
-  const f = st.company.flags
+function preStamp(state = st): boolean {
+  if (!state || state.phase !== 'playing') return false
+  if (state.company.id !== 'hyperchute' || state.ledger.completed.length > 0) return false
+  const f = state.company.flags
   return !(f.legal_solid === true || f.lawyer_ally === true || f.diy_legal === true)
 }
 
-function canWithdraw(): boolean {
-  return !!session && !LOCAL_LIFE && (paidCents ?? 0) > 0 && preStamp()
+function canWithdraw(state = st): boolean {
+  return !!session && !LOCAL_LIFE && (paidCents ?? 0) > 0 && preStamp(state)
 }
 
-function filingWarning(sceneId: string): string {
-  return sceneId === 'h_tomas_terms' && canWithdraw()
-    ? '<div class="filing-warning">Any answer to Tomás makes your filing fee nonrefundable. To withdraw first, open HYPERCHUTE, INC.</div>'
-    : ''
+function decisionWarning(sceneId: string): string {
+  const chapter = CONTENT.chapters[st.company.id]
+  let message = ''
+  if (sceneId === 'h_tomas_terms' && canWithdraw())
+    message = 'Any answer to Tomás makes your filing fee nonrefundable. To withdraw first, open HYPERCHUTE, INC.'
+  if (sceneId === chapter.burnout)
+    message = 'If stress reaches 100 again after this decision, the company closes.'
+  if (sceneId === chapter.insolvency)
+    message = 'This is your last rescue. If the company ends another week at $0 or below, it closes.'
+  return message ? `<div class="decision-warning">${message}</div>` : ''
 }
 
 /** '$20' / '$10' / '$8.40' — the fee as it actually settled (promo codes shrink it). */
@@ -1081,7 +1087,7 @@ function accountHtml(): string {
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${session && !LOCAL_LIFE && !preStamp() ? 'FILED · PERMANENT — one signature, one life.' : 'One signature, one life. The biography is permanent.'}</div>
+    <div class="inc-law">${canWithdraw() ? 'Withdraw before answering Tomás or closing Hyperchute.' : 'One signature, one life. The biography is permanent.'}</div>
   </div>`
 }
 
@@ -1199,7 +1205,7 @@ function continueIndex(scene: SceneDef): number {
 function choicesInner(sceneId: string): string {
   const scene = liveScene(sceneId)
   const continuation = continueIndex(scene)
-  return filingWarning(sceneId) + scene.choices
+  return decisionWarning(sceneId) + scene.choices
     .map((c, i) => {
       if (continuation >= 0 && continuation !== i) return ''
       const legal = choiceLegal(st, c)
@@ -1586,7 +1592,7 @@ function dramaChoicesInner(sceneId: string): string {
 
   return `
     ${headHtml}
-    ${filingWarning(sceneId)}
+    ${decisionWarning(sceneId)}
     <div class="${gridCls}">${cards}</div>`
 }
 
@@ -3433,10 +3439,13 @@ function showEpilogue(carry?: TransitionCarry): void {
     return
   }
   stinger(c.ending.kind === 'triumph' ? 'bell' : 'close', `end:${filmKey}`)
+  const reason = st.company.closureReason === 'burnout' ? 'Stress reached 100 a second time.'
+    : st.company.closureReason === 'insolvency' ? 'The company ran out of cash again after its rescue.' : ''
   takeover(`
     <div class="tk-kicker">CHAPTER CLOSED · ${esc(chapterTitle(c.company))}</div>
     ${c.ending.art ? `<img class="tk-art" src="${artUrl(c.ending.art)}" alt="" onerror="this.remove()">` : ''}
     <h1 class="tk-title">${esc(c.ending.title)}</h1>
+    ${reason ? `<p class="tk-body">${reason}</p>` : ''}
     <p class="tk-body">${esc(c.ending.prose)}</p>
     ${biographyStrip()}
     <button class="cta" id="record">See the record →</button>
@@ -3537,7 +3546,7 @@ function renderWelcome(saved: Save | null, entitled = false, syncOnResume = fals
       <h1 class="tk-title">FATE, INC.</h1>
       <p class="tk-body">${page}</p>
       <button class="cta" id="wlContinue">${phase === 'complete' ? 'View record' : 'Continue'} →</button>
-      <div class="tk-id">One signature, one life. This biography is permanent.</div>
+      <div class="tk-id">${canWithdraw(saved.st) ? 'You can still withdraw from the company menu before answering Tomás or closing Hyperchute.' : 'One signature, one life. This biography is permanent.'}</div>
       ${signedRowHtml()}`)
     document.getElementById('wlContinue')?.addEventListener('click', () => {
       st = saved.st

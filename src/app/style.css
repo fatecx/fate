@@ -278,14 +278,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 
-.filing-warning {
+.decision-warning {
   font-size: 14px;
   line-height: 1.45;
   border-left: 3px solid var(--accent);
   padding-left: 10px;
 }
 .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
-.past .filing-warning { display: none; }
+.past .decision-warning { display: none; }
 .choice {
   display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
   text-align: left; max-width: 62ch;

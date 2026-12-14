@@ -55,13 +55,13 @@ export const LATE_STUBS: readonly SceneDef[] = [
       'The platform doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Three companies have pushed your body past its limit. She shows you the numbers and reminds you that platform safety rules let her ground anyone unfit for duty, then asks if she needs to order you ashore.',
     choices: [
       {
-        label: 'Take a full month off on shore to recover',
+        label: 'Pay $1M for a month of relief crews',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -1000000 },
         ],
         result:
-          'You spend a full month in a quiet house on shore with your phone locked in a drawer. By week two you are sleeping nine hours a night, and by week four your head is finally clear. Mateo keeps the entire operation running smoothly while you recover.',
+          'You put Mateo in charge and authorize the relief crews. On shore, you lock your phone in a drawer. That night you sleep nine hours without once dreaming of the cable.',
       },
       {
         label: 'Ignore the doctor and push through the schedule',

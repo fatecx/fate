@@ -30,6 +30,7 @@ export interface CompanyState {
   foundedEpoch: number
   status: 'active' | 'ended'
   endingId?: string
+  closureReason?: 'burnout' | 'insolvency'
 
   treasury: number // $
   weeklyBurn: number // $/wk opex + payroll

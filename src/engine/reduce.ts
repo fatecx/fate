@@ -188,6 +188,7 @@ function checkBurnout(content: Content, st: GameState): void {
       c.queue.unshift(def.burnout)
     }
   } else if (c.seen.includes(def.burnout)) {
+    c.closureReason = 'burnout'
     endChapter(st, content, 'bankrupt')
   }
 }
@@ -210,6 +211,7 @@ function closeEpoch(content: Content, st: GameState, rng: Rng): void {
       c.flags['insolvency_open'] = true
       c.queue.unshift(def.insolvency)
     } else {
+      c.closureReason = 'insolvency'
       endChapter(st, content, 'bankrupt')
       return
     }
