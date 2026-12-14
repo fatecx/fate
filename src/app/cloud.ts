@@ -30,11 +30,10 @@ export async function getSession(): Promise<Session | null> {
 
 export async function signOut(): Promise<void> {
   await flushCloud()
-  try {
-    await supa?.auth.signOut()
-  } catch {
-    /* the local session is cleared regardless */
-  }
+  if (!supa) return
+  const { error } = await supa.auth.signOut()
+  if (error) throw error
+  current = undefined
 }
 
 function claims(session: Session): Record<string, unknown> {
@@ -80,6 +79,9 @@ export function pickSave(local: SaveBlob | null, remote: SaveBlob | null): SaveB
   const b = remote.st
   // Never merge two divergent biographies by taking the longer path.
   if (b.history.some((h, i) => a.history[i]?.scene !== h.scene || a.history[i]?.choice !== h.choice)) return remote
+  if (b.ledger.completed.some((row, i) => a.ledger.completed[i]?.endingId !== row.endingId)) return remote
+  if (a.company.queue[0] === b.company.queue[0] &&
+      b.company.negotiation?.prompts.some((answer, i) => a.company.negotiation?.prompts[i] !== answer)) return remote
   if (a.revision !== undefined || b.revision !== undefined) {
     return (a.revision ?? a.history.length) > (b.revision ?? b.history.length) ? local : remote
   }
@@ -160,7 +162,7 @@ export async function pushFounder(row: Omit<FounderRow, 'user_id' | 'wallet' | '
   if (!supa) return
   try {
     const session = await getSession()
-    if (!session) return
+    if (!session || session.user.id !== current?.uid) return
     await supa.from('founders').upsert({
       user_id: session.user.id,
       wallet: founderLabel(session),
@@ -178,7 +180,7 @@ export async function pushDecisions(rows: { company: string; scene: string; choi
   if (!supa || rows.length === 0) return
   try {
     const session = await getSession()
-    if (!session) return
+    if (!session || session.user.id !== current?.uid) return
     await supa
       .from('decisions')
       .upsert(

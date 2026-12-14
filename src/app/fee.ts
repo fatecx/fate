@@ -47,8 +47,8 @@ export async function claimFeeReceipt(receipt: string, uid: string): Promise<voi
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ receipt, jwt: session.access_token }),
   })
-  const j = (await res.json().catch(() => ({}))) as { error?: string }
-  if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`)
+  const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
+  if (!res.ok || j.ok !== true) throw new Error(j.error || 'Could not confirm the filing. Reload to retry.')
   try {
     localStorage.removeItem(RECEIPT_KEY + session.user.id)
   } catch {

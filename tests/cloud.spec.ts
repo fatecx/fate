@@ -77,3 +77,17 @@ describe('one biography per signature', () => {
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ transcript:['first','second'] }))
   })
 })
+
+it('does not replace a committed negotiation or chapter exit with a longer conflicting path', async () => {
+  const { pickSave } = await import('../src/app/cloud')
+  const a = save(), b = save()
+  a.st.revision = 3
+  b.st.revision = 2
+  a.st.company.negotiation = { prompts:[1,0] }
+  b.st.company.negotiation = { prompts:[2] }
+  expect(pickSave(a,b)).toBe(b)
+  a.st.company.negotiation = { prompts:[2,0] }
+  expect(pickSave(a,b)).toBe(a)
+  b.st.ledger.completed.push({company:'hyperchute',endingId:'bankrupt',epoch:0})
+  expect(pickSave(a,b)).toBe(b)
+})
