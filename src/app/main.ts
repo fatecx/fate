@@ -2806,29 +2806,25 @@ app.addEventListener('click', (e) => {
     }
     return
   }
-  if (target.closest('#actDevRestart')) {
-    if (DEV_TOOLS()) {
-      void ritualConfirm({ kicker: 'DEV TOOLS', title: 'RESTART THE LIFE', body: 'Overwrite this biography with a fresh life?', yes: 'Overwrite it', danger: true }).then((go) => {
-        if (!go) return
-        document.getElementById('coPanel')?.setAttribute('hidden', '')
-        startNewLife()
-      })
-    }
+  if (DEV_TOOLS() && target.closest('#actDevRestart')) {
+    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'RESTART THE LIFE', body: 'Overwrite this biography with a fresh life?', yes: 'Overwrite it', danger: true }).then((go) => {
+      if (!go) return
+      document.getElementById('coPanel')?.setAttribute('hidden', '')
+      startNewLife()
+    })
     return
   }
-  if (target.closest('#actDevSkip')) {
-    if (DEV_TOOLS() && st.phase === 'playing') {
-      const endings = CONTENT.chapters[st.company.id].endings
-      const best = endings.find((e) => e.kind === 'triumph') ?? endings[0]
-      void ritualConfirm({ kicker: 'DEV TOOLS', title: 'SKIP CHAPTER', body: `Close ${st.company.id.toUpperCase()} with "${best.title}" and move on?`, yes: 'Close it', danger: true }).then((go) => {
-        if (!go || st.phase !== 'playing') return
-        document.getElementById('coPanel')?.setAttribute('hidden', '')
-        st = reduce(CONTENT, st, { t: 'devSkip', ending: best.id })
-        persist()
-        refreshRail()
-        renderEpilogue()
-      })
-    }
+  if (DEV_TOOLS() && target.closest('#actDevSkip') && st.phase === 'playing') {
+    const endings = CONTENT.chapters[st.company.id].endings
+    const best = endings.find((e) => e.kind === 'triumph') ?? endings[0]
+    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'SKIP CHAPTER', body: `Close ${st.company.id.toUpperCase()} with "${best.title}" and move on?`, yes: 'Close it', danger: true }).then((go) => {
+      if (!go || st.phase !== 'playing') return
+      document.getElementById('coPanel')?.setAttribute('hidden', '')
+      st = reduce(CONTENT, st, { t: 'devSkip', ending: best.id })
+      persist()
+      refreshRail()
+      renderEpilogue()
+    })
     return
   }
   if (stageMode() === 'drama' && target.closest('.cs-split')) {

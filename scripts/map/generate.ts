@@ -863,7 +863,7 @@ svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .edge.flag{stroke:var(--accent);stroke-opacity:.3;stroke-dasharray:2 6;stroke-width:1.5}
 .edge.hl{stroke:var(--accent);stroke-opacity:1;stroke-width:2}
 .edge.dimmed{stroke-opacity:.05}
-.node{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;padding:9px 11px;cursor:pointer;transition:box-shadow .12s, opacity .15s}
+.node{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;padding:9px 11px;cursor:pointer}
 .node:hover{box-shadow:0 2px 0 0 var(--ink)}
 .node.pool{border-style:dashed;border-color:var(--dim)}
 .ntitle{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.02em;line-height:1.35}
@@ -889,7 +889,7 @@ svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rstep .rt{font:600 12px/1.35 var(--mono)}
 .rstep .rvia{font:400 11px/1.5 var(--mono);color:var(--dim);margin-top:2px}
 .rstep .rgate{display:inline-block;font:600 9.5px/1 var(--mono);letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 8px;margin:4px 4px 0 0}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .18s ease;overflow-y:auto;z-index:10}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);overflow-y:auto;z-index:10}
 .drawer.open{transform:none;box-shadow:-12px 0 32px rgba(0,0,0,.08)}
 .dhead{padding:14px 18px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
 .dkicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
@@ -1156,7 +1156,7 @@ function applyFocus(rootId,dir){clearFocus();document.body.dataset.focus='1';con
   document.querySelectorAll('.edge').forEach(el=>{
     const on=lit.has(el.dataset.from)&&lit.has(el.dataset.to);
     el.classList.toggle('hl',on);el.classList.toggle('dimmed',!on);});
-  const sel=document.querySelector('.node.sel');if(sel)sel.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});}
+  const sel=document.querySelector('.node.sel');if(sel)sel.scrollIntoView({block:'center',inline:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
 function laneVisible(el){const lane=el.closest('.lane');return !currentTab||currentTab==='all'||lane.dataset.ch===currentTab;}
 DATA.chapters.forEach(ch=>{
   tabs.insertAdjacentHTML('beforeend','<button class="tab" data-ch="'+ch.id+'">'+ch.title+'</button>');
