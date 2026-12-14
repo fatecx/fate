@@ -101,6 +101,64 @@ describe('negotiation progress', () => {
 })
 
 describe('chapter continuity', () => {
+  it('keeps emergency credit only when the Series A decision leaves under eight weeks of cash', () => {
+    const st = at('h_series_a')
+    st.epoch = 66
+    Object.assign(st.company, { treasury: 70_000, weeklyBurn: 10_000, weeklyRevenue: 0 })
+    st.company.queue.push('h_plastic')
+    const strong = reply(reply(st, 0), 1)
+    const weak = reply(reply(st, 0, 2), 1, 2)
+    for (const funded of [choose(strong, 0), choose(strong, 1), choose(weak, 3)]) {
+      expect(funded.company.queue).toEqual(['h_b_after_a'])
+      expect(funded.company.seen).not.toContain('h_plastic')
+    }
+    for (const offer of [strong, weak]) {
+      expect(choose(offer, 2).company.queue).toEqual(['h_b_after_indep', 'h_plastic'])
+    }
+
+    const wired = choose(strong, 1)
+    const waiting = structuredClone(wired)
+    waiting.company.queue.push('h_plastic')
+    expect(normalizeSave(waiting, CONTENT)).toEqual(wired)
+    // The old app could already be on the cards, the only remaining draw that week.
+    const stale = choose(waiting)
+    expect(stale.company.queue).toEqual(['h_plastic'])
+    const restored = normalizeSave(stale, CONTENT)
+    expect(restored).toEqual(choose(wired))
+    expect(normalizeSave(restored, CONTENT)).toEqual(restored)
+    expect(stale.company.queue).toEqual(['h_plastic'])
+    expect(restored.history).toEqual(stale.history)
+    expect(restored.revision).toBe(stale.revision)
+
+    // Raising earlier never buys permanent immunity. The boundary is strict.
+    stale.company.treasury = 80_000
+    expect(normalizeSave(stale, CONTENT).company.queue).not.toContain('h_plastic')
+    stale.company.treasury--
+    expect(normalizeSave(stale, CONTENT)).toBe(stale)
+    expect(choose(stale, 0).company.flags.maxed_cards).toBe(true)
+  })
+
+  it('drops only funded emergencies and their timers across all three companies', () => {
+    for (const ch of Object.values(CONTENT.chapters)) for (const scene of ch.scenes) {
+      const { when } = scene
+      if (scene.priority || !when) continue
+      const test = (when.k === 'all' ? when.of : [when]).find(p => p.k === 'runway' && p.cmp === 'lt')
+      if (test?.k !== 'runway') continue
+      const st = at(scene.id, ch.id)
+      const c = st.company
+      Object.assign(c, { treasury: test.v * 10_000, weeklyBurn: 10_000, weeklyRevenue: 0 })
+      c.queue.push(ch.entry)
+      c.fuses = c.queue.map(sceneId => ({ sceneId, expiresEpoch: 7 }))
+      const clean = normalizeSave(st, CONTENT)
+      expect(clean.company.queue, scene.id).toEqual([ch.entry])
+      expect(clean.company.fuses).toEqual([c.fuses[1]])
+      expect(clean.seed).toBe(st.seed)
+      expect(clean.epoch).toBe(st.epoch)
+      c.treasury--
+      expect(normalizeSave(st, CONTENT)).toBe(st)
+    }
+  })
+
   it('clears an answered fuse while still enforcing an unanswered deadline', () => {
     const st = at('h_b_papered')
     st.company.fuses = ['h_b_papered', 'h_viral'].map((sceneId) => ({ sceneId, expiresEpoch: 1 }))

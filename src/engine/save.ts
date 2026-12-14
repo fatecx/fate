@@ -1,5 +1,8 @@
 import type { Content } from '../content/schema'
 import { applyEffects } from './effects'
+import { evalPred } from './predicates'
+import { advanceToDecision, getScene } from './reduce'
+import { Rng } from './rng'
 import type { GameState } from './types'
 
 /** Repair only facts recoverable from the saved decisions. Loading is never a new action. */
@@ -11,10 +14,18 @@ export function normalizeSave(st: GameState, content?: Content): GameState {
     && c.capTable.some((s) => s.who === 'farrokh')
     && st.history.some((h) => h.scene === 't_farrokh_break' && h.choice === 1)
   const legacy = st.revision === undefined && content
-  if (!staleTimer && !partialBuyout && !legacy) return st
+  // Old players could save after a wire with a cash emergency still on screen.
+  // Check the actual runway test only. Other story conditions can be bypassed by a direct link.
+  const funded = content && st.phase === 'playing' ? c.queue.filter(id => {
+    const { priority, when } = getScene(content, c.id, id)
+    if (priority || !when) return false
+    const conditions = when.k === 'all' ? when.of : [when]
+    return conditions.some(p => p.k === 'runway' && p.cmp === 'lt' && !evalPred(p, st))
+  }) : []
+  if (!staleTimer && !partialBuyout && !legacy && !funded.length) return st
 
   const repaired = structuredClone(st)
-  repaired.company.fuses = repaired.company.fuses.filter((f) => !c.seen.includes(f.sceneId))
+  repaired.company.fuses = repaired.company.fuses.filter(f => !c.seen.includes(f.sceneId) && !funded.includes(f.sceneId))
   if (partialBuyout) {
     applyEffects(repaired, [{ e: 'buyout', who: 'farrokh' }])
     repaired.world.flags.farrokh_gone = true
@@ -38,6 +49,12 @@ export function normalizeSave(st: GameState, content?: Content): GameState {
       const flags = choice.effects.filter((f) => (f.e === 'flag' || f.e === 'clearFlag') && f.scope === 'world')
       if (flags.length) applyEffects(repaired, flags)
     }
+  }
+  if (content && funded.length) {
+    repaired.company.queue = c.queue.filter(id => !funded.includes(id))
+    const rng = new Rng(repaired.seed)
+    advanceToDecision(content, repaired, rng)
+    repaired.seed = rng.s
   }
   return repaired
 }

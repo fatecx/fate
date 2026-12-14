@@ -224,6 +224,15 @@ function closeEpoch(content: Content, st: GameState, rng: Rng): void {
   dealScenes(content, st, rng)
 }
 
+/** Finish the current week if nothing remains, including after a stale save is repaired. */
+export function advanceToDecision(content: Content, st: GameState, rng: Rng): void {
+  let guard = 0
+  while (st.phase === 'playing' && !st.company.queue.length && guard++ < EPOCH_CAP) {
+    closeEpoch(content, st, rng)
+  }
+  if (st.phase === 'playing' && !st.company.queue.length) endChapter(st, content, 'bankrupt')
+}
+
 export function reduce(content: Content, state: GameState, action: Action): GameState {
   const st: GameState = structuredClone(state)
   const rng = new Rng(action.t === 'newGame' ? action.seed : st.seed)
@@ -324,17 +333,7 @@ export function reduce(content: Content, state: GameState, action: Action): Game
           // Choice-driven stress spikes trigger burnout immediately, not next week.
           checkBurnout(content, st)
         }
-        if (st.phase === 'playing') {
-          // Quiet weeks compress forward until the world has something to say
-          // or the money runs out — a stalled empty queue is never a valid rest state.
-          let guard = 0
-          while (st.phase === 'playing' && q.length === 0 && guard++ < EPOCH_CAP) {
-            closeEpoch(content, st, rng)
-          }
-          if (st.phase === 'playing' && q.length === 0) {
-            endChapter(st, content, 'bankrupt') // invariant backstop: nothing left can happen
-          }
-        }
+        advanceToDecision(content, st, rng)
         break
       }
       case 'surrender': {

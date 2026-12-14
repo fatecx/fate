@@ -153,7 +153,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'Three envelopes arrive in the mail during the same week, each holding a new credit card you applied for months ago. Combined, the limits barely equal the price of a used car, though with under eight weeks of runway, that cash looks huge.',
     prose:
-      'People with comfortable savings call credit card debt reckless, while founders facing payroll on Friday understand the trap. The deal is simple and harsh. You can pull twenty-five thousand dollars across all three cards at terrible interest rates, and it is the only money available today.',
+      'Payroll is due on Friday. The banks will advance twenty-five thousand dollars across the three cards, and the interest comes to three hundred and fifty dollars a week. Each application has your name on it.',
     choices: [
       {
         label: 'Max out all three credit cards for $25,000.',
@@ -172,7 +172,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'You cut all three cards in half with scissors and throw them in the trash. Your cash shortage stays just as bad, though at least you are not buried in personal credit card debt.',
+          'You cut through each card with the kitchen scissors. You still have to find the money for payroll, but you can put the bank envelopes in the trash.',
       },
     ],
   },
