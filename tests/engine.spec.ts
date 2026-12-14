@@ -153,3 +153,21 @@ describe('cap table continuity', () => {
     expect(normalizeSave(repaired)).toBe(repaired)
   })
 })
+
+it('restores older cast and badge history in order without replaying economic or relationship effects', () => {
+  const st = at('s_entry', 'skyline')
+  delete st.revision
+  st.history = [
+    { scene: 'h_poach_sofia', choice: 2, label: '', epoch: 64 },
+    { scene: 'h_ipo_road', choice: 0, label: '', epoch: 146 },
+    { scene: 't_sofia_return', choice: 0, label: '', epoch: 322 },
+    { scene: 't_jonah', choice: 0, label: '', epoch: 350 },
+    { scene: 't_coup_win', choice: 1, label: '', epoch: 375 },
+  ]
+  const fixed = normalizeSave(st, CONTENT)
+  expect(fixed.world.flags).toEqual({ rang_bell: true, jonah_dead: true, coup_survived: true })
+  expect(fixed.company).toEqual(st.company)
+  expect(fixed.world.rels).toEqual(st.world.rels)
+  expect(fixed.ledger).toEqual(st.ledger)
+  expect(normalizeSave(fixed, CONTENT)).toEqual(fixed)
+})
