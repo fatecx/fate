@@ -21,7 +21,7 @@ const REPO = 'fatecx/fate'
 const BRANCH = 'main'
 const FILE_OK = /^src\/content\/[A-Za-z0-9_\-\/]+\.ts$/
 
-const sha256 = (s: string) => createHash('sha256').update(s).digest()
+const sha256 = (s: string) => new Uint8Array(createHash('sha256').update(s).digest())
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store')

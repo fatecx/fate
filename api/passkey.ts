@@ -31,14 +31,14 @@ const ORIGINS = ['https://fate.cx', 'https://www.fate.cx', 'http://localhost:517
 
 const b64u = (b: Uint8Array): string => Buffer.from(b).toString('base64url')
 
-function hmac(key: string, msg: string): Buffer {
-  return createHmac('sha256', key).update(msg).digest()
+function hmac(key: string, msg: string): string {
+  return createHmac('sha256', key).update(msg).digest('base64url')
 }
 
 /** Stateless challenge: sign an already-encoded challenge + expiry with the pepper. */
 function signChallenge(pepper: string, challenge: string): string {
   const exp = Date.now() + 5 * 60_000
-  const sig = b64u(hmac(pepper, `chal|${challenge}|${exp}`))
+  const sig = hmac(pepper, `chal|${challenge}|${exp}`)
   return `${challenge}.${exp}.${sig}`
 }
 
@@ -48,7 +48,7 @@ function readChallenge(pepper: string, token: unknown): string | null {
   if (!challenge || !expStr || !sig) return null
   const exp = Number(expStr)
   if (!Number.isFinite(exp) || Date.now() > exp) return null
-  const want = b64u(hmac(pepper, `chal|${challenge}|${exp}`))
+  const want = hmac(pepper, `chal|${challenge}|${exp}`)
   const a = new Uint8Array(Buffer.from(sig))
   const bb = new Uint8Array(Buffer.from(want))
   if (a.length !== bb.length || !timingSafeEqual(a, bb)) return null
@@ -70,8 +70,8 @@ export default async function handler(req: any, res: any) {
   const admin = createClient(url, service, { auth: { persistSession: false } })
 
   const body = req.body ?? {}
-  const derivedPass = (uid: string): string => b64u(hmac(pepper, `pw|${uid}`))
-  const emailOf = (credId: string): string => `${b64u(hmac(pepper, `em|${credId}`)).slice(0, 24).toLowerCase()}@founders.fate.cx`
+  const derivedPass = (uid: string): string => hmac(pepper, `pw|${uid}`)
+  const emailOf = (credId: string): string => `${hmac(pepper, `em|${credId}`).slice(0, 24).toLowerCase()}@founders.fate.cx`
 
   try {
     if (body.action === 'regopts') {
@@ -95,7 +95,7 @@ export default async function handler(req: any, res: any) {
         expectedChallenge: challenge,
         expectedOrigin: ORIGINS,
         expectedRPID: RP_IDS,
-        requireUserVerification: false,
+        requireUserVerification: true,
       })
       if (!verification.verified || !verification.registrationInfo)
         return res.status(400).json({ error: 'signature did not verify' })
@@ -105,6 +105,7 @@ export default async function handler(req: any, res: any) {
 
       // One passkey, one life: an already-registered credential can't re-register.
       const existing = await admin.from('passkeys').select('user_id').eq('cred_id', credId).maybeSingle()
+      if (existing.error) return res.status(503).json({ error: 'could not check your signature — try again' })
       if (existing.data) return res.status(409).json({ error: 'this passkey already signs a biography — enter instead' })
 
       const email = emailOf(credId)
@@ -139,13 +140,14 @@ export default async function handler(req: any, res: any) {
       if (!challenge) return res.status(400).json({ error: 'stale challenge — try again' })
       const credId = typeof body.asr?.id === 'string' ? body.asr.id : ''
       const row = await admin.from('passkeys').select('user_id,public_key,counter').eq('cred_id', credId).maybeSingle()
+      if (row.error) return res.status(503).json({ error: 'could not read your signature — try again' })
       if (!row.data) return res.status(404).json({ error: 'this passkey has no biography here — incorporate first' })
       const verification = await verifyAuthenticationResponse({
         response: body.asr,
         expectedChallenge: challenge,
         expectedOrigin: ORIGINS,
         expectedRPID: RP_IDS,
-        requireUserVerification: false,
+        requireUserVerification: true,
         credential: {
           id: credId,
           publicKey: new Uint8Array(Buffer.from(row.data.public_key, 'base64url')),
