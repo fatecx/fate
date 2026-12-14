@@ -40,6 +40,8 @@ The existing **Publish** and media review save actions can write to the configur
 
 ## Verify or revert
 
+The first combined deployment (`03c6ee2`) displayed the 90-second composition brief for all 19 Music 2.0 auditions. Studio now reads `renderedSeconds` for each finished track in [music/v2.json](../music/v2.json). Update the field after trimming a track. With `ffprobe` installed, [the music tests](../tests/music-candidates.spec.ts) compare it with the actual MP3, rounded to the nearest second. The audio files and the in-game score are unchanged. Reverting the duration fix restores the previous build-time lookup.
+
 Run from the project root. The last command uses the optional Playwright Core and Chromium setup in [browser checks](ui-audit.md).
 
 ```sh

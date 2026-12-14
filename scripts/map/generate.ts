@@ -398,28 +398,6 @@ const hesc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;
 // file that contains its exact TS literal. Blocks whose literal is not unique
 // across src/content render read-only in the editor.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
-
-/** Size + duration of a file in public/, so the MUSIC tab cannot show a stale 90s organ after a trim. */
-function publicAudio(rel: string, fallbackSeconds: number): { seconds: number; path: string } {
-  const file = join(process.cwd(), 'public', rel)
-  let ver = '0'
-  try {
-    ver = String(statSync(file).size)
-  } catch {
-    /* missing file plays as a broken src; the tab still has to render */
-  }
-  const probe = spawnSync(
-    'ffprobe',
-    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nk=1:nw=1', file],
-    { encoding: 'utf8', timeout: 5000 },
-  )
-  const seconds = Number(probe.stdout)
-  return {
-    seconds: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : fallbackSeconds,
-    path: `${rel}?v=${ver}`,
-  }
-}
 
 function contentFiles(dir: string): string[] {
   const out: string[] = []
@@ -575,6 +553,7 @@ interface MusicDirectionComposition extends MusicBenchmarkComposition {
 
 interface MusicV2Track {
   id: string
+  renderedSeconds: number
   title: string
   chapter: string
   role: string
@@ -690,12 +669,13 @@ function musicData() {
     }
   })
 
-  const v2 = v2Manifest.tracks.map((track) => {
-    const audio = publicAudio(`music-v2/${track.id}.mp3`, v2Manifest.seconds)
+  // The production builder lacks ffprobe. Use the measured cut, independent of the generation brief.
+  const v2 = v2Manifest.tracks.map(({ renderedSeconds, ...track }) => {
+    const rel = `music-v2/${track.id}.mp3`
     return {
       ...track,
-      seconds: audio.seconds,
-      path: audio.path,
+      seconds: renderedSeconds,
+      path: `${rel}?v=${statSync(join(process.cwd(), 'public', rel)).size}`,
       uses: track.moments,
     }
   })

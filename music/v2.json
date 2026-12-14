@@ -7,6 +7,7 @@
   "tracks": [
     {
       "id": "v2_night_run",
+      "renderedSeconds": 60,
       "title": "Night Run",
       "chapter": "HYPERCHUTE",
       "role": "ANALOG NOIR",
@@ -113,6 +114,7 @@
     },
     {
       "id": "v2_the_ring",
+      "renderedSeconds": 50,
       "title": "The Ring",
       "chapter": "TELEPORT",
       "role": "FIRST LIGHT",
@@ -223,6 +225,7 @@
     },
     {
       "id": "v2_hold",
+      "renderedSeconds": 65,
       "title": "Hold",
       "chapter": "SKYLINE",
       "role": "ORGAN AND ORCHESTRA",
@@ -343,6 +346,7 @@
     },
     {
       "id": "v2_latency",
+      "renderedSeconds": 58,
       "title": "Latency",
       "chapter": "TELEPORT",
       "role": "ANALOG FUTURE",
@@ -444,6 +448,7 @@
     },
     {
       "id": "v2_richmond",
+      "renderedSeconds": 40,
       "title": "Richmond Street",
       "chapter": "HYPERCHUTE",
       "role": "THE ACCIDENT",
@@ -553,6 +558,7 @@
     },
     {
       "id": "v2_eleven",
+      "renderedSeconds": 44,
       "title": "Eleven Seconds",
       "chapter": "TELEPORT",
       "role": "THE HANDOFF",
@@ -662,6 +668,7 @@
     },
     {
       "id": "v2_first_walk",
+      "renderedSeconds": 50,
       "title": "The First Walk",
       "chapter": "TELEPORT",
       "role": "THE LOOKING",
@@ -774,6 +781,7 @@
     },
     {
       "id": "v2_clone_war",
+      "renderedSeconds": 46,
       "title": "The Clone",
       "chapter": "HYPERCHUTE",
       "role": "YEAR TWO",
@@ -885,6 +893,7 @@
     },
     {
       "id": "v2_meridian",
+      "renderedSeconds": 48,
       "title": "Ninety-One Billion",
       "chapter": "HYPERCHUTE",
       "role": "THE BELL THAT ISN'T YOURS",
@@ -996,6 +1005,7 @@
     },
     {
       "id": "v2_eighteen",
+      "renderedSeconds": 59,
       "title": "Eighteen Months",
       "chapter": "HYPERCHUTE",
       "role": "THE LONG WAR",
@@ -1107,6 +1117,7 @@
     },
     {
       "id": "v2_peoples_network",
+      "renderedSeconds": 41,
       "title": "The People's Network",
       "chapter": "HYPERCHUTE",
       "role": "YOUR BELL",
@@ -1218,6 +1229,7 @@
     },
     {
       "id": "v2_year_three",
+      "renderedSeconds": 50,
       "title": "Year Three",
       "chapter": "TELEPORT",
       "role": "THE CALENDAR",
@@ -1329,6 +1341,7 @@
     },
     {
       "id": "v2_shoebox",
+      "renderedSeconds": 65,
       "title": "The Shoebox",
       "chapter": "TELEPORT",
       "role": "HE BUILDS THINGS THAT REACH",
@@ -1440,6 +1453,7 @@
     },
     {
       "id": "v2_honest_delay",
+      "renderedSeconds": 50,
       "title": "The Honest Delay",
       "chapter": "TELEPORT",
       "role": "THE LISTING",
@@ -1551,6 +1565,7 @@
     },
     {
       "id": "v2_first_rung",
+      "renderedSeconds": 41,
       "title": "First Rung",
       "chapter": "SKYLINE",
       "role": "YEAR TWO",
@@ -1663,6 +1678,7 @@
     },
     {
       "id": "v2_aurelia",
+      "renderedSeconds": 46,
       "title": "Aurelia",
       "chapter": "SKYLINE",
       "role": "THE FLAG",
@@ -1775,6 +1791,7 @@
     },
     {
       "id": "v2_the_road",
+      "renderedSeconds": 30,
       "title": "The Road Open",
       "chapter": "SKYLINE",
       "role": "ASCENT",
@@ -1887,6 +1904,7 @@
     },
     {
       "id": "v2_gray_hulls",
+      "renderedSeconds": 48,
       "title": "The Gray Hulls",
       "chapter": "SKYLINE",
       "role": "THE BLOCKADE ARRIVES",
@@ -1999,6 +2017,7 @@
     },
     {
       "id": "v2_unmask",
+      "renderedSeconds": 51,
       "title": "The Empty Chair",
       "chapter": "SKYLINE",
       "role": "ALEPH UNMASKS",

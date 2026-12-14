@@ -2,6 +2,7 @@
  * The audition room is deliberately one-way: candidates can be generated and
  * reviewed, but cannot enter gameplay merely by existing or being approved.
  */
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -90,6 +91,7 @@ const v2 = JSON.parse(readFileSync(resolve(__dirname, '../music/v2.json'), 'utf8
   label: string
   tracks: Array<{
     id: string
+    renderedSeconds: number
     title: string
     chapter: string
     role: string
@@ -226,7 +228,7 @@ describe('music auditions', () => {
     }
   })
 
-  it('has three isolated MUSIC 2.0 scores that do not overwrite earlier auditions', () => {
+  it('keeps the MUSIC 2.0 scores separate from earlier auditions', () => {
     expect(v2.model).toBe('music_v2')
     expect(v2.seconds).toBe(90)
     expect(v2.label).toBe('MUSIC 2.0')
@@ -250,9 +252,20 @@ describe('music auditions', () => {
       expect(track.moments.length, track.id).toBeGreaterThanOrEqual(3)
       const file = resolve(__dirname, `../public/music-v2/${track.id}.mp3`)
       expect(existsSync(file), `${track.id}: render missing`).toBe(true)
+      expect(track.renderedSeconds, track.id).toBeGreaterThan(0)
       expect(statSync(file).size, `${track.id}: render suspiciously small`).toBeGreaterThan(100_000)
     }
   })
+
+  it.runIf(spawnSync('ffprobe', ['-version']).status === 0)('checks Studio durations against the trimmed MP3 files', () => {
+    for (const track of v2.tracks) {
+      const file = resolve(__dirname, `../public/music-v2/${track.id}.mp3`)
+      const duration = execFileSync('ffprobe', [
+        '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nk=1:nw=1', file,
+      ], { encoding: 'utf8', timeout: 5000 })
+      expect(track.renderedSeconds, track.id).toBe(Math.round(Number(duration)))
+    }
+  }, 30_000)
 
   it('review data is valid and candidates remain outside the runtime score', () => {
     const candidateIds = new Set([

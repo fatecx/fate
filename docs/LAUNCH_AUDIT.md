@@ -6,7 +6,9 @@ Audited on December 14, 2026. The starting checkout and previous production rele
 
 Ship the audited [player](https://www.fate.cx/) and [Studio](https://www.fate.cx/map) together through the existing [main workflow](../.github/workflows/ship.yml). The update retains the same domain, ownership and historical million-life sample. It requires no data migration. For an urgent rollback, restore the previous Vercel production deployment for `1d207ec` and follow up with the corresponding Git revert before the next push.
 
-The combined build passed type checking, 162 tests and 70 recorded biographies from a clean install. We checked the live checkout plan and save schema without making a purchase or editing a save. The account and payment tests use fixtures. Complete this staging rehearsal before promoting the game to a wider audience.
+The [first combined build](https://github.com/fatecx/fate/actions/runs/49263937332) passed type checking, 162 tests and 70 recorded biographies from a clean install. Live checks identified two follow-ups for [phone artwork](ui-audit.md) and [Studio music lengths](STUDIO.md). The follow-up build passed 164 tests locally, including the optional audio check.
+
+We checked the live checkout plan, save schema and passkey challenges without making a purchase or editing a save. The account and payment tests use fixtures. Complete this staging rehearsal before promoting the game to a wider audience.
 
 1. Register a real test passkey, resume on a second device, then verify a stale tab cannot replace the newer record. Check the same flow with a pre-audit biography.
 2. Confirm a test purchase, retry its receipt once, and verify one payment and one biography. Test a discounted payment and a zero-fee filing. Confirm the provider returns the expected plan and settled amount.
