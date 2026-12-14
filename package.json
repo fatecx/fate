@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "audit": "esbuild scripts/audit.ts --bundle --platform=node --format=esm --outfile=/tmp/fate-audit.mjs && node /tmp/fate-audit.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/gen-brand-icons.mjs",
