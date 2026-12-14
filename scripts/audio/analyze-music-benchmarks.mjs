@@ -4,7 +4,7 @@
  * This rejects known game-audio failures (late starts, bass-only hum, extreme
  * surges, long dead gaps) and ranks the surviving variants. It intentionally
  * does not pretend to judge melody or taste; the final three still require a
- * human listen in /map.
+ * human listen in /studio.
  *
  *   node scripts/audio/analyze-music-benchmarks.mjs
  *   node scripts/audio/analyze-music-benchmarks.mjs --manifest=music/directions.json --out-dir=music/direction-renders

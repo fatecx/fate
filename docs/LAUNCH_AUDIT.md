@@ -4,7 +4,7 @@ Audited on December 14, 2026. The starting checkout and previous production rele
 
 ## Release decision
 
-Ship the audited [player](https://www.fate.cx/) and [Studio](https://www.fate.cx/map) together through the existing [main workflow](../.github/workflows/ship.yml). The update retains the same domain, ownership and historical million-life sample. It requires no data migration. For an urgent rollback, restore the previous Vercel production deployment for `1d207ec` and follow up with the corresponding Git revert before the next push.
+Ship the audited [player](https://www.fate.cx/) and [Studio](https://fate.cx/studio) together through the existing [main workflow](../.github/workflows/ship.yml). The update retains the same domain, ownership and historical million-life sample. It requires no data migration. For an urgent rollback, restore the previous Vercel production deployment for `1d207ec` and follow up with the corresponding Git revert before the next push.
 
 The [first combined build](https://github.com/fatecx/fate/actions/runs/49263937332) passed type checking, 162 tests and 70 recorded biographies from a clean install. Live checks identified two follow-ups for [phone artwork](ui-audit.md) and [Studio music lengths](STUDIO.md). The follow-up build passed 164 tests locally, including the optional audio check.
 

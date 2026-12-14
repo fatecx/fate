@@ -6,7 +6,7 @@ See the [launch audit](docs/LAUNCH_AUDIT.md) for findings, verification, and rol
 
 ## Fate Studio
 
-Open [map.html](map.html) locally. Start with **Game brief** or press **/** to find a scene, a line or a character. Use **Try this choice** to play from a recorded position. **View path** shows the decisions that brought the founder there. The [Studio guide](docs/STUDIO.md) covers editing, verification and rollback.
+Open [Fate Studio](https://fate.cx/studio) or [map.html](map.html) locally. Start with **Game brief** or press **/** to find a scene, a line or a character. Use **Try this choice** to play from a recorded position. **View path** shows the decisions that brought the founder there. The [Studio guide](docs/STUDIO.md) covers editing, verification and rollback.
 
 **Story map** shows links across scenes. In its side panel, **View playthrough** highlights the selected decision and gives its replay command. This route takes the first two companies public and carries passengers to orbit.
 

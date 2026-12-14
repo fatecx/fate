@@ -1,6 +1,6 @@
 # Fate Studio
 
-Open [Fate Studio](https://www.fate.cx/map) with the existing map passphrase, or open [map.html](../map.html) from the checkout. Artwork and audio live in `public/`. The web build encrypts the hosted panel when `FATE_MAP_PASS` is set. The public repository includes the script and the unencrypted map. Keep confidential material out of both.
+Open [Fate Studio](https://fate.cx/studio) with the existing passphrase, or open [map.html](../map.html) from the checkout. Artwork and audio live in `public/`. The web build encrypts the hosted panel when `FATE_MAP_PASS` is set. The public repository includes the script and the unencrypted map. Keep confidential material out of both.
 
 ![Fate Studio with three illustrated chapters and the Hyperchute scene list](studio.webp)
 
@@ -8,7 +8,9 @@ Open [Fate Studio](https://www.fate.cx/map) with the existing map passphrase, or
 
 [Open the Studio preview](https://fate-4w7jfvffn-buxors.vercel.app/map) with the existing map passphrase. This snapshot of `e5b0e6f` runs on the Fate project's Vercel preview environment. It contains the encrypted panel and its media. Publishing and media saves are disabled. Drafts stay in the tab.
 
-The main release uses the same `/map` path on the player domain. The review snapshot remains separate and contains no player or backend. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project.
+The production build writes one encrypted page at `/studio`. Old `/map` bookmarks redirect there, including links to specific scenes. The local `map.html` source and passphrase stay the same. To reverse this move, restore the output path in `scripts/map/encrypt.mjs` and remove the matching redirect in `vercel.json` together.
+
+The review snapshot remains separate and contains no player or backend. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project.
 
 ## Review a decision
 

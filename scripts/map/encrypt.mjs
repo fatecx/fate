@@ -1,7 +1,5 @@
 /**
- * Map gate — encrypts map.html (the full storyline map + script) with a
- * password-derived key and writes a self-decrypting page to dist/map/index.html
- * (served at fate.cx/map).
+ * Encrypt the Studio source (map.html) for fate.cx/studio.
  *
  * The password lives ONLY in the environment (FATE_MAP_PASS, kept in
  * ~/.tokens). Nothing secret ships: the page holds salt + iv + ciphertext,
@@ -13,7 +11,7 @@ import { webcrypto as crypto } from 'node:crypto'
 
 const pass = process.env.FATE_MAP_PASS
 if (!pass) {
-  console.log('map gate: FATE_MAP_PASS not set — skipping /map (source ~/.tokens to include it)')
+  console.log('FATE_MAP_PASS is unset. Skipping /studio.')
   process.exit(0)
 }
 if (!existsSync('map.html')) {
@@ -69,7 +67,7 @@ async function unlock(pass){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(IV)},key,un(DATA));
   const html=new TextDecoder().decode(plain);
   try { sessionStorage.setItem('fate-map-pass',pass); } catch {}
-  // Render in a full-viewport srcdoc iframe: the URL stays fate.cx/map, the
+  // Render in a full-viewport srcdoc iframe: the URL stays fate.cx/studio, the
   // map's scripts run, and (same origin) storage + /api/save keep working.
   document.body.innerHTML='';
   document.body.style.cssText='margin:0;overflow:hidden';
@@ -95,6 +93,6 @@ document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();en
 try { const saved=sessionStorage.getItem('fate-map-pass');if(saved)enter(saved,true); } catch {}
 </script></body></html>`
 
-mkdirSync('dist/map', { recursive: true })
-writeFileSync('dist/map/index.html', page)
-console.log(`map gate: wrote dist/map/index.html (${(page.length / 1024).toFixed(0)} KB encrypted)`)
+mkdirSync('dist/studio', { recursive: true })
+writeFileSync('dist/studio/index.html', page)
+console.log(`Wrote dist/studio/index.html (${(page.length / 1024).toFixed(0)} KB encrypted)`)

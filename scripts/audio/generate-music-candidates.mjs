@@ -2,7 +2,7 @@
  * Generate the isolated Eleven Music audition batch.
  *
  * These files are NOT registered in src/content/sound.ts and cannot play in
- * the game. The restricted /map MUSIC tab is their review room.
+ * the game. The restricted /studio Music tab is their review room.
  *
  *   node scripts/audio/generate-music-candidates.mjs
  *   node scripts/audio/generate-music-candidates.mjs --only=h_soft_as_rain

@@ -3,7 +3,7 @@
  *
  * The GitHub token lives ONLY here, in Vercel env (GITHUB_TOKEN). The browser
  * never sees it. Auth is the map passphrase itself (FATE_MAP_PASS) — the same
- * phrase that unlocks fate.cx/map — so saving needs nothing the owner doesn't
+ * phrase that unlocks fate.cx/studio — so saving needs nothing the owner doesn't
  * already have.
  *
  * POST { pass, action: 'save',   edits: [{ file, from, to }] } → { sha }
