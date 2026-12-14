@@ -233,7 +233,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
       {
         when: SHARED_BOARD,
-        leadIn: 'When Marcus calls on Sunday, you put the captain on speaker. “You can hear him out,” she says. “If he starts talking about a job for you, that part of the conversation is over.”',
+        leadIn: 'Your independent director calls as Marcus climbs the garage stairs. She’ll hear his bid for the company. A separate job for you is off the table.',
       },
     ],
     when: {

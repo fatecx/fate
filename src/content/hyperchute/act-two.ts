@@ -610,6 +610,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     stakes: 'reckoning',
     art: 'world_gavel',
     title: 'WHO HOLDS THE GAVEL',
+    speaker: 'june',
     priority: true,
     leadIn:
       'After seven drafts the deciding vote is still up for grabs. With at least 55% of the shares you can insist on it. Below that, you’ll need June’s signature.',

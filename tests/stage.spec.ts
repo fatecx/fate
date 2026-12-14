@@ -230,6 +230,10 @@ describe('dramatic full-bleed stage', () => {
         const text = buildSceneBeats(s, actor, null).map(b => b.text).join(' ')
         expect(text, s.id).toBe(s.leadIn)
         expect(text, s.id).not.toContain(s.prose)
+        if (hasSpokenQuote(s.prose)) {
+          const closing = buildSceneBeats({ ...s, leadIn: undefined, confrontation: undefined }, actor, null)
+          expect(closing.some(b => b.kind === 'dialogue' && b.speakerId), s.id).toBe(true)
+        }
         if (s.id === 'h_series_a') expect(text).not.toMatch(/million|percent|[$%]/i)
       }
     }
@@ -255,6 +259,11 @@ describe('dramatic full-bleed stage', () => {
     expect(dialogue('h_nadia_call')).toEqual([])
     expect(dialogue('t_aleph_asks').map(b => b.speakerId)).toEqual(['hale'])
     expect(dialogue('s_voss_sisters').some(b => b.text.includes('Anders hears'))).toBe(false)
+    const shared = newGame(CONTENT, 42)
+    shared.company.flags.control = 'shared'
+    const sale = resolveScene(get('h_offer'), shared)
+    expect(sale.leadIn).toContain('independent director')
+    expect(hasSpokenQuote(sale.leadIn!)).toBe(false)
     const partner = get('h_series_a').confrontation![0]
     expect(partner.speakerLabel).toBe('Sandhill partner')
     expect(partner.speaker).toBeUndefined()

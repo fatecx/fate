@@ -205,6 +205,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     art: 'world_indep_seat',
     title: 'THE FIFTH CHAIR',
+    speaker: 'hale',
     leadIn:
       'Whoever fills the fifth seat can break a tie on your board. Priya Raghavan kept freight moving through two bankruptcies. ALEPH’s nominee is a former aerospace CFO who sided with investors in 94% of split votes.',
     prose:

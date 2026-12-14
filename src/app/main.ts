@@ -1236,7 +1236,7 @@ function choicesInner(sceneId: string): string {
         }
       }
       const kbd = continuation >= 0 ? '<kbd class="kbd">space</kbd>' : ''
-      return `<button class="choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}" data-i="${i}"><span class="c-label">${esc(c.label)}</span>${fxChips(c.effects)}${kbd}${req}</button>`
+      return `<button class="choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}" data-i="${i}"${legal ? '' : ' aria-disabled="true"'}><span class="c-label">${esc(c.label)}</span>${fxChips(c.effects)}${kbd}${req}</button>`
     })
     .join('')
 }
@@ -1577,7 +1577,7 @@ function dramaChoicesInner(sceneId: string): string {
       const holdAttr = needsHold ? ' data-hold="1"' : ''
       const holdUi = needsHold ? '<span class="cs-hold-fill" aria-hidden="true"></span>' : ''
       const earned = legal && !afterConfront ? earnedBadge(c.requires, st, fmt.name) : null
-      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}${earned ? ' cs-lev-btn' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${holdAttr}>
+      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}${earned ? ' cs-lev-btn' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${legal ? '' : ' aria-disabled="true"'}${holdAttr}>
         ${holdUi}
         <span class="cs-num">${visIdx + 1}</span>
         <span class="cs-choice-body">
