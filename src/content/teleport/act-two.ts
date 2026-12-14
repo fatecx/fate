@@ -14,7 +14,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE VERGE CONTRACT',
     speaker: 'salazar',
     leadIn:
-      'Your ninety-day pilot at Shackleton Verge finishes with zero excuses. Commander Salazar sends a short review — “Your robots showed up every shift” — and an offer for a real contract.',
+      'Your robots worked every shift of the ninety-day pilot at Shackleton Verge. For the first time in months, Commander Salazar’s maintenance backlog is shrinking.',
     prose:
       'Salazar calls by video from the Moon’s south pole, sixteen months into a twenty-month tour. “Every hour a human works outside in a spacesuit costs me $11,000 and a safety report,” he says. “Your robots cost less money and zero risk to my crew. I want them on permanent base maintenance: seals, radiators, and dust clearing. Tell me what happens when rich tourists want those same hours. Write a contract that shows me your priorities.”',
     choices: [
@@ -367,9 +367,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     weight: 3,
     art: 'world_aleph_room',
     title: 'THE DATA ROOM',
-    speaker: 'aleph',
+    speaker: 'hale',
     leadIn:
-      'ALEPH skips friendly check-in calls and sends the same monthly data request instead. This month Conrad Hale adds a short note: “The model noticed a gap between your pitch and your flight logs.”',
+      'This month a note from Conrad Hale comes with ALEPH’s routine data request. Something in your flight logs doesn’t match the pitch.',
     prose:
       'ALEPH wants your raw files: robot sensor logs, customer complaints, the complete incident list, the lag complaints your marketing cut out, and two aborted winter sessions. At the top sits the model’s standard warning: FOUNDER MESSAGES ARE SCORED AGAINST OBSERVED STATE. GAPS GROW. Hale explains on the phone. “The model forgives a bad quarter. It punishes founders who clean up the facts before sending them.”',
     choices: [

@@ -414,7 +414,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE OTHER VOSS',
     speaker: 'anneke',
     leadIn:
-      'The lobbying push against you is led by Anneke Voss, HALCYON’s head of government affairs. When Anders hears her name, he stops moving and says, “Ask her if she still hates bridges.”',
+      'Anneke Voss, HALCYON’s head of government affairs, is leading the campaign against you. When Anders hears her name, he asks you to find out if she still hates bridges.',
     prose:
       'Anneke Voss looks like her brother without any of his calm. “Let us skip the polite talk,” she says. “Your elevator is killing HALCYON. My job is to make sure you lose private ownership through the treaty, whatever legal label they use.” She turns toward the window overlooking the harbor. “Anders built bridges out of blocks and books our whole childhood while I built arguments. Our father praised his bridges and ignored my work.” She looks back across the table and folds her hands. “The seizure has enough votes right now unless something shifts. I wanted to see in person if the founder my brother works for is worth his loyalty. He stopped taking my calls years ago.”',
     choices: [

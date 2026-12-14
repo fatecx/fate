@@ -77,10 +77,10 @@ export const ACT_THREE: readonly SceneDef[] = [
     speaker: 'nadia',
     priority: true,
     leadIn:
-      'The crash is now national news, with cable channels looping the porch video and a senator mentioning Hyperchute during a press conference. In the middle of the noise, Nadia sends an urgent message.',
+      'The crash is now national news, with cable channels looping the porch video and a senator mentioning Hyperchute during a press conference. By noon the number of missed calls from Nadia has reached double digits.',
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
-      'Nadia’s email says two words: “Coffee. Now.” Someone inside the corridors office leaked her the early investigation draft, and she goes to print in forty-eight hours. “I would rather get your side directly,” she says. “Either way, I am publishing this story.”',
+      'When you call back, she picks up on the first ring. Someone inside the corridors office leaked her the early investigation draft, and she goes to print in forty-eight hours. “I would rather get your side directly,” she says. “Either way, I am publishing this story.”',
     choices: [
       {
         label: 'Give her everything on the record.',

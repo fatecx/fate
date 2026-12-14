@@ -2051,7 +2051,7 @@ function showDramaBeat(index: number): void {
     ? `<div class="cs-landmark${isCrisis ? ' crisis' : ''}${isReckoning ? ' reckoning' : ''}"><span>${esc(scene.title)}${stakesBadge}</span></div>`
     : ''
 
-  const isDialogue = beat.kind === 'dialogue' || (beat.kind !== 'outcome' && beat.kind !== 'leadin' && !!beat.speakerId && beat.isPortrait)
+  const isDialogue = beat.kind === 'dialogue'
   const speakerMet = !!beat.speakerId && !!st.world.rels[beat.speakerId]?.met
   const speakerBadge =
     isDialogue && beat.speakerId && beat.speakerName

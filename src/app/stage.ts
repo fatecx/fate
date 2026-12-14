@@ -20,7 +20,7 @@ export interface StageBeat {
   artId: string | null
   /** True when `artId` is a character portrait rather than a wide scene print. */
   isPortrait: boolean
-  /** Optional speaker badge (shown on dialogue beats and character scenes). */
+  /** Cast identity for the frame. Only dialogue gets a speaker badge. */
   speakerId?: string
   speakerName?: string
   speakerRole?: string
@@ -239,7 +239,7 @@ export function buildSceneBeats(
 
     const leadBeats = chunkProse(scene.leadIn, 'leadin', speaker, artId, isPortrait, place)
     // Keep lead-in ultra-snappy: max 1-2 beats
-    if (leadBeats.length > 2) {
+    if (leadBeats.length > 2 && leadBeats.every(b => b.kind === 'leadin')) {
       const merged = leadBeats.slice(1).map((b) => b.text).join(' ')
       leadBeats.splice(1, leadBeats.length - 1, { ...leadBeats[1], text: merged })
     }

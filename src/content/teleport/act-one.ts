@@ -198,7 +198,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       {
         when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
         prose:
-          'Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. June says it plainly: “Mars is a dream. The Moon is a real business.” Omid looks at you. “You break the tie,” he says quietly. “Make the call.”',
+          'Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. June puts a finger on the first lunar contract and asks when Mars will have one. Omid looks at you. “You break the tie,” he says quietly. “Make the call.”',
       },
     ],
     choices: [

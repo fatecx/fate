@@ -770,7 +770,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     weight: 3,
     prose:
-      'Nadia Osei writes the tech column that every local investor reads. Her email is short: “Coffee? Off the record?” Below her signature is a link to her recent report on MERIDIAN’s warehouse injuries, which forced a company vice president out of headquarters. A story from her could put HYPERCHUTE in front of every major investor in the city.',
+      'Nadia Osei writes the tech column that every local investor reads. She wants to meet for coffee, off the record. Below her signature is a link to her recent report on MERIDIAN’s warehouse injuries, which forced a company vice president out of headquarters. A story from her could put HYPERCHUTE in front of every major investor in the city.',
     choices: [
       {
         label: 'Give Nadia full access to the workshop',
