@@ -2,7 +2,7 @@
 import { CONTENT } from '../src/content/world'
 import { newGame, reduce, visibleChoices } from '../src/engine/reduce'
 import { Rng } from '../src/engine/rng'
-import { randomBot, greedyBot } from './sim/bots'
+import { randomBot, greedyBot, playNegotiation } from './sim/bots'
 
 function trace(seed: number, policy: typeof randomBot | typeof greedyBot, maxSteps: number): void {
   let st = newGame(CONTENT, seed)
@@ -16,6 +16,7 @@ function trace(seed: number, policy: typeof randomBot | typeof greedyBot, maxSte
       return
     }
     if (st.phase === 'playing') {
+      st = playNegotiation(CONTENT, st, policy, rng)
       const legal = visibleChoices(CONTENT, st)
       if (legal.length === 0) {
         console.log(`NO-LEGAL epoch ${st.epoch} queue=[${st.company.queue}]`)

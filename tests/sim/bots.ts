@@ -1,5 +1,5 @@
-import type { Content } from '../../src/content/schema'
-import type { Effect } from '../../src/engine/effects'
+import type { ConfrontationPrompt, Content } from '../../src/content/schema'
+import { getScene, negotiationStep, reduce, visiblePrompts } from '../../src/engine/reduce'
 import { Rng } from '../../src/engine/rng'
 import type { GameState } from '../../src/engine/types'
 
@@ -7,9 +7,24 @@ export interface ChoiceCtx {
   content: Content
   st: GameState
   legal: number[]
+  /** When present the policy is answering a negotiation round. */
+  prompts?: readonly ConfrontationPrompt[]
 }
 
 export type Policy = (ctx: ChoiceCtx, rng: Rng) => number
+
+/** Run the same ordered, gated exchanges as the player before offering a deal. */
+export function playNegotiation(content: Content, st: GameState, policy: Policy, rng: Rng): GameState {
+  const scene = getScene(content, st.company.id, st.company.queue[0])
+  const beats = scene.confrontation ?? []
+  for (let step = negotiationStep(st, scene); step < beats.length; step++) {
+    const legal = visiblePrompts(content, st)
+    if (!legal.length) throw new Error(`no negotiation response at ${scene.id}#${step}`)
+    const prompt = policy({ content, st, legal, prompts: beats[step].prompts }, rng)
+    st = reduce(content, st, { t: 'confront', step, prompt })
+  }
+  return st
+}
 
 const END_UTILITY: Record<string, number> = {
   triumph: 50,
@@ -22,8 +37,7 @@ const END_UTILITY: Record<string, number> = {
 
 /** Rough utility read straight off the choice's declared effects. */
 function utility(
-  content: Content,
-  st: GameState,
+  { content, st, prompts }: ChoiceCtx,
   index: number,
   weights: { score: number; rep: number; endKind: Record<string, number> },
 ): number {
@@ -31,9 +45,9 @@ function utility(
   const sceneId = st.company.queue[0]
   const scene = chapter.scenes.find((s) => s.id === sceneId)
   if (!scene) return -Infinity
-  const choice = scene.choices[index]
-  let u = 0
-  for (const fx of choice.effects as readonly Effect[]) {
+  const choice = prompts ? prompts[index] : scene.choices[index]
+  let u = prompts ? (prompts[index].swing ?? 1) * 2 : 0
+  for (const fx of choice.effects ?? []) {
     switch (fx.e) {
       case 'treasury':
         u += fx.d / 20000
@@ -73,11 +87,11 @@ function utility(
   return u
 }
 
-function argmax(ctx: Parameters<Policy>[0], rng: Rng, weights: Parameters<typeof utility>[3]): number {
+function argmax(ctx: ChoiceCtx, rng: Rng, weights: Parameters<typeof utility>[2]): number {
   let best = ctx.legal[0]
   let bestU = -Infinity
   for (const i of ctx.legal) {
-    const u = utility(ctx.content, ctx.st, i, weights) + rng.float() * 0.01
+    const u = utility(ctx, i, weights) + rng.float() * 0.01
     if (u > bestU) {
       bestU = u
       best = i

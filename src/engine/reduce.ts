@@ -42,10 +42,42 @@ export function choiceLegal(st: GameState, choice: ChoiceDef): boolean {
   return !spendBlocked(st, choice)
 }
 
+/** Older saves kept the bar without the answers. Preserve its value and never replay paid effects. */
+export function negotiationStep(st: GameState, scene: SceneDef): number {
+  if (!scene.confrontation?.length) return 0
+  if (st.company.negotiation) return st.company.negotiation.prompts.length
+  return typeof st.company.flags[`neg_${scene.id}`] === 'number' ? scene.confrontation.length : 0
+}
+
+/** Shared by the stage and reducer. Only the first exchange gets the opening modifiers. */
+export function negotiationBeforeAnswer(st: GameState, scene: SceneDef): number {
+  const step = negotiationStep(st, scene)
+  const last = st.company.flags[`neg_${scene.id}`]
+  let score = scene.axis?.start ?? 0
+  if (step > 0 && typeof last === 'number') score = last
+  else {
+    for (const m of scene.axis?.startMods ?? []) {
+      if (evalPred(m.when, st)) score += m.delta
+    }
+  }
+  const beat = scene.confrontation?.[step]
+  return clamp(clamp(score, -2, 2) + (beat ? beat.pull ?? -1 : 0), -2, 2)
+}
+
+/** Legal responses in the next exchange. The final choices follow the last reply. */
+export function visiblePrompts(content: Content, st: GameState): number[] {
+  if (st.phase !== 'playing' || !st.company.queue.length) return []
+  const scene = getScene(content, st.company.id, st.company.queue[0])
+  const beat = scene.confrontation?.[negotiationStep(st, scene)]
+  if (!beat) return []
+  return beat.prompts.flatMap((p, i) => (!p.requires || evalPred(p.requires, st) ? [i] : []))
+}
+
 /** Choices the player may legally take right now. */
 export function visibleChoices(content: Content, st: GameState): number[] {
   if (st.phase !== 'playing' || st.company.queue.length === 0) return []
   const scene = getScene(content, st.company.id, st.company.queue[0])
+  if (scene.confrontation?.[negotiationStep(st, scene)]) return []
   const out: number[] = []
   scene.choices.forEach((c, i) => {
     if (choiceLegal(st, c)) out.push(i)
@@ -84,6 +116,7 @@ function endChapter(st: GameState, content: Content, endingId: string): void {
   const ending = def.endings.find((e) => e.id === endingId)
   if (!ending) throw new Error(`unknown ending ${endingId} for ${st.company.id}`)
   st.company.status = 'ended'
+  delete st.company.negotiation
   st.company.endingId = endingId
   const yearsSurvived = Math.floor((st.epoch - st.company.foundedEpoch) / 52)
   st.ledger.founderScore += ending.scoreBonus + yearsSurvived * 2
@@ -132,9 +165,11 @@ function tickFuses(st: GameState): void {
   if (expired.length === 0) return
   st.company.fuses = st.company.fuses.filter((f) => f.expiresEpoch > st.epoch)
   for (const f of expired) {
+    // A legacy save can still carry a timer for a scene that was answered.
+    if (st.company.seen.includes(f.sceneId)) continue
     st.company.flags[`late:${f.sceneId}`] = true
     st.company.stress = clamp(st.company.stress + 8, 0, 100)
-    if (!st.company.queue.includes(f.sceneId) && !st.company.seen.includes(f.sceneId)) {
+    if (!st.company.queue.includes(f.sceneId)) {
       st.company.queue.unshift(f.sceneId)
     }
   }
@@ -188,11 +223,11 @@ function closeEpoch(content: Content, st: GameState, rng: Rng): void {
 
 export function reduce(content: Content, state: GameState, action: Action): GameState {
   const st: GameState = structuredClone(state)
-  const rng = new Rng(st.seed)
+  const rng = new Rng(action.t === 'newGame' ? action.seed : st.seed)
+  st.revision = action.t === 'newGame' ? 0 : (state.revision ?? state.history.length) + 1
   try {
     switch (action.t) {
       case 'newGame': {
-        st.seed = action.seed >>> 0
         st.epoch = 0
         st.chapter = 0
         st.world = { reputation: 0, rels: {}, corpses: [], flags: {} }
@@ -206,6 +241,9 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         const q = st.company.queue
         if (q.length === 0) throw new Error('no scene pending')
         const scene = getScene(content, st.company.id, q[0])
+        if (action.step !== negotiationStep(st, scene)) {
+          throw new Error(`out-of-order negotiation ${scene.id}#${action.step}`)
+        }
         const beat = scene.confrontation?.[action.step]
         const prompt = beat?.prompts[action.prompt]
         if (!beat || !prompt) {
@@ -214,20 +252,10 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         if (prompt.requires && !evalPred(prompt.requires, st)) {
           throw new Error(`confront prompt locked: ${scene.id}#${action.step}:${action.prompt}`)
         }
-        const negKey = `neg_${scene.id}`
-        let cur: number
-        if (action.step === 0 || typeof st.company.flags[negKey] !== 'number') {
-          let base = scene.axis?.start ?? 0
-          for (const m of scene.axis?.startMods ?? []) {
-            if (evalPred(m.when, st)) base += m.delta
-          }
-          cur = clamp(base, -2, 2)
-        } else {
-          cur = st.company.flags[negKey] as number
-        }
-        cur = clamp(cur + (beat.pull ?? -1), -2, 2)
-        cur = clamp(cur + (prompt.swing ?? 1), -2, 2)
-        st.company.flags[negKey] = cur
+        const pressed = negotiationBeforeAnswer(st, scene)
+        st.company.flags[`neg_${scene.id}`] = clamp(pressed + (prompt.swing ?? 1), -2, 2)
+        st.company.negotiation ??= { prompts: [] }
+        st.company.negotiation.prompts.push(action.prompt)
         if (prompt.effects?.length) {
           applyEffects(st, prompt.effects)
         }
@@ -238,6 +266,9 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         const q = st.company.queue
         if (q.length === 0) throw new Error('no scene pending')
         const scene = getScene(content, st.company.id, q[0])
+        if (scene.confrontation?.[negotiationStep(st, scene)]) {
+          throw new Error(`unfinished negotiation: ${scene.id}`)
+        }
         const choice = scene.choices[action.index]
         if (!choice) throw new Error(`bad choice index ${action.index} for ${scene.id}`)
         if (!choiceLegal(st, choice)) {
@@ -249,12 +280,25 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         // and the following shift() consumes the wrong node (self-reresolution loop).
         if (!st.company.seen.includes(scene.id)) st.company.seen.push(scene.id)
         q.shift()
+        delete st.company.negotiation
+        st.company.fuses = st.company.fuses.filter((f) => f.sceneId !== scene.id)
 
         const ends: DeferredEnd[] = applyEffects(st, choice.effects)
         st.history.push({ epoch: st.epoch, scene: scene.id, choice: action.index, label: choice.label })
         if (st.history.length > HISTORY_CAP) st.history.splice(0, st.history.length - HISTORY_CAP)
 
-        if (choice.goto && !st.company.seen.includes(choice.goto) && !q.includes(choice.goto)) {
+        // A cash rescue can invalidate another random scene drawn in the same week.
+        // Dequeue only newly invalid draws. A forced follow-on may have bypassed 'when'.
+        for (let i = q.length - 1; i >= 0; i--) {
+          const waiting = getScene(content, st.company.id, q[i])
+          if (waiting.priority || !waiting.when || evalPred(waiting.when, st)) continue
+          if (!evalPred(waiting.when, state)) continue
+          q.splice(i, 1)
+          st.company.fuses = st.company.fuses.filter((f) => f.sceneId !== waiting.id)
+        }
+        if (choice.goto && !st.company.seen.includes(choice.goto)) {
+          const queued = q.indexOf(choice.goto)
+          if (queued >= 0) q.splice(queued, 1)
           q.unshift(choice.goto)
         }
 

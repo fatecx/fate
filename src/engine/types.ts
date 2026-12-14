@@ -41,6 +41,7 @@ export interface CompanyState {
   flags: Record<string, number | string | boolean>
   fuses: FuseState[]
   queue: string[] // ordered pending scenes; queue[0] is on screen now
+  negotiation?: { prompts: number[] } // answered rounds for queue[0], in order
   seen: string[]
 }
 
@@ -71,6 +72,7 @@ export interface HistoryEntry {
 
 export interface GameState {
   seed: number // PRNG cursor; writeback after every transition
+  revision?: number // successful actions since founding; absent in older saves
   chapter: number // index into COMPANY_ORDER
   epoch: number // biography-wide weeks since incorporation #1
   company: CompanyState
@@ -82,7 +84,7 @@ export interface GameState {
 
 export type Action =
   | { t: 'newGame'; seed: number }
-  | { t: 'confront'; step: number; prompt: number } // live Inflection verbal retort inside the current scene
+  | { t: 'confront'; step: number; prompt: number } // one negotiation round inside the current scene
   | { t: 'choose'; index: number }
   | { t: 'foundNext' }
   | { t: 'surrender' } // declare bankruptcy: the founder's legal out, scars and all

@@ -14,7 +14,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CONTENT } from '../../src/content/world'
-import { newGame, reduce, visibleChoices } from '../../src/engine/reduce'
+import { getScene, negotiationStep, newGame, reduce, visibleChoices, visiblePrompts } from '../../src/engine/reduce'
+import { resolveScene } from '../../src/engine/live'
 
 const BASE = process.env.LLM_BASE_URL
 const KEY = process.env.LLM_API_KEY
@@ -73,26 +74,30 @@ async function main(): Promise<void> {
         st = reduce(CONTENT, st, { t: 'foundNext' })
         continue
       }
-      const legal = visibleChoices(CONTENT, st)
-      if (!legal.length) break
       const chId = st.company.id
-      const scene = CONTENT.chapters[chId].scenes.find((s) => s.id === st.company.queue[0])!
-      const menu = legal.map((i) => `${i}: ${scene.choices[i].label}`).join('\n')
-      const user = `${lastResult ? `PREVIOUS OUTCOME: ${lastResult}\n\n` : ''}SCENE: ${scene.title}\n${scene.prose}\n\nCHOICES:\n${menu}`
+      const scene = resolveScene(getScene(CONTENT, chId, st.company.queue[0]), st)
+      const step = negotiationStep(st, scene)
+      const beat = scene.confrontation?.[step]
+      const legal = beat ? visiblePrompts(CONTENT, st) : visibleChoices(CONTENT, st)
+      if (!legal.length) throw new Error(`no legal response at ${chId}/${scene.id}`)
+      const menu = legal.map((i) => `${i}: ${(beat?.prompts ?? scene.choices)[i].label}`).join('\n')
+      const prose = beat ? (step === 0 ? `${scene.prose}\n${beat.prose}` : beat.prose) : scene.prose
+      const user = `${lastResult ? `PREVIOUS OUTCOME: ${lastResult}\n\n` : ''}SCENE: ${scene.title}\n${prose}\n\nCHOICES:\n${menu}`
       try {
         const raw = await chat(SYSTEM, user)
         const j = JSON.parse(raw) as Note & { choice: number }
         const pick = legal.includes(j.choice) ? j.choice : legal[0]
-        notes.push({ ...j, scene: `${chId}/${scene.id}`, choice: pick })
-        lastResult = scene.choices[pick].result ?? ''
-        st = reduce(CONTENT, st, { t: 'choose', index: pick })
+        notes.push({ ...j, scene: `${chId}/${scene.id}${beat ? '/round-' + (step + 1) : ''}`, choice: pick })
+        lastResult = beat ? beat.prompts[pick].reply : scene.choices[pick].result ?? ''
+        st = reduce(CONTENT, st, beat ? { t: 'confront', step, prompt: pick } : { t: 'choose', index: pick })
       } catch (err) {
         console.error(`run ${k} step ${steps}: ${err instanceof Error ? err.message : err}`)
         break
       }
     }
     finished.push(`${seed}: ${st.phase} @${st.epoch}`)
-    console.log(`run ${k + 1}/${runs} done (${steps} steps)`)
+    if (st.phase !== 'complete') process.exitCode = 1
+    console.log(`run ${k + 1}/${runs} ${st.phase} (${steps} steps)`)
   }
 
   // aggregate per scene

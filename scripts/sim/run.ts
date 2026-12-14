@@ -4,8 +4,8 @@
  * Plays full biographies headlessly through the deterministic engine and
  * aggregates a flight record: scene/choice coverage, gate pass rates, meter
  * bands per week, ending matrices per policy, weeks-to-close, violations,
- * exceptions, softlocks. Output: sim/report.json — embedded into the map's
- * SIM tab at build time.
+ * exceptions, softlocks. Local runs write sim/local-report.json. The map's
+ * historical sim/report.json is kept separate.
  *
  *   npm run sim                        (default: 2,000 seeds × 8 policies)
  *   npm run sim -- --runs=10000
@@ -17,10 +17,10 @@ import { CONTENT } from '../../src/content/world'
 import type { Content } from '../../src/content/schema'
 import type { Effect } from '../../src/engine/effects'
 import { evalPred } from '../../src/engine/predicates'
-import { newGame, reduce, visibleChoices } from '../../src/engine/reduce'
+import { getScene, newGame, reduce, visibleChoices } from '../../src/engine/reduce'
 import { Rng } from '../../src/engine/rng'
-import { runwayWeeks } from '../../src/engine/types'
-import { randomBot, greedyBot, eliteBot, type Policy, type ChoiceCtx } from '../../tests/sim/bots'
+import { COMPANY_ORDER, runwayWeeks } from '../../src/engine/types'
+import { randomBot, greedyBot, eliteBot, playNegotiation, type Policy, type ChoiceCtx } from '../../tests/sim/bots'
 import { auditedScore } from '../../src/engine/audit'
 
 // ---- personas -----------------------------------------------------------------
@@ -28,10 +28,12 @@ import { auditedScore } from '../../src/engine/audit'
 // of one way to be a founder. Their DIVERGENCE is the design signal.
 
 function fx(ctx: ChoiceCtx, i: number): readonly Effect[] {
+  if (ctx.prompts) return ctx.prompts[i].effects ?? []
   const scene = ctx.content.chapters[ctx.st.company.id].scenes.find((s) => s.id === ctx.st.company.queue[0])
   return (scene?.choices[i]?.effects ?? []) as readonly Effect[]
 }
 function label(ctx: ChoiceCtx, i: number): string {
+  if (ctx.prompts) return ctx.prompts[i].label
   const scene = ctx.content.chapters[ctx.st.company.id].scenes.find((s) => s.id === ctx.st.company.queue[0])
   return scene?.choices[i]?.label ?? ''
 }
@@ -100,7 +102,7 @@ const speedrunnerBot: Policy = (ctx, rng) =>
     let u = 0
     for (const f of fx(ctx, i)) if (f.e === 'end') u += 100
     const scene = ctx.content.chapters[ctx.st.company.id].scenes.find((s) => s.id === ctx.st.company.queue[0])
-    if (scene?.choices[i]?.goto) u += 5
+    if (!ctx.prompts && scene?.choices[i]?.goto) u += 5
     return u
   })
 
@@ -169,14 +171,18 @@ interface SceneStat {
 function main(): void {
   const args = process.argv.slice(2)
   const runsPer = Number(args.find((a) => a.startsWith('--runs='))?.slice(7) ?? 2000)
-  const outName = args.find((a) => a.startsWith('--out='))?.slice(6) ?? 'report.json'
+  const outName = args.find((a) => a.startsWith('--out='))?.slice(6) ?? 'local-report.json'
   const seedBase = Number(args.find((a) => a.startsWith('--seedbase='))?.slice(11) ?? 0x51_000)
   const polNames = (args.find((a) => a.startsWith('--policies='))?.slice(11) ?? Object.keys(POLICIES).join(','))
     .split(',')
-    .filter((p) => POLICIES[p])
+  if (!Number.isSafeInteger(runsPer) || runsPer < 1) throw new Error('Use --runs=<positive integer>')
+  if (!Number.isSafeInteger(seedBase)) throw new Error('Use --seedbase=<integer>')
+  if (new Set(polNames).size !== polNames.length || polNames.some((p) => !Object.hasOwn(POLICIES, p))) {
+    throw new Error(`Choose distinct policies from ${Object.keys(POLICIES).join(', ')}`)
+  }
 
   const content: Content = CONTENT
-  const chapterIds = Object.keys(content.chapters)
+  const chapterIds = COMPANY_ORDER
 
   // Global aggregates
   const sceneStats = new Map<string, SceneStat>() // "ch/scene"
@@ -242,12 +248,12 @@ function main(): void {
         let prevCompany = st.company.id
 
         while (st.phase !== 'complete') {
-          if (st.epoch > EPOCH_CAP) {
+          if (st.epoch > EPOCH_CAP || (st.revision ?? 0) > 500) {
             P.aborted++
             if (P.violations.length < 20)
               P.violations.push({
                 seed,
-                msg: `SOFTLOCK: epoch cap on ${st.company.id}/${st.company.queue[0] ?? 'EMPTY QUEUE'}`,
+                msg: `SOFTLOCK: progress limit on ${st.company.id}/${st.company.queue[0] ?? 'EMPTY QUEUE'}`,
               })
             break
           }
@@ -268,9 +274,11 @@ function main(): void {
             const key = `${chId}/${sceneId}`
             const scene = content.chapters[chId].scenes.find((s) => s.id === sceneId)
             if (!scene) {
+              P.aborted++
               P.violations.push({ seed, msg: `missing scene ${key}` })
               break
             }
+            if (scene.confrontation) st = playNegotiation(content, st, policy, rng)
             let stat = sceneStats.get(key)
             if (!stat) {
               stat = {
@@ -300,6 +308,7 @@ function main(): void {
 
             const legal = visibleChoices(content, st)
             if (legal.length === 0) {
+              P.aborted++
               P.violations.push({ seed, msg: `no legal choices on ${key} @${st.epoch}` })
               break
             }
@@ -317,26 +326,27 @@ function main(): void {
             st = reduce(content, st, { t: 'foundNext' })
           } else break
         }
+        if (st.phase !== 'complete') continue
         resAdd(P.scoreFinal, st.ledger.founderScore, bandRng)
         resAdd(P.epochs, st.epoch, bandRng)
         if (lifeEndings.length) {
           const tk = lifeEndings.join('|')
           tuples.set(tk, (tuples.get(tk) ?? 0) + 1)
         }
-        if (st.phase === 'complete') {
-          const s = auditedScore(st)
-          if (top.length < TOP_K || s > top[top.length - 1].score) {
-            top.push({ seed, policy: polName, score: s, weeks: st.epoch, endings: lifeEndings, panics: lifePanics })
-            top.sort((a, b) => b.score - a.score)
-            if (top.length > TOP_K) top.pop()
-          }
+        const s = auditedScore(st)
+        if (top.length < TOP_K || s > top[top.length - 1].score) {
+          top.push({ seed, policy: polName, score: s, weeks: st.epoch, endings: lifeEndings, panics: lifePanics })
+          top.sort((a, b) => b.score - a.score)
+          if (top.length > TOP_K) top.pop()
         }
       } catch (err) {
+        P.aborted++
         if (P.exceptions.length < 20)
           P.exceptions.push({ seed, msg: String(err instanceof Error ? err.message : err) })
       }
     }
-    console.log(`${polName}: ${P.runs} runs · aborted ${P.aborted} · exceptions ${P.exceptions.length}`)
+    console.log(`${polName}: ${P.runs} runs · aborted ${P.aborted} · exceptions ${P.exceptions.length} · violations ${P.violations.length}`)
+    if (P.aborted || P.exceptions.length || P.violations.length) process.exitCode = 1
   }
 
   // ---- derive findings -----------------------------------------------------------
@@ -351,7 +361,7 @@ function main(): void {
   for (const [key, stat] of sceneStats) {
     const ch = key.split('/')[0]
     const id = key.split('/').slice(1).join('/')
-    const scene = content.chapters[ch].scenes.find((s) => s.id === id)!
+    const scene = getScene(content, ch, id)
     scene.choices.forEach((c, i) => {
       const passRate = stat.gateEval[i] ? stat.gatePass[i] / stat.gateEval[i] : null
       if (!stat.choices[i]) neverTaken.push({ key, choice: i, label: c.label.slice(0, 80), gated: !!c.requires, passRate })
@@ -363,6 +373,7 @@ function main(): void {
 
   const report = {
     generated: new Date().toISOString(),
+    seedBase,
     engineRunsPerPolicy: runsPer,
     policies: polNames,
     wallMs: Date.now() - t0,

@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest'
+import { CONTENT } from '../src/content/world'
+import { applyEffects } from '../src/engine/effects'
+import {
+  getScene, negotiationBeforeAnswer, negotiationStep, newGame, reduce, visibleChoices, visiblePrompts,
+} from '../src/engine/reduce'
+import { normalizeSave } from '../src/engine/save'
+import type { CompanyId, GameState } from '../src/engine/types'
+
+function at(id: string, company: CompanyId = 'hyperchute'): GameState {
+  const st = newGame(CONTENT, 7)
+  st.company.id = company
+  st.company.queue = [id]
+  return st
+}
+
+const choose = (st: GameState, index = 0) => reduce(CONTENT, st, { t: 'choose', index })
+const reply = (st: GameState, step: number, prompt = 0) => reduce(CONTENT, st, { t: 'confront', step, prompt })
+
+describe('negotiation progress', () => {
+  it('a save resumes after the paid answer, with the next pull applied exactly once', () => {
+    const st = at('h_june_term')
+    const scene = getScene(CONTENT, 'hyperchute', 'h_june_term')
+    expect(visiblePrompts(CONTENT, st)).toEqual([0, 1, 2])
+    expect(() => reply(st, 0, 3)).toThrow(/locked/)
+    expect(() => reply(st, 1)).toThrow(/order/)
+    expect(() => choose(st)).toThrow(/unfinished/)
+    st.company.flags.lawyer_ally = true
+    expect(negotiationBeforeAnswer(st, scene)).toBe(0)
+    const loaded: GameState = JSON.parse(JSON.stringify(reply(st, 0, 3)))
+    expect(loaded.company.negotiation?.prompts).toEqual([3])
+    expect(negotiationStep(loaded, scene)).toBe(1)
+    expect(negotiationBeforeAnswer(loaded, scene)).toBe(1)
+    expect(loaded.revision).toBe(1)
+    expect(() => reply(loaded, 0, 3)).toThrow(/order/)
+    expect(() => choose(loaded)).toThrow(/unfinished/)
+    const done = reply(loaded, 1)
+    expect(done.company.negotiation?.prompts).toEqual([3, 0])
+    expect(negotiationBeforeAnswer(done, scene)).toBe(2)
+    expect(visiblePrompts(CONTENT, done)).toEqual([])
+    const signed = choose(done)
+    expect(signed.company.negotiation).toBeUndefined()
+    expect(signed.company.flags.neg_h_june_term).toBe(2)
+    expect(signed.revision).toBe(3)
+  })
+
+  it('honors a legacy bar without inventing past replies or granting their rewards again', () => {
+    const st = choose(newGame(CONTENT, 11))
+    delete st.revision
+    st.company.queue = ['h_june_term']
+    st.company.flags.neg_h_june_term = -2
+    expect(visiblePrompts(CONTENT, st)).toEqual([])
+    expect(visibleChoices(CONTENT, st)).toEqual([2, 3])
+    expect(() => reply(st, 0)).toThrow(/order/)
+    expect(choose(st, 3).revision).toBe(st.history.length + 1)
+  })
+
+  it('every pair of replies in each fully unlocked room leads to a legal decision', () => {
+    for (const ch of Object.values(CONTENT.chapters)) {
+      for (const scene of ch.scenes) {
+        if (!scene.confrontation) continue
+        const st = at(scene.id, ch.id)
+        applyEffects(st, [{ e: 'meet', who: 'priya' }])
+        st.company.flags = {
+          lawyer_ally: true, sofia_resolved: true, verge_loi: true, farrokh_stays: true, marcus_alliance: true,
+        }
+        let paths = [st]
+        for (const [step, beat] of scene.confrontation.entries()) {
+          paths = paths.flatMap((state) => {
+            expect(visibleChoices(CONTENT, state), scene.id).toEqual([])
+            const responses = visiblePrompts(CONTENT, state)
+            expect(responses, scene.id).toHaveLength(beat.prompts.length)
+            return responses.map((prompt) => reply(state, step, prompt))
+          })
+        }
+        for (const path of paths) {
+          expect(visibleChoices(CONTENT, path).length, scene.id).toBeGreaterThan(0)
+          expect([-2, -1, 0, 1, 2]).toContain(path.company.flags[`neg_${scene.id}`])
+        }
+      }
+    }
+  })
+})
+
+describe('chapter continuity', () => {
+  it('clears an answered fuse while still enforcing an unanswered deadline', () => {
+    const st = at('h_b_papered')
+    st.company.fuses = ['h_b_papered', 'h_viral'].map((sceneId) => ({ sceneId, expiresEpoch: 1 }))
+    const next = choose(st)
+    expect(next.company.flags['late:h_b_papered']).toBeUndefined()
+    expect(next.company.flags['late:h_viral']).toBe(true)
+    expect(next.company.queue[0]).toBe('h_viral')
+    expect(next.company.stress).toBe(st.company.stress + 1 + 8)
+  })
+
+  it('drops stale emergencies after a bridge and preserves an explicit early follow-on', () => {
+    const st = at('h_insolvency')
+    st.company.treasury = -1_000
+    st.company.queue.push('h_last_fifteen', 'h_plastic', 'h_b_after_pricewar')
+    st.company.fuses.push({ sceneId: 'h_plastic', expiresEpoch: 2 })
+    const rescued = choose(st)
+    expect(rescued.company.queue).toEqual(['h_b_after_pricewar'])
+    expect(rescued.company.fuses).toEqual([])
+    expect(choose(rescued).company.queue[0]).toBe('h_couriers')
+  })
+
+  it('retains a forced early scene across a burnout interruption', () => {
+    const st = at('h_burnout')
+    st.company.queue.push('h_couriers')
+    st.company.flags.burnout_open = true
+    st.company.stress = 100
+    expect(choose(st).company.queue[0]).toBe('h_couriers')
+  })
+
+  it('a founder who never met Marcus can enter the Skyline story after two immediate closures', () => {
+    let st = newGame(CONTENT, 7)
+    for (let i = 0; i < 2; i++) {
+      st = reduce(CONTENT, st, { t: 'surrender' })
+      st = reduce(CONTENT, st, { t: 'foundNext' })
+    }
+    expect(st.world.rels.marcus).toBeUndefined()
+    for (let i = 0; i < 6; i++) st = choose(st)
+    expect(st.company.seen).toContain('s_proof')
+    expect(st.world.rels.marcus.met).toBe(true)
+  })
+})
+
+describe('cap table continuity', () => {
+  it.each([30, 40, 50])('retires all of Omid’s diluted %i%% stake at the agreed price', (pct) => {
+    const st = at('t_farrokh_break', 'teleport')
+    st.company.treasury = 900_000
+    applyEffects(st, [{ e: 'stake', who: 'farrokh', d: pct }, { e: 'stake', who: 'june', d: 12 }])
+    const next = choose(st, 1)
+    expect(next.company.treasury).toBe(500_000)
+    const [founder, june] = next.company.capTable
+    expect(next.company.capTable.map((s) => s.who)).toEqual(['founder', 'june'])
+    expect(founder.pct + june.pct).toBeCloseTo(100)
+    expect(founder.pct / june.pct).toBeCloseTo((100 - pct) * 0.88 / 12)
+  })
+
+  it('repairs old timers and incomplete buyouts once, without changing the original save', () => {
+    const st = at('t_b_farrokh_leaves', 'teleport')
+    st.company.capTable = [{ who: 'founder', pct: 50 }, { who: 'farrokh', pct: 30 }]
+    st.company.seen.push('t_farrokh_break')
+    st.company.fuses = ['t_farrokh_break', 't_jonah'].map((sceneId) => ({ sceneId, expiresEpoch: 3 }))
+    st.history.push({ scene: 't_farrokh_break', choice: 1, label: 'Buy out', epoch: 0 })
+    const repaired = normalizeSave(st)
+    expect(repaired.company.capTable).toEqual([{ who: 'founder', pct: 100 }])
+    expect(repaired.company.fuses).toEqual([st.company.fuses[1]])
+    expect(repaired.revision).toBe(st.revision)
+    expect(st.company.capTable).toHaveLength(2)
+    expect(st.company.fuses).toHaveLength(2)
+    expect(normalizeSave(repaired)).toBe(repaired)
+  })
+})

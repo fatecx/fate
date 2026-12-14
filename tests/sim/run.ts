@@ -2,7 +2,7 @@ import type { Content } from '../../src/content/schema'
 import { newGame, reduce, visibleChoices } from '../../src/engine/reduce'
 import { Rng } from '../../src/engine/rng'
 import { runwayWeeks, type GameState } from '../../src/engine/types'
-import type { Policy } from './bots'
+import { playNegotiation, type Policy } from './bots'
 
 const EPOCH_CAP = 1500
 
@@ -40,7 +40,10 @@ function scanInvariants(st: GameState, violations: string[]): void {
     if (!(s.pct >= 0 && s.pct <= 100)) violations.push(`stake ${s.who} out of range @${st.epoch}`)
     total += s.pct
   }
-  if (total > 100.001) violations.push(`cap table sums to ${total} @${st.epoch}`)
+  if (Math.abs(total - 100) > 0.001) violations.push(`cap table sums to ${total} @${st.epoch}`)
+  if (c.fuses.some((f) => c.seen.includes(f.sceneId))) violations.push(`answered fuse active @${st.epoch}`)
+  if (c.queue.some((id) => c.seen.includes(id))) violations.push(`repeated scene @${st.epoch}`)
+  if (new Set(c.queue).size !== c.queue.length) violations.push(`duplicate scene @${st.epoch}`)
   if (st.epoch > 1500) violations.push(`epoch overrun @${st.epoch}`)
 }
 
@@ -64,7 +67,10 @@ export function playBiography(
   scanInvariants(st, violations)
 
   while (st.phase !== 'complete') {
-    if (st.epoch > EPOCH_CAP) return { seed, epochs: st.epoch, chapters, panics, violations, aborted: true, finalScore: st.ledger.founderScore }
+    if (st.epoch > EPOCH_CAP || (st.revision ?? 0) > 500) {
+      violations.push(`progress limit @${st.epoch}`)
+      break
+    }
 
     if (st.phase === 'playing') {
       if (st.company.id !== prevCompany) {
@@ -75,6 +81,7 @@ export function playBiography(
       if (prevRunway >= 10 && rw < 10) panics += 1
       prevRunway = rw
 
+      st = playNegotiation(content, st, policy, rng)
       const legal = visibleChoices(content, st)
       if (legal.length === 0) {
         violations.push(`no legal choices on ${st.company.queue[0]} @${st.epoch}`)
@@ -105,7 +112,7 @@ export function playBiography(
     chapters,
     panics,
     violations,
-    aborted: false,
+    aborted: st.phase !== 'complete',
     finalScore: st.ledger.founderScore,
   }
 }

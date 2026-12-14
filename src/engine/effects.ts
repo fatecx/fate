@@ -12,7 +12,8 @@ export type Effect =
   | { e: 'stress'; d: number }
   | { e: 'rep'; d: number } // biography-wide reputation
   | { e: 'score'; d: number } // founder score
-  | { e: 'stake'; who: string; d: number } // grant (+, post-dilution) or buy back (-) pct points
+  | { e: 'stake'; who: string; d: number } // grant post-dilution points
+  | { e: 'buyout'; who: string } // retire the holder's entire current stake
   | { e: 'rel'; who: string; aff?: number; resp?: number; standing?: 'ally' | 'neutral' | 'hostile' }
   | { e: 'meet'; who: string }
   | { e: 'flag'; scope: 'company' | 'world'; key: string; v: number | string | boolean }
@@ -33,19 +34,25 @@ function ensureRel(st: GameState, who: string): void {
 
 /** Grant `x` post-dilution points to `who`: everyone else scales by (100-x)/100. */
 function grantStake(st: GameState, who: string, x: number): void {
+  if (x < 0 || x > 100) throw new Error(`invalid grant to ${who}: ${x}`)
   const ct = st.company.capTable
   let holder = ct.find((s) => s.who === who)
   if (!holder) {
     holder = { who, pct: 0 }
     ct.push(holder)
   }
-  if (x >= 0) {
-    const scale = (100 - x) / 100
-    for (const s of ct) s.pct *= scale
-    holder.pct += x
-  } else {
-    holder.pct = Math.max(0, holder.pct + x)
-  }
+  const scale = (100 - x) / 100
+  for (const s of ct) s.pct *= scale
+  holder.pct += x
+}
+
+/** Retiring shares preserves the remaining holders' relative ownership. */
+function buyOut(st: GameState, who: string): void {
+  const remaining = st.company.capTable.filter((s) => s.who !== who)
+  const total = remaining.reduce((sum, holder) => sum + holder.pct, 0)
+  if (total <= 0) throw new Error(`cannot buy out the only shareholder: ${who}`)
+  for (const holder of remaining) holder.pct *= 100 / total
+  st.company.capTable = remaining
 }
 
 export function applyEffects(st: GameState, effects: readonly Effect[]): DeferredEnd[] {
@@ -73,6 +80,9 @@ export function applyEffects(st: GameState, effects: readonly Effect[]): Deferre
       case 'stake':
         grantStake(st, fx.who, fx.d)
         break
+      case 'buyout':
+        buyOut(st, fx.who)
+        break
       case 'rel': {
         ensureRel(st, fx.who)
         const r = st.world.rels[fx.who]
@@ -92,7 +102,9 @@ export function applyEffects(st: GameState, effects: readonly Effect[]): Deferre
         delete (fx.scope === 'company' ? st.company.flags : st.world.flags)[fx.key]
         break
       case 'enqueue':
-        if (!st.company.queue.includes(fx.scene)) st.company.queue.unshift(fx.scene)
+        if (!st.company.seen.includes(fx.scene) && !st.company.queue.includes(fx.scene)) {
+          st.company.queue.unshift(fx.scene)
+        }
         break
       case 'fuse':
         if (!st.company.fuses.some((f) => f.sceneId === fx.scene)) {
