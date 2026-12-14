@@ -2,9 +2,10 @@ import { CONTENT } from '../../src/content/world'
 import { evalPred } from '../../src/engine/predicates'
 import { getScene, negotiationStep, newGame, reduce, visibleChoices, visiblePrompts } from '../../src/engine/reduce'
 import { Rng } from '../../src/engine/rng'
+import type { GameState } from '../../src/engine/types'
 import { eliteBot, greedyBot, randomBot } from '../../tests/sim/bots'
 import { S_ASCENT_ROAD, witness } from '../../tests/sim/roads'
-
+import { scanInvariants } from '../../tests/sim/run'
 
 export const groups = ['scenes', 'choices', 'prompts', 'endings', 'variants', 'modifiers', 'achievements'] as const
 export type Group = (typeof groups)[number]
@@ -20,21 +21,21 @@ const pressure: Record<string, number> = {
 }
 
 /** Use the exact same policy and reducer in the command line and the story map. */
-export function playAudit(seed: number, record: (k: Group, id: string, seed: number) => void, replay = false) {
+export function playAudit(
+  seed: number, record: (k: Group, id: string, seed: number) => void, replay = false,
+  checkAlternatives?: (st: GameState, chosen: number) => void,
+) {
   const rng = new Rng(seed ^ 0x51ed270b)
   // One authored path verifies that all three triumphs can occur in one biography.
   const bot = seed === 3 ? witness(S_ASCENT_ROAD) : pilots[seed % pilots.length]
   let st = newGame(CONTENT, seed)
+  const violations: string[] = []
   const fail = (why: string): never => { throw new Error('seed ' + seed + ' ' + st.company.queue[0] + ' ' + why) }
   for (let step = 0; st.phase !== 'complete'; step++) {
     const c = st.company
     if (step > 500 || st.epoch > 1500) fail('progress limit')
-    const metrics = [c.treasury, c.stress, c.weeklyBurn, c.weeklyRevenue, st.world.reputation, st.ledger.founderScore]
-    if (!metrics.every(Number.isFinite) || c.stress < 0 || c.stress > 100) fail('invalid meters')
-    const ownership = c.capTable.reduce((sum, x) => sum + x.pct, 0)
-    if (c.capTable.some(x => !Number.isFinite(x.pct) || x.pct < 0) || Math.abs(ownership - 100) > 0.001) fail('equity')
-    if (c.fuses.some(f => c.seen.includes(f.sceneId))) fail('answered fuse')
-    if (new Set(c.queue).size !== c.queue.length) fail('duplicate in queue')
+    scanInvariants(st, violations)
+    if (violations.length) fail(violations.join(', '))
     if (st.phase === 'epilogue') {
       const ch = CONTENT.chapters[c.id]
       record('endings', c.id + '/' + c.endingId, seed)
@@ -44,7 +45,6 @@ export function playAudit(seed: number, record: (k: Group, id: string, seed: num
       continue
     }
     const s = getScene(CONTENT, c.id, c.queue[0])
-    if (c.seen.includes(s.id)) fail('repeated scene')
     record('scenes', s.id, seed)
     const round = negotiationStep(st, s)
     if (round === 0) s.axis?.startMods?.forEach((m, i) => {
@@ -56,6 +56,7 @@ export function playAudit(seed: number, record: (k: Group, id: string, seed: num
         ? bot({ content: CONTENT, st, legal: prompts, prompts: s.confrontation![round].prompts }, rng)
         : rng.pick(prompts)
       record('prompts', [s.id, round, prompt].join('/'), seed)
+      checkAlternatives?.(st, prompt)
       if (replay) console.log(st.epoch, s.id, 'reply', round, prompt, s.confrontation![round].prompts[prompt].label)
       st = reduce(CONTENT, st, { t: 'confront', step: round, prompt })
       continue
@@ -71,6 +72,7 @@ export function playAudit(seed: number, record: (k: Group, id: string, seed: num
     const prefer = seed % 10 === 0 ? pressure[s.id] : undefined
     const index = prefer !== undefined && legal.includes(prefer) ? prefer : bot({ content: CONTENT, st, legal }, rng)
     record('choices', s.id + '/' + index, seed)
+    checkAlternatives?.(st, index)
     if (replay) console.log(st.epoch, s.id, index, s.choices[index].label)
     st = reduce(CONTENT, st, { t: 'choose', index })
   }

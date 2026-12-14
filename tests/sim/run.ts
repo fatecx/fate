@@ -24,7 +24,7 @@ export interface RunResult {
   finalScore: number
 }
 
-function scanInvariants(st: GameState, violations: string[]): void {
+export function scanInvariants(st: GameState, violations: string[]): void {
   const c = st.company
   const nums = [c.treasury, c.weeklyBurn, c.weeklyRevenue]
   if (!nums.every(Number.isFinite)) violations.push(`non-finite company numbers @${st.epoch}`)

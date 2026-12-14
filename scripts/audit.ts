@@ -1,14 +1,20 @@
 /** Play the shipped reducer from a fresh signature. No debug jumps or injected funds.
  * npm run audit -- 10000 sim/audit.json   |   npm run audit -- --seed=42
  */
-import { deepStrictEqual } from 'node:assert'
+import { deepStrictEqual, strictEqual, throws } from 'node:assert'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { CONTENT } from '../src/content/world'
 import { groups, playAudit, type Group } from './sim/playAudit'
+import { getScene, negotiationStep, reduce, visibleChoices, visiblePrompts } from '../src/engine/reduce'
+import { Rng } from '../src/engine/rng'
+import { normalizeSave } from '../src/engine/save'
+import type { Action, GameState } from '../src/engine/types'
+import { scanInvariants } from '../tests/sim/run'
 
 const [arg = '500', output] = process.argv.slice(2)
 const replay = arg.startsWith('--seed=')
-const archived = arg === '--verify' ? JSON.parse(readFileSync('sim/audit.json', 'utf8')) : null
+const forks = arg === '--forks'
+const archived = arg === '--verify' || forks ? JSON.parse(readFileSync('sim/audit.json', 'utf8')) : null
 const first = replay ? Number(arg.slice(7)) : 1
 const last = replay ? first : archived?.last ?? Number(arg)
 if (!Number.isSafeInteger(last) || last < 1) throw new Error('Use a positive number of lives or --seed=N')
@@ -30,13 +36,55 @@ for (const ch of Object.values(CONTENT.chapters)) {
   ch.achievements?.forEach(a => record('achievements', ch.id + '/' + a.id))
 }
 
+// At each recorded position, restore the save and try every other answer.
+// Continue each legal alternative with its own deterministic sequence of decisions.
+const extra = { positions: 0, locked: 0, alternatives: 0 }
+function forkCheck(seed: number) {
+  const rng = new Rng(seed ^ 7156138)
+  return (original: GameState, chosen: number) => {
+    const st = normalizeSave(JSON.parse(JSON.stringify(original)), CONTENT)
+    deepStrictEqual(st, original)
+    const scene = getScene(CONTENT, st.company.id, st.company.queue[0])
+    const step = negotiationStep(st, scene)
+    const beat = scene.confrontation?.[step]
+    const legal = beat ? visiblePrompts(CONTENT, st) : visibleChoices(CONTENT, st)
+    const quit = reduce(CONTENT, st, { t: 'surrender' })
+    strictEqual(quit.company.endingId, 'bankrupt')
+    strictEqual(reduce(CONTENT, quit, { t: 'foundNext' }).phase, st.chapter === 2 ? 'complete' : 'playing')
+    extra.positions++
+    for (const i of (beat?.prompts ?? scene.choices).keys()) {
+      const move: Action = beat ? { t: 'confront', step, prompt: i } : { t: 'choose', index: i }
+      if (!legal.includes(i)) {
+        throws(() => reduce(CONTENT, st, move), /locked/)
+        extra.locked++
+        continue
+      }
+      if (i === chosen) continue
+      let branch = reduce(CONTENT, st, move)
+      const errors: string[] = []
+      for (let count = 0; ; count++) {
+        scanInvariants(branch, errors)
+        if (count > 500 || errors.length) throw new Error(`seed ${seed} at ${scene.id}/${i}: ${errors.join(', ') || 'stuck'}`)
+        if (branch.phase === 'complete') break
+        const replies = visiblePrompts(CONTENT, branch)
+        const action: Action = branch.phase === 'epilogue' ? { t: 'foundNext' }
+          : replies.length ? { t: 'confront', step: branch.company.negotiation?.prompts.length ?? 0, prompt: rng.pick(replies) }
+          : { t: 'choose', index: rng.pick(visibleChoices(CONTENT, branch)) }
+        branch = reduce(CONTENT, branch, action)
+      }
+      strictEqual(branch.ledger.completed.length, 3)
+      extra.alternatives++
+    }
+  }
+}
+
 let transitions = 0
 const expected = archived?.witnesses as typeof witnesses | undefined
 const seeds = expected
   ? [...new Set(Object.values(expected).flatMap(row => Object.values(row)))].sort((a, b) => a-b)
   : Array.from({ length: last-first+1 }, (_, i) => first+i)
 for (const seed of seeds) {
-  const st = playAudit(seed, record, replay)
+  const st = playAudit(seed, record, replay, forks ? forkCheck(seed) : undefined)
   transitions += st.revision!
 }
 const summary = Object.fromEntries(groups.map(k => {
@@ -49,6 +97,7 @@ if (expected) {
   deepStrictEqual(witnesses, expected, 'Recorded branch coverage changed. Re-run the full audit and review the differences.')
   deepStrictEqual(summary, archived.summary, 'Coverage counts are stale.')
   console.log('Verified every recorded route using', seeds.length, 'complete biographies')
+  if (forks) console.log(extra)
 }
 if (!replay && !expected) console.log(JSON.stringify({ first, last, transitions, summary }, null, 2))
 if (output && !replay && !expected) writeFileSync(output, JSON.stringify({ first, last, transitions, summary, witnesses }, null, 2) + '\n')
