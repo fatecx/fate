@@ -159,6 +159,18 @@ async function check(browser, mode, viewport) {
     const after = await save(page)
     assert.equal(after.st.company.negotiation, undefined)
     assert.equal(after.st.history.at(-1).scene, st.company.queue[0])
+    if (st.company.queue[0] === 'h_june_term') {
+      await resume(page, before)
+      await page.locator('#coToggle').click()
+      await page.locator('#actSurrender').click()
+      await page.locator('.ritual-veil [data-yes]').click()
+      await page.locator('#record').waitFor()
+      const shut = await save(page)
+      assert.deepEqual(shut.st.ledger.completed[0].interrupted, { scene: 'h_june_term', ...before.st.company.negotiation })
+      await resume(page)
+      await page.locator('#record').waitFor()
+      assert.deepEqual(await save(page), shut)
+    }
     delete before.st.company.negotiation
     await resume(page, before)
     for (let i = 0; i < 30 && await page.locator('#csNext').count(); i++) await step(page)

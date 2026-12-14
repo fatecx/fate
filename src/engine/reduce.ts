@@ -116,11 +116,12 @@ function endChapter(st: GameState, content: Content, endingId: string): void {
   const ending = def.endings.find((e) => e.id === endingId)
   if (!ending) throw new Error(`unknown ending ${endingId} for ${st.company.id}`)
   st.company.status = 'ended'
+  const interrupted = st.company.negotiation && { scene: st.company.queue[0], prompts: st.company.negotiation.prompts }
   delete st.company.negotiation
   st.company.endingId = endingId
   const yearsSurvived = Math.floor((st.epoch - st.company.foundedEpoch) / 52)
   st.ledger.founderScore += ending.scoreBonus + yearsSurvived * 2
-  st.ledger.completed.push({ company: st.company.id, endingId, epoch: st.epoch })
+  st.ledger.completed.push({ company: st.company.id, endingId, epoch: st.epoch, ...(interrupted && { interrupted }) })
   st.world.corpses.push({ company: st.company.id, endingId, endedEpoch: st.epoch })
   st.phase = 'epilogue'
 }

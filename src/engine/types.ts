@@ -61,7 +61,12 @@ export interface WorldState {
 
 export interface Ledger {
   founderScore: number
-  completed: { company: CompanyId; endingId: string; epoch: number }[]
+  completed: {
+    company: CompanyId
+    endingId: string
+    epoch: number
+    interrupted?: { scene: string; prompts: number[] } // surrendered before the offer was answered
+  }[]
 }
 
 export interface HistoryEntry {

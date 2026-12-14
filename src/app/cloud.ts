@@ -81,11 +81,23 @@ export function pickSave(local: SaveBlob | null, remote: SaveBlob | null): SaveB
   if (a.initialSeed !== b.initialSeed) return remote
   if (b.history.some((h, i) => a.history[i]?.scene !== h.scene || a.history[i]?.choice !== h.choice ||
       h.prompts?.some((answer, j) => a.history[i].prompts?.[j] !== answer))) return remote
-  if (b.ledger.completed.some((row, i) => a.ledger.completed[i]?.endingId !== row.endingId)) return remote
+  for (const [i, row] of b.ledger.completed.entries()) {
+    const other = a.ledger.completed[i]
+    if (other?.endingId !== row.endingId || other.epoch !== row.epoch ||
+        other.interrupted?.scene !== row.interrupted?.scene ||
+        other.interrupted?.prompts.join() !== row.interrupted?.prompts.join()) return remote
+  }
+  const next = a.history[b.history.length]
+  const closed = b.ledger.completed.at(-1)
+  // Founding the next company takes at least a year. No new choice may
+  // be inserted into the week a committed bankruptcy closed the company.
+  if (next && closed && next.epoch <= closed.epoch) return remote
   if (b.company.negotiation) {
-    const next = a.history[b.history.length]
-    const answers = a.company.queue[0] === b.company.queue[0] ? a.company.negotiation?.prompts
-      : next?.scene === b.company.queue[0] ? next.prompts : undefined
+    const scene = b.company.queue[0]
+    const interrupted = a.ledger.completed[b.chapter]?.interrupted
+    const answers = interrupted?.scene === scene ? interrupted.prompts
+      : next?.scene === scene ? next.prompts
+      : a.company.queue[0] === scene ? a.company.negotiation?.prompts : undefined
     if (b.company.negotiation.prompts.some((answer, i) => answers?.[i] !== answer)) return remote
   }
   if (a.revision !== undefined || b.revision !== undefined) {

@@ -208,6 +208,9 @@ function validateSave(save: Save): Save {
   const company = state?.company
   const chapter = CONTENT.chapters[company?.id]
   const invalid = () => new Error('This biography needs recovery. Contact dev@fate.cx before continuing.')
+  const validReplies = (beats: SceneDef['confrontation'], prompts: unknown) =>
+    beats && Array.isArray(prompts) && prompts.length > 0 &&
+    prompts.every((p, i) => Number.isInteger(p) && beats[i]?.prompts[p])
   if (!chapter || CHAPTERS[state.chapter] !== company.id || !Array.isArray(company.queue) ||
       !Array.isArray(company.capTable) || !Array.isArray(company.fuses) || !Array.isArray(company.seen) ||
       !company.flags || !state.world?.rels || !state.world.flags || !Array.isArray(state.world.corpses) ||
@@ -221,7 +224,7 @@ function validateSave(save: Save): Save {
   if (!company.capTable.some((s) => s?.who === 'founder') ||
       company.capTable.some((s) => typeof s?.who !== 'string' || !Number.isFinite(s.pct)) ||
       company.fuses.some((f) => typeof f?.sceneId !== 'string' || !Number.isInteger(f.expiresEpoch)) ||
-      state.history.some((h) => typeof h?.scene !== 'string' || !Number.isInteger(h.choice) ||
+      state.history.some((h) => typeof h?.scene !== 'string' || !Number.isInteger(h.epoch) || !Number.isInteger(h.choice) ||
         (h.prompts !== undefined && (!Array.isArray(h.prompts) || !h.prompts.every(Number.isInteger)))) ||
       state.world.corpses.some((c) => !CHAPTERS.includes(c?.company)) ||
       save.transcript.some((b) => !b?.kind || (b.kind === 'chapter' && !CHAPTERS.some((id) => id === b.company)) ||
@@ -229,17 +232,22 @@ function validateSave(save: Save): Save {
         [b.weeks, b.cash, b.cred, b.score].some((n) => n !== undefined && !Number.isFinite(n)))) throw invalid()
   const closed = state.phase !== 'playing'
   if (state.ledger.completed.length !== state.chapter + Number(closed) ||
+      company.status !== (closed ? 'ended' : 'active') ||
+      company.endingId !== (closed ? state.ledger.completed.at(-1)?.endingId : undefined) ||
       (state.phase === 'complete' && state.chapter !== CHAPTERS.length - 1) ||
       state.ledger.completed.some((row, i) => CHAPTERS[i] !== row?.company || !Number.isInteger(row.epoch) ||
         !CONTENT.chapters[row.company].endings.some((ending) => ending.id === row.endingId))) throw invalid()
+  for (const row of state.ledger.completed) {
+    if (row.interrupted === undefined) continue
+    const beats = CONTENT.chapters[row.company].scenes.find((s) => s.id === row.interrupted?.scene)?.confrontation
+    if (!validReplies(beats, row.interrupted?.prompts)) throw invalid()
+  }
   if (!closed) {
     if (!company.queue.length || company.queue.some((id) => !chapter.scenes.some((s) => s.id === id))) throw invalid()
     const prompts = company.negotiation?.prompts
     if (company.negotiation !== undefined) {
       const beats = getScene(CONTENT, company.id, company.queue[0]).confrontation
-      if (!beats || !Array.isArray(prompts) || !prompts.length ||
-          !Number.isFinite(company.flags[`neg_${company.queue[0]}`]) ||
-          prompts.some((p, i) => !Number.isInteger(p) || !beats[i]?.prompts[p])) throw invalid()
+      if (!validReplies(beats, prompts) || !Number.isFinite(company.flags[`neg_${company.queue[0]}`])) throw invalid()
     }
   }
   return { ...save, st: normalizeSave(state, CONTENT) }

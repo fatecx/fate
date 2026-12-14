@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONTENT } from '../src/content/world'
-import { newGame } from '../src/engine/reduce'
+import { newGame, reduce } from '../src/engine/reduce'
 
 const db = vi.hoisted(() => ({
   auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'alice' } } } })) },
@@ -113,6 +113,34 @@ it('preserves the signed path across a different start or an earlier negotiation
   remote.st.history.push({ ...deal, prompts: [1, 2] })
   expect(pickSave(local, remote)).toBe(remote)
   remote.st.history[0].prompts = [1, 0]
+  expect(pickSave(local, remote)).toBe(local)
+})
+
+it('keeps an offline surrender after a saved reply, including after starting the next company', async () => {
+  const { pickSave } = await import('../src/app/cloud')
+  const start = save()
+  start.st.company.queue = ['h_june_term']
+  const reply = (prompt: number) => reduce(CONTENT, start.st, { t: 'confront', step: 0, prompt })
+  const remote = { ...start, st: reply(0) }
+  const local = { ...start, st: reduce(CONTENT, remote.st, { t: 'surrender' }) }
+  expect(pickSave(local, remote)).toBe(local)
+  local.st = reduce(CONTENT, local.st, { t: 'foundNext' })
+  expect(pickSave(local, remote)).toBe(local)
+  remote.st = reply(1)
+  expect(pickSave(local, remote)).toBe(remote)
+  remote.st = reduce(CONTENT, remote.st, { t: 'surrender' })
+  expect(pickSave(local, remote)).toBe(remote)
+})
+
+it('protects a signed bankruptcy when the other tab played longer before closing', async () => {
+  const { pickSave } = await import('../src/app/cloud')
+  const start = save()
+  const remote = { ...start, st: reduce(CONTENT, start.st, { t: 'surrender' }) }
+  const next = reduce(CONTENT, start.st, { t: 'choose', index: 0 })
+  const local = { ...start, st: reduce(CONTENT, next, { t: 'surrender' }) }
+  expect(pickSave(local, remote)).toBe(remote)
+  local.st = reduce(CONTENT, remote.st, { t: 'foundNext' })
+  local.st = reduce(CONTENT, local.st, { t: 'choose', index: 0 })
   expect(pickSave(local, remote)).toBe(local)
 })
 
