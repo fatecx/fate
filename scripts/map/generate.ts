@@ -32,9 +32,10 @@ interface MapNode {
   skipToWeek?: number
   variants: { label: string; key: string }[]
   negotiation?: {
+    opening?: string
     start: number
     modifiers: string[]
-    rounds: { speaker: string; prose: string; pull: number; prompts: {
+    rounds: { speaker: string; prose: string; pull: number; displayOrder: readonly number[]; prompts: {
       label: string; requires?: string; swing: number; effects: string[]; reply: string
     }[] }[]
   }
@@ -94,11 +95,12 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
         }))),
       ],
       negotiation: s.confrontation && {
+        opening: s.leadIn,
         start: s.axis?.start ?? 0,
         modifiers: (s.axis?.startMods ?? []).map(m => `${m.reason} (${m.delta}) if ${fmt.fmtPred(m.when)}`),
         rounds: s.confrontation.map(b => ({
-          speaker: fmt.name(b.speaker ?? s.speaker ?? 'The room'),
-          prose: b.prose, pull: b.pull ?? -1,
+          speaker: b.speaker ? fmt.name(b.speaker) : b.speakerLabel ?? 'The room',
+          prose: b.prose, pull: b.pull ?? -1, displayOrder: b.displayOrder,
           prompts: b.prompts.map(p => ({
             label: p.label, swing: p.swing ?? 1, reply: p.reply,
             requires: p.requires && fmt.fmtPred(p.requires),
@@ -709,25 +711,31 @@ function scriptHtml(): string {
       const spk = s.speaker ? CONTENT.characters[s.speaker]?.name ?? s.speaker : 'THE WORLD'
       out.push(`<h2 class="s-sc" id="s-${hesc(s.id)}">${hesc(s.title)} <span>· ${hesc(s.id)} · ${hesc(spk)}${s.kind ? ` · ${s.kind}` : ''}</span></h2>`)
       block('lead-in', `${ch.id}/${s.id}.leadIn`, s.leadIn)
-      block('prose', `${ch.id}/${s.id}.prose`, s.prose)
+      if (!s.confrontation) block('prose', `${ch.id}/${s.id}.prose`, s.prose)
       s.screens?.forEach((p, i) => {
         block(`film screen ${i + 1}`, `${ch.id}/${s.id}.screen[${i}].prose`, p.prose)
         p.vary?.forEach((v, j) => block(`film screen ${i + 1} · variant ${j + 1}`, `${ch.id}/${s.id}.screen[${i}].vary[${j}].prose`, v.prose))
       })
       s.vary?.forEach((v, i) => {
         block(`variant ${i + 1} · lead-in`, `${ch.id}/${s.id}.vary[${i}].leadIn`, v.leadIn)
-        block(`variant ${i + 1} · prose`, `${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
+        if (!s.confrontation) block(`variant ${i + 1} · prose`, `${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
       })
       s.confrontation?.forEach((b, i) => {
         const path = `${ch.id}/${s.id}.round[${i}]`
-        block(`negotiation · round ${i + 1}`, path + '.prose', b.prose)
-        b.prompts.forEach((p, j) => {
+        const voice = b.speaker ? CONTENT.characters[b.speaker].name : b.speakerLabel
+        block(`negotiation · round ${i + 1} · ${voice}`, path + '.prose', b.prose)
+        b.displayOrder.forEach((j, slot) => {
+          const p = b.prompts[j]
           const key = `${path}.prompt[${j}]`
-          block(`response ${j + 1}`, key + '.label', p.label)
-          block('reply', key + '.reply', p.reply)
+          block(`response ${slot + 1}`, key + '.label', p.label)
+          block(`reply · ${p.replySpeaker ? CONTENT.characters[p.replySpeaker].name : voice}`, key + '.reply', p.reply)
           block('memory', key + '.flash', p.flash)
         })
       })
+      if (s.confrontation) {
+        block('after both replies', `${ch.id}/${s.id}.prose`, s.prose)
+        s.vary?.forEach((v, i) => block(`variant ${i + 1} · outcome`, `${ch.id}/${s.id}.vary[${i}].prose`, v.prose))
+      }
       s.choices.forEach((c, i) => {
         out.push(
           `<div class="s-choice"><div class="sb-k">choice ${i + 1}${c.goto ? ` → ${hesc(c.goto)}` : ''}</div>` +
@@ -1231,7 +1239,8 @@ function openDrawer(n,ch){
   html+='<div class="dspeaker">'+eh(n.id)+'</div>'+proof(n.kind==='ending'?'endings':'scenes',key);
   if(n.dealt)html+='<div class="dwhen">'+(n.priority?'Priority':'Random')+' draw when '+eh(n.dealt)+'. Direct links can arrive earlier.</div>';
   if(n.ruin)html+='<div class="dwhen ruinc">EMERGENCY · '+(n.ruin==='$0'?'at weekly close with no cash':'stress reaches 100')+'</div>';
-  if(n.prose)html+='<div class="dspeaker">'+(n.speaker?n.speaker+' — ':'')+(n.kind==='ending'?'':'')+'</div><p class="dprose">' +eh(n.prose)+'</p>';
+  if(n.negotiation)html+='<p class="dprose">'+eh(n.negotiation.opening)+'</p>';
+  else if(n.prose)html+='<div class="dspeaker">'+(n.speaker?n.speaker+' — ':'')+'</div><p class="dprose">' +eh(n.prose)+'</p>';
   if(n.skipToWeek)html+='<div class="dwhen">Clock advances to company week '+n.skipToWeek+'</div>';
   if(n.fuse)html+='<div class="dwhen">Deadline on a draw · '+n.fuse+' game weeks</div>';
   if(n.variants.length)html+='<div class="dwhen">First match per scene or panel<br>'+n.variants.map(v=>eh(v.label)+proof('variants',v.key)).join('')+'</div>';
@@ -1240,14 +1249,15 @@ function openDrawer(n,ch){
     html+='<div class="dwhen">NEGOTIATION · starts at '+d.start+' · clamp each move to −2 … +2<br>'+d.modifiers.map((m,i)=>eh(m)+proof('modifiers',key+'/'+i)).join('')+'</div>';
     d.rounds.forEach((b,i)=>{
       html+='<div class="dspeaker">ROUND '+(i+1)+' · '+eh(b.speaker)+' · pull '+b.pull+'</div><p class="dprose">'+eh(b.prose)+'</p>';
-      b.prompts.forEach((p,j)=>{
+      b.displayOrder.forEach(j=>{
+        const p=b.prompts[j];
         html+='<div class="choice"><div class="clabel">'+eh(p.label)+' · swing '+(p.swing>0?'+':'')+p.swing+'</div>'+proof('prompts',[key,i,j].join('/'))
           +(p.requires?'<div class="creq">requires '+eh(p.requires)+'</div>':'')
           +'<div class="ceffects">'+p.effects.map(x=>'<span>'+eh(x)+'</span>').join('')+'</div>'
           +'<div class="cresult">'+eh(p.reply)+'</div></div>';
       });
     });
-    html+='<div class="dspeaker">FINAL DECISION</div>';
+    html+='<div class="dspeaker">FINAL DECISION</div><p class="dprose">'+eh(n.prose)+'</p>';
   }
   if(n.choices&&n.choices.length){html+='<div class="dchoices">';
     n.choices.forEach((c,i)=>{const jump=c.targets.length>0;const tid=jump?c.targets[0]:null;

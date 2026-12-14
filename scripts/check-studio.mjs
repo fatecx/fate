@@ -34,6 +34,9 @@ try {
       const launch = $('.crumbs [data-try]')
       launch.click()
       if (!$('#preview[open]')) throw new Error('No preview ' + n.id)
+      if (n.negotiation && (!snapshot().includes(n.negotiation.opening) || snapshot().includes(n.prose))) {
+        throw new Error('Preview revealed the decision early ' + n.id)
+      }
       counts[ending ? 'endings' : 'scenes']++
       if (ending) {
         const before = snapshot()
@@ -49,6 +52,13 @@ try {
         const reply = answer.length === 2
         const option = reply ? n.negotiation.rounds[answer[0]].prompts[answer[1]] : n.choices[answer[0]]
         trial.click()
+        if (reply) {
+          const round = n.negotiation.rounds[answer[0]]
+          const order = [...document.querySelectorAll('#preview .alternatives button')].map(b=>Number(b.dataset.choice))
+          if (String(order) !== String(round.displayOrder) || !snapshot().includes(round.prose)) {
+            throw new Error('Wrong preview order ' + key)
+          }
+        }
         const target = $('#preview[open] .highlight')
         if (!target || target.disabled || target.dataset.choice !== String(answer.at(-1)) ||
             !target.textContent.includes(option.label)) throw new Error('Wrong option ' + key)

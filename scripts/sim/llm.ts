@@ -80,13 +80,15 @@ async function main(): Promise<void> {
       const beat = scene.confrontation?.[step]
       const legal = beat ? visiblePrompts(CONTENT, st) : visibleChoices(CONTENT, st)
       if (!legal.length) throw new Error(`no legal response at ${chId}/${scene.id}`)
-      const menu = legal.map((i) => `${i}: ${(beat?.prompts ?? scene.choices)[i].label}`).join('\n')
-      const prose = beat ? (step === 0 ? `${scene.prose}\n${beat.prose}` : beat.prose) : scene.prose
+      const order = beat ? beat.displayOrder.filter(i => legal.includes(i)) : legal
+      // Show numbered options without exposing the underlying prompt IDs to the reader.
+      const menu = order.map((i, slot) => `${slot + 1}: ${(beat?.prompts ?? scene.choices)[i].label}`).join('\n')
+      const prose = beat ? (step === 0 ? `${scene.leadIn}\n${beat.prose}` : beat.prose) : scene.prose
       const user = `${lastResult ? `PREVIOUS OUTCOME: ${lastResult}\n\n` : ''}SCENE: ${scene.title}\n${prose}\n\nCHOICES:\n${menu}`
       try {
         const raw = await chat(SYSTEM, user)
         const j = JSON.parse(raw) as Note & { choice: number }
-        const pick = legal.includes(j.choice) ? j.choice : legal[0]
+        const pick = order[j.choice - 1] ?? order[0]
         notes.push({ ...j, scene: `${chId}/${scene.id}${beat ? '/round-' + (step + 1) : ''}`, choice: pick })
         lastResult = beat ? beat.prompts[pick].reply : scene.choices[pick].result ?? ''
         st = reduce(CONTENT, st, beat ? { t: 'confront', step, prompt: pick } : { t: 'choose', index: pick })

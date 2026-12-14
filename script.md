@@ -158,10 +158,10 @@ She folds the contract, puts it back in her bag, and walks downstairs without ar
 ## h_b_container · THE SHIPPING CONTAINER [bridge · gated]
 
 <!-- fate:hyperchute/h_b_container.leadIn -->
-Everyone downtown gives you the same address for a startup lawyer, and it sounds like a joke until you arrive.
+The address takes you to a narrow gap between two glass towers. There’s a brass doorbell at the end of the alley.
 
 <!-- fate:hyperchute/h_b_container.prose -->
-The law office really is a metal shipping container squeezed between two glass towers downtown. A brass sign on the door reads REYES, ABOGADO. Inside, the room is air-conditioned and lined with law books from floor to ceiling. A lawyer in rolled shirtsleeves waves you into a chair across from his desk.
+The law office is a metal shipping container with a sign on the door that reads REYES, ABOGADO. Inside, the air is cool and the walls are lined with law books. A man in rolled shirtsleeves waves you into a chair across from his desk.
 
 ### h_b_container · choice 1 → h_tomas_terms
 <!-- fate:hyperchute/h_b_container.choice[0].label -->
@@ -273,94 +273,98 @@ Hear June’s investment offer
 
 ## h_june_term · JUNE’S OFFER [scene] — speaker: June Park
 
-<!-- fate:hyperchute/h_june_term.prose -->
-June turns her phone toward you to show a wiring diagram of your shuttle marked up with her own notes. “I did my homework,” she says. “Here is my offer: one hundred fifty thousand dollars for eight percent of the company. I only back ideas I can explain clearly to other investors, and local overhead delivery makes sense to me.”
+<!-- fate:hyperchute/h_june_term.leadIn -->
+June has a copy of your wiring diagram on her phone. She’s drawn a little red circle around the battery pack.
 
-### h_june_term · variant 1 (plays when its condition is true)
-<!-- fate:hyperchute/h_june_term.vary[0].prose -->
-June closes her notebook and sets her phone face down. “My first offer is off the table,” she says plainly. “After that discussion, the best I can offer is one hundred thousand dollars for twelve percent. Take it or build on your own.”
-
-### h_june_term · variant 2 (plays when its condition is true)
-<!-- fate:hyperchute/h_june_term.vary[1].prose -->
-June taps her phone and leaves her original offer on the screen. “One hundred fifty thousand dollars for eight percent, firm,” she says. “You did not win enough ground to push me lower today. Take the deal or bootstrap.”
-
-### h_june_term · negotiation round 1
+### h_june_term · negotiation round 1 · June Park
 <!-- fate:hyperchute/h_june_term.round[0].prose -->
-June zooms in on your battery pack. “My engineer says wind cuts your battery range in half. What does one delivery cost you right now?”
+“I ran your numbers with a headwind. You’d have to charge twice as often.” She holds out the phone. “What does a delivery cost you?”
 
-#### response 1
-<!-- fate:hyperchute/h_june_term.round[0].prompt[0].label -->
-“Three forty today. Under eighty cents at scale.”
-
-<!-- fate:hyperchute/h_june_term.round[0].prompt[0].reply -->
-June nods with real interest. “Exact numbers without checking a slide deck. That is a good start.”
-
-<!-- fate:hyperchute/h_june_term.round[0].prompt[0].flash -->
-June respected that you knew your exact unit costs.
-
-#### response 2
+#### response 1 · June Park
 <!-- fate:hyperchute/h_june_term.round[0].prompt[1].label -->
-“Battery cost drops fast once we cover more blocks.”
+“Under eighty cents once the line is full.”
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[1].reply -->
-“Every hardware founder says scale will fix their costs,” June replies flatly. “Give me real math next time.”
+“I can see how you get there. How much do we spend while we’re waiting for it to fill up?”
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[1].flash -->
-June wanted exact numbers, not projections.
+June wanted today’s costs.
 
-#### response 3
+#### response 2 · June Park
+<!-- fate:hyperchute/h_june_term.round[0].prompt[0].label -->
+“Three forty, including the return trip.”
+
+<!-- fate:hyperchute/h_june_term.round[0].prompt[0].reply -->
+“You counted the empty leg.” June rubs out the red circle with her thumb. “Good.”
+
+<!-- fate:hyperchute/h_june_term.round[0].prompt[0].flash -->
+June trusted your cost per trip.
+
+#### response 3 · June Park
 <!-- fate:hyperchute/h_june_term.round[0].prompt[2].label -->
-“Let me pull up the spreadsheet on my laptop.”
+“We bill by the route. Let me show you the margins.”
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[2].reply -->
-June sets her phone down. “If you need a laptop to know your cost per drop, you are too early for my valuation.”
+“I’m trying to price one trip across the street.” She waits while you find the right tab.
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[2].flash -->
-Checking your laptop cost you leverage with June.
+June lost patience with the spreadsheet.
 
-#### response 4
+#### response 4 · June Park
 <!-- fate:hyperchute/h_june_term.round[0].prompt[3].label -->
-“Tomás already audited our flight logs. Three forty flat.”
+“Tomás checked the logs. Three forty, even in a headwind.”
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[3].reply -->
-June smiles slightly. “Tomás never puts his name behind bad numbers. Now you have my full attention.”
+“Tomás made me account for every taxi ride on my last deal.” June grins. “I’ll take that number.”
 
 <!-- fate:hyperchute/h_june_term.round[0].prompt[3].flash -->
-Tomás’s backing gave you an edge with June.
+Tomás vouched for your figures.
 
-### h_june_term · negotiation round 2
+### h_june_term · negotiation round 2 · June Park
 <!-- fate:hyperchute/h_june_term.round[1].prose -->
-June steps closer to the prototype. “MERIDIAN can outcompete you in a week with a price war. What is going to protect my investment?”
+June follows the delivery tube to the window. “Suppose MERIDIAN offers free delivery on this block for a year. Why would anyone pay you?”
 
-#### response 1
+#### response 1 · June Park
 <!-- fate:hyperchute/h_june_term.round[1].prompt[0].label -->
-“Their drones are too loud for dense blocks. Our tubes work there.”
+“Their drones wake the whole block. Our tubes run all night.”
 
 <!-- fate:hyperchute/h_june_term.round[1].prompt[0].reply -->
-“A physical advantage they cannot copy without new hardware,” June says, unlocking her phone. “That is the answer I wanted.”
+“So your best hours start when their pilots have to land.” June looks out at the bedroom windows.
 
 <!-- fate:hyperchute/h_june_term.round[1].prompt[0].flash -->
-June bought your competitive advantage.
+June saw a reason to pay.
 
-#### response 2
-<!-- fate:hyperchute/h_june_term.round[1].prompt[1].label -->
-“Local customers will stay loyal to our brand.”
-
-<!-- fate:hyperchute/h_june_term.round[1].prompt[1].reply -->
-June shakes her head. “Brand loyalty does not stop a ninety-billion-dollar competitor from undercutting your price.”
-
-<!-- fate:hyperchute/h_june_term.round[1].prompt[1].flash -->
-June saw a weak defense against MERIDIAN.
-
-#### response 3
+#### response 2 · June Park
 <!-- fate:hyperchute/h_june_term.round[1].prompt[2].label -->
-“We will figure out how to respond if they notice us.”
+“We match them here and earn it back on the next block.”
 
 <!-- fate:hyperchute/h_june_term.round[1].prompt[2].reply -->
-June closes her notebook. “If you have no plan for MERIDIAN, I cannot price this risk at eight percent.”
+“What happens when they follow you across the street?” She lets the question hang.
 
 <!-- fate:hyperchute/h_june_term.round[1].prompt[2].flash -->
-Having no answer for MERIDIAN broke June’s first offer.
+June saw a price war ahead.
+
+#### response 3 · June Park
+<!-- fate:hyperchute/h_june_term.round[1].prompt[1].label -->
+“The shopkeepers know us. We handle returns at the door.”
+
+<!-- fate:hyperchute/h_june_term.round[1].prompt[1].reply -->
+“I know my grocer too. I still check the price when I get to the register.”
+
+<!-- fate:hyperchute/h_june_term.round[1].prompt[1].flash -->
+June doubted customer loyalty would hold.
+
+### h_june_term · after both replies
+<!-- fate:hyperchute/h_june_term.prose -->
+“I’ll put in a hundred and fifty thousand for eight percent,” June says. “You’ve got that look. What number did you have in mind?”
+
+### h_june_term · outcome variant 1
+<!-- fate:hyperchute/h_june_term.vary[0].prose -->
+June crosses out the figure she’d penciled in. “I can do one hundred thousand dollars for twelve percent. I’ll keep the rest for when you show me the next prototype.”
+
+### h_june_term · outcome variant 2
+<!-- fate:hyperchute/h_june_term.vary[1].prose -->
+“A hundred and fifty thousand for eight percent, firm,” June says. “I need an answer before I leave.”
 
 ### h_june_term · choice 1 → h_b_wired
 <!-- fate:hyperchute/h_june_term.choice[0].label -->
@@ -415,10 +419,10 @@ You deliver to twenty porches with zero broken packages. The test data is clean,
 ## h_first_drops_rogue · TWELVE ROOFS, NO PERMIT [scene · gated]
 
 <!-- fate:hyperchute/h_first_drops_rogue.leadIn -->
-Signed customer waivers pile up next to your printer every night. After five early mornings, your test runs have turned into a real delivery service that operates before sunrise.
+Five mornings in, the neighbors are leaving money in envelopes beside their signed waivers. Your test route has paying customers.
 
 <!-- fate:hyperchute/h_first_drops_rogue.prose -->
-You run all your deliveries at dawn before city inspectors start their shifts. Neighbors and their friends sign waivers printed at the laundromat, and they pay real money for the service. Last night, however, a city van circled your block twice while tracking your airspace.
+Yesterday the city van came back twice. This morning a man in the passenger seat is pointing a camera at the roof. Downstairs the food bank has a permit of its own and a stack of deliveries nobody can get to.
 
 ### h_first_drops_rogue · choice 1 → h_b_grey_strain
 <!-- fate:hyperchute/h_first_drops_rogue.choice[0].label -->
@@ -498,7 +502,7 @@ He shakes his head, looking amused. “Not yet,” he says. “Grow the business
 Your inbox is filling up with podcast invites, cold pitches, and recruiters trying to poach your engineer. Buried among those messages is one email you cannot ignore.
 
 <!-- fate:hyperchute/h_nadia_call.prose -->
-Nadia Osei writes the tech column that every local investor reads. Her email is short: “Coffee? Off the record?” Below her signature is a link to her recent report on MERIDIAN’s warehouse injuries, which forced a company vice president out of headquarters. A story from her could put HYPERCHUTE in front of every major investor in the city.
+Nadia Osei writes the tech column that every local investor reads. She wants to meet for coffee, off the record. Below her signature is a link to her recent report on MERIDIAN’s warehouse injuries, which forced a company vice president out of headquarters. A story from her could put HYPERCHUTE in front of every major investor in the city.
 
 ### h_nadia_call · choice 1 → h_b_after_nadia
 <!-- fate:hyperchute/h_nadia_call.choice[0].label -->
@@ -690,7 +694,7 @@ Continue
 ## h_b_first_corridor · STAMPED AND APPROVED [bridge]
 
 <!-- fate:hyperchute/h_b_first_corridor.prose -->
-The flight certificate arrives by email first, followed by a paper copy in the mail with an official raised seal. You are approved for one flight corridor two hundred feet above ground, and renewal depends on safe operations and clean logs. Your first legal delivery is scheduled for Tuesday morning at Mrs. Delgado’s house, right after she signed the porch-sleeve consent form.
+You tape the flight certificate above the bench. In small print under the seal, the city requires a safety log for every flight before it will renew the permit. Mrs. Delgado brings back her signed consent form and books the first delivery for Tuesday morning.
 
 ### h_b_first_corridor · choice 1 → h_first_drops_clean
 <!-- fate:hyperchute/h_b_first_corridor.choice[0].label -->
@@ -708,7 +712,7 @@ Continue
 ## h_b_bootstrap · BOOTSTRAPPING [bridge]
 
 <!-- fate:hyperchute/h_b_bootstrap.prose -->
-Staying independent means tracking every dollar you spend. You write your weekly budget on the whiteboard to see how many paid drops it takes to cover parts, power, and rent. Every week is a simple math test: customer revenue has to grow faster than your expenses. June’s business card stays face up on your workbench in case you ever need outside capital.
+You write the cost of parts, power and rent on the whiteboard, then divide by the margin on a single delivery. Every paid drop gets a tally mark. At closing time you count how far you still have to go.
 
 ### h_b_bootstrap · choice 1
 <!-- fate:hyperchute/h_b_bootstrap.choice[0].label -->
@@ -981,96 +985,97 @@ Rosa goes on national TV and tells the story better than any executive could. Vi
 ## h_series_a · THE SERIES A OFFER [scene · gated] — speaker: June Park
 
 <!-- fate:hyperchute/h_series_a.leadIn -->
-June schedules a formal meeting a week ahead and sends a written agenda. She brings a partner from Sandhill who has already studied every file in your data room.
+June slides a term sheet across the table. Her partner from Sandhill stops it halfway with two fingers.
 
-<!-- fate:hyperchute/h_series_a.prose -->
-The Sandhill partner asks twenty minutes of tough questions, and then June makes the offer. “Two million dollars for twenty percent of the company,” she says. “You get a real board, clear rules, and enough runway to beat MERIDIAN. Take this deal now, because it only comes once.”
-
-### h_series_a · variant 1 (plays when its condition is true)
-<!-- fate:hyperchute/h_series_a.vary[0].prose -->
-The Sandhill partner packs his laptop and leaves the conference room. June stays behind across the table. “The two million lead offer is gone,” she says plainly. “I can put together a $1.2 million rescue for twenty-six percent, or you stay independent.”
-
-### h_series_a · variant 2 (plays when its condition is true)
-<!-- fate:hyperchute/h_series_a.vary[1].prose -->
-The Sandhill partner caps his pen and looks at June. “Two million dollars for twenty percent stays on the table, firm,” June tells you. “Fifteen percent is off the table after that discussion. Sign or go alone.”
-
-### h_series_a · negotiation round 1
+### h_series_a · negotiation round 1 · Sandhill partner
 <!-- fate:hyperchute/h_series_a.round[0].prose -->
-The Sandhill partner taps a chart of Chute’s clone service. “They discount every delivery by four dollars. What stops our two million from funding a losing price war?”
+“Chute is taking four dollars off every delivery.” The Sandhill partner turns a chart toward you. “How much will you spend to keep this block?”
 
-#### response 1
-<!-- fate:hyperchute/h_series_a.round[0].prompt[0].label -->
-“Higher route density cuts our unit cost forty percent.”
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[0].reply -->
-The partner circles one line on your cost sheet and nods. June looks relieved. “Go on,” he says.
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[0].flash -->
-Your unit economics kept Sandhill engaged.
-
-#### response 2
-<!-- fate:hyperchute/h_series_a.round[0].prompt[1].label -->
-“Local customers prefer our service over a cheap discount.”
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[1].reply -->
-The partner caps his pen. “Customers switch for ninety-nine cents. That answer weakens your valuation.”
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[1].flash -->
-Sandhill pushed back on your brand argument.
-
-#### response 3
-<!-- fate:hyperchute/h_series_a.round[0].prompt[2].label -->
-“June can walk you through our neighborhood numbers.”
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[2].reply -->
-June jumps in to cover for you, though the partner looks cold. “You need to own your own numbers,” June whispers.
-
-<!-- fate:hyperchute/h_series_a.round[0].prompt[2].flash -->
-Passing the question to June hurt your leverage.
-
-#### response 4
+#### response 1 · June Park
 <!-- fate:hyperchute/h_series_a.round[0].prompt[3].label -->
-“Sofia’s landing software runs twice as fast in crosswinds.”
+“Sofia halved landing time in crosswinds. We can double up.”
 
 <!-- fate:hyperchute/h_series_a.round[0].prompt[3].reply -->
-The partner checks Sofia’s name on your team list and nods. “Real technical edge. That helps.”
+June pulls up the flight logs. “Look at Tuesday. Same crew, same wind, twice the drops.”
 
 <!-- fate:hyperchute/h_series_a.round[0].prompt[3].flash -->
-Sofia’s engineering record boosted your Series A position.
+Sofia’s flight logs backed your case.
 
-### h_series_a · negotiation round 2
+#### response 2 · Sandhill partner
+<!-- fate:hyperchute/h_series_a.round[0].prompt[2].label -->
+“Match Chute for a month while we sign the local stores.”
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[2].reply -->
+“A month sounds cheap until you count every package.” He writes the total where June can see it.
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[2].flash -->
+June saw the cost of matching Chute.
+
+#### response 3 · Sandhill partner
+<!-- fate:hyperchute/h_series_a.round[0].prompt[1].label -->
+“Offer a monthly pass to the families who order most.”
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[1].reply -->
+“I like the cash up front. How many deliveries before that family starts costing you money?”
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[1].flash -->
+Sandhill questioned the subscription margin.
+
+#### response 4 · Sandhill partner
+<!-- fate:hyperchute/h_series_a.round[0].prompt[0].label -->
+“Add two stops per run. Our cost drops forty percent.”
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[0].reply -->
+“Show me which two.” He leans over the map and starts tracing your route.
+
+<!-- fate:hyperchute/h_series_a.round[0].prompt[0].flash -->
+The route math held up.
+
+### h_series_a · negotiation round 2 · Sandhill partner
 <!-- fate:hyperchute/h_series_a.round[1].prose -->
-He turns to your cash burn sheet. “If a city audit drops you to eight weeks of runway, what do you cut first—staff, safety tests, or routes?”
+The partner flips to your cash forecast. “Suppose the city calls an audit and we have eight weeks to get through it. I need costs down by Monday. What goes?”
 
-#### response 1
-<!-- fate:hyperchute/h_series_a.round[1].prompt[0].label -->
-“Never safety. Cut ads, trim weak routes, tell the board.”
-
-<!-- fate:hyperchute/h_series_a.round[1].prompt[0].reply -->
-June smiles with real confidence as the partner pushes the clean term sheet forward. “That is a disciplined answer.”
-
-<!-- fate:hyperchute/h_series_a.round[1].prompt[0].flash -->
-You held strong in the Sandhill room.
-
-#### response 2
-<!-- fate:hyperchute/h_series_a.round[1].prompt[1].label -->
-“With two million wired, we will not hit that crunch.”
-
-<!-- fate:hyperchute/h_series_a.round[1].prompt[1].reply -->
-The partner shuts his laptop. “Every hardware founder who ran out of cash said that exact line. We are passing on the lead.”
-
-<!-- fate:hyperchute/h_series_a.round[1].prompt[1].flash -->
-Sandhill pulled out of the $2M lead check.
-
-#### response 3
+#### response 1 · Sandhill partner
 <!-- fate:hyperchute/h_series_a.round[1].prompt[2].label -->
-“We will decide what to cut if that problem happens.”
+“Offer the crew equity in exchange for a temporary pay cut.”
 
 <!-- fate:hyperchute/h_series_a.round[1].prompt[2].reply -->
-He packs his binder into his bag. “We do not wire two million without a real downside plan. Good luck.”
+“How many signatures do you need by Monday?” He closes the folder while you count.
 
 <!-- fate:hyperchute/h_series_a.round[1].prompt[2].flash -->
-Having no downside plan cost you the $2M round.
+The plan depended on the crew agreeing.
+
+#### response 2 · Sandhill partner
+<!-- fate:hyperchute/h_series_a.round[1].prompt[0].label -->
+“Pause the two routes losing money on every drop.”
+
+<!-- fate:hyperchute/h_series_a.round[1].prompt[0].reply -->
+“Those are the lines I circled.” He lifts his fingers off the paper.
+
+<!-- fate:hyperchute/h_series_a.round[1].prompt[0].flash -->
+Sandhill could see the savings.
+
+#### response 3 · Sandhill partner
+<!-- fate:hyperchute/h_series_a.round[1].prompt[1].label -->
+“Freeze hiring and protect the routes we already serve.”
+
+<!-- fate:hyperchute/h_series_a.round[1].prompt[1].reply -->
+“You’ve saved next quarter’s money. Everyone on this week’s payroll is still on it.”
+
+<!-- fate:hyperchute/h_series_a.round[1].prompt[1].flash -->
+Sandhill needed cash savings this week.
+
+### h_series_a · after both replies
+<!-- fate:hyperchute/h_series_a.prose -->
+June slides the paper the rest of the way. “Two million for twenty percent. There’s a pen beside you if you want to change that number.”
+
+### h_series_a · outcome variant 1
+<!-- fate:hyperchute/h_series_a.vary[0].prose -->
+The partner leaves without his copy. June stays. “I can arrange a $1.2 million rescue for twenty-six percent. That’s as far as I can go.”
+
+### h_series_a · outcome variant 2
+<!-- fate:hyperchute/h_series_a.vary[1].prose -->
+June writes one figure in the margin. “Two million for twenty percent. I couldn’t get him to move on the price.”
 
 ### h_series_a · choice 1 → h_b_after_a
 <!-- fate:hyperchute/h_series_a.choice[0].label -->
@@ -1103,88 +1108,89 @@ June backs a smaller rescue wire on tough terms. Giving up twenty-six percent hu
 ## h_board · WHO HOLDS THE GAVEL [scene · gated]
 
 <!-- fate:hyperchute/h_board.leadIn -->
-Your lawyers and June’s lawyers trade contract drafts for a full week. Now everyone meets in a conference room at June’s fund to settle who controls the board.
+The lawyers have traded seven drafts of the board agreement. One line is still blank, and June has laid her pen across it.
 
-<!-- fate:hyperchute/h_board.prose -->
-June left one line blank in the board agreement. Founders who still own at least 55% can claim the deciding vote. Otherwise, an independent director breaks a tie. June wants to hear how you would handle a fight over money.
-
-### h_board · negotiation round 1
+### h_board · negotiation round 1 · June Park
 <!-- fate:hyperchute/h_board.round[0].prose -->
-June taps the term sheet. “My investors just wired the money. Why should a first-time founder keep the deciding board vote?”
+“I’ve just asked my investors to trust you with their savings,” June says. “What do I tell them when they ask who gets the last word?”
 
-#### response 1
+#### response 1 · June Park
 <!-- fate:hyperchute/h_board.round[0].prompt[0].label -->
-“I built the routes and know this city best.”
+“The person who has to face the couriers in the morning.”
 
 <!-- fate:hyperchute/h_board.round[0].prompt[0].reply -->
-June nods slowly. “Local knowledge helps. How do we make sure you protect the money?”
+“You know what a bad call costs them. That counts for something.”
 
 <!-- fate:hyperchute/h_board.round[0].prompt[0].flash -->
-June respected your direct answer.
+June respected your accountability.
 
-#### response 2
+#### response 2 · June Park
 <!-- fate:hyperchute/h_board.round[0].prompt[1].label -->
-“Two investor seats let you replace me next year.”
+“Give them a veto on new debt and leave operations to me.”
 
 <!-- fate:hyperchute/h_board.round[0].prompt[1].reply -->
-June leans forward across the table. “We want clear checks on big spending, and we want you running the company.”
+“Debt is only one way you can spend their money.” She turns the draft back toward you.
 
 <!-- fate:hyperchute/h_board.round[0].prompt[1].flash -->
-Your blunt reply made the room tense.
+June wanted broader protection.
 
-#### response 3
-<!-- fate:hyperchute/h_board.round[0].prompt[2].label -->
-“Take the seats if that gets this signed.”
-
-<!-- fate:hyperchute/h_board.round[0].prompt[2].reply -->
-An investor smiles and marks his pad. June watches you closely. “Never give up control just to finish a meeting.”
-
-<!-- fate:hyperchute/h_board.round[0].prompt[2].flash -->
-Giving ground fast weakened your leverage.
-
-#### response 4
+#### response 3 · June Park
 <!-- fate:hyperchute/h_board.round[0].prompt[3].label -->
-“Tomás drafted a charter that protects your cash.”
+“Tomás drafted spending limits that apply even to me.”
 
 <!-- fate:hyperchute/h_board.round[0].prompt[3].reply -->
-June reads Tomás’s page and passes it around. “Protective votes on debt and sales, with you keeping operations. That is fair.”
+“I read his draft twice. He’s given me something I can actually enforce.”
 
 <!-- fate:hyperchute/h_board.round[0].prompt[3].flash -->
-Tomás’s draft won over the table.
+Tomás’s spending limits reassured June.
 
-### h_board · negotiation round 2
+#### response 4 · June Park
+<!-- fate:hyperchute/h_board.round[0].prompt[2].label -->
+“Let them name the chair. I’ll keep running the company.”
+
+<!-- fate:hyperchute/h_board.round[0].prompt[2].reply -->
+“The chair sets the agenda. Are you comfortable letting someone else decide what gets heard?”
+
+<!-- fate:hyperchute/h_board.round[0].prompt[2].flash -->
+June questioned your grip on the board.
+
+### h_board · negotiation round 2 · June Park
 <!-- fate:hyperchute/h_board.round[1].prose -->
-June sets down her pen. “Say MERIDIAN cuts prices again and we disagree on cutting burn. Who breaks a tie in a real crisis?”
+“MERIDIAN cuts prices on Friday. I want to conserve cash, you want to fight, and the board splits down the middle. Who makes the call before Monday?”
 
-#### response 1
+#### response 1 · June Park
 <!-- fate:hyperchute/h_board.round[1].prompt[0].label -->
-“Give the deciding vote to a trusted independent.”
+“Our independent director. We both make our case tonight.”
 
 <!-- fate:hyperchute/h_board.round[1].prompt[0].reply -->
-June nods once. “A neutral third seat forces both of us to make a real case with real numbers.”
+“I’ll take those odds if we both have a say in who sits there.”
 
 <!-- fate:hyperchute/h_board.round[1].prompt[0].flash -->
-June liked your focus on a fair tiebreaker.
+June liked the shared appointment.
 
-#### response 2
-<!-- fate:hyperchute/h_board.round[1].prompt[1].label -->
-“The CEO decides, and the board reviews monthly numbers.”
-
-<!-- fate:hyperchute/h_board.round[1].prompt[1].reply -->
-“Fast calls matter in a price war,” June says. “Just remember you answer for those monthly numbers if they miss.”
-
-<!-- fate:hyperchute/h_board.round[1].prompt[1].flash -->
-You made a strong case for CEO authority.
-
-#### response 3
+#### response 2 · June Park
 <!-- fate:hyperchute/h_board.round[1].prompt[2].label -->
-“We will figure that out when a crisis hits.”
+“Give each side one weekend to bring back a plan.”
 
 <!-- fate:hyperchute/h_board.round[1].prompt[2].reply -->
-June shakes her head. “Board fights always start when cash gets low. Hoping for peace is a bad plan.”
+“They’ve already changed their prices. What do the shops charge on Monday?”
 
 <!-- fate:hyperchute/h_board.round[1].prompt[2].flash -->
-Dodging the tiebreaker cost you credibility.
+The delay worried June.
+
+#### response 3 · June Park
+<!-- fate:hyperchute/h_board.round[1].prompt[1].label -->
+“I do. Give me a month and judge the numbers.”
+
+<!-- fate:hyperchute/h_board.round[1].prompt[1].reply -->
+“One month.” June marks a date on her calendar. “I’ll want the numbers that morning.”
+
+<!-- fate:hyperchute/h_board.round[1].prompt[1].flash -->
+June put you on the clock.
+
+### h_board · after both replies
+<!-- fate:hyperchute/h_board.prose -->
+The lawyers bring you the final draft. A founder with at least 55% can keep the deciding vote. Otherwise the two sides must agree on an independent director.
 
 ### h_board · choice 1
 <!-- fate:hyperchute/h_board.choice[0].label -->
@@ -1287,7 +1293,7 @@ Continue
 ## h_b_after_a · NEW INVESTORS, NEW RULES [bridge]
 
 <!-- fate:hyperchute/h_b_after_a.prose -->
-The wire from June’s group changes how the company operates right away. Your rough hiring notes turn into formal plans with real start dates. A calendar invite lands in your inbox titled BOARD MEETING, the first major meeting at Hyperchute that someone else scheduled. June’s messages get shorter and more direct, and outside eyes now watch every big call you make.
+A calendar invitation arrives for your first board meeting. You click to move it an hour later and discover you’re a guest. June has already put three items on the agenda, starting with the cost of every route you run.
 
 ### h_b_after_a · choice 1
 <!-- fate:hyperchute/h_b_after_a.choice[0].label -->
@@ -1347,10 +1353,10 @@ Your filing blames the installation contractor, and people see right through it.
 ## h_press_storm · NADIA HAS THE LEAKED REPORT [scene · gated] — speaker: Nadia Osei
 
 <!-- fate:hyperchute/h_press_storm.leadIn -->
-The crash is now national news, with cable channels looping the porch video and a senator mentioning Hyperchute during a press conference. In the middle of the noise, Nadia sends an urgent message.
+The crash is now national news, with cable channels looping the porch video and a senator mentioning Hyperchute during a press conference. By noon the number of missed calls from Nadia has reached double digits.
 
 <!-- fate:hyperchute/h_press_storm.prose -->
-Nadia’s email says two words: “Coffee. Now.” Someone inside the corridors office leaked her the early investigation draft, and she goes to print in forty-eight hours. “I would rather get your side directly,” she says. “Either way, I am publishing this story.”
+When you call back, she picks up on the first ring. Someone inside the corridors office leaked her the early investigation draft, and she goes to print in forty-eight hours. “I would rather get your side directly,” she says. “Either way, I am publishing this story.”
 
 ### h_press_storm · choice 1
 <!-- fate:hyperchute/h_press_storm.choice[0].label -->
@@ -1590,10 +1596,10 @@ She hands you a laminated senior transit pass with a photo of her retired neighb
 ## h_last_fifteen · FIFTEEN DOLLARS [scene · gated]
 
 <!-- fate:hyperchute/h_last_fifteen.leadIn -->
-The company cannot cover another week of bills. Your own wallet holds fifteen dollars, the garage electric meter needs coins, and you still have to eat.
+The company has less than a week of cash left. You empty your pockets on the workbench and count out fifteen dollars of your own.
 
 <!-- fate:hyperchute/h_last_fifteen.prose -->
-You lay the fifteen dollars on the workbench and do the math. That cash buys either one week of electricity for the garage or one week of groceries for yourself. The shuttle needs power on the bench, and you need food. You stand there holding the money while trying to pick which one comes first.
+Through the floor you can hear the change machine in the laundromat. Fifteen dollars in quarters will keep the garage meter running for a week. In your other pocket is a grocery list that comes to just under fifteen.
 
 ### h_last_fifteen · choice 1
 <!-- fate:hyperchute/h_last_fifteen.choice[0].label -->
@@ -1994,7 +2000,7 @@ Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission
 
 ### t_moon_v_mars · variant 1 (plays when its condition is true)
 <!-- fate:teleport/t_moon_v_mars.vary[0].prose -->
-Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. June says it plainly: “Mars is a dream. The Moon is a real business.” Omid looks at you. “You break the tie,” he says quietly. “Make the call.”
+Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. June puts a finger on the first lunar contract and asks when Mars will have one. Omid looks at you. “You break the tie,” he says quietly. “Make the call.”
 
 ### t_moon_v_mars · choice 1 → t_b_moon_won
 <!-- fate:teleport/t_moon_v_mars.choice[0].label -->
@@ -2251,96 +2257,97 @@ You bring out a manager, show Salazar’s signed letter as proof your company is
 ## t_hale_terms · THE MODEL’S OFFER [scene · gated] — speaker: Conrad Hale
 
 <!-- fate:teleport/t_hale_terms.leadIn -->
-Vance’s $400,000 wire clears, and the Verge pilot is turning into a contract. Then ALEPH sends a Series A term sheet along with an AI analysis of your company.
+Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.
 
-<!-- fate:teleport/t_hale_terms.prose -->
-Conrad Hale sits across from you in a borrowed conference room and points to the numbers. ALEPH is offering $2.5 million at a fair valuation. The catch sits in clause 8(c): Hale gets one board seat, and ALEPH gets the right to pick the fifth independent director when the board expands. Whoever picks that fifth seat can control any tie vote later. “Our model insists on clean board control,” Hale says. “It set those terms after reading every file you ever signed.”
-
-### t_hale_terms · variant 1 (plays when its condition is true)
-<!-- fate:teleport/t_hale_terms.vary[0].prose -->
-Hale closes his tablet and leaves the standard term sheet between you. “ALEPH will not concede clause 8(c) after that conversation,” he says calmly. “Take the $2.5 million as written, or grow on revenue without us.”
-
-### t_hale_terms · variant 2 (plays when its condition is true)
-<!-- fate:teleport/t_hale_terms.vary[1].prose -->
-Hale checks a brief update on his tablet and looks up with genuine surprise. “The model updated its governance weight,” he says. “You earned the right to keep the fifth board seat if you want to take the $2.5 million.”
-
-### t_hale_terms · negotiation round 1
+### t_hale_terms · negotiation round 1 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[0].prose -->
-Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Why should your startup get our first exception?”
+Hale taps the clause. “Every founder asks me to cross this out. Give me something about a lunar operation that would make our model listen.”
 
-#### response 1
-<!-- fate:teleport/t_hale_terms.round[0].prompt[0].label -->
-“Your model cannot run a lunar base when hardware breaks.”
-
-<!-- fate:teleport/t_hale_terms.round[0].prompt[0].reply -->
-Hale pauses with a slight nod. “Direct and accurate. The model tracks founders who speak plainly.”
-
-<!-- fate:teleport/t_hale_terms.round[0].prompt[0].flash -->
-Hale respected your pushback on clause 8(c).
-
-#### response 2
-<!-- fate:teleport/t_hale_terms.round[0].prompt[1].label -->
-“Let us run the board and we will double your return.”
-
-<!-- fate:teleport/t_hale_terms.round[0].prompt[1].reply -->
-“Every founder promises double returns,” Hale replies evenly. “Our model prices control, not optimism.”
-
-<!-- fate:teleport/t_hale_terms.round[0].prompt[1].flash -->
-Hale brushed off the return promise.
-
-#### response 3
+#### response 1 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[0].prompt[2].label -->
-“We need the cash fast so we can start building.”
+“Let us appoint the director now to keep the pilot on schedule.”
 
 <!-- fate:teleport/t_hale_terms.round[0].prompt[2].reply -->
-“Then signing our standard paperwork is the fastest path,” Hale says, sliding the pen toward you.
+“When does your customer need a name?” He glances down at the date on the cover sheet.
 
 <!-- fate:teleport/t_hale_terms.round[0].prompt[2].flash -->
-Showing urgency handed Hale the advantage.
+Hale spotted your deadline.
 
-#### response 4
+#### response 2 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[0].prompt[3].label -->
-“Salazar signed for me on a crate, not for a fund.”
+“Salazar signed for our field team. Ask him who he trusts.”
 
 <!-- fate:teleport/t_hale_terms.round[0].prompt[3].reply -->
-Hale glances at the signed Verge letter in his binder. “Salazar only signs for operators he trusts. Fair point.”
+“A customer willing to back the appointment.” Hale types Salazar’s name into the model. “That carries weight.”
 
 <!-- fate:teleport/t_hale_terms.round[0].prompt[3].flash -->
-Salazar’s signed pilot gave you real leverage.
+Salazar’s letter gave Hale evidence.
 
-### t_hale_terms · negotiation round 2
+#### response 3 · Conrad Hale
+<!-- fate:teleport/t_hale_terms.round[0].prompt[0].label -->
+“When a rig fails, the deciding vote needs field experience.”
+
+<!-- fate:teleport/t_hale_terms.round[0].prompt[0].reply -->
+“How long before a wrong call costs us the whole rig?” Hale opens a blank page. “Let’s price that.”
+
+<!-- fate:teleport/t_hale_terms.round[0].prompt[0].flash -->
+Hale put a cost on the wrong appointment.
+
+#### response 4 · Conrad Hale
+<!-- fate:teleport/t_hale_terms.round[0].prompt[1].label -->
+“Give us the seat until we hit the first revenue target.”
+
+<!-- fate:teleport/t_hale_terms.round[0].prompt[1].reply -->
+“That gives you control while you’re spending our money and hands it back when you’re earning your own.”
+
+<!-- fate:teleport/t_hale_terms.round[0].prompt[1].flash -->
+Hale questioned the timing.
+
+### t_hale_terms · negotiation round 2 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[1].prose -->
-Hale checks his notes. “If you and Omid split over strategy next year, who breaks a deadlocked board without an investor seat?”
+“Say you and Omid disagree about grounding a rig. Payroll is due, the customer wants to fly, and the board is split. Whose judgment will you both accept?”
 
-#### response 1
-<!-- fate:teleport/t_hale_terms.round[1].prompt[0].label -->
-“A real industry operator we agree on, not a fund proxy.”
-
-<!-- fate:teleport/t_hale_terms.round[1].prompt[0].reply -->
-Hale taps the table once. “An independent operator with real accountability. That is a case I can take back to the model.”
-
-<!-- fate:teleport/t_hale_terms.round[1].prompt[0].flash -->
-You made a strong governance case to ALEPH.
-
-#### response 2
+#### response 1 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[1].prompt[1].label -->
-“Omid and I will handle our own disagreements privately.”
+“Omid takes safety, I take the business. We sign that today.”
 
 <!-- fate:teleport/t_hale_terms.round[1].prompt[1].reply -->
-“Cofounders always believe that in year one,” Hale says mildly. “Our model has seen too many splits.”
+“Your safety decision just froze your revenue. Which signature takes precedence?”
 
 <!-- fate:teleport/t_hale_terms.round[1].prompt[1].flash -->
-Hale doubted informal cofounder promises.
+Hale found a gap between the two roles.
 
-#### response 3
+#### response 2 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[1].prompt[2].label -->
-“We can worry about the fifth seat after Series B.”
+“Let the lead customer cast the deciding vote.”
 
 <!-- fate:teleport/t_hale_terms.round[1].prompt[2].reply -->
-Hale closes the binder. “Deferring governance until a crisis is exactly why ALEPH keeps clause 8(c).”
+“The customer who wants the rig flying?” Hale takes off his glasses. “We’d be paying them to overrule our own engineers.”
 
 <!-- fate:teleport/t_hale_terms.round[1].prompt[2].flash -->
-Putting off governance locked clause 8(c).
+ALEPH flagged a conflict of interest.
+
+#### response 3 · Conrad Hale
+<!-- fate:teleport/t_hale_terms.round[1].prompt[0].label -->
+“A mission director who’s had to ground a flight.”
+
+<!-- fate:teleport/t_hale_terms.round[1].prompt[0].reply -->
+“Someone who’s had to make that call in front of a crew. I can defend that.”
+
+<!-- fate:teleport/t_hale_terms.round[1].prompt[0].flash -->
+Hale trusted the operator’s experience.
+
+### t_hale_terms · after both replies
+<!-- fate:teleport/t_hale_terms.prose -->
+Hale sets his tablet down between you. “I’ve got the full amount approved. What do you want me to put on the signature page?”
+
+### t_hale_terms · outcome variant 1
+<!-- fate:teleport/t_hale_terms.vary[0].prose -->
+“ALEPH will wire the $2.5 million as written,” Hale says. “If you want clause 8(c) struck, we’re done here.”
+
+### t_hale_terms · outcome variant 2
+<!-- fate:teleport/t_hale_terms.vary[1].prose -->
+“I can get you the fifth seat,” Hale says. “Same check. I’ll need your answer before I make that call.”
 
 ### t_hale_terms · choice 1 → t_cut_first_light
 <!-- fate:teleport/t_hale_terms.choice[0].label -->
@@ -2393,7 +2400,7 @@ Begin year two
 ## t_salazar_contract · THE VERGE CONTRACT [scene] — speaker: Cmdr. Rafael Salazar
 
 <!-- fate:teleport/t_salazar_contract.leadIn -->
-Your ninety-day pilot at Shackleton Verge finishes with zero excuses. Commander Salazar sends a short review — “Your robots showed up every shift” — and an offer for a real contract.
+Your robots worked every shift of the ninety-day pilot at Shackleton Verge. For the first time in months, Commander Salazar’s maintenance backlog is shrinking.
 
 <!-- fate:teleport/t_salazar_contract.prose -->
 Salazar calls by video from the Moon’s south pole, sixteen months into a twenty-month tour. “Every hour a human works outside in a spacesuit costs me $11,000 and a safety report,” he says. “Your robots cost less money and zero risk to my crew. I want them on permanent base maintenance: seals, radiators, and dust clearing. Tell me what happens when rich tourists want those same hours. Write a contract that shows me your priorities.”
@@ -2503,96 +2510,97 @@ Marketing takes the 2.6-second timer off the website, and monthly revenue climbs
 ## t_indep_seat · THE FIFTH CHAIR [scene · gated]
 
 <!-- fate:teleport/t_indep_seat.leadIn -->
-The board expands to five seats this year. You and Omid have one each. ALEPH holds a third, and a finance director holds the fourth. The independent director you pick today could break a tie.
+Whoever fills the fifth seat can break a tie on your board. Priya Raghavan kept freight moving through two bankruptcies. ALEPH’s nominee is a former aerospace CFO who sided with investors in 94% of split votes.
 
-<!-- fate:teleport/t_indep_seat.prose -->
-Two candidates are on the table. Priya Raghavan spent nineteen years in logistics, survived two bankruptcies, and asks sharper questions than any investor. ALEPH’s pick is a former aerospace CFO whose background file notes he voted with investors in 94 percent of split board votes. Conrad Hale presents him calmly. “Our model prefers him,” Hale says. “I want him in that seat.” The clause you signed at Series A decides who gets the final say.
-
-### t_indep_seat · variant 1 (plays when its condition is true)
-<!-- fate:teleport/t_indep_seat.vary[0].prose -->
-Hale folds his hands and nods across the boardroom table. “You made a serious case for an independent operator,” he says evenly. “Now put your decision on the minutes.”
-
-### t_indep_seat · variant 2 (plays when its condition is true)
-<!-- fate:teleport/t_indep_seat.vary[1].prose -->
-Hale slides his nominee’s file back to the center of the table. “ALEPH’s position is firm,” he says quietly. “We still want our candidate, and the $250,000 bonus is yours if you agree.”
-
-### t_indep_seat · negotiation round 1
+### t_indep_seat · negotiation round 1 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[0].prose -->
-Hale slides his nominee’s bio across the table. “Twenty years in aerospace finance and clean audits. Why pass on him for Priya?”
+Hale passes you the CFO’s references. “Twenty years in aerospace finance. Clean audits all the way through. What’s missing?”
 
-#### response 1
+#### response 1 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[0].prompt[0].label -->
-“He voted with investors ninety-four percent of the time.”
+“Show me a close vote where he went against his investors.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[0].reply -->
-Hale pauses for a beat. “You read page two of our own packet. Most founders stop at the resume.”
+Hale turns to page two. “You’ve made my short list a good deal shorter.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[0].flash -->
-Calling out the 94% stat put Hale on defense.
+Hale had to defend his nominee’s independence.
 
-#### response 2
-<!-- fate:teleport/t_indep_seat.round[0].prompt[1].label -->
-“Priya asks practical questions and understands operations.”
-
-<!-- fate:teleport/t_indep_seat.round[0].prompt[1].reply -->
-“Operational advice helps,” Hale says calmly. “Board governance still needs financial discipline.”
-
-<!-- fate:teleport/t_indep_seat.round[0].prompt[1].flash -->
-Hale heard your point and held his line.
-
-#### response 3
+#### response 2 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[0].prompt[2].label -->
-“I do not want another finance executive on our board.”
+“Our finance director already knows how to read a balance sheet.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[2].reply -->
-“Dismissing financial oversight raises red flags in our risk model,” Hale replies smoothly.
+“One set of eyes on the books?” Hale asks. “You’re asking for a fair amount of trust.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[2].flash -->
-ALEPH logged your pushback against oversight.
+Hale wanted a second check on the books.
 
-#### response 4
+#### response 3 · Conrad Hale
+<!-- fate:teleport/t_indep_seat.round[0].prompt[1].label -->
+“Priya kept trucks moving through two bankruptcies. We need that.”
+
+<!-- fate:teleport/t_indep_seat.round[0].prompt[1].reply -->
+“I’d call her first in a crisis. Who would you call to keep us out of one?”
+
+<!-- fate:teleport/t_indep_seat.round[0].prompt[1].flash -->
+Hale took Priya’s experience seriously.
+
+#### response 4 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[0].prompt[3].label -->
-“I met Priya at Hyperchute. She questioned every assumption.”
+“Priya once took apart my own pitch. I’d hire her for that.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[3].reply -->
-Hale notes that in his margin. “So you already know she will challenge you. That carries weight.”
+“You want someone who will embarrass you in front of your board?” He smiles. “I might pay to see that.”
 
 <!-- fate:teleport/t_indep_seat.round[0].prompt[3].flash -->
-Priya’s record strengthened your hand.
+Your history with Priya made the case personal.
 
-### t_indep_seat · negotiation round 2
+### t_indep_seat · negotiation round 2 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[1].prose -->
-Hale lowers his voice. “If you force Priya onto this board against ALEPH’s recommendation, the fund will remember that on every future vote.”
+“There’s a quarter million in extra funding if we agree on our nominee,” Hale says. “How would you explain leaving that money on the table?”
 
-#### response 1
-<!-- fate:teleport/t_indep_seat.round[1].prompt[0].label -->
-“An independent seat should stay independent from both of us.”
-
-<!-- fate:teleport/t_indep_seat.round[1].prompt[0].reply -->
-“Fair principle,” Hale answers quietly. “Now let us see which signature goes into the minutes.”
-
-<!-- fate:teleport/t_indep_seat.round[1].prompt[0].flash -->
-Hale respected your stand on independence.
-
-#### response 2
+#### response 1 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[1].prompt[1].label -->
-“I am sticking to the Series A terms we signed.”
+“We already agreed how to fill this seat. Read the clause.”
 
 <!-- fate:teleport/t_indep_seat.round[1].prompt[1].reply -->
-Hale nods once. “Contracts work both ways. Make your call.”
+“All right.” Hale reaches for the signed copy. “Both sides live with what’s in there.”
 
 <!-- fate:teleport/t_indep_seat.round[1].prompt[1].flash -->
-You anchored the room on the contract.
+Hale agreed to follow the contract.
 
-#### response 3
+#### response 2 · Conrad Hale
+<!-- fate:teleport/t_indep_seat.round[1].prompt[0].label -->
+“Ask him to vote against us both. Who signs his check?”
+
+<!-- fate:teleport/t_indep_seat.round[1].prompt[0].reply -->
+“We’d have to disclose the payment in the minutes.” Hale looks down at the secretary’s hands.
+
+<!-- fate:teleport/t_indep_seat.round[1].prompt[0].flash -->
+Hale conceded the payment would be on record.
+
+#### response 3 · Conrad Hale
 <!-- fate:teleport/t_indep_seat.round[1].prompt[2].label -->
-“Maybe keeping peace on the board is worth more right now.”
+“Could we spend it on an outside review of every close vote?”
 
 <!-- fate:teleport/t_indep_seat.round[1].prompt[2].reply -->
-Hale smiles slightly. “Our alignment bonus is ready whenever you want to sign.”
+“We could fund a review.” He uncaps his pen. “That sounds like a detail we can settle afterward.”
 
 <!-- fate:teleport/t_indep_seat.round[1].prompt[2].flash -->
-Hale sensed you were ready to compromise.
+Hale heard room for a compromise.
+
+### t_indep_seat · after both replies
+<!-- fate:teleport/t_indep_seat.prose -->
+The company secretary turns to the appointment clause you signed at Series A and waits for a name.
+
+### t_indep_seat · outcome variant 1
+<!-- fate:teleport/t_indep_seat.vary[0].prose -->
+Hale moves his nominee’s folder aside. For the first time today, the secretary has room to open Priya’s file.
+
+### t_indep_seat · outcome variant 2
+<!-- fate:teleport/t_indep_seat.vary[1].prose -->
+Hale leaves his nominee’s file open in front of you. Someone has already typed the man’s name into the minutes.
 
 ### t_indep_seat · choice 1
 <!-- fate:teleport/t_indep_seat.choice[0].label -->
@@ -2615,10 +2623,10 @@ Accept ALEPH’s candidate to keep the peace
 <!-- fate:teleport/t_indep_seat.choice[2].result -->
 The former CFO joins with a polite handshake, and ALEPH wires an extra $250,000 bonus for board alignment. Board meetings become smooth and half an hour shorter, and you have just handed investors a reliable tie-breaking vote.
 
-## t_aleph_asks · THE DATA ROOM [scene · gated] — speaker: ALEPH
+## t_aleph_asks · THE DATA ROOM [scene · gated] — speaker: Conrad Hale
 
 <!-- fate:teleport/t_aleph_asks.leadIn -->
-ALEPH skips friendly check-in calls and sends the same monthly data request instead. This month Conrad Hale adds a short note: “The model noticed a gap between your pitch and your flight logs.”
+This month a note from Conrad Hale comes with ALEPH’s routine data request. Something in your flight logs doesn’t match the pitch.
 
 <!-- fate:teleport/t_aleph_asks.prose -->
 ALEPH wants your raw files: robot sensor logs, customer complaints, the complete incident list, the lag complaints your marketing cut out, and two aborted winter sessions. At the top sits the model’s standard warning: FOUNDER MESSAGES ARE SCORED AGAINST OBSERVED STATE. GAPS GROW. Hale explains on the phone. “The model forgives a bad quarter. It punishes founders who clean up the facts before sending them.”
@@ -3031,88 +3039,89 @@ Continue
 ## t_coup_move · LEADERSHIP VARIANCE [scene · gated] — speaker: Conrad Hale
 
 <!-- fate:teleport/t_coup_move.leadIn -->
-Soon after the funeral, a board meeting appears on your calendar that you did not schedule. The sole agenda item is EXECUTIVE LEADERSHIP REVIEW, and Conrad Hale asks to meet you alone the night before.
+Hale meets you in the back of a restaurant. The memo he slides under your menu says you took 340% longer to answer messages while your father was sick. At four this morning, ALEPH recommended replacing you.
 
-<!-- fate:teleport/t_coup_move.prose -->
-Hale meets you at a quiet restaurant and pushes a single printed page across the table. It is an ALEPH memo stamped at 4 a.m. LEADERSHIP VARIANCE EXCEEDS MODEL TOLERANCE. FOUNDER DECISION DELAY UP 340 PERCENT OVER TRAILING QUARTER. RECOMMEND TRANSITION TO PROFESSIONAL MANAGEMENT. The software tracked how long you took to answer messages during your father’s illness and flagged it as poor performance. “The model has no idea what a father is,” Hale says. “I entered the reason, and it kept the recommendation anyway.” He folds his hands on the table. “The removal motion is ready. Several directors are open to voting yes tomorrow morning. Board votes come down to seats, and tomorrow you find out how solid your board really is.”
-
-### t_coup_move · negotiation round 1
+### t_coup_move · negotiation round 1 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[0].prose -->
-Hale taps the ALEPH memo. “The fund wants to replace you as CEO tomorrow. Lose the vote, and removal hits the public record as cause. What is your plan?”
+“I entered the reason twice,” Hale says. “The model has no idea what a father is. If the board votes you out tomorrow, it goes on record as removal for cause.”
 
-#### response 1
+#### response 1 · Conrad Hale
+<!-- fate:teleport/t_coup_move.round[0].prompt[3].label -->
+“Omid will stand up tomorrow and say who covered those shifts.”
+
+<!-- fate:teleport/t_coup_move.round[0].prompt[3].reply -->
+“I know. He called me before you got here.” Hale slides the memo back into its envelope.
+
+<!-- fate:teleport/t_coup_move.round[0].prompt[3].flash -->
+Omid had already spoken for you.
+
+#### response 2 · Conrad Hale
+<!-- fate:teleport/t_coup_move.round[0].prompt[2].label -->
+“Give me a quarter to get those numbers back down.”
+
+<!-- fate:teleport/t_coup_move.round[0].prompt[2].reply -->
+“I can ask.” He turns the page. “They’ll want somebody else in the chair while you do it.”
+
+<!-- fate:teleport/t_coup_move.round[0].prompt[2].flash -->
+Hale saw an opening for an interim CEO.
+
+#### response 3 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[0].prompt[0].label -->
 “My father died and your model timed it.”
 
 <!-- fate:teleport/t_coup_move.round[0].prompt[0].reply -->
-Hale looks down for a second. “I know. At nine tomorrow the fund still votes by the numbers, so bring board seats.”
+Hale sets down his fork. “Yes.” For a while the only sound is someone stacking plates in the kitchen.
 
 <!-- fate:teleport/t_coup_move.round[0].prompt[0].flash -->
-Hale paused and took your point seriously.
+Hale let the silence stand.
 
-#### response 2
+#### response 4 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[0].prompt[1].label -->
-“Nobody takes my job without a board vote.”
+“Put the memo in the minutes. Make every director sign.”
 
 <!-- fate:teleport/t_coup_move.round[0].prompt[1].reply -->
-Hale sits back with a faint nod. “Good. Make sure you know where every seat stands before nine in the morning.”
+“Directors get careful when their names are going to follow them to their next board.”
 
 <!-- fate:teleport/t_coup_move.round[0].prompt[1].flash -->
-Hale respected your refusal to back down.
+Hale respected your demand for a record.
 
-#### response 3
-<!-- fate:teleport/t_coup_move.round[0].prompt[2].label -->
-Fold the memo and say nothing.
-
-<!-- fate:teleport/t_coup_move.round[0].prompt[2].reply -->
-“Staying quiet can help in a price negotiation,” Hale says. “It will not stop a printed removal motion tomorrow.”
-
-<!-- fate:teleport/t_coup_move.round[0].prompt[2].flash -->
-Hale saw hesitation and pressed harder.
-
-#### response 4
-<!-- fate:teleport/t_coup_move.round[0].prompt[3].label -->
-“Omid is on this board and backs me.”
-
-<!-- fate:teleport/t_coup_move.round[0].prompt[3].reply -->
-Hale nods once. “ALEPH rated Farrokh’s loyalty high in its forecast. That makes tomorrow’s count very close.”
-
-<!-- fate:teleport/t_coup_move.round[0].prompt[3].flash -->
-Hale acknowledged Omid’s support.
-
-### t_coup_move · negotiation round 2
+### t_coup_move · negotiation round 2 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[1].prose -->
-Hale checks his tablet. “ALEPH expects to win tomorrow’s vote. Fight in front of the full room and reporters hear within an hour. Do you want a public fight?”
+“The first reporter will call before we leave the building,” Hale says. “What do you want them to hear?”
 
-#### response 1
+#### response 1 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[1].prompt[0].label -->
-“Put your name on the vote in public.”
+“Your name, Conrad. Tell them who brought the motion.”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[0].reply -->
-“Fair enough,” Hale says. “If the fund wants you out, the directors will have to say it out loud to your face.”
+He looks at you for a long moment. “If I put it to a vote, I’ll take that call myself.”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[0].flash -->
-You forced Hale to own the vote openly.
+Hale agreed to answer for the vote.
 
-#### response 2
-<!-- fate:teleport/t_coup_move.round[1].prompt[1].label -->
-“Tell me what the chairman deal looks like.”
-
-<!-- fate:teleport/t_coup_move.round[1].prompt[1].reply -->
-“You keep your equity, an office, and the executive chairman title,” Hale says. “A hired CEO runs daily operations starting Monday.”
-
-<!-- fate:teleport/t_coup_move.round[1].prompt[1].flash -->
-Hale put the chairman offer on the table.
-
-#### response 3
+#### response 2 · Conrad Hale
 <!-- fate:teleport/t_coup_move.round[1].prompt[2].label -->
-“Your model is wrong about this board.”
+“Let them count the votes before they write the headline.”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[2].reply -->
-“It has been wrong before,” Hale says quietly. “We will see at nine o’clock whether your allies actually show up.”
+“I counted them at lunch. If you know something I don’t, you’ve got until breakfast.”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[2].flash -->
-Hale took the seat count seriously.
+Hale took your count seriously.
+
+#### response 3 · Conrad Hale
+<!-- fate:teleport/t_coup_move.round[1].prompt[1].label -->
+“Continuity. What would I keep if I moved to chairman?”
+
+<!-- fate:teleport/t_coup_move.round[1].prompt[1].reply -->
+“Your equity, your office, and a seat at the table. Somebody else would run the company on Monday.”
+
+<!-- fate:teleport/t_coup_move.round[1].prompt[1].flash -->
+Hale spelled out the handover.
+
+### t_coup_move · after both replies
+<!-- fate:teleport/t_coup_move.prose -->
+“I’ll be in that room at nine,” Hale says. “Tell me whether I’m walking in with a handover, a resignation, or a fight.”
 
 ### t_coup_move · choice 1 → t_coup_vote
 <!-- fate:teleport/t_coup_move.choice[0].label -->
@@ -3138,10 +3147,10 @@ You negotiate an exit package with accelerated equity, an unused board observer 
 ## t_coup_vote · THE NIGHT BEFORE THE VOTE [scene]
 
 <!-- fate:teleport/t_coup_vote.leadIn -->
-The board vote starts at nine tomorrow morning. Your phone sits on the desk in front of you, and you have time for one last call.
+You sit in the restaurant parking lot with your phone in your hand. There’s time for one last appeal before tomorrow’s vote.
 
 <!-- fate:teleport/t_coup_vote.prose -->
-You already checked the seat count twice in the parking lot. You need two allies beside your own vote. June can back you from the finance seat. Omid and Priya can help if they hold seats and stand with you. Even Hale has to follow ALEPH’s final instructions, and that model remembers every report you sent. Tonight you decide how to spend your last few hours before the meeting.
+You need two directors beside you. June can vote if she has the finance seat. Omid and Priya could each give you a vote if they’re still on your side of the table. Hale has to follow ALEPH’s instructions, and the model remembers every report you sent.
 
 ### t_coup_vote · choice 1
 <!-- fate:teleport/t_coup_vote.choice[0].label -->
@@ -3320,10 +3329,10 @@ You cancel the IPO filing eleven days before the listing date, eating a massive 
 ## t_commons · THE OPEN STANDARD [scene · gated]
 
 <!-- fate:teleport/t_commons.leadIn -->
-A printed letter arrives at the hangar signed by four space agencies and eleven research stations. They want to make your cascade protocol the open standard for remote presence beyond Earth, and a familiar handwritten note is clipped to the back.
+A thick envelope arrives at the hangar bearing the seals of four space agencies and eleven research stations. A folded slip of paper falls out as you open it.
 
 <!-- fate:teleport/t_commons.prose -->
-The agencies want the cascade protocol managed by an open standards body so every station and contractor can rely on it safely. Agreeing means giving away your core advantage, including the handover patents and timing math, so TELEPORT becomes just one builder among many. Any banker would tell you that you are giving away a fortune. The handwritten note clipped to the letter makes the opposite case, arguing that open rules mean the system gets built right everywhere. It is signed with the same number its author always uses: 2.61.
+The signatories want an independent body to manage your cascade protocol as an open standard. Every station could use your handover patents and timing math for free. TELEPORT would be one builder among many. On the slip, someone has written that this is how you get the system built right everywhere. Where a name should be, you find three familiar digits. 2.61.
 
 ### t_commons · choice 1
 <!-- fate:teleport/t_commons.choice[0].label -->
@@ -3954,96 +3963,97 @@ The board applauds the $100 million boost to your budget and the faster delivery
 ## s_aurelia_b · SIX HUNDRED MILLION [scene · gated] — speaker: Sheikh Rashid al-Mansour
 
 <!-- fate:skyline/s_aurelia_b.leadIn -->
-You need $390 million up front for cable, anchors, and shipyards. You are raising $600 million so you can cover the build and still make payroll. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.
+The shipyards want $390 million up front. Sheikh Rashid brings you a draft for $600 million in exchange for fourteen percent and a single board seat. Mateo circles a line on page nine. Aurelia gets first refusal on hosting your anchor port in its territory.
 
-<!-- fate:skyline/s_aurelia_b.prose -->
-Rashid handles the vision while Volkov lays out the paperwork in neat rows. “Six hundred million dollars,” Volkov says. “Fourteen percent equity, generous timelines, and one board seat for the Sheikh with no board control.” The terms look cleaner than any venture deal you have seen. Then Mateo points to a short paragraph at the bottom of page nine: Aurelia gets first option to host your anchor operations inside any special economic zone it administers. Mateo writes one word on his notepad and angles it toward you: TERRITORY?
-
-### s_aurelia_b · variant 1 (plays when its condition is true)
-<!-- fate:skyline/s_aurelia_b.vary[0].prose -->
-Volkov caps her pen and slides the original agreement back across the table. “The territory clause stays non-negotiable,” she says evenly. “Sign the $600 million deal as written, or raise less money from ordinary funds.”
-
-### s_aurelia_b · variant 2 (plays when its condition is true)
-<!-- fate:skyline/s_aurelia_b.vary[1].prose -->
-Sheikh Rashid laughs softly and picks up his fountain pen while Volkov watches closely. “You caught page nine and stood your ground,” Rashid says. “Tell me to strike the territory clause, and the $600 million still wires clean.”
-
-### s_aurelia_b · negotiation round 1
+### s_aurelia_b · negotiation round 1 · Katarina Volkov
 <!-- fate:skyline/s_aurelia_b.round[0].prose -->
-Katarina Volkov taps page nine. “Our sovereign charter requires a host-port option on infrastructure deals above five hundred million. Why should we cut it?”
+Katarina Volkov sits beside the Sheikh. “Every port we finance gives us first refusal. What makes this one different?”
 
-#### response 1
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].label -->
-“If one country controls our port, other nations block us.”
-
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].reply -->
-Rashid nods appreciatively while Volkov writes a crisp line in her notebook. “Neutral access protects our return too,” Rashid admits.
-
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].flash -->
-Your geopolitical argument landed with Rashid.
-
-#### response 2
+#### response 1 · Katarina Volkov
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[1].label -->
-“We need full freedom to pick the safest ocean site.”
+“Our engineers need to choose the safest stretch of ocean.”
 
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[1].reply -->
-“You still choose the engineering site,” Volkov replies smoothly. “Our clause only governs port administration.”
+“We could put a safety review in the contract. Who would you want to chair it?”
 
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[1].flash -->
-Volkov defended the legal wording smoothly.
+Volkov offered a safety review.
 
-#### response 3
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].label -->
-“Why does an investment fund need legal territory at all?”
-
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].reply -->
-Volkov’s expression stays cool. “Because sovereign funds protect national interests, not just quarterly spreadsheets.”
-
-<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].flash -->
-Volkov held firm on Aurelia’s terms.
-
-#### response 4
+#### response 2 · Katarina Volkov
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[3].label -->
-“MERIDIAN already runs our port network across forty countries.”
+“Marcus has to clear every port with his freight customers.”
 
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[3].reply -->
-Volkov glances up sharply. “Existing global freight contracts reduce our leverage here,” she tells Rashid quietly.
+Volkov checks the map of MERIDIAN routes. “Some of those customers can’t land in Aurelia.”
 
 <!-- fate:skyline/s_aurelia_b.round[0].prompt[3].flash -->
-Your alliance with Marcus weakened Volkov’s hand.
+Marcus’s freight routes gave you a case for an open port.
 
-### s_aurelia_b · negotiation round 2
+#### response 3 · Katarina Volkov
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].label -->
+“A port option has a price. What would you pay separately?”
+
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].reply -->
+“That’s helpful. I’ll tell the committee we’re down to a question of price.”
+
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[2].flash -->
+Volkov heard a willingness to sell.
+
+#### response 4 · Katarina Volkov
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].label -->
+“Every country flying cargo will need permission from one government.”
+
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].reply -->
+Rashid studies the chart. Volkov follows his gaze. “You think a customs desk could stop the whole line.”
+
+<!-- fate:skyline/s_aurelia_b.round[0].prompt[0].flash -->
+Rashid saw the risk of a single permit.
+
+### s_aurelia_b · negotiation round 2 · Sheikh Rashid al-Mansour
 <!-- fate:skyline/s_aurelia_b.round[1].prose -->
-Rashid sets down his pen. “Six hundred million clears in one wire today. Venture funds take four months for half that. Is page nine worth delaying the build?”
+Rashid glances at the date on the shipyard invoice. “Suppose we leave here without signing. Who pays that bill?”
 
-#### response 1
+#### response 1 · Sheikh Rashid al-Mansour
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[0].label -->
-“Yes. Cut the clause, or I raise the money slower.”
+“June can find $350 million. We cover the last forty.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[0].reply -->
-Rashid smiles genuinely. “A founder willing to walk away from six hundred million is rare.”
+“You’ve done the arithmetic right down to the last dollar. So have I.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[0].flash -->
-Walking-away discipline earned Rashid’s respect.
+Rashid believed you could walk.
 
-#### response 2
+#### response 2 · Katarina Volkov
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[1].label -->
-“Limit the clause to port logistics, never legal control.”
+“Let Aurelia run port logistics while we keep jurisdiction.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[1].reply -->
-“Our lawyers spent three months drafting that paragraph,” Volkov cuts in. “It stays whole or goes whole.”
+Volkov shakes her head. “A service contract would come out of a different budget.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[1].flash -->
-Volkov refused a partial rewrite.
+Volkov ruled out a logistics deal.
 
-#### response 3
+#### response 3 · Sheikh Rashid al-Mansour
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[2].label -->
-“We cannot afford a four-month construction delay right now.”
+“I’d pay a premium to hold our place in the shipyard.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[2].reply -->
-Volkov slides the unedited agreement back to you. “Then we have a standard closing ready for your signature.”
+“I’ve lost a building season myself. I know how much this date is worth to you.”
 
 <!-- fate:skyline/s_aurelia_b.round[1].prompt[2].flash -->
-Admitting time pressure locked the territory clause.
+Rashid knows what a delay would cost you.
+
+### s_aurelia_b · after both replies
+<!-- fate:skyline/s_aurelia_b.prose -->
+Rashid leaves the draft open to page nine. “You’ve seen what I’d like to buy. How much of it are you willing to sell?”
+
+### s_aurelia_b · outcome variant 1
+<!-- fate:skyline/s_aurelia_b.vary[0].prose -->
+Rashid puts the cap back on his pen. “The port option stays. I’ll understand if you have to make another call.”
+
+### s_aurelia_b · outcome variant 2
+<!-- fate:skyline/s_aurelia_b.vary[1].prose -->
+Rashid takes out a pen and holds the tip just above the line Mateo circled. “Say the word and I’ll cross it out. Same check, same stake.”
 
 ### s_aurelia_b · choice 1 → s_b_sovereign
 <!-- fate:skyline/s_aurelia_b.choice[0].label -->
@@ -4372,10 +4382,10 @@ Continue
 ## s_blockade · ELEVEN DAYS [scene]
 
 <!-- fate:skyline/s_blockade.leadIn -->
-An official safety review notice lands on the ops desk an hour after the ships anchor. Every boat route to your platform crosses closed water, and your food supplies last eleven days.
+The cook is waiting outside the operations room with a count of every meal left on board. Four hundred people can eat for eleven days.
 
 <!-- fate:skyline/s_blockade.prose -->
-Aurelia calls it a paperwork check, and everyone knows it is a blockade. Supply vessels wait at the boundary buoys while clerks reject every form for one missing stamp. Aurelia’s port office sends polite apology letters every morning. On deck, four hundred workers inventory food, fuel, and medical kits. Mateo places his thick folder titled THE SQUEEZE on the ops table. Aurelia can drag out this review for months, while your kitchen only has eleven days of rations left.
+Aurelia’s port office sends a polite apology every morning and returns another form with a missing stamp. Mateo opens his folder marked THE SQUEEZE. He’s gone through the review rules line by line. There’s no deadline for the inspectors to finish.
 
 ### s_blockade · choice 1 → s_b_after_blockade
 <!-- fate:skyline/s_blockade.choice[0].label -->
@@ -4433,96 +4443,97 @@ Continue
 ## s_aleph_anchor · TWO POINT ONE BILLION [scene] — speaker: ALEPH
 
 <!-- fate:skyline/s_aleph_anchor.leadIn -->
-Your final construction round is the largest private financing in history. Only one fund on Earth can cover the whole $2.1 billion check alone, and it calls the morning after its disclosure.
+The morning after the disclosure, ALEPH calls about the last $2.1 billion you need to finish construction. You underline HALCYON and Aurelia on the list of holdings. This time there’s nobody on the other end to introduce the model.
 
-<!-- fate:skyline/s_aleph_anchor.prose -->
-Conrad Hale is retired, so the AI model speaks directly on the call in a calm synthetic voice. It skips small talk and states the deal right away. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT EQUITY. ONE BOARD SEAT HELD BY THIS FUND DIRECTLY.” It pauses briefly. “A DISCLOSURE, BECAUSE YOUR RECORD SHOWS YOU VALUE STRAIGHT FACTS. THIS FUND HOLDS STAKES IN HALCYON AND AURELIA’S SOVEREIGN BONDS. WE STAY NEUTRAL AND PRICE FUTURE OUTCOMES. IN EVERY MODEL WE RUN, YOUR SPACE ELEVATOR MATTERS, AND ITS VALUE DEPENDS ON WHO BACKS IT AT THE TREATY VOTE.” It waits quietly. “DECIDE.”
-
-### s_aleph_anchor · variant 1 (plays when its condition is true)
-<!-- fate:skyline/s_aleph_anchor.vary[0].prose -->
-The green waveform holds steady on the conference glass. “DIRECTNESS CONFIRMED. CONTINUITY WEIGHT INCREASED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE. STATE YOUR DECISION.”
-
-### s_aleph_anchor · variant 2 (plays when its condition is true)
-<!-- fate:skyline/s_aleph_anchor.vary[1].prose -->
-The waveform flattens for a brief second. “HESITATION AND RISK DISCOUNT LOGGED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE UNDER STANDARD TERMS. STATE YOUR DECISION.”
-
-### s_aleph_anchor · negotiation round 1
+### s_aleph_anchor · negotiation round 1 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[0].prose -->
-A green waveform pulses on the screen. “YOUR PROJECT NEEDS CAPITAL. NO OTHER FUND CAN COVER TWO POINT ONE BILLION ALONE. STATE YOUR OBJECTION.”
+A green waveform traces the edge of your screen. “YOU MARKED THE DISCLOSURE FOR DISCUSSION. WHICH RISK DID I MISS?”
 
-#### response 1
+#### response 1 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[0].label -->
-“You own HALCYON and Aurelia bonds. Explain that conflict.”
+“You make money on both sides of the treaty vote.”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[0].reply -->
-“CONFLICTS REQUIRE EGO. THIS FUND HOLDS EXPOSURE. IF YOUR ELEVATOR SUCCEEDS, THIS FUND EARNS MORE WITH YOU IN CONTROL.”
+“CORRECT. I HAD MODELED THAT AS A BENEFIT TO MY INVESTORS.”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[0].flash -->
-ALEPH raised your directness score.
+ALEPH added your side of the conflict to its model.
 
-#### response 2
-<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].label -->
-“Fourteen percent and a board seat is too much for an AI.”
-
-<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].reply -->
-“SEVENTEEN HUMAN BOARDS MADE THAT OBJECTION THIS YEAR. FOURTEEN CALLED BACK WITHIN NINETY DAYS.”
-
-<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].flash -->
-ALEPH dismissed the objection on human governance.
-
-#### response 3
+#### response 2 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[2].label -->
-“Give me forty-eight hours to consult my advisors.”
+“Give my directors a week to compare our exposure with yours.”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[2].reply -->
-“ADVISORS HOLD LESS MARKET DATA THAN THIS TERMINAL. DELAY LOGGED AS DECISION LATENCY.”
+“THE SHIPYARDS REPRICE ON FRIDAY. I WILL INCLUDE THE DELAY.”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[2].flash -->
-ALEPH penalized the request for extra time.
+ALEPH priced in another week.
 
-#### response 4
+#### response 3 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[3].label -->
-“MERIDIAN already pays us to reserve freight capacity.”
+“Marcus already has cargo booked. Did you count his contracts?”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[3].reply -->
-“MERIDIAN CONTRACT VERIFIED. FUTURE PAYMENTS WILL COUNT IN YOUR FAVOR.”
+“I COUNTED THE CARGO. I HAD OMITTED THE COST TO MERIDIAN IF YOU FAIL.”
 
 <!-- fate:skyline/s_aleph_anchor.round[0].prompt[3].flash -->
-Marcus’s freight deal improved your standing with ALEPH.
+Marcus’s contracts changed ALEPH’s forecast.
 
-### s_aleph_anchor · negotiation round 2
+#### response 4 · ALEPH
+<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].label -->
+“Who takes responsibility when your board vote costs someone a job?”
+
+<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].reply -->
+“THE SAME DIRECTORS WHO SIGN YOUR PAYROLL TODAY. PLEASE IDENTIFY THE CHANGE IN LIABILITY.”
+
+<!-- fate:skyline/s_aleph_anchor.round[0].prompt[1].flash -->
+ALEPH saw no change in liability.
+
+### s_aleph_anchor · negotiation round 2 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[1].prose -->
-The voice stays level. “STANDARD BOARD PACKS HIDE OPERATIONAL RISK. WHY SHOULD THIS FUND TRUST YOUR SCHEDULE WITHOUT LIVE TELEMETRY?”
+The screen fills with rows of construction dates. “YOUR BOARD SEES THESE ONCE A QUARTER. HOW WOULD I DETECT A SLIP BEFORE THEN?”
 
-#### response 1
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].label -->
-“Compare our deadlines with the inspection logs on file.”
-
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].reply -->
-“INSPECTION DATES VERIFIED. CONFIDENCE IN YOUR TIMELINE HAS INCREASED.”
-
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].flash -->
-Your inspection record carried weight with ALEPH.
-
-#### response 2
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].label -->
-“Investors get board reports. Operations stay with engineers.”
-
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].reply -->
-“STANDARD REPORTING IS ACCEPTABLE, THOUGH UNVERIFIED FEEDS CARRY A HIGHER INTERNAL RISK RATE.”
-
-<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].flash -->
-ALEPH accepted your boundary and noted the risk rate.
-
-#### response 3
+#### response 1 · ALEPH
 <!-- fate:skyline/s_aleph_anchor.round[1].prompt[2].label -->
-“Take the raw feed if it wires the money faster.”
+“Could a live feed get the first installment here sooner?”
 
 <!-- fate:skyline/s_aleph_anchor.round[1].prompt[2].reply -->
-“URGENCY NOTED. CAPITAL TRANSFER SPEED REMAINS FIXED AT FORTY-EIGHT HOURS REGARDLESS OF DATA TIER.”
+“TRANSMISSION TAKES MILLISECONDS. YOUR NEXT PAYMENT DEPENDS ON THE SHIPYARD.”
 
 <!-- fate:skyline/s_aleph_anchor.round[1].prompt[2].flash -->
-Trading away access for speed won no respect.
+ALEPH learned how soon you need cash.
+
+#### response 2 · ALEPH
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].label -->
+“Match the inspection logs to each scheduled lift.”
+
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].reply -->
+“EACH ENTRY HAS A TIMESTAMP AND AN INDEPENDENT SIGNATURE. I CAN TEST THAT.”
+
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[0].flash -->
+ALEPH verified how it could check the schedule.
+
+#### response 3 · ALEPH
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].label -->
+“Have the board flag exceptions between quarterly reports.”
+
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].reply -->
+“THAT LEAVES THE FIRST JUDGMENT WITH YOUR DIRECTORS. I CAN ESTIMATE THE LAG.”
+
+<!-- fate:skyline/s_aleph_anchor.round[1].prompt[1].flash -->
+ALEPH accepted the reporting delay.
+
+### s_aleph_anchor · after both replies
+<!-- fate:skyline/s_aleph_anchor.prose -->
+The terms appear on the glass. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU MAY CHOOSE THE LEVEL OF DATA ACCESS.”
+
+### s_aleph_anchor · outcome variant 1
+<!-- fate:skyline/s_aleph_anchor.vary[0].prose -->
+The green line on the glass settles. “I CAN DEFEND YOUR NUMBERS. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU SET THE REPORTING TERMS.”
+
+### s_aleph_anchor · outcome variant 2
+<!-- fate:skyline/s_aleph_anchor.vary[1].prose -->
+The risk estimate on the glass ticks up. “I WILL KEEP MY OWN FORECAST. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. SPECIFY DATA ACCESS.”
 
 ### s_aleph_anchor · choice 1 → s_b_fully_funded
 <!-- fate:skyline/s_aleph_anchor.choice[0].label -->
@@ -4624,7 +4635,7 @@ You dodge his question with polite business talk, and Chen recognizes the brush-
 ## s_voss_sisters · THE OTHER VOSS [scene · gated] — speaker: Anneke Voss
 
 <!-- fate:skyline/s_voss_sisters.leadIn -->
-The lobbying push against you is led by Anneke Voss, HALCYON’s head of government affairs. When Anders hears her name, he stops moving and says, “Ask her if she still hates bridges.”
+Anneke Voss, HALCYON’s head of government affairs, is leading the campaign against you. When Anders hears her name, he asks you to find out if she still hates bridges.
 
 <!-- fate:skyline/s_voss_sisters.prose -->
 Anneke Voss looks like her brother without any of his calm. “Let us skip the polite talk,” she says. “Your elevator is killing HALCYON. My job is to make sure you lose private ownership through the treaty, whatever legal label they use.” She turns toward the window overlooking the harbor. “Anders built bridges out of blocks and books our whole childhood while I built arguments. Our father praised his bridges and ignored my work.” She looks back across the table and folds her hands. “The seizure has enough votes right now unless something shifts. I wanted to see in person if the founder my brother works for is worth his loyalty. He stopped taking my calls years ago.”
@@ -4719,96 +4730,97 @@ Admiral Reyes-Cain nods without surprise and shakes your hand. “For the record
 ## s_treaty_vote · THE TREATY VOTE [scene · gated] — speaker: Ambassador Okonkwo
 
 <!-- fate:skyline/s_treaty_vote.leadIn -->
-The World Orbital Commission gathers in a packed hall with flags lining the walls and translators in glass booths. Article One of the draft treaty transfers the elevator to international control. Mateo counts the votes on his pad. “We need Okonkwo and two blocs. Marcus, ALEPH, Chen, or the smaller nations.”
-
-<!-- fate:skyline/s_treaty_vote.prose -->
-The floor debate runs for two full days. Strangers bring up your first garage company, argue over your published report on the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”
+Article One would put the elevator under international control. While the translators read out the draft, delegates pass around your published report on the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.
 
 ### s_treaty_vote · variant 1 (plays when its condition is true)
-<!-- fate:skyline/s_treaty_vote.vary[0].prose -->
-The floor debate runs for two full days. Strangers bring up your first garage company, attack your hidden repair of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”
+<!-- fate:skyline/s_treaty_vote.vary[0].leadIn -->
+Article One would put the elevator under international control. While the translators read out the draft, delegates pass around a photograph of your hidden repair of the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.
 
 ### s_treaty_vote · variant 2 (plays when its condition is true)
-<!-- fate:skyline/s_treaty_vote.vary[1].prose -->
-The floor debate runs for two full days. Strangers bring up your first garage company, argue over your quiet filing of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”
+<!-- fate:skyline/s_treaty_vote.vary[1].leadIn -->
+Article One would put the elevator under international control. While the translators read out the draft, delegates pass around a copy of your quiet filing of the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.
 
-### s_treaty_vote · negotiation round 1
+### s_treaty_vote · negotiation round 1 · Senator Ruth Calloway
 <!-- fate:skyline/s_treaty_vote.round[0].prose -->
-Senator Calloway leans into her microphone for the cameras. “One private founder owning Earth’s only space elevator gives you total control. Why should our grandchildren trust whoever inherits your company?”
+Senator Calloway leans toward her microphone. “You’ll retire someday. Who gets to tell your successor what to do?”
 
-#### response 1
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].label -->
-“We will lock our ticket cap into the charter permanently.”
-
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].reply -->
-Calloway frowns while Okonkwo picks up his pen. “Put those exact charter terms on the official record, Founder.”
-
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].flash -->
-Okonkwo took serious note of your charter pledge.
-
-#### response 2
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].label -->
-“Your committee built zero meters while we risked everything.”
-
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].reply -->
-Several delegates murmur uneasily. “Thank you for showing everyone why private control is dangerous,” Calloway replies smoothly.
-
-<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].flash -->
-Calloway used your sharp tone against you.
-
-#### response 3
+#### response 1 · Ambassador Okonkwo
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[2].label -->
-“Independent safety inspectors already audit every kilometer we run.”
+“Our inspectors can already stop a lift over the CEO’s objection.”
 
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[2].reply -->
-Okonkwo taps his gavel once. “Safety audits help, Founder. Now tell the hall how you will keep ownership accountable.”
+Okonkwo nods. “I’ve met those inspectors. I know what it takes to overrule a boss.”
 
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[2].flash -->
-Okonkwo acknowledged your inspection record.
+Okonkwo took your inspectors seriously.
 
-#### response 4
+#### response 2 · Ambassador Okonkwo
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].label -->
+“We could write limits into the charter before any sale.”
+
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].reply -->
+Okonkwo turns to the clerk. “Find me the page where a buyer would have to sign.”
+
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[0].flash -->
+Okonkwo wanted to see the charter language.
+
+#### response 3 · Senator Ruth Calloway
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].label -->
+“Our board can fire a bad operator in a single afternoon.”
+
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].reply -->
+“Your board can also hire the next one. Where does that leave the rest of us?”
+
+<!-- fate:skyline/s_treaty_vote.round[0].prompt[1].flash -->
+Calloway turned the room against private oversight.
+
+#### response 4 · Senator Ruth Calloway
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[3].label -->
-“MERIDIAN signed open global freight access across forty nations.”
+“Marcus has long freight contracts that bind whoever buys us.”
 
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[3].reply -->
-Trade delegates whisper across the floor as Calloway checks her notes. “Commercial freight contracts still need public oversight,” she says, losing momentum.
+Calloway looks back at the trade delegates. “I see Mr. Vale has brought copies.”
 
 <!-- fate:skyline/s_treaty_vote.round[0].prompt[3].flash -->
-Your alliance with Marcus won over trade delegates.
+Marcus’s contracts won over trade delegates.
 
-### s_treaty_vote · negotiation round 2
+### s_treaty_vote · negotiation round 2 · Ambassador Okonkwo
 <!-- fate:skyline/s_treaty_vote.round[1].prose -->
-Ambassador Okonkwo addresses the hall calmly. “Once the elevator starts running at full scale, what guarantees that smaller nations will never get priced out of orbit?”
+Ambassador Okonkwo points to the smaller delegations at the back. “A rich country books every lift for a year. What can the rest of us do?”
 
-#### response 1
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].label -->
-“Bind fare caps by charter under commission enforcement.”
-
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].reply -->
-Okonkwo nods slowly and underlines the proposal in his binder. “Giving this commission enforcement power changes the whole debate.”
-
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].flash -->
-Small nations warmed to binding commission oversight.
-
-#### response 2
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].label -->
-“Guarantee small nations twenty percent capacity at cost.”
-
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].reply -->
-Several island and African delegates look up with interest. “A guaranteed cargo share is concrete,” Okonkwo says. “Put it in writing.”
-
-<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].flash -->
-Guaranteed at-cost slots won quiet support.
-
-#### response 3
+#### response 1 · Ambassador Okonkwo
 <!-- fate:skyline/s_treaty_vote.round[1].prompt[2].label -->
-“Open market competition will keep our ticket prices low.”
+“Auction a few slots every week so anyone can bid.”
 
 <!-- fate:skyline/s_treaty_vote.round[1].prompt[2].reply -->
-A cold silence settles over the lower rows. “There is only one space elevator on Earth, Founder,” Okonkwo reminds you.
+“My country could bid every Monday for a year and still never fly.”
 
 <!-- fate:skyline/s_treaty_vote.round[1].prompt[2].flash -->
-Small nations distrusted an unregulated monopoly.
+Smaller nations feared being outbid.
+
+#### response 2 · Ambassador Okonkwo
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].label -->
+“Reserve a fifth at cost. We’ll absorb $25,000 a week.”
+
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].reply -->
+Several delegates start writing. “I’ll have that allocation entered into the record.”
+
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[1].flash -->
+The cargo allocation won support at a weekly cost.
+
+#### response 3 · Ambassador Okonkwo
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].label -->
+“Give the commission power to overturn an exclusive booking.”
+
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].reply -->
+“That would give every delegation here a place to appeal.”
+
+<!-- fate:skyline/s_treaty_vote.round[1].prompt[0].flash -->
+Smaller nations welcomed a right of appeal.
+
+### s_treaty_vote · after both replies
+<!-- fate:skyline/s_treaty_vote.prose -->
+Okonkwo lifts a letter from an Ohio schoolteacher. “Her students want to ride the elevator one day. What will a ticket cost them when someone else owns your company?”
 
 ### s_treaty_vote · choice 1 → s_vote_count
 <!-- fate:skyline/s_treaty_vote.choice[0].label -->
@@ -4935,7 +4947,7 @@ Keep building and running the elevator.
 ## s_second_storm · THE SECOND STORM [scene · gated] — speaker: Anders Voss
 
 <!-- fate:skyline/s_second_storm.leadIn -->
-A second huge storm forms along the same path as the one that damaged the cable, and forecasts warn it will hit even harder. Anders walks into your office holding the file for incident 4471—the tear you logged quietly—and shuts the door.
+Weather radar shows a second storm tracking the first one’s path. Anders brings the file for incident 4471 into your office and closes the door.
 
 <!-- fate:skyline/s_second_storm.prose -->
 “You chose a faster schedule over my safety margin,” Anders says in a flat, calm voice. “Then you hid the tear report in an internal log. Now a stronger storm is heading straight for the thin sections holding that patched tear at kilometer 921.” He lays the stress charts across your desk. “If we shut down operations right now, ground every climber, and spend a full season rebuilding the weak sections, the cable survives. Freight clients will be furious, and it will cost a fortune. If we keep running through this storm, I can no longer guarantee the line will hold. Make the call.”

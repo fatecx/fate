@@ -55,13 +55,14 @@ function negotiation(n: Entry, s: SceneDef) {
     ${rule(m.when)}${stepLink('modifiers',s.id+'/'+i)}`).join('')
   const intro = `<p>Opening pressure ${s.axis?.start ?? 0}. Each move stays between −2 and +2.</p>${mods || ''}`
   return fold('Starting position', intro) + s.confrontation.map((b,i) =>
-    fold('Round ' + (i+1) + ' · ' + esc(fmt.name(b.speaker ?? s.speaker ?? 'The room')),
+    fold('Round ' + (i+1) + ' · ' + esc(b.speaker ? fmt.name(b.speaker) : b.speakerLabel ?? 'The room'),
       `<p>${esc(b.prose)}</p><small>Pressure ${b.pull ?? -1}</small>` +
-      b.prompts.map((p,j) => {
+      b.displayOrder.map(j => {
+        const p = b.prompts[j]
         const key = [s.id,i,j].join('/')
         return `<div class="exchange"><b>${esc(p.label)}</b>
           ${p.requires ? overline('Requires') + rule(p.requires) : ''}
-          ${paragraph(p.reply)}<small>Swing ${(p.swing ?? 1)>0?'+':''}${p.swing ?? 1}</small>
+          ${p.replySpeaker ? overline(fmt.name(p.replySpeaker)) : ''}${paragraph(p.reply)}<small>Swing ${(p.swing ?? 1)>0?'+':''}${p.swing ?? 1}</small>
           ${effects(p.effects ?? [])}<div class="inline-actions">${trial(n.id+'~'+i+'/'+j,'Try reply','line')}${stepLink('prompts',key)}</div></div>`
       }).join(''))).join('')
 }
@@ -87,7 +88,7 @@ function framing(n: Entry) {
     (s.fuseEpochs ? paragraph('Deadline after ' + count(s.fuseEpochs,'week') + ' of game time.') : '') +
     (s.skipToWeek ? paragraph('Moves the company to week ' + s.skipToWeek + ' if earlier.') : '') +
     (prior.length ? overline('Directly linked from')+links(prior) : '')) +
-    fold('Alternate lines', (s.vary ?? []).map((v,i)=> rule(v.when) + paragraph(v.leadIn) + paragraph(v.prose) +
+    fold('Alternate lines', (s.vary ?? []).map((v,i)=> s.confrontation && !v.leadIn ? '' : rule(v.when) + paragraph(v.leadIn) + paragraph(v.prose) +
       (v.art?art(v.art):'') + stepLink('variants',s.id+'/'+i)).join('')) + panels
 }
 export function describe(n: Entry, mark: string, back: string) {
@@ -114,14 +115,17 @@ export function describe(n: Entry, mark: string, back: string) {
         <h1>${title(n.title)}</h1>
         ${s?.speaker ? frame ? face(s.speaker) : `<button class="face" data-go="cast/${s.speaker}">${esc(fmt.name(s.speaker))} ${icon('arrow',14)}</button>` : ''}
         ${s?.leadIn?`<p class="lead-in">${esc(s.leadIn)}</p>`:''}
-        ${paragraph(s?.prose ?? e?.prose)}${framing(n)}
+        ${s?.confrontation ? '' : paragraph(s?.prose ?? e?.prose)}${framing(n)}
         ${n.people.length?fold('People involved', `<div class="faces">${n.people.map(face).join('')}</div>`):''}
         ${visits !== undefined ? fold('Original simulation', paragraph(number(visits)+' visits to this scene in the original million biographies. The choices and rules have since changed.') +
           button('runs/archive/'+c.id,'Original results','route','quiet')) : ''}
         <div class="file-label">${esc(n.id)}</div>
       </article>
       <section class="decisions">
-        ${s?.confrontation?`<h2>Negotiation</h2>${negotiation(n,s)}`:''}
+        ${s?.confrontation?`<h2>Negotiation</h2>${negotiation(n,s)}
+          ${overline('After both replies')}${paragraph(s.prose)}
+          ${fold('Alternate outcomes', (s.vary ?? []).map((v,i) => v.prose
+            ? rule(v.when) + paragraph(v.prose) + stepLink('variants',s.id+'/'+i) : '').join(''))}`:''}
         ${s ? `<h2>${s.id==='s_vote_count'?'Vote outcomes':s.choices.length===1?'Transition':s.confrontation?'Final choices':'Choices'}</h2>${answers(n,s)}` : ''}
         ${e ? `<h2>Chapter outcome</h2><dl class="receipt"><dt>Outcome</dt><dd>${outcome(e)}</dd>
         <dt>Founder score bonus</dt><dd>${e.scoreBonus}</dd><dt>Years afterward</dt><dd>${e.skipYears??1}</dd></dl>

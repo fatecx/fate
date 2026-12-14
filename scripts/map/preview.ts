@@ -61,18 +61,22 @@ function renderScene(state: GameState, highlight?: string) {
   const s = resolveScene(item.scene!,state)
   const round = negotiationStep(state,s)
   const beat = s.confrontation?.[round]
-  const who = beat?.speaker ?? s.speaker
+  const who = beat ? beat.speaker : s.speaker
   const choices = beat?.prompts ?? s.choices
   const legal = beat ? visiblePrompts(CONTENT, state) : visibleChoices(CONTENT, state)
+  const order = beat?.displayOrder ?? choices.map((_,i)=>i)
   const pressure = negotiationBeforeAnswer(state,s)
-  const lines = beat ? [beat.prose] : s.screens?.map(p=>p.prose) ?? [s.leadIn, s.prose]
+  const lines = beat ? [round === 0 && s.leadIn, beat.prose]
+    : s.confrontation ? [s.prose] : s.screens?.map(p=>p.prose) ?? [s.leadIn, s.prose]
+  let number = 0
   return `<div class="still">${art(beat?.art ?? s.art ?? s.screens?.[0]?.art ?? who ?? covers[c.id],true)}</div>
     <section>
-    ${overline([who && fmt.name(who), beat ? 'Round '+(round+1) : s.place].filter(Boolean).join(' · ') || item.group)}
+    ${overline([who ? fmt.name(who) : beat?.speakerLabel, beat ? 'Round '+(round+1) : s.place].filter(Boolean).join(' · ') || item.group)}
     <h2>${title(s.title)}</h2>
     ${lines.map(line=>line?`<p>${esc(line)}</p>`:'').join('')}
     ${s.confrontation ? `<div class="pressure"><span>Pressure</span>${[-2,-1,0,1,2].map(v=>`<i class="${pressure===v?'here':''}"></i>`).join('')}<b>${pressure>0?'+':''}${pressure}</b></div>`:''}
-    <div class="alternatives">${choices.map((option,i) => {
+    <div class="alternatives">${order.map(i => {
+      const option = choices[i]
       const enabled = legal.includes(i)
       // The vote is settled before the tally. The reader only shows the result.
       if (!enabled && s.id === 's_vote_count') return ''
@@ -83,7 +87,7 @@ function renderScene(state: GameState, highlight?: string) {
         why = copy.closed.length ? 'Closed · ' + copy.closed.join(' · ') : 'Needs ' + copy.needs.join(' · ')
       }
       return `<button data-choice="${i}" ${enabled?'':'disabled'} class="${String(i)===highlight?'highlight':''}">
-       ${enabled?`<span class="seq">${pad(i+1)}</span>`:icon('lock',15)}
+       ${enabled?`<span class="seq">${pad(s.confrontation ? ++number : i+1)}</span>`:icon('lock',15)}
        <span>${esc(option.label)}${why ? `<small>${esc(why)}</small>` : ''}</span>${enabled?icon('arrow',16):''}</button>`
     }).join('')}</div></section>`
 }
@@ -103,9 +107,10 @@ export function play(dialog: HTMLDialogElement, key: string) {
       const prompt = beat?.prompts[prior.index]
       const choice = s.choices[prior.index]
       const text = prompt ? prompt.reply : choice.result
-      const speaker = prompt?.replySpeaker ?? beat?.speaker ?? s.speaker
+      const speaker = prompt ? prompt.replySpeaker ?? beat?.speaker : s.speaker
+      const name = speaker ? fmt.name(speaker) : beat?.speakerLabel
       body = `<div class="still">${art(prompt?.replySpeaker ?? beat?.art ?? s.art ?? speaker ?? previous.art,true)}</div>
-        <section>${overline(prompt ? 'Reply' + (speaker ? ' · '+fmt.name(speaker) : '') : 'Outcome')}<h2>${esc((prompt ?? choice).label)}</h2>
+        <section>${overline(prompt ? 'Reply' + (name ? ' · '+name : '') : 'Outcome')}<h2>${esc((prompt ?? choice).label)}</h2>
           ${text?`<p>${esc(text)}</p>`:''}
           <button class="btn dark" data-continue>Continue ${icon('arrow')}</button>
         </section>`

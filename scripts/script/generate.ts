@@ -52,7 +52,7 @@ for (const ch of Object.values(CONTENT.chapters)) {
     md.push(`## ${s.id} · ${s.title} [${kind}${gates}]${s.speaker ? ` — speaker: ${CONTENT.characters[s.speaker]?.name ?? s.speaker}` : ''}`)
     md.push('')
     block(`${ch.id}/${s.id}.leadIn`, s.leadIn)
-    block(`${ch.id}/${s.id}.prose`, s.prose)
+    if (!s.confrontation) block(`${ch.id}/${s.id}.prose`, s.prose)
     s.screens?.forEach((p, i) => {
       md.push(`### ${s.id} · film screen ${i + 1}`)
       block(`${ch.id}/${s.id}.screen[${i}].prose`, p.prose)
@@ -62,22 +62,34 @@ for (const ch of Object.values(CONTENT.chapters)) {
       })
     })
     s.vary?.forEach((v, i) => {
+      if (s.confrontation && !v.leadIn) return
       md.push(`### ${s.id} · variant ${i + 1} (plays when its condition is true)`)
       block(`${ch.id}/${s.id}.vary[${i}].leadIn`, v.leadIn)
-      block(`${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
+      if (!s.confrontation) block(`${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
     })
     s.confrontation?.forEach((b, i) => {
       const path = `${ch.id}/${s.id}.round[${i}]`
-      md.push(`### ${s.id} · negotiation round ${i + 1}`)
+      const voice = b.speaker ? CONTENT.characters[b.speaker].name : b.speakerLabel
+      md.push(`### ${s.id} · negotiation round ${i + 1} · ${voice}`)
       block(path + '.prose', b.prose)
-      b.prompts.forEach((p, j) => {
+      b.displayOrder.forEach((j, slot) => {
+        const p = b.prompts[j]
         const key = `${path}.prompt[${j}]`
-        md.push(`#### response ${j + 1}`)
+        md.push(`#### response ${slot + 1} · ${p.replySpeaker ? CONTENT.characters[p.replySpeaker].name : voice}`)
         block(key + '.label', p.label)
         block(key + '.reply', p.reply)
         block(key + '.flash', p.flash)
       })
     })
+    if (s.confrontation) {
+      md.push(`### ${s.id} · after both replies`)
+      block(`${ch.id}/${s.id}.prose`, s.prose)
+      s.vary?.forEach((v, i) => {
+        if (!v.prose) return
+        md.push(`### ${s.id} · outcome variant ${i + 1}`)
+        block(`${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
+      })
+    }
     s.choices.forEach((c, i) => {
       const arrow = c.goto ? ` → ${c.goto}` : ''
       md.push(`### ${s.id} · choice ${i + 1}${arrow}`)
