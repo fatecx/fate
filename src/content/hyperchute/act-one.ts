@@ -13,12 +13,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     landmark: true,
     speaker: 'marisol',
     leadIn:
-      'Week one as a founder tastes like instant coffee. Dryer drums shake the floor below you. At 8 a.m., while you solder a motor mount, the stairs creak. You know that walk. Your landlady is coming up, and she wants an answer.',
+      'It is your first week working out of the room above the laundromat. At 8 a.m., while you solder a motor mount, you hear footsteps coming up the stairs. Your landlady wants to talk.',
     prose:
-      'Mrs. Delgado owns the laundromat, the building, and — after thirty years — this whole block’s respect. She climbs the stairs at 8 a.m. with a rent envelope in one hand and a question she has practiced all morning. “Every day you are up here. Machines humming. My dryers vibrate. Don’t you have a job?” You tell her the truth: this is the job now — a railway in the sky that drops packages soft as rain onto every block, even the Flats. She studies the hanging shuttle for a long, calm minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says, and pulls a second envelope from her apron — creased, warm, wrapped with a bank band. Ten thousand dollars. She pushes it across the workbench with one finger. “I want to put my money in your company. I was saving for a cruise. Boats are slow.”',
+      'Mrs. Delgado owns the laundromat and the building, and everyone on this block respects her. She comes upstairs with your rent envelope and asks why your machines are running every day. “Don’t you have a job?” she asks. You explain your plan to build an overhead delivery line that lowers packages gently onto porches across the neighborhood, including the Flats. She looks at the hanging prototype for a minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says. She pulls a second envelope from her apron with ten thousand dollars in cash inside and sets it on your workbench. “I was saving for a cruise, but I want to invest in your company instead.”',
     choices: [
       {
-        label: 'Take it. One percent, notarized on a laundry receipt.',
+        label: 'Take $10k for 1% on a signed receipt',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'marisol' },
@@ -30,10 +30,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_entry',
         result:
-          'She signs the receipt like a woman who has closed harder deals. Then she tapes her copy to the wall behind the register, where the whole neighborhood will see it.',
+          'She signs the laundry receipt as her stock record and tapes a copy behind the front register for the neighborhood to see.',
       },
       {
-        label: 'Take it as a loan. Pay her back double, someday.',
+        label: 'Take $10k as a loan and repay double',
         effects: [
           { e: 'meet', who: 'marisol' },
           { e: 'treasury', d: 10000 },
@@ -43,10 +43,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_entry',
         result:
-          '“Double,” she repeats, satisfied. She writes it in a ledger older than you. Every morning after this, the debt will be waiting downstairs with her coffee.',
+          'She writes the loan terms into her paper ledger and shakes your hand. You owe her twenty thousand dollars once the business makes money.',
       },
       {
-        label: 'Refuse. Her cruise money isn’t venture capital.',
+        label: 'Turn down her $10k cruise savings',
         effects: [
           { e: 'meet', who: 'marisol' },
           { e: 'rel', who: 'marisol', aff: 1, resp: 2 },
@@ -56,7 +56,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_entry',
         result:
-          'She tucks the envelope away without taking offense. “Then my porch is first,” she says. “When the boxes fall.”',
+          'She puts the envelope back in her apron without getting upset. “Then make sure my porch gets the first delivery,” she says.',
       },
     ],
   },
@@ -66,31 +66,31 @@ export const ACT_ONE: readonly SceneDef[] = [
     landmark: true,
     art: 'world_garage',
     leadIn:
-      'The stairs go quiet. The garage belongs to you again. The prototype sways on its rope, waiting for the first real move.',
+      'Mrs. Delgado heads back downstairs and the workspace is quiet again. Your prototype hangs from the ceiling, ready for your next move.',
     title: 'THE GARAGE',
     prose:
-      'A rented room above the Sudz & Spin laundromat in the Flats. Dryer heat, solder smoke, and one prototype shuttle hanging from the ceiling on a rope — a shoebox with rotors, feeding a delivery tube you pulled from a closed bank’s drive-through. On your screen, the company papers say you own one hundred percent of HYPERCHUTE. Through the window, a MERIDIAN drone hums past with someone’s cold-pressed juice. The city still sees only a quiet second-floor room. That keeps you safe. It also keeps you small.',
+      'You rent this second-floor room above the Sudz & Spin laundromat in the Flats. Your prototype shuttle hangs from a rope above the workbench, built from rotors and a delivery tube pulled from an old bank drive-through. Your company paperwork says you own one hundred percent of HYPERCHUTE. Outside the window, a MERIDIAN delivery drone flies past. Nobody at City Hall knows you are working up here yet.',
     choices: [
       {
-        label: 'File for a city flight permit. Prove it works first',
+        label: 'Apply for a city flight permit first',
         effects: [
           { e: 'flag', scope: 'company', key: 'pilot_booked', v: true },
           { e: 'stress', d: 5 },
         ],
         goto: 'h_b_filing',
-        result: 'You send the application at 2 a.m., too wired to sleep.',
+        result: 'You submit the permit application at 2 a.m. and stay up waiting for a receipt.',
       },
       {
-        label: 'Recruit an advisor before anyone important sees this',
+        label: 'Find an experienced advisor first',
         effects: [],
         goto: 'h_b_advisor_hunt',
-        result: 'A serious name beside yours could make the city listen.',
+        result: 'You start looking for someone with freight experience who can get city officials to listen.',
       },
       {
-        label: 'Get a real lawyer and incorporate properly first',
+        label: 'Hire a lawyer and set up proper paperwork',
         effects: [],
         goto: 'h_b_paper_first',
-        result: 'The company needs real paperwork before the sky does.',
+        result: 'You decide to fix the legal foundation before asking the city for flight approval.',
       },
     ],
   },
@@ -103,19 +103,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'not', p: { k: 'met', who: 'priya' } },
     weight: 2,
     leadIn:
-      'The Flats talks, and by now half the neighborhood has read the receipt Mrs. Delgado taped up behind her register. Add the public company filing, and your garage has earned itself a reputation — so on Monday, someone far out of your league asks for twenty minutes.',
+      'People in the Flats talk, and half the block has seen the receipt Mrs. Delgado taped behind her register. Combined with your public business filing, your workshop has drawn attention. On Monday, a veteran freight executive asks for twenty minutes.',
     vary: [
       {
         when: { k: 'not', p: { k: 'flag', scope: 'company', key: 'delgado_seed', cmp: 'eq', v: true } },
         leadIn:
-          'The Flats talks, and by now half the neighborhood has watched your prototype sway above Mrs. Delgado’s laundromat. Add the public company filing, and your garage has earned itself a reputation — so on Monday, someone far out of your league asks for twenty minutes.',
+          'People in the Flats talk, and half the block has seen your prototype testing above Mrs. Delgado’s laundromat. Combined with your public business filing, your workshop has drawn attention. On Monday, a veteran freight executive asks for twenty minutes.',
       },
     ],
     prose:
-      'Priya Raghavan routed freight across three continents and survived two bankruptcies caused by other people. She gives the garage four seconds of inspection. “You built a machine that drops boxes out of the sky onto people’s homes. You have no permits, no insurance, and no idea which deputy commissioner already hates you. I can fix all three.” She slides a term sheet across the workbench with the terms — two percent, vesting over twelve months, advisory role, introductions included.',
+      'Priya Raghavan managed freight networks across three continents and worked through two company bankruptcies. She looks around the garage for a few seconds and gets straight to business. “You built a machine that drops boxes onto people’s homes,” she says. “You have no permits, no insurance, and you do not know which deputy commissioner already dislikes you. I can fix all three.” She slides a contract across the workbench offering to join as an advisor for two percent equity vesting over twelve months, including her industry introductions.',
     choices: [
       {
-        label: '“Welcome aboard.”',
+        label: 'Give Priya 2% equity as advisor',
         effects: [
           { e: 'meet', who: 'priya' },
           { e: 'rel', who: 'priya', aff: 2, resp: 2 },
@@ -124,10 +124,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: -3 },
         ],
         goto: 'h_b_priya_signed',
-        result: 'She shakes once, dry and firm. Then she starts a list titled THINGS THAT WILL KILL YOU FIRST.',
+        result: 'She shakes your hand firmly and opens a legal pad to list the biggest risks facing your launch.',
       },
       {
-        label: '“Put me on the waitlist. I’ll pay cash when funding lands.”',
+        label: 'Offer to pay Priya cash after funding',
         effects: [
           { e: 'meet', who: 'priya' },
           { e: 'rel', who: 'priya', aff: -1 },
@@ -135,10 +135,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         goto: 'h_b_priya_waitlist',
-        result: 'Her smile stays still. “Sure. I’ll be here.”',
+        result: 'She keeps her smile steady and says to call her when the money is in the bank.',
       },
       {
-        label: '“I’ll go it alone.”',
+        label: 'Turn Priya down and work alone',
         effects: [
           { e: 'meet', who: 'priya' },
           { e: 'rel', who: 'priya', aff: -2, resp: -1 },
@@ -146,7 +146,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         goto: 'h_b_priya_alone',
-        result: 'She folds the term sheet with nineteen years of freight scars behind the motion, then leaves without another word.',
+        result: 'She folds the contract, puts it back in her bag, and walks downstairs without arguing.',
       },
     ],
   },
@@ -159,9 +159,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE SHIPPING CONTAINER',
     when: { k: 'not', p: { k: 'met', who: 'tomas' } },
     weight: 2,
-    leadIn: 'Everyone downtown gives you the same directions. They still sound like a prank until you are standing in front of the door.',
+    leadIn: 'Everyone downtown gives you the same address for a startup lawyer, and it sounds like a joke until you arrive.',
     prose:
-      'The shipping container is real. It is corrugated steel wedged between two glass towers, with a brass plate on the door that reads REYES, ABOGADO. Inside, bookshelves line the walls, the air is cool, and the room feels calmer than either office tower beside it. A man in rolled shirtsleeves waves you toward the good chair like he has been expecting you all week.',
+      'The law office really is a metal shipping container squeezed between two glass towers downtown. A brass sign on the door reads REYES, ABOGADO. Inside, the room is air-conditioned and lined with law books from floor to ceiling. A lawyer in rolled shirtsleeves waves you into a chair across from his desk.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_tomas_terms' }],
   },
   {
@@ -170,12 +170,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'street',
     title: 'TWO WAYS TO PAY ME',
     speaker: 'tomas',
-    leadIn: 'He pours two coffees without asking, sits down, and goes straight to the question that decides the meeting.',
+    leadIn: 'He pours two cups of coffee, sits down across from you, and gets straight to the cost of hiring him.',
     prose:
-      'Tomás Reyes writes startup contracts out of a converted shipping container downtown. He bills like a man who reads every word before anyone signs. “Everyone wants the big-firm lawyer until the bill lands,” he says. He writes two ways to pay on the container wall in marker — $18,000 flat, or one percent, “and my rolodex goes with it.”',
+      'Tomás Reyes writes startup legal agreements from his converted shipping container downtown. He reads every contract line by line before letting a client sign. “Everyone wants a big law firm until the first invoice arrives,” he says. He writes two options on the wall with a dry-erase marker: $18,000 cash up front, or one percent equity with access to his contacts.',
     choices: [
       {
-        label: '$18,000 cash',
+        label: 'Pay Tomás $18,000 in cash',
         foley: 'pen',
         requires: { k: 'treasury', cmp: 'gte', v: 18000 },
         effects: [
@@ -186,10 +186,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: -3 },
         ],
         goto: 'h_b_papered',
-        result: 'He writes the paper that gives the company ownership of your invention before he leaves. Everything you build now belongs to HYPERCHUTE.',
+        result: 'He drafts the assignment agreement on the spot so HYPERCHUTE legally owns every piece of your invention.',
       },
       {
-        label: 'One percent, plus the rolodex',
+        label: 'Give Tomás 1% equity and get his contacts',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'tomas' },
@@ -200,16 +200,16 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: -2 },
         ],
         goto: 'h_b_rolodex',
-        result: '“Smart,” he says, pocketing the marker. “Broke founders make the best clients. Something to prove.”',
+        result: 'He caps the marker and nods. “Good call,” he says. “Founders who protect their cash usually work harder.”',
       },
       {
-        label: 'Download templates. How hard can it be?',
+        label: 'Skip the lawyer and use free templates',
         effects: [
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'diy_legal', v: true },
         ],
         goto: 'h_b_diy',
-        result: 'The templates look fine at 3 a.m. By breakfast, every blank box feels like a trap.',
+        result: 'You thank him and head back to the garage to look up standard incorporation forms online.',
       },
     ],
   },
@@ -217,75 +217,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_permit_wall',
     ambience: 'garage',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 1,
-    timeoutLine: 'You stalled while the docket window closed — the crew flew unlicensed over your own block.',
-    title: 'NO PROVEN DESCENT SAFETY CASE',
+    stakes: 'reckoning',
+    title: 'FLIGHT PERMIT DENIED',
     speaker: 'corr',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'Eleven days of PENDING, and then the status page flips on a Tuesday morning before coffee. The email under it is longer than the application.',
+      'Your application sits in PENDING status for eleven days. On Tuesday morning, the portal updates with a rejection notice that is longer than your filing.',
     when: { k: 'all', of: [{ k: 'flag', scope: 'company', key: 'pilot_booked', cmp: 'eq', v: true }, { k: 'not', p: { k: 'flag', scope: 'company', key: 'permit_done', cmp: 'eq', v: true } }] },
     prose:
-      'The Office of Aerial Corridors denies your pilot application in 0.4 seconds. The rejection notice copies three departments you have never heard of and one that sounds invented, the Department of Sidewalk Integrity. At the bottom, cold machine language says YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
-    axis: {
-      left: 'FLAGGED',
-      right: 'CLEAN FILE',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS FILED' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'corr',
-        place: 'CORRIDORS PORTAL · LIVE DOCKET',
-        pull: -1,
-        prose:
-          'A live compliance chat blinks open. “DOCKET 44-B FLAGGED. DID YOUR PROTOTYPE FLY OVER PUBLIC SIDEWALKS BEFORE THIS FILING?”',
-        prompts: [
-          {
-            label: '“Zero public flights. Only garage tether tests.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'corr', resp: 1 }],
-            reply: '“LOGGED. COMPLIANCE STATUS CLEAN. ELIGIBLE FOR ROOM 4-B APPEAL.” The green bar buys you a fair hearing.',
-            flash: 'Clean compliance record logged.',
-            flashTone: 'good',
-          },
-          {
-            label: '“How do we prove safety without flying once?”',
-            swing: 0,
-            effects: [{ e: 'stress', d: 2 }],
-            reply: '“RULE 19 REMAINS IN FORCE. OBJECTION LOGGED AS FRICTION.” Arguing with a portal only raises your pulse.',
-            flash: 'The portal flagged your tone as friction.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Close the chat window.',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'corr', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: '“APPLICANT DISCONNECTED. UNRESPONSIVE FLAG ATTACHED TO DOCKET 44-B.” Red ink locks onto your file.',
-            flash: 'An unresponsive flag hit your permit file.',
-            flashTone: 'bad',
-          },
-          {
-            label: '“Cite Tomás Reyes’s tether memo on page four.”',
-            leverageTag: 'TOMÁS',
-            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'corr', resp: 2 }, { e: 'stress', d: -2 }],
-            reply: '“COUNSEL MEMO VERIFIED. PRIORITY REVIEW GRANTED.” Tomás paid for himself in four seconds.',
-            flash: 'Tomás’s filing cleared the compliance bot.',
-            flashTone: 'good',
-          },
-        ],
-      },
-    ],
+      'The Office of Aerial Corridors rejects your pilot permit in less than a second. The automated notice copies three city agencies, including the Department of Sidewalk Integrity. At the bottom, the system states in capital letters: YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
     choices: [
       {
-        label: 'Appeal the denial with your flight test data',
+        label: 'Appeal the denial with flight test data',
         effects: [
           { e: 'treasury', d: -6000 },
           { e: 'stress', d: 6 },
@@ -294,10 +238,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'meet', who: 'corr' },
         ],
         goto: 'h_b_appeal_prep',
-        result: 'The clerk’s auto-reply gives you a date twenty-one days from now. You have enough time to build a case. A reputation would take longer.',
+        result: 'The clerk schedules your appeal hearing for twenty-one days from now, giving you three weeks to compile test data.',
       },
       {
-        label: 'Launch unlicensed over your own block. Beg forgiveness.',
+        label: 'Fly without a permit over your block',
         effects: [
           { e: 'stress', d: 8 },
           { e: 'rep', d: -1 },
@@ -306,10 +250,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'meet', who: 'corr' },
         ],
         goto: 'h_b_rogue_nights',
-        result: 'Twelve perfect drops land on your own roof. A neighbor films the thirteenth.',
+        result: 'You run twelve clean test drops onto your own roof, and a neighbor records the thirteenth on their phone.',
       },
       {
-        label: 'Lobby. Quietly, properly, expensively.',
+        label: 'Pay $9,000 to lobby through Tomás’s contacts',
         requires: {
           k: 'all',
           of: [
@@ -325,10 +269,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'rel', who: 'corr', aff: 1 },
         ],
         goto: 'h_b_corridor_granted',
-        result: 'Tomás knows the people who know the people with stamps. Nine days later, the pilot corridor exists.',
+        result: 'Tomás connects you with a city lobbyist who moves your paperwork to the top of the stack. Nine days later, the corridor is approved.',
       },
       {
-        label: 'Call in Tomás’ favor',
+        label: 'Ask Tomás to call in a favor',
         requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
         effects: [
           { e: 'flag', scope: 'company', key: 'corridor', v: 'granted' },
@@ -338,7 +282,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'meet', who: 'corr' },
         ],
         goto: 'h_b_corridor_granted',
-        result: 'Tomás makes one call from the container. “Fast-tracked. Don’t make me spend this twice.”',
+        result: 'Tomás makes one phone call from his office and gets your application fast-tracked. “Do not ask me to use that favor twice,” he says.',
       },
     ],
   },
@@ -346,13 +290,11 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_hearing',
     ambience: 'hearing',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 13,
-    title: 'THE DESCENT-SAFETY HEARING',
+    title: 'THE SAFETY HEARING',
     art: 'world_hearing_4b',
     priority: true,
     leadIn:
-      'Room 4-B is on the third floor of a building meant to make people feel processed. You wear the one jacket that survived the solder work. You carry three copies of the case because the Office of Aerial Corridors still loves paper.',
+      'Room 4-B sits on the third floor of the city permitting building. You put on your cleanest jacket and bring three printed binders of flight data for the review board.',
     when: {
       k: 'all',
       of: [
@@ -362,51 +304,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     fuseEpochs: 3,
     prose:
-      'Room 4-B of the Office of Aerial Corridors smells like toner and judgment. Your forty pages of test data hold up better than anyone expected. The commissioners ask two rounds of questions, then watch your live demo video. One of them says “huh” out loud. Eleven minutes later, they grant the pilot corridor.',
-    axis: {
-      left: 'DENIED',
-      right: 'APPROVED',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'corr',
-        art: 'world_hearing_4b',
-        place: 'ROOM 4-B · LIVE TESTIMONY',
-        pull: -1,
-        prose:
-          'The chair freezes your demo video in a crosswind. “If a motor dies above a school bus, what keeps forty pounds of steel from falling?”',
-        prompts: [
-          {
-            label: '“Dual brakes and a chute that fires on power loss.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'corr', resp: 1 }, { e: 'rep', d: 1 }],
-            reply: 'She checks page nineteen and nods once. “That is an engineering answer.” She signals the clerk to call the vote.',
-            flash: 'Your safety answer won the chair over.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Failure risk is under one in a million.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'corr', resp: -1 }, { e: 'stress', d: 3 }],
-            reply: '“Every drone team that crashed here showed that slide,” she says flatly. “Narrow pilot only, and we watch every log.”',
-            flash: 'The chair hated the textbook dodge.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Flip through your binder for the spec.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 4 }],
-            reply: 'Five slow seconds pass before another commissioner points to page nineteen. The paper saved you when your voice stalled.',
-            flash: 'Your pause rattled the bench.',
-            flashTone: 'warn',
-          },
-        ],
-      },
-    ],
+      'Room 4-B is small and bright, with a long table for the commissioners. Your forty pages of test data answer their questions better than anyone expected. After two rounds of technical questions, they watch your live test video and one commissioner nods in approval. Eleven minutes later, the board votes to grant your pilot flight corridor.',
     choices: [
       {
-        label: 'Accept the corridor. Fly legal.',
+        label: 'Accept the flight corridor and fly legal',
         effects: [
           { e: 'flag', scope: 'company', key: 'corridor', v: 'granted' },
           { e: 'rep', d: 1 },
@@ -416,7 +317,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'rel', who: 'corr', resp: 1 },
         ],
         goto: 'h_b_first_corridor',
-        result: 'Stamped, sealed, emailed. The sky over the Flats is officially yours — two hundred feet at a time.',
+        result: 'The clerk stamps your permit and emails the signed copy. You now have legal permission to fly two hundred feet above the Flats.',
       },
     ],
   },
@@ -424,10 +325,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_june_via_tomas',
     ambience: 'garage',
     art: 'june_garage',
-    title: 'THE ANGEL',
+    title: 'THE ANGEL INVESTOR',
     priority: true,
     leadIn:
-      'Tomás calls ahead, which he has never done before. “Clear the bench,” he says. “You have a visitor. Do not be charming. Be accurate.”',
+      'Tomás calls ahead to warn you, which he rarely does. “Clear your workbench,” he says. “An investor is coming over. Stick to the facts.”',
     when: {
       k: 'all',
       of: [
@@ -436,10 +337,10 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'June Park arrives thirty seconds after Tomás because she was already nearby. She has eleven early investments and a habit of seeing winners before the room does. She walks under the tethered shuttle, looks up for a long moment, and says, “A railway in the sky. Huh. My grandmother rode a train two days to reach a port. People will pay for gravity that behaves.”',
+      'June Park arrives thirty seconds after Tomás because she was already in the neighborhood. She has backed eleven early startups and moves quickly when she sees potential. She walks under the hanging shuttle and examines the delivery tube. “An overhead line for local deliveries,” she says. “People will pay for faster shipping if it actually works.”',
     choices: [
       {
-        label: 'Hear her out',
+        label: 'Hear June’s investment offer',
         effects: [],
         goto: 'h_june_term',
       },
@@ -449,10 +350,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_june_cold',
     ambience: 'garage',
     art: 'june_street',
-    title: 'SOMEONE IS WATCHING YOUR DEMO',
+    title: 'YOUR DEMO VIDEO LEAKS',
     priority: true,
     leadIn:
-      'The waiting list crosses two hundred names the same week your test video leaks from a group chat you thought was private. Attention arrives before you invite it.',
+      'Your customer waitlist passes two hundred names the same week your rooftop test video leaks from a private group chat. Outside attention arrives earlier than planned.',
     when: {
       k: 'all',
       of: [
@@ -462,10 +363,10 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The rooftop test footage leaks — of course it leaks — and by Friday it has four hundred thousand views. The comments fight about property values. Monday morning, a woman in an expensive jacket is downstairs in the laundromat asking which unit is yours. June Park climbs the stairs before anyone can slow her down.',
+      'By Friday, the leaked rooftop test footage reaches four hundred thousand views, and commenters argue about noise and property values. On Monday morning, a well-dressed woman asks downstairs in the laundromat which unit belongs to HYPERCHUTE. June Park walks straight up the stairs to introduce herself.',
     choices: [
       {
-        label: 'Hear her out',
+        label: 'Hear June’s investment offer',
         effects: [],
         goto: 'h_june_term',
       },
@@ -475,132 +376,14 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_june_term',
     ambience: 'garage',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 2,
-    timeoutLine: 'You hesitated too long over the workbench — June tucked her phone away and closed the offer.',
+    stakes: 'reckoning',
     title: 'ONE FIFTY FOR EIGHT',
     speaker: 'june',
     prose:
-      'June turns her phone around. On the screen is a wiring diagram of your own shuttle, marked up in three colors. “I read everything. Here’s my number. One hundred fifty thousand for eight percent. I don’t lead rounds I can’t defend at dinner parties — and a railway in the sky? I can defend that.”',
-    vary: [
-      {
-        when: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true },
-        prose:
-          'June closes her notebook and sets her phone face down on the workbench. “My first offer is off the table,” she says evenly. “If you still want my money after that room, it is one hundred thousand for twelve percent. Take it or build on your own.”',
-      },
-      {
-        when: { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true },
-        prose:
-          'June taps her phone once and slides it back toward you. “My original offer still stands: one hundred fifty thousand for eight percent, firm. I am not moving lower today. Or take one hundred thousand for twelve percent if you want cash wired fast with fewer milestones.”',
-      },
-    ],
-    axis: {
-      left: 'DEAL LOST',
-      right: 'DEAL CLOSED',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS INTRO' },
-        { when: { k: 'flag', scope: 'company', key: 'corridor', cmp: 'eq', v: 'rogue' }, delta: -1, reason: 'ROGUE FLIGHTS' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'june',
-        place: 'THE GARAGE · ROUND ONE',
-        pull: -1,
-        prose:
-          'June zooms in on your battery wiring. “My engineer says headwinds double your power draw. What does one drop cost you today — exact numbers.”',
-        prompts: [
-          {
-            label: '“Three forty today. Under eighty cents at density.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', resp: 1 }],
-            reply: 'June smiles for the first time since she climbed the stairs. “Real math without a slide deck. Keep going.”',
-            flash: 'June respected that you knew your unit math.',
-            flashTone: 'good',
-          },
-          {
-            label: '“At city scale, battery cost barely matters.”',
-            swing: -1,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
-              { e: 'rel', who: 'june', resp: -1 },
-              { e: 'stress', d: 2 },
-            ],
-            reply: '“Barely matters,” June repeats coldly. “Three dead startups told me that exact line. Eight percent is as low as I go.”',
-            flash: 'June caught the hand-wave — your leverage shrank.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Glance back at your laptop for the sheet.',
-            swing: -1,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
-              { e: 'stress', d: 3 },
-            ],
-            reply: 'June taps her phone dark. “If you need a laptop to know your cost per drop, we are earlier than you said.”',
-            flash: 'Your pause made June doubt the numbers.',
-            flashTone: 'bad',
-          },
-          {
-            label: '“Tomás already audited our logs. Three forty flat.”',
-            leverageTag: 'TOMÁS',
-            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'stress', d: -1 }],
-            reply: 'June grins. “Tomás never vouches for sloppy math. Now you have my full attention.”',
-            flash: 'Tomás’s backing steadied the room.',
-            flashTone: 'good',
-          },
-        ],
-      },
-      {
-        speaker: 'june',
-        place: 'THE GARAGE · ROUND TWO',
-        pull: -1,
-        prose:
-          'She lowers her voice. “MERIDIAN can burn my whole net worth on a price war before lunch. Why doesn’t my check vanish in six months?”',
-        prompts: [
-          {
-            label: '“Drones are too loud for dense blocks. Tubes own the Flats.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', aff: 1 }],
-            reply: '“A wedge they would have to rebuild their whole fleet to copy,” June says, unlocking her phone. “Good. That is the answer.”',
-            flash: 'June bought the thesis.',
-            flashTone: 'good',
-          },
-          {
-            label: '“We will beat them on brand and loyalty.”',
-            swing: -2,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
-              { e: 'rel', who: 'june', resp: -2 },
-              { e: 'stress', d: 4 },
-            ],
-            reply: 'June snaps her notebook shut. “Brand never stopped a ninety-billion-dollar giant. My first check is off the table.”',
-            flash: 'June pulled the $150k offer off the table.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Say nothing. Let the dryers rumble below.',
-            swing: -2,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
-              { e: 'rel', who: 'june', aff: -1, resp: -1 },
-              { e: 'stress', d: 4 },
-            ],
-            reply: 'June slides her notebook into her coat. “You have not thought through MERIDIAN yet. I cannot price eight percent on hope.”',
-            flash: 'Your silence broke June’s first offer.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'June turns her phone toward you to show a wiring diagram of your shuttle marked up with her own notes. “I did my homework,” she says. “Here is my offer: one hundred fifty thousand dollars for eight percent of the company. I only back ideas I can explain clearly to other investors, and local overhead delivery makes sense to me.”',
     choices: [
       {
-        label: 'Take the check',
-        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true } },
+        label: 'Take $150k for 8%',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 150000 },
@@ -612,17 +395,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
         ],
         goto: 'h_b_wired',
-        result: 'The wire clears Wednesday. The garage suddenly smells like possibility instead of dryer sheets.',
+        result: 'The money lands on Wednesday. You have real cash in the bank now.',
       },
       {
-        label: '“Six percent.” See if she flinches',
-        requires: {
-          k: 'all',
-          of: [
-            { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true } },
-            { k: 'not', p: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true } },
-          ],
-        },
+        label: 'Counter at 6%',
         effects: [
           { e: 'treasury', d: 150000 },
           { e: 'meet', who: 'june' },
@@ -633,10 +409,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
         ],
         goto: 'h_b_wired',
-        result: 'Her face stays still. “Seven. Because you asked. Don’t negotiate with me twice.”',
+        result: 'She thinks for a second without blinking. “Seven percent, because you asked,” she says. “Take it now, because I will not negotiate again.”',
       },
       {
-        label: 'Turn her down. Keep the company all yours.',
+        label: 'Turn her down and bootstrap',
         effects: [
           { e: 'meet', who: 'june' },
           { e: 'rel', who: 'june', aff: 1, resp: 1 },
@@ -644,29 +420,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bootstrapping', v: true },
         ],
         goto: 'h_b_bootstrap',
-        result: 'She leaves a card on the workbench anyway. “When you’re ready to move, move fast. Doors like me don’t stay open.”',
-      },
-      {
-        label: 'Take her repriced check: $100k for twelve percent.',
-        requires: {
-          k: 'any',
-          of: [
-            { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true },
-            { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true },
-          ],
-        },
-        foley: 'pen',
-        effects: [
-          { e: 'treasury', d: 100000 },
-          { e: 'meet', who: 'june' },
-          { e: 'stake', who: 'june', d: 12 },
-          { e: 'rel', who: 'june', resp: -1 },
-          { e: 'score', d: 1 },
-          { e: 'stress', d: 2 },
-          { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
-        ],
-        goto: 'h_b_wired',
-        result: 'She writes the smaller check without smiling and takes twelve painful points for the risk you just showed her. You are funded, and you paid tuition in equity.',
+        result: 'She leaves her business card on the workbench anyway. “Move fast if you change your mind,” she says. “My offer will not stay open forever.”',
       },
     ],
   },
@@ -676,10 +430,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'wind',
     landmark: true,
     art: 'world_first_drop',
-    title: 'BEAM DOWN',
+    title: 'FIRST LEGAL DROP',
     priority: true,
     leadIn:
-      'The batteries finish charging at 4 a.m., and you are awake to see it because of course you are. The wind is calm. The sky is clear. The first customer’s name sits on the schedule in her own cursive handwriting.',
+      'The batteries finish charging at 4 a.m., and you are already awake to check the weather. The wind is calm, the sky is clear, and your first customer is scheduled for sunrise.',
     when: {
       k: 'all',
       of: [
@@ -688,10 +442,10 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Shuttle One holds steady two hundred feet above the Delgado house at 6:58 a.m. The tube coughs once. The parcel drops through the landing sleeve and reaches the porch soft as rain. Mrs. Delgado films it while screaming. By noon, sixty names fill a waiting list on the back of a parking ticket.',
+      'At 6:58 a.m., Shuttle One holds steady two hundred feet above Mrs. Delgado’s house. The delivery tube releases the package down the landing sleeve, and it lands safely on her porch. Mrs. Delgado cheers while filming the drop on her phone. By noon, sixty neighbors have written their names on a waitlist.',
     choices: [
       {
-        label: 'Open the list. Take every customer you can.',
+        label: 'Open the waitlist and take every order',
         effects: [
           { e: 'revenue', d: 2400 },
           { e: 'burn', d: 1500 },
@@ -701,10 +455,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'drops_done', v: true },
         ],
         goto: 'h_b_scale_strain',
-        result: 'You choose growth. The waiting list becomes today’s work.',
+        result: 'You decide to grow right away and start scheduling deliveries for the entire list.',
       },
       {
-        label: 'Cap it at twenty homes. Do it right first.',
+        label: 'Cap service at twenty homes for now',
         effects: [
           { e: 'revenue', d: 1400 },
           { e: 'stress', d: -8 },
@@ -714,7 +468,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'slow_growth', v: true },
         ],
         goto: 'h_b_scale_strain',
-        result: 'Twenty porches and zero failures. Any engineer would call that useful data, and any advisor would call it money left sitting outside.',
+        result: 'You deliver to twenty porches with zero broken packages. The test data is clean, though you are leaving quick revenue behind.',
       },
     ],
   },
@@ -724,10 +478,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'wind',
     landmark: true,
     art: 'world_first_drop',
-    title: 'TWELVE ROOFS, NO PERMISSION',
+    title: 'TWELVE ROOFS, NO PERMIT',
     priority: true,
     leadIn:
-      'The waiver stack grows beside the printer each night. Between the fourth and fifth dawn shift, the test program becomes a delivery service that exists only before the city wakes up.',
+      'Signed customer waivers pile up next to your printer every night. After five early mornings, your test runs have turned into a real delivery service that operates before sunrise.',
     when: {
       k: 'all',
       of: [
@@ -736,10 +490,10 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Dawn becomes your delivery window, because you fly before the inspectors start work. Friends of friends sign waivers printed at the laundromat, and the money coming in is real. So is the city van that circled the block twice last night with a drone-shaped shadow riding above it.',
+      'You run all your deliveries at dawn before city inspectors start their shifts. Neighbors and their friends sign waivers printed at the laundromat, and they pay real money for the service. Last night, however, a city van circled your block twice while tracking your airspace.',
     choices: [
       {
-        label: 'Keep flying without a permit until the hearing',
+        label: 'Keep flying unlicensed until the hearing',
         effects: [
           { e: 'revenue', d: 1900 },
           { e: 'stress', d: 6 },
@@ -749,10 +503,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'grey_market', v: true },
         ],
         goto: 'h_b_grey_strain',
-        result: 'Your underground railway runs on nerve. Tonight, yours is holding.',
+        result: 'You keep running sunrise deliveries despite the risk, hoping the city stays one step behind.',
       },
       {
-        label: 'Ground the fleet. Volunteer the tech to the food bank.',
+        label: 'Stop paid flights and help the food bank',
         effects: [
           { e: 'revenue', d: 300 },
           { e: 'stress', d: -4 },
@@ -762,7 +516,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'foodbank', v: true },
         ],
         goto: 'h_b_grey_strain',
-        result: 'The food-bank flights are legal, slow, and photographed. The city attorney follows the account. June Park follows too.',
+        result: 'Your volunteer food-bank drops are legal and draw local press. Both the city attorney and June Park start following your updates.',
       },
     ],
   },
@@ -770,15 +524,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 'h_sofia_hire',
     ambience: 'garage',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 2,
-    timeoutLine: 'You hesitated over her price — Sofia shrugged and offered month-to-month terms only.',
-    title: 'READ YOUR CAP TABLE — IT’S CUTE',
+    stakes: 'reckoning',
+    title: 'HIRING SOFIA BRANDT',
     speaker: 'sofia',
     priority: true,
     leadIn:
-      'Word about your landing problem spreads on its own. The parts shop talks. A wind-power forum starts a thread called “someone is landing boxes on porches for real.” On a wet Monday, boots come up your stairs.',
+      'Word spreads quickly about your landing software issues through the local parts shop and an engineering forum. On a rainy Monday morning, an engineer walks up your stairs looking for work.',
     when: {
       k: 'all',
       of: [
@@ -788,50 +539,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     fuseEpochs: 4,
     prose:
-      'Sofia Brandt spent years writing emergency-stop software for wind turbines — code that keeps a giant spinning machine from hurting people. She reads your flight logs on the stairs, spots a wobble in your landing code, and fixes it before she says hello. Then she names her price without looking up: ninety-five hundred a month. She glances at your company papers. “Or three percent of the company. I read your cap table. It’s cute.”',
-    axis: {
-      left: 'WALKS OUT',
-      right: 'JOINS TEAM',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'sofia',
-        place: 'THE GARAGE · WORKBENCH TEST',
-        pull: -1,
-        prose:
-          'Sofia points at one red loop on her laptop. “If my stop-code says we ground the fleet Tuesday, who wins — me, or your investors?”',
-        prompts: [
-          {
-            label: '“You hold the kill switch. Always.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'sofia', resp: 2 }],
-            reply: 'Her smile drops into real focus. “Keep that promise when cash gets tight, and this railway will never hurt anyone.”',
-            flash: 'Sofia took you at your word on safety.',
-            flashTone: 'good',
-          },
-          {
-            label: '“We balance safety against runway.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'sofia', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“Balance is what bosses say right before a blade snaps,” she says flatly. “At least you told me early.”',
-            flash: 'Sofia heard the warning bell in that answer.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Look down at the red line of code.',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'sofia', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: '“Silence means maybe,” Sofia mutters, half-closing her laptop. “Now tell me how you plan to pay me.”',
-            flash: 'Your hesitation cooled Sofia’s interest.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'Sofia Brandt spent years writing emergency-stop software for wind turbines to keep heavy rotors safe. She reads your flight logs on her way up, spots the bug causing your rough landings, and patches it on your laptop before even sitting down. Then she states her terms: ninety-five hundred dollars a month full-time, or three percent equity with a smaller salary. “I looked at your cap table,” she says. “You can afford one of those.”',
     choices: [
       {
-        label: '$9,500 a month, full-time',
+        label: 'Hire Sofia full-time for $9,500 a month',
         effects: [
           { e: 'burn', d: 9500 },
           { e: 'meet', who: 'sofia' },
@@ -841,10 +552,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_full', v: true },
         ],
         goto: 'h_b_sofia_settled',
-        result: 'By Friday she has rewritten the landing code and cut half of it. The code is smaller. The shuttle falls better.',
+        result: 'By Friday, she cuts half the code out of your landing system and fixes the rough drops.',
       },
       {
-        label: 'Three percent equity',
+        label: 'Give Sofia 3% equity and $5,200 a month',
         effects: [
           { e: 'burn', d: 5200 },
           { e: 'meet', who: 'sofia' },
@@ -855,10 +566,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_equity', v: true },
         ],
         goto: 'h_b_sofia_settled',
-        result: '“Points it is.” She shakes like she’s closing a merger. Half-time, all heart, and your burn survives the month.',
+        result: 'She accepts the equity deal and shakes your hand. She works half-time for now, which keeps your monthly burn under control.',
       },
       {
-        label: 'Contract her part-time, month to month',
+        label: 'Hire Sofia as a $4,000 monthly contractor',
         effects: [
           { e: 'burn', d: 4000 },
           { e: 'meet', who: 'sofia' },
@@ -868,7 +579,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_parttime', v: true },
         ],
         goto: 'h_b_sofia_settled',
-        result: '“Month to month,” she repeats, using the voice people save for choices they will regret.',
+        result: 'She agrees to work month to month, though she makes it clear she will not turn down a better offer.',
       },
     ],
   },
@@ -877,61 +588,17 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'street',
     accent: 'corp',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 1,
-    timeoutLine: 'The silence stretched into hostility — Marcus smiled coldly and took the stairs down.',
-    title: 'A BLACK CAR BELOW THE LAUNDROMAT',
+    title: 'A VISITOR FROM MERIDIAN',
     speaker: 'marcus',
     priority: true,
     leadIn:
-      'A black car has appeared on the block all week. It stays long enough to be noticed, then leaves. On Thursday it parks, and the laundromat goes quiet the way rooms do when money walks in.',
+      'A black sedan has parked across from the laundromat several times this week. On Thursday afternoon, the rear door opens and a corporate executive walks toward your stairs.',
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 6 }, { k: 'not', p: { k: 'met', who: 'marcus' } }] },
     prose:
-      'Marcus Vale sends the car away and takes the stairs himself. That is his whole pitch. VP of Logistics Networks, MERIDIAN. He looks at the shuttle the way a man looks at a rival’s child, measuring how tall it might grow. “We looked at delivery tubes back in ’27. Beautiful physics, terrible economics. Convince me yours makes money.”',
-    axis: {
-      left: 'DISMISSED',
-      right: 'TAKEN SERIOUSLY',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'marcus',
-        place: 'ABOVE SUDZ & SPIN · FIRST CONTACT',
-        pull: -1,
-        prose:
-          'Marcus taps your salvaged chute. “My team spends more on coffee than you hold in cash. Are you building a company, or a feature for me to buy?”',
-        prompts: [
-          {
-            label: '“The network your drones are too loud to fly.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'marcus', resp: 2 }],
-            reply: 'Real interest flickers in his eyes. “Good posture. Let’s see if your cash stands up as straight.”',
-            flash: 'Marcus respected the steel in that answer.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Every network has a price at the right scale.”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'marcus', aff: 1 }],
-            reply: 'His smile turns smooth. “Honest. I like founders who know where the exit door is early.”',
-            flash: 'Marcus filed you under purchasable.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Hold his gaze and let him keep talking.',
-            swing: 1,
-            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
-            reply: 'He holds the stare three seconds, then chuckles. “Poker face above a laundromat. You might be fun to fight.”',
-            flash: 'Marcus noted your composure.',
-            flashTone: 'neutral',
-          },
-        ],
-      },
-    ],
+      'Marcus Vale, Vice President of Logistics Networks at MERIDIAN, sends his driver away and climbs the stairs alone. He inspects your prototype shuttle carefully. “We tested delivery tubes back in 2027,” he says. “The physics worked, but the unit economics failed. Tell me why yours can make money.”',
     choices: [
       {
-        label: 'Charm him. Rivals remember manners.',
+        label: 'Stay polite and answer his questions',
         requires: { k: 'stress', cmp: 'lt', v: 85 },
         effects: [
           { e: 'meet', who: 'marcus' },
@@ -941,10 +608,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'meridian_watching', v: true },
         ],
         goto: 'h_b_after_vale',
-        result: 'He laughs once — real, at a line that surprises you too. The card he leaves is heavier than a card should be.',
+        result: 'He laughs at one of your jokes and hands you a thick business card before heading back downstairs.',
       },
       {
-        label: 'Tell him MERIDIAN’s drones wake up whole streets',
+        label: 'Tell him MERIDIAN drones are too loud',
         effects: [
           { e: 'meet', who: 'marcus' },
           { e: 'rel', who: 'marcus', standing: 'hostile' },
@@ -954,10 +621,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'meridian_enemy', v: true },
         ],
         goto: 'h_b_after_vale',
-        result: 'His face does something expensive. “Spoken like a man who’s never been shouted at by a board.” He takes the stairs down slowly.',
+        result: 'His smile disappears immediately. “You sound like someone who has never answered to a board,” he says, then walks out.',
       },
       {
-        label: 'Pitch him the partnership now',
+        label: 'Pitch him a partnership right now',
         effects: [
           { e: 'meet', who: 'marcus' },
           { e: 'rel', who: 'marcus', aff: 1 },
@@ -965,7 +632,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'meridian_talks', v: true },
         ],
         goto: 'h_b_after_vale',
-        result: '“Not yet,” he says, pleased you asked. “Grow a little. Ripeness is everything.”',
+        result: 'He shakes his head, looking amused. “Not yet,” he says. “Grow the business first, then call me.”',
       },
     ],
   },
@@ -975,7 +642,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE JOURNALIST',
     speaker: 'nadia',
     leadIn:
-      'Your inbox has learned your name. Pitch decks you never asked for, a podcast invite, two recruiters fishing for your only engineer. Buried in the noise, one email actually matters.',
+      'Your inbox is filling up with podcast invites, cold pitches, and recruiters trying to poach your engineer. Buried among those messages is one email you cannot ignore.',
     when: {
       k: 'all',
       of: [
@@ -986,10 +653,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     weight: 3,
     prose:
-      'Nadia Osei writes the column founders pretend they skip. Her email is four words long. “Coffee? Off record?” Under it, she links her story about MERIDIAN’s warehouse injuries — the one that got a VP moved to a satellite office. Her next column could put HYPERCHUTE on every investor’s screen. She wants you to understand the size of her reach.',
+      'Nadia Osei writes the tech column that every local investor reads. Her email is short: “Coffee? Off the record?” Below her signature is a link to her recent report on MERIDIAN’s warehouse injuries, which forced a company vice president out of headquarters. A story from her could put HYPERCHUTE in front of every major investor in the city.',
     choices: [
       {
-        label: 'Full access. Show her everything.',
+        label: 'Give Nadia full access to the workshop',
         goto: 'h_b_after_nadia',
         effects: [
           { e: 'meet', who: 'nadia' },
@@ -999,27 +666,27 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
           { e: 'flag', scope: 'company', key: 'press_friend', v: true },
         ],
-        result: 'She spends a day in the garage asking the questions investors are too polite to ask. The profile runs under the headline THE RAILWAY IN THE SKY.',
+        result: 'She spends a full day asking tough questions about your hardware and finances. Her feature story runs under the headline THE RAILWAY IN THE SKY.',
       },
       {
-        label: 'Off the record, carefully',
+        label: 'Meet off the record and stay careful',
         goto: 'h_b_after_nadia',
         effects: [
           { e: 'meet', who: 'nadia' },
           { e: 'rel', who: 'nadia', aff: 1 },
           { e: 'flag', scope: 'company', key: 'press_cautious', v: true },
         ],
-        result: 'Two hours, two coffees. She leaves with careful notes and your best lines still safely yours. She respects the discipline.',
+        result: 'You talk over coffee for two hours without giving away trade secrets. She respects your discipline and takes careful notes.',
       },
       {
-        label: 'No comment',
+        label: 'Decline the interview with no comment',
         goto: 'h_b_after_nadia',
         effects: [
           { e: 'meet', who: 'nadia' },
           { e: 'rel', who: 'nadia', standing: 'hostile', aff: -2 },
           { e: 'flag', scope: 'company', key: 'press_enemy', v: true },
         ],
-        result: '“Everyone says that before the interesting part happens,” she says. She writes something down anyway.',
+        result: '“Founders always say that right before something big happens,” she replies, writing a note in her pad anyway.',
       },
     ],
   },
@@ -1032,7 +699,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'ELEVEN WEEKS IN',
     priority: true,
     leadIn:
-      'The date sneaks up on a Tuesday, the way anniversaries do when you were too busy to notice them. Three months ago, this address was a laundromat with storage. You stand at the top of the stairs and finally look at it.',
+      'Three months pass quickly when you are busy keeping a new business running. On a Tuesday morning, you stand at the top of the stairs and look at how much has changed.',
     when: {
       k: 'all',
       of: [
@@ -1042,7 +709,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Mrs. Delgado raises your rent and calls it congratulations. Even investors pay market rate. The waiting list is a spreadsheet now. Money in the account comes from customers instead of savings. In the room next door, letters from the Office of Aerial Corridors have grown thicker than the Bible. Hard things are coming — a copycat, a war, a problem still hidden from you. The railway is real now, and you built it, along with every choice about who got to help.',
+      'Mrs. Delgado raises your rent and congratulates you on surviving the first quarter. Your waitlist has grown into a real spreadsheet, and customer orders are bringing in steady revenue. In the next room, thick folders of city correspondence from the Office of Aerial Corridors cover the desk. Bigger challenges are already forming ahead, including copycats and tougher competitors, but you built a working delivery line and picked the people standing beside you.',
     vary: [
       {
         when: {
@@ -1053,19 +720,19 @@ export const ACT_ONE: readonly SceneDef[] = [
           ],
         },
         prose:
-          'Mrs. Delgado raises your rent and calls it congratulations. Even investors pay market rate. The waiting list is a spreadsheet now, and drop fees keep the lights on while the bank balance stays dangerously thin. In the room next door, letters from the Office of Aerial Corridors have grown thicker than the Bible. Hard things are coming — a copycat, a war, a problem still hidden from you. The railway is real now, and you built it, along with every choice about who got to help.',
+          'Mrs. Delgado raises your rent and congratulates you on surviving the first quarter. Your waitlist has grown into a real spreadsheet, and delivery fees keep the lights on, though your bank balance is still dangerously low. In the next room, thick folders of city correspondence from the Office of Aerial Corridors cover the desk. Bigger challenges are already forming ahead, including copycats and tougher competitors, but you built a working delivery line and picked the people standing beside you.',
       },
     ],
     choices: [
       {
-        label: 'Face year two',
+        label: 'Move into year two',
         effects: [
           { e: 'score', d: 2 },
           { e: 'stress', d: -4 },
           { e: 'flag', scope: 'company', key: 'act1_done', v: true },
         ],
         goto: 'h_bridge_y2',
-        result: 'Year two starts the way year one ended: faster than expected.',
+        result: 'Your first year ends with real customers, and year two starts moving even faster.',
       },
     ],
   },
@@ -1077,11 +744,11 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     accent: 'wind',
     art: 'world_permit_office',
-    title: 'A RAILWAY NEEDS SKY',
+    title: 'YOU NEED A FLIGHT PERMIT',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'The practice drops are getting boring, which is the polite word for perfect. Sixty feet, package after package, soft landings on a roof you already own.',
+      'Your practice drops are working reliably now. From sixty feet up, package after package lands safely on your own roof without a scratch.',
     when: {
       k: 'all',
       of: [
@@ -1091,7 +758,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Everything you have gathered — advice, company papers, the machine on its braided leash — points at the same missing piece — legal airspace. The Office of Aerial Corridors accepts pilot applications on Tuesdays. Each week you wait, the railway stays a rumor with a prototype. Across town, MERIDIAN’s permit team files things for breakfast.',
+      'You have your hardware, your plans, and your early prep in place, and one major piece is still missing: legal airspace. The Office of Aerial Corridors accepts pilot applications every Tuesday. Until you file, you cannot serve paying customers while MERIDIAN’s permitting team keeps claiming new routes across town.',
     choices: [
       {
         label: 'File the corridor pilot application',
@@ -1100,7 +767,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 4 },
         ],
         goto: 'h_b_filing',
-        result: 'Forty minutes of city forms, then one checkbox that has clearly never been checked before — PROPOSED USE: DESCENT LOGISTICS.',
+        result: 'You spend forty minutes filling out city forms and check a rare box marked PROPOSED USE: DESCENT LOGISTICS.',
       },
     ],
   },
@@ -1113,9 +780,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'world_filing_night',
     kind: 'bridge',
-    title: 'WHAT THE CITY HEARS',
+    title: 'WAITING ON CITY HALL',
     prose:
-      'The confirmation lands at 2:07 a.m. APPLICATION RECEIVED — OFFICE OF AERIAL CORRIDORS. By morning, the system has sent it to Zoning, Insurance, and a sidewalk office whose name sounds fake. You spend the next days running practice drops and refreshing a status page that says PENDING in a font you are learning to hate. Somewhere in a gray building, someone is deciding whether your railway belongs in the sky.',
+      'The confirmation email arrives at 2:07 a.m. with the subject line APPLICATION RECEIVED. By sunrise, the city system routes your paperwork to Zoning, Insurance, and a sidewalk safety bureau you have never heard of. Over the next week, you keep running roof tests and checking the status page while city reviewers decide whether to let you fly.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_permit_wall' }],
   },
   {
@@ -1124,9 +791,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'street',
     art: 'world_coldmail',
     kind: 'bridge',
-    title: 'CREDIBILITY SHOPPING',
+    title: 'FINDING AN ADVISOR',
     prose:
-      'You draft a list of serious people who might answer a founder’s cold email. Eleven names become seven once you are honest. Two reply. One wants money just to talk. The other is a retired freight executive your old boss once called “the reason our cargo survived two ports and one coup.” She answers with a time and your own address. Priya Raghavan checks the garage before the meeting.',
+      'You make a list of eleven experienced operators who might answer a cold email from a new founder. After cutting the long shots, you send seven messages and get two replies. One consultant asks for an upfront fee just to meet. The other is Priya Raghavan, a retired freight executive your former boss once credited with saving cargo across two strikes. She sends back a meeting time and your own workshop address.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_priya_pitch' }],
   },
   {
@@ -1134,9 +801,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'office',
     art: 'world_postmortems',
     kind: 'bridge',
-    title: 'HOW COMPANIES ACTUALLY DIE',
+    title: 'HOW STARTUPS FAIL ON PAPER',
     prose:
-      'You spend an evening reading stories about dead startups. You expect the killers to be markets and money. The real villains are smaller. A founder forgot to sign his invention over to the company, then lost it to a co-founder’s old boss. One funding paper hid a sentence everyone skipped. A handshake deal ended with both sides in court. Three stories, years apart, give the same advice: get a real lawyer before you need one. The name that keeps coming up works out of a shipping container downtown.',
+      'You spend the evening reading stories about failed startups. Many of them died from bad legal paperwork before they ever ran out of customers. One founder never assigned his invention to the company and lost it in a dispute with a former employer. Another missed a bad clause in a funding agreement, and a third ended up in court over a handshake deal. Every postmortem gives the same advice: hire a real startup lawyer early. People keep recommending an attorney who works downtown.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
   },
   {
@@ -1147,17 +814,17 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THINGS THAT WILL KILL YOU FIRST',
     speaker: 'priya',
     prose:
-      'Priya puts paperwork first on her kill list. Permits, insurance, and the deputy commissioner can wait one minute. “Someone serious will ask to see your company files within the month,” she says, already typing the first introduction from your workbench. “Company certificate. Paperwork that gives HYPERCHUTE the invention. A cap table that doesn’t embarrass us.” The second intro replies that night with one question: who is your lawyer? Priya reads it over your shoulder and scribbles an address on the back of a receipt — a shipping container downtown, near the top of your list as soon as the next garage fire lets up.',
+      'Priya puts legal paperwork at the top of her priority list ahead of permits and insurance. “Serious investors will ask for your company files within a month,” she says while sending out her first introductions from your workbench. “You need clean incorporation papers, invention ownership assigned to HYPERCHUTE, and a clear cap table.” Her second contact replies that evening with one question: who is your lawyer? Priya writes down an address downtown and tells you to visit as soon as possible.',
     vary: [
       {
         when: { k: 'met', who: 'tomas' },
         prose:
-          'Priya puts paperwork first on her kill list, then stops when you slide Tomás’s folder across the workbench. She flips through the certificate, the invention assignment, and the cap table, nodding once like an inspector who expected worse. “Good. That buys us a month.” She crosses line one off in red ink and underlines the rest twice — permits, insurance, and the deputy commissioner who owns the sky over the Flats. The first introductions leave your workbench before dark.',
+          'Priya puts legal paperwork at the top of her priority list, then pauses when you hand her Tomás’s folder. She reviews the incorporation papers, the invention assignment, and the cap table, then nods in approval. “Good, that saves us a month,” she says. She crosses off item one in red pen and underlines permits, insurance, and the deputy commissioner who controls local airspace. Her first investor introductions go out before evening.',
       },
       {
         when: { k: 'seen', scene: 'h_b_container' },
         prose:
-          'Priya puts paperwork first on her kill list. Permits, insurance, and the deputy commissioner can wait one minute. “Someone serious will ask to see your company files within the month,” she says, already typing the first introduction from your workbench. When you mention the templates you stitched together after walking out of that shipping container downtown, she does not lecture you. She just draws a quiet circle around line one in red ink, then turns back to the permits and the sky.',
+          'Priya puts legal paperwork at the top of her priority list ahead of permits and insurance. “Serious investors will ask for your company files within a month,” she says while sending out her first introductions from your workbench. When you mention the online templates you put together after leaving that downtown law office, she stays calm, circles item one in red pen, and moves on to your flight permits.',
       },
     ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
@@ -1167,19 +834,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'world_kill_list',
     kind: 'bridge',
-    title: 'THE LIST SHE LEFT ANYWAY',
+    title: 'THE LIST SHE LEFT BEHIND',
     prose:
-      'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” The list covers permits, insurance, and the deputy commissioner by name, and at the top, underlined twice, it says PAPERWORK, because a company with messy papers is just a hobby with bills. At the bottom is an address for a shipping container downtown, pinned to your workbench alongside the week’s permit deadlines.',
+      'Priya leaves the advisor contract unsigned, though she still hands you a single handwritten page titled THINGS THAT WILL KILL YOU FIRST. “Take this for free so you survive long enough to hire me,” she says. The list names permits, insurance, and the deputy commissioner, with PAPERWORK underlined twice at the top because messy legal records ruin real companies. At the bottom is an address downtown for a startup lawyer, which you pin beside your permit deadlines.',
     vary: [
       {
         when: { k: 'met', who: 'tomas' },
         prose:
-          'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” Tomás already handled the top line, which leaves permits, insurance, and the deputy commissioner by name. You pin the page above the workbench anyway. Free warnings from someone with nineteen years of freight scars are worth more than the paper they came on.',
+          'Priya leaves the advisor contract unsigned, though she still hands you a single handwritten page titled THINGS THAT WILL KILL YOU FIRST. “Take this for free so you survive long enough to hire me,” she says. Tomás already handled your legal paperwork, leaving permits, insurance, and the deputy commissioner on the page. You pin the notes above your workbench anyway, because honest advice from a veteran operator is hard to find.',
       },
       {
         when: { k: 'seen', scene: 'h_b_container' },
         prose:
-          'She leaves the term sheet unsigned, but she leaves behind one handwritten page titled THINGS THAT WILL KILL YOU FIRST — “free of charge, so it kills you slower.” The list covers permits, insurance, and the deputy commissioner by name, and at the top, underlined twice, it says PAPERWORK. You glance at the homemade templates in your desk drawer, pin her page above the workbench, and turn back to the sky.',
+          'Priya leaves the advisor contract unsigned, though she still hands you a single handwritten page titled THINGS THAT WILL KILL YOU FIRST. “Take this for free so you survive long enough to hire me,” she says. The list names permits, insurance, and the deputy commissioner, with PAPERWORK underlined twice at the top. You glance at the downloaded templates in your drawer, pin her notes above the workbench, and get back to work on your flight plans.',
       },
     ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
@@ -1190,19 +857,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     place: 'THE GARAGE',
     art: 'world_alone_night',
     kind: 'bridge',
-    title: 'ONE HUNDRED PERCENT OF EVERYTHING',
+    title: 'DOING IT ALONE',
     prose:
-      'Alone means all of it is yours — the equity, the company forms at 1 a.m., the insurance questions, and the parts supplier who refuses to sell until both sides sign a real contract. By Thursday you have signed your own name eleven times and understood maybe seven. The supplier’s ordering system rejects your homemade contract with one automated suggestion, in bold — GET A LAWYER. Everyone you ask downtown mentions the same shipping container, so you write the address onto the whiteboard next to the flight schedule for the week.',
+      'Working without an advisor means handling every detail yourself, from late-night incorporation forms to insurance rules and supplier agreements. By Thursday, you have signed eleven pages of paperwork and barely understood seven of them. When you try to order motor parts, the vendor portal rejects your homemade contract and flashes a blunt error: GET A LAWYER. Everyone you ask recommends the same downtown attorney, so you write his address on your whiteboard next to this week’s test schedule.',
     vary: [
       {
         when: { k: 'met', who: 'tomas' },
         prose:
-          'Alone means all of it is yours — the equity, the flight filings at 1 a.m., the insurance questions, and the parts supplier who takes three days to check Tomás’s standard contract before approving your account. At least the paperwork holds when someone leans on it. Everything else on the whiteboard — permits, batteries, and the open sky over the Flats — stays entirely on your shoulders.',
+          'Working without an advisor means handling every operational detail yourself, from late-night permit filings to insurance questions and vendor onboarding. Your parts supplier takes three days to review Tomás’s standard contract, then approves your account without trouble. Your legal foundation is solid, while permits, batteries, and local flight tests remain entirely on your shoulders.',
       },
       {
         when: { k: 'seen', scene: 'h_b_container' },
         prose:
-          'Alone means all of it is yours — the equity, the company forms at 1 a.m., the insurance questions, and the parts supplier who refuses to sell until both sides sign a real contract. By Thursday your downloaded templates have taken two red-pen rejections and cost you half a week. You patch the clauses by hand, send the order back in, and turn your eyes to the flight deadlines waiting on the whiteboard.',
+          'Working without an advisor means handling every detail yourself, from late-night incorporation forms to insurance rules and supplier agreements. By Thursday, your downloaded templates have drawn two rejections from parts vendors and cost you half a week of work. You patch the missing clauses by hand, resubmit the purchase order, and turn back to the flight deadlines written on your whiteboard.',
       },
     ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_b_container' }],
@@ -1214,7 +881,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'REAL ON PAPER',
     prose:
-      'The documents come back in three days, with little tabs where you sign. Company certificate, company rules, the paper that gives HYPERCHUTE your invention, and an equity plan you will need sooner than you think. It is the least dramatic $18,000 of your life and, Tomás insists, the most important. “Nobody ever calls me about the year things went right.” The company is real now in the way a judge would respect. He leaves one free piece of advice at the door: “Paper protects you from lawsuits. Physics is your problem. Keep an operator close — someone who has moved real freight.” The flying part is still yours.',
+      'The legal packet arrives three days later with sticky tabs marking every signature line. Inside are your corporate charter, company bylaws, the invention assignment giving HYPERCHUTE ownership of your hardware, and a standard stock option plan. Spending $18,000 on paperwork feels dull, though Tomás insists it is the smartest money you will spend all year. “Nobody calls me when things go smoothly,” he says before leaving. He adds one free tip at the door: “Paperwork protects you from lawsuits, and you still need an experienced operator who knows real freight.”',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1223,10 +890,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'street',
     art: 'tomas_rolodex',
     kind: 'bridge',
-    title: 'THE ROLODEX WAKES UP',
+    title: 'TOMÁS OPENS HIS CONTACTS',
     speaker: 'tomas',
     prose:
-      'The one percent starts working immediately. Introductions arrive in twos and threes — an insurance broker who takes falling packages seriously, a factory with open time, and a permit fixer who charges like sin. Tomás mentions one name almost casually, the way people mention weather: an angel asking around about “the tube thing in the Flats.” “June Park,” he says. “If she shows up, don’t negotiate like you’re grateful.”',
+      'Your one percent equity grant pays off right away. Tomás sends over introductions every couple of days: an insurance broker who understands aerial delivery, a local machine shop with open capacity, and an expensive permit consultant. Near the end of the week, he mentions one more name casually. “An angel investor named June Park has been asking about your delivery tube in the Flats,” he says. “If she shows up, stand firm on your terms.”',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1237,7 +904,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'PROBABLY FINE',
     prose:
-      'The templates come from three states and two decades. You stitch them together at 3 a.m. with find-and-replace and adrenaline, signing pages that mention a Delaware you have never seen. By Friday, the company is incorporated — fees paid, boxes checked, real in a state database. Somewhere in those documents, a mistake you cannot see is ticking like a cheap watch. Someday you will hear it go off.',
+      'You download free incorporation templates from three different websites and combine them at 3 a.m. using find-and-replace. You sign pages referencing Delaware corporate law that you barely understand. By Friday, the state database lists HYPERCHUTE as an active company with all filing fees paid. Even so, you know there could be a hidden mistake buried in those forms that will hurt you later.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1246,9 +913,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     place: 'THE GARAGE',
     art: 'world_appeal_doc',
     kind: 'bridge',
-    title: 'FORTY PAGES OF HOPE',
+    title: 'FORTY PAGES OF TEST DATA',
     prose:
-      'You fly two hundred tether drops in six days and log every one — fall speed, wind, every failure, and what you changed after it. The document grows teeth. Around page thirty, you stop sounding scared and start sounding like an engineer. The hearing notice arrives in the mail with a room number: 4-B.',
+      'You run two hundred tethered test drops over six days and record every metric, including descent speed, wind gusts, mechanical failures, and every design fix afterward. By page thirty, your report reads like real engineering documentation backed by hard numbers. A few days later, the city mails your hearing notice for Room 4-B.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1258,9 +925,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'wind',
     art: 'world_dawn_flights',
     kind: 'bridge',
-    title: 'DAWN SHIFTS',
+    title: 'DAWN FLIGHTS',
     prose:
-      'Rogue flying has rules because you wrote them yourself: dawn only, your own block, waivers signed, and catch-nets on the porches of everyone willing to help. The neighbors who said yes start leaving their porch lights on for the 6 a.m. run, which feels like community until you imagine those same lights listed in a city report. On Thursday, a van with government plates makes its first slow lap of the block, and everyone acts like everyone else is invisible.',
+      'You set strict rules for your unlicensed flights: run only at sunrise, stay on your own block, collect signed waivers, and mount catch-nets on every participating porch. Neighbors who joined the test start leaving their porch lights on for the 6 a.m. delivery run. On Thursday morning, a government van drives slowly past the building, and everyone on the street pretends to ignore it.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_first_drops_rogue' }],
   },
   {
@@ -1269,9 +936,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'wind',
     art: 'world_corridor_map',
     kind: 'bridge',
-    title: 'A LINE ON A MAP',
+    title: 'APPROVED AIRSPACE',
     prose:
-      'The permit arrives as a map file and a stamp. One flight corridor, two hundred feet up, covers your block and the four around it. You print the map and pin it over the workbench — a thin blue line through the Flats, the first airspace in this city that answers to you. The approval ends with the line you need — OPERATIONS MAY COMMENCE UPON RECEIPT. That means tomorrow, if the batteries charge tonight.',
+      'The permit arrives as a signed map file granting one flight corridor two hundred feet up across your block and four neighboring streets. You print the map and pin it above the workbench to mark the first legal airspace approved for HYPERCHUTE. At the bottom, the order reads OPERATIONS MAY COMMENCE UPON RECEIPT. Once the packs top off tonight, you can start real deliveries tomorrow morning.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_first_drops_clean' }],
   },
   {
@@ -1279,9 +946,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'hearing',
     art: 'world_certificate',
     kind: 'bridge',
-    title: 'STAMPED',
+    title: 'STAMPED AND APPROVED',
     prose:
-      'The certificate arrives by email, then — absurdly, wonderfully — by mail, with a raised seal you run a thumb over twice. One corridor. Two hundred feet. Renewal depends on safe flights and clean reports. The boring paperwork is how you inherit the sky. The first legal drop is scheduled for 6:58 a.m. Tuesday, to Mrs. Delgado, who signed the landing-sleeve agreement in cursive.',
+      'The flight certificate arrives by email first, followed by a paper copy in the mail with an official raised seal. You are approved for one flight corridor two hundred feet above ground, and renewal depends on safe operations and clean logs. Your first legal delivery is scheduled for Tuesday morning at Mrs. Delgado’s house, right after she signed the porch-sleeve consent form.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_first_drops_clean' }],
   },
   {
@@ -1289,9 +956,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'world_wire',
     kind: 'bridge',
-    title: 'WHAT MONEY SOUNDS LIKE',
+    title: 'CASH IN THE BANK',
     prose:
-      'The wire lands and the garage changes pitch. You pay the laundromat three months ahead, order the good connectors, and book factory time like someone who means it. June’s first request as an investor is one sentence: “Numbers monthly, surprises never.” You tape it above the workbench. Funding gives you a new way to die — spending like the bank account is bottomless. Your job is to stay hungry with cash in the bank.',
+      'Once the wire arrives, you pay three months of rent up front, buy higher-grade electrical connectors, and reserve time at a local machine shop. June sends one simple rule as your new investor: “Monthly numbers, and no surprises.” You tape her note above the workbench. Having funding solves your immediate cash crunch, and now your main job is keeping spending disciplined while you grow.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1300,9 +967,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     place: 'THE GARAGE',
     art: 'world_ramen_math',
     kind: 'bridge',
-    title: 'RAMEN MATH',
+    title: 'BOOTSTRAPPING',
     prose:
-      'Staying independent means counting everything. On the whiteboard where an investor’s logo would have hung, you write the math — every customer dollar helps you keep control, and every week is a bet that the machine earns faster than it burns. June’s card stays on the workbench, face up, like a fire alarm behind glass. Some founders can live like this. You are about to learn if you can.',
+      'Staying independent means tracking every dollar you spend. You write your weekly budget on the whiteboard to see how many paid drops it takes to cover parts, power, and rent. Every week is a simple math test: customer revenue has to grow faster than your expenses. June’s business card stays face up on your workbench in case you ever need outside capital.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1311,9 +978,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'street',
     art: 'world_jitter',
     kind: 'bridge',
-    title: 'THE JITTER',
+    title: 'ROUGH LANDINGS',
     prose:
-      'Deliveries to real houses go worse than the practice runs. Wind coming off Mrs. Delgado’s roof pushes the shuttle around, the catch-sleeve on her porch has worked loose, and the landing software reacts too slowly to correct for any of it. Drop forty-one hits so hard it bruises a box of pears. You stay up past midnight reading the flight logs, and you finally admit the truth: the waiting list keeps growing, but the landings keep getting worse, and fixing this software is beyond you. You need to hire someone better than you.',
+      'Real customer deliveries turn out harder than your roof tests. Wind coming off Mrs. Delgado’s roof pushes the shuttle off course, her porch catch-sleeve loosens, and your control software reacts too slowly to steady the drop. Delivery forty-one lands hard enough to bruise a box of pears. After reading the flight logs past midnight, you accept reality: your waitlist is growing, your landings are getting worse, and you need to hire a stronger controls engineer.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_sofia_hire' }],
   },
   {
@@ -1322,9 +989,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'wind',
     art: 'world_grey_margin',
     kind: 'bridge',
-    title: 'THE MARGIN FOR ERROR IS A ROOF',
+    title: 'NO ROOM FOR ERROR',
     prose:
-      'Flying without a permit means one bad landing on the wrong porch puts your name in a headline. So you fly carefully, and even careful landings shake. The software reacts late in gusts, and the drops get rougher whenever the wind rises. You read the logs on the stairs at midnight. Every bad line points at the same missing person, an expert who knows how to make falling safe. You need her before the wind gets lucky.',
+      'Flying without a permit means a single bad drop on the wrong porch could put HYPERCHUTE in the news and shut you down. Even on cautious runs, your shuttle shakes in crosswinds because the landing code reacts too late. Sitting on the stairs at midnight reviewing flight logs, you realize you cannot fix this software on your own. You need an expert safety engineer before a gust causes a real accident.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_sofia_hire' }],
   },
   {
@@ -1332,9 +999,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'world_sofia_landing',
     kind: 'bridge',
-    title: 'FALL BETTER',
+    title: 'STEADY LANDINGS',
     prose:
-      'In her first week she rewrites the landing system and ships updates with one-word notes like “fall better” and “no.” The shuttle stops correcting like a nervous student and starts correcting like a reflex. Hard landings disappear from the logs. The garage gains a foam-block crash-test rig and one strict rule — ask before touching Sofia’s equipment. Near midnight, a black car idles across the street for twenty minutes, then leaves with everyone still inside. The company is getting good enough to be noticed, and that changes the room.',
+      'In her first week, Sofia rewrites the landing controller from scratch and labels her code updates with blunt notes like “fixed” and “do not touch.” The shuttle stops oscillating in wind gusts, and hard landings disappear from your daily logs. She builds a foam crash-test rig in the corner with one rule: ask before touching her equipment. Late that night, a black sedan parks across the street for twenty minutes before driving away. People outside the neighborhood are starting to pay attention.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1343,9 +1010,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'corp',
     art: 'world_vale_card',
     kind: 'bridge',
-    title: 'BEING SEEN',
+    title: 'ON MERIDIAN’S RADAR',
     prose:
-      'The card sits on the workbench for a day before you pin it to the corkboard, slightly crooked, where it watches you work. MERIDIAN knows your name now. Its logistics division loses more money by lunch than you will spend this year. The visit might have been scouting, courtesy, or appetite. Any of those means the same thing. The war for the last mile has noticed the railway. Work faster.',
+      'You leave Marcus Vale’s card on the workbench for a day, then pin it to your corkboard as a reminder. MERIDIAN officially knows what you are building, and its logistics division spends more in one morning than your entire annual budget. Whether Marcus came to scout you, intimidate you, or explore a future buyout, the conclusion is the same: a major rival is watching, so you need to move faster.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1353,9 +1020,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'nadia_notebook',
     kind: 'bridge',
-    title: 'FILED AWAY',
+    title: 'IN HER NOTEBOOK',
     prose:
-      'Journalists leave the room and keep the story. Some version of you rode down the stairs in Nadia’s notebook. It lives now in a draft with your name on it, waiting for the day the railway becomes news again. In this city, that day always comes. The encounter pays one honest wage anyway. You heard your own company described by someone trained to spot what founders hide.',
+      'Reporters leave the building and keep the story on file. Nadia now has a draft profile of you and HYPERCHUTE ready for the next time aerial delivery makes local news, and in this city that moment always comes. Even before anything prints, the meeting was useful. Hearing your company questioned by a sharp reporter showed you exactly which weak spots outsiders notice first.',
     choices: [{ label: 'Continue', effects: [] }],
   },
 ]

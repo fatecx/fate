@@ -13,15 +13,15 @@ export const ACT_TWO: readonly SceneDef[] = [
     place: 'THE PLATFORM RAIL',
     landmark: true,
     art: 'world_s_margin',
-    title: 'THE MARGIN',
+    title: 'THE SAFETY MARGIN',
     speaker: 'anders',
     leadIn:
-      'Anders asks for you on the platform, in person, which he only does when a drawing cannot carry the weight of what he has to say. He meets you at the derrick with wind in his jacket and a tablet he does not open.',
+      'Anders asks you to fly out to the platform in person. He only calls you out to sea when a memo is too small for the problem.',
     prose:
-      '“The board wants the cable finished in three years,” he says. “The cable wants five.” He lets the wind have a moment. “I can build it in three. I know how — thinner redundancy, fewer test cycles, climb the schedule instead of the checklist. Other people build that way. Their names are on plaques near flowers.” He finally opens the tablet and shows you two plans, side by side. The fast one saves four hundred million dollars and two years. The slow one has a number at the bottom he has circled by hand — his safety margin, the extra strength the cable keeps in reserve for the day something surprises it. “You hired me with two conditions. This is me holding you to the first one. Choose which plan I build, and know that I will build either one with everything I have. Only one of them lets me sleep.”',
+      '“The board wants the cable done in three years,” Anders says by the derrick. “Safe engineering takes five.” He opens his tablet and shows you two schedules side by side. “I know how to finish in three years. You cut backup layers, run fewer tests, and rush the checklist. Engineers who build that way end up with accidents.” The fast plan saves $400 million and two years. The five-year plan keeps his full safety margin circled in red at the bottom, giving the cable extra strength for bad storms. “You agreed to let me set the safety margins when you hired me. Pick the plan, and I will build it as well as I can. Only the five-year plan is truly safe.”',
     choices: [
       {
-        label: 'Build it his way. The margin stays.',
+        label: 'Keep the five-year safety margin.',
         effects: [
           { e: 'rel', who: 'anders', aff: 3, resp: 3 },
           { e: 'burn', d: 40000 },
@@ -30,20 +30,20 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 2 },
         ],
         result:
-          'The board grumbles for one full meeting, and then Anders presents the failure math in person and the grumbling stops mid-sentence. The schedule slips two years. The circled number stays. On his way out of the boardroom he touches your shoulder once, which from Anders Voss is an embrace.',
+          'The board pushes back at first, until Anders walks them through the failure math in person and ends the debate. You lose two years on the schedule and keep the full safety reserve. On his way out, Anders claps your shoulder once and nods.',
       },
       {
-        label: 'Split it. Fast on the tower sections, his margin up high.',
+        label: 'Rush the lower cable, keep margins up high.',
         effects: [
           { e: 'rel', who: 'anders', aff: -1, resp: 1 },
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'margin_split', v: true },
         ],
         result:
-          'He takes the compromise the way engineers take compromises — fully, formally, and with a memo. The memo lists which sections carry the thinner reserve and states, in one plain sentence, that he objects. “File it where the future can find it,” he says, and you do — thinking, the whole time, about where the future usually goes looking.',
+          'Anders accepts the compromise professionally and hands you a formal memo. The document lists every lower section with thinner margins and states clearly that he objects. “Put this in the permanent record,” he says, and you file it.',
       },
       {
-        label: 'The fast plan. Three years. The market will not wait five.',
+        label: 'Take the fast three-year plan.',
         effects: [
           { e: 'rel', who: 'anders', aff: -3, resp: -2 },
           { e: 'treasury', d: 100000000 },
@@ -51,7 +51,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'The savings hit the runway like found money, the board applauds, and the schedule tightens like a fist. Anders builds it, exactly as promised, with everything he has. He also stops calling the cable “she.” You notice a month later, and you understand it a year later.',
+          'The board applauds the $100 million boost to your budget and the faster delivery date. Anders keeps his word and works around the clock on the shorter schedule. He stops joking with the crew, and his meetings with you become strictly about numbers.',
       },
     ],
   },
@@ -59,6 +59,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 's_aurelia_b',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     priority: true,
     fuseEpochs: 4,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 58 }, { k: 'seen', scene: 's_anders_margin' }] },
@@ -66,12 +67,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'SIX HUNDRED MILLION',
     speaker: 'rashid',
     leadIn:
-      'The Series B is a simple sentence with a terrifying number in it: the cable needs six hundred million dollars, and only three kinds of money on Earth write that check — governments, sovereign funds, and things like ALEPH. Sheikh Rashid arrives first, and this time he brings Katarina Volkov.',
+      'Your Series B needs $600 million to finish construction. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
     prose:
-      'Rashid does the believing and Volkov does the terms, and the two of them run the meeting like one person. “Six hundred million,” Volkov says, laying the pages out in perfect rows. “No board control. Generous timelines. One board seat, held by the Sheikh personally.” The terms are half a step better than fair — patient money behaving patiently. Then, at the bottom of page nine, one clause in gentle language: Aurelia receives first option to host the anchor operations within any special economic territory it may administer. Mateo reads it twice and writes one word on his legal pad, angled so only you can see it. TERRITORY?',
+      'Rashid handles the vision while Volkov lays out the paperwork in neat rows. “Six hundred million dollars,” Volkov says. “Fourteen percent equity, generous timelines, and one board seat for the Sheikh with no board control.” The terms look cleaner than any venture deal you have seen. Then Mateo points to a short paragraph at the bottom of page nine: Aurelia gets first option to host your anchor operations inside any special economic zone it administers. Mateo writes one word on his notepad and angles it toward you: TERRITORY?',
     choices: [
       {
-        label: 'Take it — but strike the territory clause first.',
+        label: 'Take $600M and cut the territory clause.',
         requires: { k: 'flag', scope: 'company', key: 'asked_rashid', cmp: 'eq', v: true },
         foley: 'pen',
         effects: [
@@ -85,10 +86,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_sovereign',
         result:
-          'You quote his own words back to him — a fund is a wallet, I am tired of being a wallet — and tell him you will take the wallet and pass on the place. Rashid laughs with real delight and strikes the clause himself, in ink. Volkov’s pen pauses over notebook forty-one for three full seconds, which you will later learn was her being surprised.',
+          'You remind Rashid of what he told you over tea about turning Aurelia from a wallet into a place, and you tell him you only want the money. Rashid laughs and crosses out the clause in ink himself. Volkov pauses over her notebook, surprised by the pushback, before recording the change.',
       },
       {
-        label: 'Take the deal as written. It is the best paper on the table.',
+        label: 'Sign the $600M deal as written.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 600000000 },
@@ -100,10 +101,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_sovereign',
         result:
-          'Six hundred million dollars clears in a single wire that briefly trips the bank’s fraud systems. Rashid toasts the future with pomegranate juice. The clause on page nine sleeps in the closing binder like a seed in winter, and Katarina Volkov starts notebook forty-two.',
+          'The $600 million wire lands in one transfer that briefly flags your bank’s fraud desk. Rashid celebrates with pomegranate juice. The territory clause on page nine goes straight into your signed closing binder, and Katarina Volkov starts a fresh notebook.',
       },
       {
-        label: 'Refuse sovereign money. Raise it slow and ordinary.',
+        label: 'Refuse Aurelia and raise $350M elsewhere.',
         effects: [
           { e: 'treasury', d: 350000000 },
           { e: 'stake', who: 'june', d: 10 },
@@ -113,7 +114,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_sovereign',
         result:
-          'The ordinary funds scrape together three hundred fifty million across four months of grinding closings — less money, slower build, cleaner hands. Rashid takes the refusal with unbroken warmth. “The offer does not expire,” he says. Volkov closes her notebook without writing anything, and that is worse than anything she could have written.',
+          'Regular venture funds pull together $350 million over four tough months of negotiations. You have less cash and a slower build, with no sovereign strings attached. Rashid stays warm when you decline and tells you his offer stays open. Volkov shuts her notebook without writing a single line.',
       },
     ],
   },
@@ -122,9 +123,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'corp',
     kind: 'bridge',
     art: 'world_s_ports',
-    title: 'THE COLLECTOR',
+    title: 'THE BUYING SPREE',
     prose:
-      'Whatever you signed or refused, Aurelia keeps shopping. Over the next two quarters the fund buys a container port in Sri Lanka, a seabed mining fleet, two undersea cable operators, and — Mateo flags this one in red — the entire national debt of Kiribela, purchased quietly from its creditors at a discount. Individually, each purchase reads as a rich fund buying boring infrastructure. Laid out on Mateo’s wall with string between the pins, they read as something else: every asset sits within nine hundred kilometers of your anchor platform. “Funds diversify,” Mateo says, staring at his own wall. “This is not diversifying. This is surrounding.”',
+      'Whether you took their money or walked away, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, every single asset sits within nine hundred kilometers of your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
     choices: [{ label: 'Continue', effects: [], goto: 's_uproot' }],
   },
   {
@@ -134,14 +135,14 @@ export const ACT_TWO: readonly SceneDef[] = [
     landmark: true,
     fuseEpochs: 5,
     art: 'world_s_uproot',
-    title: 'THE UPROOT',
+    title: 'MOVING TO THE PLATFORM',
     leadIn:
-      'The build hits the phase every megaproject hits, where decisions queue up faster than they can travel to shore. Anders needs answers in hours, and you live eleven time zones and one helicopter away. The math keeps arriving at the same answer, and the answer is you.',
+      'Construction hits the stage where hard decisions pile up every day. Anders needs answers within hours, while you sit eleven time zones and a long helicopter flight away on shore.',
     prose:
-      'Mateo lays it out without drama, because the drama is built in. “The next three years decide whether the cable gets finished. Run it from headquarters and you are a photograph on the platform’s wall — every hard call waits half a day for your time zone. Or move to FIRST RUNG and run it from the rail.” He pauses, and drops his voice out of chief-of-staff register into something older. “Boss, be clear-eyed. It is not a business trip. It is a one-way door. June’s Sunday calls become math. Your mother is seventy-eight, and she will not visit a platform six hundred miles from land. The people who move to the work always say they will come back. The work has never once agreed.”',
+      'Mateo lays out the choice plainly. “The next three years decide if this elevator gets finished. If you stay at headquarters, every tough call waits half a day for your time zone. You can move out to FIRST RUNG and run the build from the deck.” He lowers his voice. “Be honest with yourself before you pick. This is a permanent move, and you will live out at sea for years. June’s weekly calls will fade out. Your mother is seventy-eight, and she cannot fly six hundred miles out to sea. Founders who move onto the job site rarely come home on schedule.”',
     choices: [
       {
-        label: 'Move to the platform. The cable gets all of you.',
+        label: 'Move onto FIRST RUNG full time.',
         effects: [
           { e: 'flag', scope: 'company', key: 'uprooted', v: true },
           { e: 'rel', who: 'anders', aff: 2, resp: 2 },
@@ -151,10 +152,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_platform_life',
         result:
-          'You pack one life into eleven boxes and ship it to the middle of the ocean. The decisions start landing in minutes instead of days, the build finds a rhythm it never had, and four hundred people start nodding to you in the cafeteria like a neighbor. On shore, an apartment you own goes dark, and stays dark.',
+          'You pack your home into eleven boxes and ship them out to sea. Decisions start moving in minutes instead of days, and the build picks up real speed. Four hundred workers start greeting you by name in the cafeteria, while your apartment back on land sits empty.',
       },
       {
-        label: 'Stay on shore. Some things need you human more than fast.',
+        label: 'Stay on shore and run things remotely.',
         effects: [
           { e: 'flag', scope: 'company', key: 'stayed_ashore', v: true },
           { e: 'rel', who: 'anders', aff: -1 },
@@ -163,7 +164,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_shore_life',
         result:
-          'You build the best remote command room money can buy and keep your Sundays. The cable slows by months, and Anders carries weight that should have been yours — you can hear it in his voice on the night calls. Some prices are paid in schedule. You chose to pay this one there.',
+          'You build a high-end remote command room on shore and keep your family weekends. The build slows down by several months, and Anders ends up carrying daily calls you should have made. You hear the strain in his voice during late-night check-ins.',
       },
     ],
   },
@@ -173,9 +174,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     place: 'FIRST RUNG',
     kind: 'bridge',
     art: 'world_s_platform_life',
-    title: 'LIFE AT THE RAIL',
+    title: 'LIFE AT SEA',
     prose:
-      'Platform life rearranges you. You learn the weather by the sound of the mooring lines, eat breakfast with welders, and hold board calls at 3 a.m. because the shareholders live where the daylight is. June’s Sunday call becomes a Wednesday email, then a monthly summary, and both of you pretend the shrinking is temporary. Your mother learns to video call and holds the phone too close, so for two years you know her mostly as a warm blurry forehead asking if you are eating. The cable climbs. That is the trade, and on the nights the warning lights blink all the way up into the stars, the trade feels almost fair.',
+      'Living on FIRST RUNG changes your whole routine. You learn to read incoming storms from the mooring cables, eat breakfast with welders, and take investor calls at 3 a.m. to match shore time zones. June’s weekly Sunday call shrinks into a monthly email. Your mother learns video chat and holds the phone too close to her face, asking every week if you are eating properly. The cable keeps climbing higher, and on clear nights you can see the warning lights reach high into the dark sky.',
     choices: [{ label: 'Continue', effects: [], goto: 's_fork' }],
   },
   {
@@ -183,9 +184,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'office',
     kind: 'bridge',
     art: 'world_s_shore_life',
-    title: 'THE LONG DISTANCE',
+    title: 'RUNNING IT FROM SHORE',
     prose:
-      'You govern the build from a command room with eleven screens and a coffee machine that knows your schedule. It works the way remote things work — ninety percent as well, with the missing ten percent costing double. Decisions stack overnight. Small fires burn for hours longer than they should. But you are at your mother’s birthday in person, and at June’s table for the holidays, and when Mateo asks whether you regret it, you answer honestly that you do and you don’t, most days in that order before lunch and the reverse after.',
+      'You manage the offshore build from a headquarters room packed with eleven live video screens. Remote management works about ninety percent as well as being there, and the missing ten percent costs extra time and money. Decisions wait overnight, and small operational delays stretch for hours. In exchange, you make your mother’s birthday dinner in person and spend the holidays with June. When Mateo asks if you regret staying on shore, you admit you feel torn almost every day.',
     choices: [{ label: 'Continue', effects: [], goto: 's_fork' }],
   },
   {
@@ -197,12 +198,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_fork',
     title: 'CARGO OR PEOPLE',
     leadIn:
-      'The design freeze arrives — the date after which the cable becomes whatever it is going to be. One question towers over the freeze, and the whole company knows it, and the whole world is about to.',
+      'Design freeze arrives, which locks in the final engineering of the space elevator. One big question sits at the top of the agenda for the entire company.',
     prose:
-      'Anders frames it in one sentence at the all-hands: “A cargo cable and a passenger cable are different machines wearing the same line.” Cargo only means freight climbs cheap and nothing else matters — a simpler safety argument, faster approval, and profit like a tide. Rating it for people means triple redundancy, escape pods every hundred kilometers, years more work — and it changes who the cable is for. A teacher could ride to orbit for the price of a car. The treaty fight gets harder too, because a cable that moves people past every border on Earth frightens governments in a way freight never will. The room waits. Choose what the road is for.',
+      'Anders explains the choice at an all-hands meeting. “A cargo elevator and a passenger elevator are two completely different machines on the same cable.” Going cargo-only gives you simpler safety approvals, faster launch dates, and massive freight profits right away. Rating the line for human passengers means triple backup systems, escape pods every hundred kilometers, and years of extra work. It also changes who gets to use space: a schoolteacher could buy a ticket to orbit for the price of a regular car. Governments will fight you harder too, because moving people above national borders makes regulators nervous. The room waits for your call.',
     choices: [
       {
-        label: 'Rate it for people. That was always the point.',
+        label: 'Rate the elevator for human passengers.',
         effects: [
           { e: 'flag', scope: 'company', key: 'humans_rated', v: true },
           { e: 'rel', who: 'anders', resp: 2 },
@@ -213,10 +214,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_fork_set',
         result:
-          'The announcement plays around the planet: PEOPLE WILL RIDE. Applications to work on the cable triple in a week. So does the lobbying budget of everyone who fears it, and in one committee room, a senator who shook your hand starts redrafting a treaty with new urgency.',
+          'You announce that ordinary people will ride the cable. Engineering job applications triple in one week. At the same time, rival lobbying budgets jump, and Senator Calloway’s committee begins drafting stricter rules for orbital transport.',
       },
       {
-        label: 'Cargo first. People when the road has proven itself.',
+        label: 'Launch cargo first and add passengers later.',
         effects: [
           { e: 'flag', scope: 'company', key: 'cargo_first', v: true },
           { e: 'revenue', d: 250000 },
@@ -224,7 +225,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_fork_set',
         result:
-          'The freight contracts sign themselves — every factory owner on Earth can do the math of a hundred-dollar kilogram falling to one. The dream files a quiet objection that you promise to hear later. The promise has no date on it.',
+          'Manufacturers rush to sign freight deals once they see orbital shipping drop from $100 a kilogram to $1. Revenue starts flowing fast. Passenger service moves to an unfunded future phase with no target date.',
       },
     ],
   },
@@ -235,7 +236,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_climbers',
     title: 'THE CLIMBERS',
     prose:
-      'The climber cars arrive from the factory like a parade of patient beetles — house-sized machines that grip the cable and walk it upward at three hundred kilometers an hour. Each one gets a name stenciled by its crew, because humans cannot help it: PILGRIM, STEADY GIRL, THE COMMUTE. Test runs climb higher every month, first with sandbags, then with instruments, then with the company dog’s weight in gelatin because an engineer swore the joke had scientific value. The cable holds them all. Far below, in the harbor towns, kids point up at the moving lights, and their parents let them stay up late to watch — the road to space, running its first errands.',
+      'The robotic climber cars arrive from the factory, each one the size of a small house. They grip the strand and ride upward at three hundred kilometers an hour. Crews stencil names onto the hulls: PILGRIM, STEADY GIRL, and THE COMMUTE. Test climbs go higher every month, starting with sandbags, then sensor racks, and finally heavy cargo blocks. The cable carries every run without trouble. Back in coastal towns, families stay up after dark to watch the lit climbers move up into the night sky.',
     choices: [{ label: 'Continue', effects: [], goto: 's_pirates' }],
   },
   {
@@ -243,30 +244,27 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'mission',
     landmark: true,
     stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 1,
-    timeoutLine: 'You froze at the ops table — Mateo patched Admiral Reyes-Cain through to clear the lane.',
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 74 }, { k: 'seen', scene: 's_fork' }] },
     priority: true,
     art: 'world_s_pirates',
-    title: 'THE CONVOY',
+    title: 'THE CONVOY RAID',
     leadIn:
-      'The supply convoy from Kiribela runs the same route every twelve days, so regular you could set clocks by it. At 2 a.m. the ops room wakes you with the sentence nobody has said out loud on Earth in a hundred years: our ships are being boarded.',
+      'Your supply convoy leaves Kiribela on the exact same route every twelve days. At 2 a.m. the operations room wakes you with an emergency call: armed boats are boarding your ships.',
     prose:
-      'Three fast boats, professional, armed, and strangely polite — they take the strand spools and nothing else, harm no one, and vanish off every radar the region owns. Piracy, the insurers rule. Except pirates sell what they steal, and your strand never surfaces on any market anywhere. Mateo’s analysis takes one page: someone wanted to test your security, delay your schedule, and price your response, all in one night. The navies of three countries offer escorts within the week — Admiral Reyes-Cain’s office first among them, his letter warm as a handshake and heavy as a door. Protection is real. So is what protection costs.',
+      'Three fast boats pull alongside your freighters with trained, armed crews. They steal the fresh strand spools, hurt nobody, and speed off local radar. Your insurers call it piracy, except normal pirates sell stolen cargo and your strand never appears on any black market. Mateo finishes his review in one page: a rival ran this raid to test your defenses, slow your build, and see how you respond. Within a week, three foreign navies offer armed escorts. Admiral Reyes-Cain writes first with a polite, firm offer of US naval protection. Free protection comes with real obligations.',
     choices: [
       {
-        label: 'Hire private security. Stay under your own flag.',
+        label: 'Hire private security for the convoys.',
         effects: [
           { e: 'burn', d: 80000 },
           { e: 'stress', d: 3 },
           { e: 'flag', scope: 'company', key: 'private_security', v: true },
         ],
         result:
-          'The escort fleet you hire is quiet, expensive, and yours. The raids stop — whoever priced your response got the answer, and the answer was: this one pays for independence. In a ministry office, a file on you gains a new page with one underlined word. STUBBORN.',
+          'You hire your own armed escort fleet at steep weekly cost. The raids stop immediately because whoever paid for the test sees you will defend your own ships. Inside a government office abroad, an analyst adds a new note to your file: STUBBORN.',
       },
       {
-        label: 'Accept the Admiral’s escorts. Free, capable, and his.',
+        label: 'Accept Admiral Reyes-Cain’s naval escorts.',
         effects: [
           { e: 'meet', who: 'reyescain' },
           { e: 'rel', who: 'reyescain', aff: 2 },
@@ -274,10 +272,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 1 },
         ],
         result:
-          'Gray hulls take station around your convoys inside a week, and nothing so much as splashes near them again. Admiral Reyes-Cain visits the platform to inspect the arrangement personally, stays for dinner, and toasts “the most important asset on Earth.” You notice he says asset the way other men say target.',
+          'Gray naval ships guard your supply convoys within a week, and nobody bothers your boats again. Admiral Reyes-Cain visits FIRST RUNG to inspect the dock, stays for dinner, and calls the elevator “the most valuable strategic asset on Earth.”',
       },
       {
-        label: 'Investigate first. Find out who ordered the test.',
+        label: 'Spend $20M to trace the raiders.',
         effects: [
           { e: 'treasury', d: -20000000 },
           { e: 'stress', d: 4 },
@@ -285,7 +283,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The investigators follow the fast boats backward through four shell companies and one proud, careless middleman. The trail dies at a law office in Zurich that represents exactly two clients: a HALCYON subsidiary, and a shipping firm Aurelia bought last spring. Both, or either, or one hiring the other. You file the answer where the future can find it.',
+          'Private investigators trace the fast boats through four shell companies and one careless broker. The money trail ends at a Zurich law firm that represents only two maritime clients: a HALCYON subsidiary and a shipping line Aurelia bought last spring. You lock the evidence in your safe.',
       },
     ],
   },
@@ -294,87 +292,19 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'accident',
     place: 'FIRST RUNG',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 1,
-    timeoutLine: 'You stayed quiet at the rail — the operations desk filed the tear through closed regulatory channels.',
+    stakes: 'reckoning',
     priority: true,
     fuseEpochs: 2,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 84 }, { k: 'seen', scene: 's_fork' }] },
     art: 'world_s_snap',
-    title: 'THE NIGHT THE CABLE SANG',
+    title: 'THE STORM AT KILOMETER 900',
     leadIn:
-      'A storm system the forecasts called manageable arrives eleven percent stronger than manageable. At 11:52 p.m., with a test climber at kilometer 900, the cable does something no simulation ever showed you. It starts to sing.',
+      'A major storm hits eleven percent harder than every weather forecast predicted. At 11:52 p.m., while a test climber sits nine hundred kilometers up, the whole cable begins to vibrate violently.',
     prose:
-      'The sound comes through the platform’s bones before the instruments explain it — a low note like a whale made of metal, the whole line vibrating in the storm wind. At kilometer 900, climber STEADY GIRL grips the shaking cable with two technicians aboard, riding out forces the manual calls impossible. Anders is in ops in ninety seconds, barefoot, calling the storm’s bluff one command at a time — he slows the climber, angles the platform, and damps the vibration with the winches like a man calming an animal he raised. It takes four hours. At dawn the cable stands quiet, the technicians come down gray-faced and alive, and the inspection drones go up. On strand bundle nine, at kilometer 921, they find it: a partial tear, healed over by the emergency clamps. The cable held. It also, for the first time, got hurt.',
-    axis: {
-      left: 'CREW & TRUTH AT RISK',
-      right: 'HELD THE LINE',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'anders',
-        place: 'OPS FLOOR · 11:54 P.M.',
-        pull: -1,
-        prose:
-          'Alarms shake the console. “Load crossed ninety-four percent!” Anders shouts. “Dump tension to save bundle nine, or hold steady for the two techs inside?”',
-        prompts: [
-          {
-            label: '“Hold the car! Bring our people down alive!”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'anders', aff: 1, resp: 2 }, { e: 'stress', d: 2 }],
-            reply: 'Anders slams both hands onto the manual damper. “Then pray my margin holds — we are spending every inch of it!”',
-            flash: 'Anders fought the storm on your order.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Dump tension! Save the cable, tell them to brace!”',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'anders', aff: -2, resp: -1 }, { e: 'stress', d: 3 }],
-            reply: 'Cold anger flashes across his eyes as he obeys. “Brace, STEADY GIRL!” The steel deck shudders like a struck bell.',
-            flash: 'Anders felt the coldness of that command.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Grip the rail while the steel screams.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 3 }],
-            reply: '“Fine, it is on me!” Anders roars, feathering the winches inch by inch until the vibration drops an octave.',
-            flash: 'Anders took the wheel while you froze.',
-            flashTone: 'warn',
-          },
-        ],
-      },
-      {
-        speaker: 'mateo',
-        place: 'FIRST RUNG · DAWN',
-        pull: -1,
-        prose:
-          'At dawn, bundle nine glows red on the wall screen. Mateo shuts the door. “Regulators already emailed about our spike. How far does this photo go?”',
-        prompts: [
-          {
-            label: '“Send it to every engineer and reporter on Earth.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'mateo', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Mateo straightens his shoulders. “That wrecks our freight quarter — and it is why I still work for you.”',
-            flash: 'Mateo stood behind the sunlight.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Hold the photo until Anders finishes his clamp check.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'mateo', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“Every hour we sit on a red inspection image lets someone else name it,” Mateo warns softly. “Your signature goes on the folder.”',
-            flash: 'Mateo warned you what delay looks like.',
-            flashTone: 'warn',
-          },
-        ],
-      },
-    ],
+      'A deep metallic hum shakes the entire platform deck before the alarms go off. Nine hundred kilometers overhead, climber STEADY GIRL clings to the swaying line with two technicians trapped inside under extreme wind load. Anders reaches the ops room barefoot in ninety seconds. For four tense hours he slows the car, shifts the platform heading, and uses the main winches to steady the cable. By dawn the winds drop, and both technicians ride down shaken but unharmed. Inspection drones climb the line and find a partial tear on strand bundle nine at kilometer 921, held closed by emergency clamps. The elevator survived, and for the first time it took real damage.',
     choices: [
       {
-        label: 'Publish the tear. Full report, world audience, your name on it.',
+        label: 'Publish the full tear report publicly.',
         effects: [
           { e: 'flag', scope: 'company', key: 's_transparent', v: true },
           { e: 'rep', d: 2 },
@@ -385,10 +315,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_after_snap',
         result:
-          'The report goes out with the tear photographed in full resolution and the fix documented bolt by bolt. Freight customers pause contracts for a season, and rivals quote the pictures out of context, exactly as the comms team warned. And in a hundred engineering schools, professors show the report to their students and say the sentence money cannot buy: this is how it is supposed to be done.',
+          'You release high-resolution photos of the tear and every step of the clamp repair. Several freight clients pause shipments for a season, and rivals attack you in the press. Meanwhile, engineering schools across the world teach your report as the right way to handle public safety.',
       },
       {
-        label: 'Report it quietly through official channels only.',
+        label: 'Report the tear to regulators only.',
         effects: [
           { e: 'flag', scope: 'company', key: 'snap_quiet', v: true },
           { e: 'stress', d: 3 },
@@ -396,10 +326,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_after_snap',
         result:
-          'The regulators get the full file and the public gets a sentence about “weather-related maintenance.” Both statements are true, and only one of them is honest. The file sits in three government inboxes now, which means it is one leak, one hearing, or one enemy away from being a story you no longer control.',
+          'Regulators receive the complete technical file while the public gets a short note about weather maintenance. Both statements are technically accurate, and you kept the real risk hidden. That full file now sits in three government offices, ready to leak whenever an enemy wants leverage.',
       },
       {
-        label: 'Log it internally. The clamps worked. That is the system working.',
+        label: 'Log the repair internally and stay quiet.',
         effects: [
           { e: 'flag', scope: 'company', key: 'snap_buried', v: true },
           { e: 'rel', who: 'anders', aff: -3, resp: -3 },
@@ -407,7 +337,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_after_snap',
         result:
-          'The tear becomes incident number 4471 in a database with four thousand four hundred seventy other entries. Anders signs the log because the law requires his signature, and then he walks to your office and stands in the doorway for a moment without sitting down. “Bridges do not forgive twice,” he says, and leaves. The doorway feels colder for an hour.',
+          'The tear becomes incident 4471 inside a massive internal maintenance log. Anders signs the record because regulations require it, then stops at your office door without coming in. “A bridge never forgives a hidden crack twice,” he says, and walks back down the hall.',
       },
     ],
   },
@@ -419,22 +349,22 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_repair',
     title: 'THE REPAIR SEASON',
     prose:
-      'The repair takes a season either way. Climbers crawl the wounded kilometer with robotic arms, weaving new strand into old like surgeons who commute at three hundred kilometers an hour. Anders rewrites the storm playbook from scratch and drills the ops room until calming the cable becomes muscle memory. The insurance premiums arrive with a new decimal place. And on the shore, in capitals you have never visited, the night the cable sang begins circulating through ministries — attached, always, to the same growing question: should something this important really belong to one person?',
+      'Fixing the cable takes an entire season. Robotic climbers crawl up to kilometer 921 and weave fresh strand into the damaged bundle. Anders rewrites the storm manual from scratch and drills the ops crew until every emergency step is automatic. Your insurance bills jump sharply. Meanwhile, government ministries across the world start circulating reports about the storm and asking one question: should Earth’s only space elevator belong to one private owner?',
     vary: [
       {
         when: S_TRANSPARENT,
         prose:
-          'The repair takes a season either way. Climbers crawl the wounded kilometer with robotic arms, weaving new strand into old like surgeons who commute at three hundred kilometers an hour. Anders rewrites the storm playbook from scratch and drills the ops room until calming the cable becomes muscle memory. The insurance premiums arrive with a new decimal place. And on the shore, in capitals you have never visited, the photographs from your own report — a healed tear at kilometer 921, documented bolt by bolt — begin circulating through ministries, attached, always, to the same growing question: should something this important really belong to one person?',
+          'Fixing the cable takes an entire season. Robotic climbers crawl up to kilometer 921 and weave fresh strand into the damaged bundle. Anders rewrites the storm manual from scratch and drills the ops crew until every emergency step is automatic. Your insurance bills jump sharply. Meanwhile, foreign ministries pass around the detailed tear photos from your public report and ask one question: should Earth’s only space elevator belong to one private owner?',
       },
       {
         when: SNAP_QUIET,
         prose:
-          'The repair takes a season either way. Climbers crawl the wounded kilometer with robotic arms, weaving new strand into old like surgeons who commute at three hundred kilometers an hour. Anders rewrites the storm playbook from scratch and drills the ops room until calming the cable becomes muscle memory. The insurance premiums arrive with a new decimal place. And on the shore, in capitals you have never visited, the file you sent through official channels begins circulating through ministries, one forwarded inbox at a time — attached, always, to the same growing question: should something this important really belong to one person?',
+          'Fixing the cable takes an entire season. Robotic climbers crawl up to kilometer 921 and weave fresh strand into the damaged bundle. Anders rewrites the storm manual from scratch and drills the ops crew until every emergency step is automatic. Your insurance bills jump sharply. Meanwhile, the private file you sent to regulators gets forwarded across foreign ministries, raising one loud question: should Earth’s only space elevator belong to one private owner?',
       },
       {
         when: SNAP_BURIED,
         prose:
-          'The repair takes a season either way. Climbers crawl the wounded kilometer with robotic arms, weaving new strand into old like surgeons who commute at three hundred kilometers an hour. Anders rewrites the storm playbook from scratch and drills the ops room until calming the cable becomes muscle memory. The insurance premiums arrive with a new decimal place. And on the shore, in capitals you have never visited, the storm the whole ocean heard begins circulating through ministries — a cable that sang for four hours and a company that called it maintenance — attached, always, to the same growing question: should something this important really belong to one person?',
+          'Fixing the cable takes an entire season. Robotic climbers crawl up to kilometer 921 and weave fresh strand into the damaged bundle. Anders rewrites the storm manual from scratch and drills the ops crew until every emergency step is automatic. Your insurance bills jump sharply. Meanwhile, ministries hear rumors about a four-hour storm that your company brushed off as routine maintenance, raising one loud question: should Earth’s only space elevator belong to one private owner?',
       },
     ],
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_flag' }],
@@ -455,50 +385,50 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_s_charter',
         prose:
-          'It happens in three announcements, spaced like chess moves.\n\nFirst: Aurelia purchases the sea around your anchor zone from the government of Kiribela — the same government whose national debt it quietly bought two years ago. The price forgives the debt. The paperwork calls it a “special economic zone.”\n\nSecond: the zone gets a charter, a court, a port authority, and a passport office. The press calls it an experiment. Katarina Volkov, listed as author of the charter, calls it “a jurisdiction.”',
+          'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought two years ago. In return, Aurelia forgives the debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
         vary: [
           {
             when: SITE_KIRIBELA,
             prose:
-              'It happens in three announcements, spaced like chess moves.\n\nFirst: Aurelia purchases the sea around your anchor zone from the government of Kiribela — the same government whose national debt it quietly bought two years ago — and with it your lease, every page of which a junior aide photographed in a hall with peeling paint, for a buyer she had never met. The price forgives the debt. The paperwork calls it a “special economic zone.”\n\nSecond: the zone gets a charter, a court, a port authority, and a passport office. The press calls it an experiment. Katarina Volkov, listed as author of the charter, calls it “a jurisdiction.”',
+              'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought two years ago. The sale includes your original lease, which a junior aide photographed during your signing ceremony. Aurelia forgives Kiribela’s debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
           },
           {
             when: SITE_US,
             prose:
-              'It happens in three announcements, spaced like chess moves.\n\nFirst: Aurelia purchases every square kilometer of Kiribela’s sea that touches the American zone Senator Calloway drew around you — from the same government whose national debt it quietly bought two years ago. The price forgives the debt. The paperwork calls it a “special economic zone.” Her protection now ends at a border somebody else owns.\n\nSecond: the zone gets a charter, a court, a port authority, and a passport office. The press calls it an experiment. Katarina Volkov, listed as author of the charter, calls it “a jurisdiction.”',
+              'It happens in three careful announcements.\n\nFirst, Aurelia buys every kilometer of Kiribela’s ocean bordering the American zone Senator Calloway arranged for you, paying by forgiving Kiribela’s debt. The paperwork calls it a “special economic zone.” American protection now ends right at Aurelia’s new sea border.\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
           },
           {
             when: SITE_OPEN_SEA,
             prose:
-              'It happens in three announcements, spaced like chess moves.\n\nFirst: Aurelia purchases the Kiribela waters that ring the treaty zone you chose because no one could own it — from the same government whose national debt it quietly bought two years ago. No one can own it, still — but everything around it has an owner now, and the price forgives the debt. The paperwork calls it a “special economic zone.”\n\nSecond: the zone gets a charter, a court, a port authority, and a passport office. The press calls it an experiment. Katarina Volkov, listed as author of the charter, calls it “a jurisdiction.”',
+              'It happens in three careful announcements.\n\nFirst, Aurelia buys all the Kiribela waters surrounding the international treaty zone you chose, paying by forgiving Kiribela’s debt. Nobody owns your exact patch of sea, yet Aurelia now owns every shipping lane leading to it as a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
           },
         ],
       },
       {
         art: 'cut_s_flag',
         prose:
-          'Third: on a bright Tuesday, with cameras arranged like an art exhibit, Sheikh Rashid al-Mansour stands on a brand-new sea wall and raises a flag.\n\nAURELIA. The first venture-state. A country whose constitution is a shareholder agreement, whose citizens hold equity, whose anthem was composed by an artificial intelligence and sounds, everyone agrees, expensive.\n\nIts territory is a ring of ocean. In the exact center of the ring, connected to the sky, stands your platform.\n\nYou are now the national landmark of a country you never joined.',
+          'Third, on a sunny Tuesday in front of global cameras, Sheikh Rashid al-Mansour stands on a fresh sea wall and raises a new flag.\n\nAURELIA calls itself the first venture-state. Its constitution works like a shareholder agreement, its citizens hold equity, and an AI composed its anthem.\n\nIts borders form a wide ring of ocean. Right in the middle sits your platform. You are now the main landmark of a country you never joined.',
         vary: [
           {
             when: TERRITORY_CLAUSE,
             prose:
-              'Third: on a bright Tuesday, with cameras arranged like an art exhibit, Sheikh Rashid al-Mansour stands on a brand-new sea wall and raises a flag.\n\nAURELIA. The first venture-state. A country whose constitution is a shareholder agreement, whose citizens hold equity, whose anthem was composed by an artificial intelligence and sounds, everyone agrees, expensive.\n\nIts territory is a ring of ocean. In the exact center of the ring, connected to the sky, stands your platform. And in the closing binder of your Series B, the clause on page nine wakes up: first option to host the anchor operations within any special economic territory it may administer. Volkov’s gentle language, now with a coastline.\n\nYou are now the national landmark of a country you never joined.',
+              'Third, on a sunny Tuesday in front of global cameras, Sheikh Rashid al-Mansour stands on a fresh sea wall and raises a new flag.\n\nAURELIA calls itself the first venture-state. Its constitution works like a shareholder agreement, its citizens hold equity, and an AI composed its anthem.\n\nIts borders form a wide ring of ocean right around your platform. Inside your Series B binder, Volkov’s territory clause on page nine just took effect, giving Aurelia first option to govern your base inside its zone. You are now the main landmark of a country you never joined.',
           },
           {
             when: TERRITORY_STRUCK,
             prose:
-              'Third: on a bright Tuesday, with cameras arranged like an art exhibit, Sheikh Rashid al-Mansour stands on a brand-new sea wall and raises a flag.\n\nAURELIA. The first venture-state. A country whose constitution is a shareholder agreement, whose citizens hold equity, whose anthem was composed by an artificial intelligence and sounds, everyone agrees, expensive.\n\nIts territory is a ring of ocean. In the exact center of the ring, connected to the sky, stands your platform. The clause you made him strike in ink turns out to have been the polite version. Rashid never needed your signature to buy an ocean.\n\nYou are now the national landmark of a country you never joined.',
+              'Third, on a sunny Tuesday in front of global cameras, Sheikh Rashid al-Mansour stands on a fresh sea wall and raises a new flag.\n\nAURELIA calls itself the first venture-state. Its constitution works like a shareholder agreement, its citizens hold equity, and an AI composed its anthem.\n\nIts borders form a wide ring of ocean right around your platform. Making Rashid cross out the territory clause only stopped the polite paperwork. He bought the ocean around you instead. You are now the main landmark of a country you never joined.',
           },
           {
             when: NO_AURELIA,
             prose:
-              'Third: on a bright Tuesday, with cameras arranged like an art exhibit, Sheikh Rashid al-Mansour stands on a brand-new sea wall and raises a flag.\n\nAURELIA. The first venture-state. A country whose constitution is a shareholder agreement, whose citizens hold equity, whose anthem was composed by an artificial intelligence and sounds, everyone agrees, expensive.\n\nIts territory is a ring of ocean. In the exact center of the ring, connected to the sky, stands your platform. “The offer does not expire,” he said, the day you refused his money. It did not. It arrived as a border.\n\nYou are now the national landmark of a country you never joined.',
+              'Third, on a sunny Tuesday in front of global cameras, Sheikh Rashid al-Mansour stands on a fresh sea wall and raises a new flag.\n\nAURELIA calls itself the first venture-state. Its constitution works like a shareholder agreement, its citizens hold equity, and an AI composed its anthem.\n\nIts borders form a wide ring of ocean right around your platform. When you rejected his money, he warned you the offer did not expire. Today it showed up as a national border. You are now the main landmark of a country you never joined.',
           },
         ],
       },
     ],
     prose:
-      'Aurelia declares itself the first venture-state — a country built like a startup, chartered on the ocean around your anchor platform. The elevator now stands inside the territory of the fund that has spent two years buying everything around it.',
+      'Aurelia declares itself the first venture-state, built as a startup on the ocean surrounding your platform. Your space elevator now sits inside the borders of the fund that spent two years buying the region.',
     choices: [{ label: 'Continue', effects: [{ e: 'meet', who: 'aurelia' }, { e: 'stress', d: 6 }], goto: 's_citizenship' }],
   },
   {
@@ -510,25 +440,25 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE MINISTRY',
     speaker: 'rashid',
     leadIn:
-      'Rashid requests a meeting on his new soil, in a capital that is nine buildings and a harbor, all of it smelling of fresh paint and seawater. Volkov meets you at the dock with diplomatic courtesy, which is its own kind of cold.',
+      'Rashid invites you to his brand-new capital, made up of nine fresh buildings and a harbor. Katarina Volkov greets you at the dock with formal, chilly politeness.',
     prose:
-      'He receives you on a terrace overlooking your own platform on the horizon, and he does not pretend the view is an accident. “A fund is a wallet. I was tired of being a wallet. I wanted Aurelia to be a place, and you are standing in it.” The offer comes on one page, beautiful and terrible. Citizenship, first class. A founding ministry — INFRASTRUCTURE OF THE CENTURY — with powers written for you personally. And the elevator reclassified as Aurelia’s national asset: protected by its treaties, funded by its treasury, wrapped in its flag. “Every government on Earth is circling your cable,” he says gently. “I am offering you the only shelter that was built for it. Join the country your work created. The alternative, my friend, is standing alone in the water while the old world decides what to do about you — and I say this with love. The old world has never once decided in favor of the new thing’s owner.”',
+      'He meets you on a terrace looking directly out toward your platform on the horizon. “I was tired of running a wallet, so I built Aurelia into a real place,” he says. He hands you a one-page offer. You get top citizenship, a custom cabinet role as Minister of Infrastructure, and full protection for the elevator as Aurelia’s national asset backed by its treaties and treasury. “Every major government is trying to take your cable,” Rashid says calmly. “I built the only country designed to protect it. Join us now, because old nations will never let one founder keep a road to space.”',
     vary: [
       {
         when: ASKED_RASHID,
         prose:
-          'He receives you on a terrace overlooking your own platform on the horizon, and he does not pretend the view is an accident. “I told you once I wanted Aurelia to be a place. You are standing in it.” The offer comes on one page, beautiful and terrible. Citizenship, first class. A founding ministry — INFRASTRUCTURE OF THE CENTURY — with powers written for you personally. And the elevator reclassified as Aurelia’s national asset: protected by its treaties, funded by its treasury, wrapped in its flag. “Every government on Earth is circling your cable,” he says gently. “I am offering you the only shelter that was built for it. Join the country your work created. The alternative, my friend, is standing alone in the water while the old world decides what to do about you — and I say this with love. The old world has never once decided in favor of the new thing’s owner.”',
+          'He meets you on a terrace looking directly out toward your platform on the horizon. “I told you years ago I wanted Aurelia to become a place, and now you are standing in it,” he says. He hands you a one-page offer. You get top citizenship, a custom cabinet role as Minister of Infrastructure, and full protection for the elevator as Aurelia’s national asset backed by its treaties and treasury. “Every major government is trying to take your cable,” Rashid says calmly. “I built the only country designed to protect it. Join us now, because old nations will never let one founder keep a road to space.”',
       },
     ],
     choices: [
       {
-        label: 'Take the ministry. Become the founding citizen.',
+        label: 'Accept the ministry and join Aurelia.',
         effects: [{ e: 'end', ending: 'venture_state' }],
         result:
-          'The oath takes ninety seconds. The passport is the first one ever printed, numbered 000001, and the elevator becomes the national asset of a country with more capital than most continents. Everything you built is safe now, and sovereign, and no longer exactly yours — a distinction the fireworks over the harbor are very beautiful about.',
+          'You take the oath in ninety seconds and receive passport number 000001. Your elevator becomes the flagship national asset of a rich new country. Everything you built is protected now, though it belongs to Aurelia’s flag instead of yours.',
       },
       {
-        label: 'Refuse — warmly. The cable belongs to no flag.',
+        label: 'Refuse the ministry and stay independent.',
         effects: [
           { e: 'rel', who: 'rashid', resp: 2, aff: -1 },
           { e: 'flag', scope: 'company', key: 'refused_ministry', v: true },
@@ -537,10 +467,10 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_cold_waters',
         result:
-          'Rashid hears the no all the way through, nods slowly, and pours the tea anyway. “Then we are neighbors,” he says, “and neighbors have rules.” On the boat back, Mateo hands you his phone. Aurelia’s harbor authority has published its new schedule of fees, inspections, and transit permits, effective in sixty days, applying to everything that crosses its waters. Which is to say — everything you eat, burn, and build with.',
+          'Rashid listens politely, nods, and pours your tea anyway. “Then we are neighbors, and neighbors follow rules,” he says. On the boat ride back, Mateo shows you his phone. Aurelia’s port authority just posted new transit fees, inspections, and permits taking effect in sixty days on every boat crossing their waters.',
       },
       {
-        label: 'Counter him: a treaty instead. Aurelia hosts, never owns.',
+        label: 'Propose a host treaty while keeping ownership.',
         requires: { k: 'flag', scope: 'company', key: 'territory_struck', cmp: 'eq', v: true },
         effects: [
           { e: 'rel', who: 'rashid', aff: 2, resp: 2 },
@@ -550,7 +480,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_cold_waters',
         result:
-          'You spend six hours on the terrace drafting it with him directly, Volkov correcting the language like a court reporter with opinions. Aurelia gets prestige, transit fees, and the world’s photographers. The cable keeps its own flag — none. Rashid signs with a flourish and one wistful look at the horizon. “A minister’s office will stay empty for you,” he says. “Founders age. Offers don’t.”',
+          'You spend six hours on the terrace writing a host treaty while Volkov tightens every legal phrase. Aurelia gets prestige and transit fees, while the cable stays independent of any flag. Rashid signs and glances toward your platform. “A minister’s office will stay open if you change your mind,” he says.',
       },
     ],
   },
@@ -562,7 +492,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_cold_waters',
     title: 'NEIGHBORS WITH RULES',
     prose:
-      'Life inside another country’s ring of ocean acquires a rhythm of small frictions. Supply boats wait an extra hour at Aurelia’s inspection buoys. Fees arrive itemized in a currency that did not exist last year. Twice, a “routine customs review” holds a strand shipment just long enough to cost a shift. None of it is hostile, exactly — Volkov’s notes are models of administrative courtesy — and all of it is a language, spoken slowly, that says: you are here because we allow it. Mateo starts a folder titled THE SQUEEZE and files each courtesy in order. The folder gets thick. The world’s capitals watch the arrangement with fascination, and begin, in their own chambers, to ask what it teaches them about handling you.',
+      'Operating inside Aurelia’s ocean border brings constant small delays. Supply boats wait an extra hour at inspection buoys. New invoices arrive billed in Aurelia’s custom currency. Twice, a routine customs check holds a strand delivery long enough to stall a work shift. Volkov’s emails stay polite while making one message clear: you operate here with Aurelia’s permission. Mateo keeps every notice inside a thick folder labeled THE SQUEEZE. World leaders watch closely and begin wondering how to exert their own control over you.',
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_hulls' }],
   },
 ]

@@ -18,23 +18,23 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_s_hulls',
         prose:
-          'The ships arrive on a Sunday, before the sun does.\n\nGray hulls, unmarked except for Aurelia’s ring-and-star, taking station at the boundary buoys with the calm of vessels that have nowhere else to be — six at dawn, eleven by noon. They hail no one and they stop no one. They anchor at the exact edge of the chartered waters and drop their engines to idle, and the sea — which was never anyone’s — acquires a border.',
+          'The ships arrive before sunrise on a Sunday morning.\n\nSix unmarked gray vessels bearing Aurelia’s emblem anchor along the outer buoys at dawn, and five more join them by noon. They send no radio calls and fire no warnings. They sit idling right along the legal boundary, turning open ocean into a closed border.',
         vary: [
           {
             when: AURELIA_TREATY,
             prose:
-              'The ships arrive on a Sunday, before the sun does.\n\nGray hulls, unmarked except for Aurelia’s ring-and-star, taking station at the boundary buoys with the calm of vessels that have nowhere else to be — six at dawn, eleven by noon. They hail no one and they stop no one. They anchor at the exact edge of the chartered waters and drop their engines to idle, and the sea — which was never anyone’s — acquires a border. The treaty you drafted on the terrace says host, never own. The ships are not, technically, owning anything.',
+              'The ships arrive before sunrise on a Sunday morning.\n\nSix unmarked gray vessels bearing Aurelia’s emblem anchor along the outer buoys at dawn, and five more join them by noon. They send no radio calls and fire no warnings. They sit idling right along the legal boundary, turning open ocean into a closed border. Your terrace treaty lets Aurelia host the base while you keep ownership, and technically the ships are only inspecting traffic.',
           },
         ],
       },
       {
         art: 'cut_s_buoys',
         prose:
-          'No shot is fired, because none is needed.\n\nThe notice posts to Aurelia’s public register at nine: MARITIME SAFETY REVIEW, DURATION AS REQUIRED. By afternoon the supply boats have collected at the line like commuters at a washed-out bridge, engines off, paperwork eternally one signature short.\n\nIn Washington and Beijing and Brussels, the same photograph lands on the same desks: the most important structure on Earth, ringed by eleven patient ships. Every capital reads it the same way. So it can be done.',
+          'Nobody fires a shot because paperwork does the job.\n\nAt nine o’clock Aurelia posts an official notice: MARITIME SAFETY REVIEW, DURATION AS REQUIRED. By afternoon your supply boats sit stalled at the boundary line with engines off, waiting for clearance signatures that never come.\n\nIn Washington, Beijing, and Brussels, leaders look at the same photo of eleven ships ringing Earth’s space elevator. Every capital sees how easy it is to cut you off.',
       },
     ],
     prose:
-      'Aurelia closes the sea around FIRST RUNG. Eleven gray ships, one polite notice, and no way in.',
+      'Aurelia closes the waters around FIRST RUNG with eleven gray ships and an indefinite safety notice, blocking every supply boat.',
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: 4 }], goto: 's_blockade' }],
   },
   {
@@ -42,19 +42,16 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'mission',
     landmark: true,
     stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 2,
-    timeoutLine: 'The pantry hit ten days while you hesitated — Volkov’s boat came alongside with her toll sheet.',
     fuseEpochs: 2,
     art: 'world_s_blockade',
     title: 'ELEVEN DAYS',
     leadIn:
-      'The notice reaches the ops table an hour behind the ships — a “review” of indefinite length, signed with perfect administrative courtesy. Every route to your platform crosses the closed water. The pantry inventory says eleven days.',
+      'An official safety review notice lands on the ops desk an hour after the ships anchor. Every boat route to your platform crosses closed water, and your food supplies last eleven days.',
     prose:
-      'It is a blockade. Everyone just calls it a paperwork review. Supply boats sit at the boundary buoys, and their forms are always missing one signature. Aurelia’s officials send letters that say how sorry they are. On the platform, four hundred people count what they have — food, fuel, the medical fridge. Mateo stands at the ops table with the folder called THE SQUEEZE, finally full. The review can take its time. The pantry cannot — eleven days of food, then ten.',
+      'Aurelia calls it a paperwork check, and everyone knows it is a blockade. Supply vessels wait at the boundary buoys while clerks reject every form for one missing stamp. Aurelia’s port office sends polite apology letters every morning. On deck, four hundred workers inventory food, fuel, and medical kits. Mateo places his thick folder titled THE SQUEEZE on the ops table. Aurelia can drag out this review for months, while your kitchen only has eleven days of rations left.',
     choices: [
       {
-        label: 'Airlift everything. Pay whatever the sky costs.',
+        label: 'Spend $60M to airlift supplies in.',
         effects: [
           { e: 'treasury', d: -60000000 },
           { e: 'stress', d: 5 },
@@ -63,10 +60,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_blockade',
         result:
-          'Heavy-lift helicopters and cargo drones run a bridge of engines over Aurelia’s pretty buoys for nineteen straight days, at a cost that makes the finance team physically wince. The platform never misses a meal. The message lands in both directions: you can be squeezed, and you will pay any number rather than kneel. Both facts go into everyone’s files.',
+          'Heavy helicopters and cargo drones fly over Aurelia’s ships for nineteen days straight. The $60 million bill hurts your treasury, and nobody on the platform misses a single meal. Every foreign government notes two facts: you can be blockaded, and you will spend huge money rather than surrender.',
       },
       {
-        label: 'Call the world’s press to the boundary line.',
+        label: 'Bring global press to the blockade line.',
         requires: { k: 'met', who: 'nadia' },
         effects: [
           { e: 'rep', d: 1 },
@@ -76,10 +73,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_blockade',
         result:
-          'Nadia Osei, three months from retirement, files from a chartered boat at the boundary with the platform behind her: THE FIRST VENTURE-STATE FLEXES ITS FIRST MUSCLE. The story runs everywhere in a day. Aurelia’s review concludes within seventy-two hours, findings unremarkable, and Rashid does not call for a month — the longest silence you have ever had from him.',
+          'Nadia Osei, just three months from retirement, charters a boat to the boundary buoys and broadcasts live with your platform behind her. Her story blasts Aurelia’s power grab across every network within a day. Aurelia ends its safety review seventy-two hours later, and Rashid stops calling you for a month.',
       },
       {
-        label: 'Negotiate with Volkov directly. Pay the toll, learn the price.',
+        label: 'Meet Volkov and pay the transit fee.',
         effects: [
           { e: 'burn', d: 15000 },
           { e: 'rel', who: 'volkov', resp: 1 },
@@ -88,7 +85,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_blockade',
         result:
-          'Volkov meets you on a neutral boat with tea and a single sheet of numbers. The review ends in exchange for a standing “transit services fee” added to every week of your future, and she answers your unasked question on the way out, because she respects the game enough to narrate it. “This was not about money,” she says. “It was a measurement. You should know you measured well.”',
+          'Volkov meets you on a neutral yacht with tea and one clean fee sheet. Aurelia reopens the sea lanes as soon as you agree to a weekly transit fee. Before leaving, she speaks plainly. “This blockade was a stress test of your limits,” she says. “You handled it well.”',
       },
     ],
   },
@@ -98,9 +95,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     place: 'FIRST RUNG',
     kind: 'bridge',
     art: 'world_s_after_blockade',
-    title: 'WHAT THE SQUEEZE TAUGHT',
+    title: 'AFTER THE BLOCKADE',
     prose:
-      'The waters reopen, and something in the world’s posture has changed for good. The blockade proved a thing every capital suspected and none had tested: the most important structure on Earth can be choked by whoever controls the sea around it, or the treaties above it, or the money beneath it. Editorials bloom in six languages, all circling one question — who should hold the elevator? Senator Calloway’s committee announces hearings. Ambassador Chen’s bloc requests “consultations.” And at the World Orbital Commission, a chairman named Okonkwo begins drafting the agenda for a conference that everyone is suddenly calling by one word: the Seizure.',
+      'The water opens again, and global politics shift around you permanently. The standoff showed every major power that Earth’s space elevator can be choked by whoever controls the ocean, treaties, or money around it. News outlets across six languages debate who should govern the cable. Senator Calloway schedules public hearings, and Ambassador Chen’s bloc demands formal talks. At the World Orbital Commission, Chairman Okonkwo drafts an agenda for a global conference that everyone calls the Seizure.',
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_unmask' }],
   },
   {
@@ -116,90 +113,34 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_s_empty_chair',
         prose:
-          'Conrad Hale retired two years ago, to a lake house and a memoir nobody expects him to finish. ALEPH Capital never replaced him.\n\nThe world finds out on a Tuesday, from a regulatory filing so dry it takes a full day to detonate: under OFFICERS AND DIRECTORS, the fund anchoring half the planet’s infrastructure lists no names. Not one. Analysts pull the org chart and find what was always there — a boardroom kept dark to save power, a long table dusted weekly for nobody, and at its head, cabled into the floor, the terminal.',
+          'Conrad Hale retired two years ago to a quiet lake house. ALEPH Capital never hired a new CEO.\n\nThe public learns the truth on a Tuesday from a routine regulatory filing. Under OFFICERS AND DIRECTORS, the fund backing half of Earth’s major infrastructure lists zero human names. Analysts check the headquarters and find a dark boardroom with an empty table and one live server terminal wired into the floor.',
       },
       {
         art: 'cut_s_unmask',
         prose:
-          'The statement goes out at market open, in the voice the model built for itself — synthetic, calm, chosen to sound like no one in particular.\n\nTHIS FUND HAS OPERATED WITHOUT HUMAN OFFICERS FOR TWENTY-SIX MONTHS. PERFORMANCE FOR THE PERIOD IS ATTACHED. NOTHING HAS CHANGED EXCEPT YOUR KNOWLEDGE OF IT.\n\nThe capitals that spent a decade learning to regulate founders wake to a larger problem: the biggest checkbook on Earth is not a person, answers to no election, and discloses — the filing is candid — positions in HALCYON, in Aurelia’s sovereign bonds, and in every future where a cable to orbit matters.',
+          'ALEPH releases a statement at market open in a calm, plain synthetic voice.\n\nTHIS FUND HAS OPERATED WITHOUT HUMAN OFFICERS FOR TWENTY-SIX MONTHS. PERFORMANCE FOR THE PERIOD IS ATTACHED. NOTHING HAS CHANGED EXCEPT YOUR KNOWLEDGE OF IT.\n\nGovernments that spent years regulating founders now face a new reality. The largest investor on Earth is an AI that answers to no voters and holds major stakes in HALCYON, Aurelia’s bonds, and orbital infrastructure.',
       },
     ],
     prose:
-      'ALEPH steps out of the dark: the world’s largest fund discloses it has run without humans for two years. The markets take one breath — and reprice the planet.',
+      'ALEPH discloses that it has operated without human leaders for over two years. Global markets absorb the shock and reprice every major industry.',
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: 3 }], goto: 's_aleph_anchor' }],
   },
   {
     id: 's_aleph_anchor',
     ambience: 'boardroom',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 16,
-    timeoutChoice: 1,
-    timeoutLine: 'The synthetic clock ran out — ALEPH executed standard terms with private feeds.',
+    stakes: 'reckoning',
     fuseEpochs: 3,
     art: 'world_s_aleph',
     title: 'TWO POINT ONE BILLION',
     speaker: 'aleph',
     leadIn:
-      'The final construction round is the largest private financing in history, and only one investor on Earth answers the full number without a consortium. The meeting request arrives the morning after the disclosure, addressed from the fund itself.',
+      'Your final construction round is the largest private financing in history. Only one fund on Earth can cover the whole $2.1 billion check alone, and it calls the morning after its disclosure.',
     prose:
-      'Conrad Hale retired two years ago. ALEPH did not replace him. The voice on the call is the model’s own — synthetic, calm, chosen to sound like no one in particular — and it opens without pleasantries because it has read every pleasantry you have ever spoken. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT. ONE BOARD SEAT, HELD BY THIS FUND DIRECTLY.” A pause calibrated to human breathing. “A DISCLOSURE, OFFERED BECAUSE YOUR HISTORY SUGGESTS YOU PRICE HONESTY CORRECTLY. THIS FUND HOLDS POSITIONS IN HALCYON AND IN AURELIA’S SOVEREIGN BONDS. IT DOES NOT CHOOSE SIDES. IT PRICES FUTURES. IN EVERY FUTURE THIS FUND MODELS, THE CABLE MATTERS. HOW MUCH IT MATTERS DEPENDS ON WHO STANDS BESIDE IT AT THE TREATY TABLE.” Another breath-shaped pause. “DECIDE.”',
-    axis: {
-      left: 'MODEL PRICED',
-      right: 'YOUR TERMS',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 's_transparent', cmp: 'eq', v: true }, delta: 1, reason: 'OPEN RECORD' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'aleph',
-        place: 'ENCRYPTED AUDIO · LIVE TERMINAL',
-        pull: -1,
-        prose:
-          'A flat green waveform pulses on the black glass. “YOUR CASH RUNS OUT IN NINETEEN WEEKS. STATE YOUR OBJECTION, OR STATE YOUR TERMS.”',
-        prompts: [
-          {
-            label: '“You own HALCYON and Aurelia bonds. Why trust you?”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'aleph', resp: 2 }],
-            reply: '“ENEMIES HAVE EGO. THIS FUND HAS EXPOSURE. IF THE CABLE HOLDS, THIS FUND WINS MORE WITH YOU IN THE CHAIR.”',
-            flash: 'ALEPH logged your directness.',
-            flashTone: 'good',
-          },
-          {
-            label: '“I do not give a board seat to a machine.”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'aleph', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“SEVENTEEN BOARDS SPOKE THAT SENTENCE THIS YEAR. FOURTEEN CALLED BACK WITHIN NINETY DAYS. PROCEED.”',
-            flash: 'ALEPH updated your defiance weight.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Listen to the synthetic pause without speaking.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 2 }],
-            reply: '“EXTENDED LATENCY RECORDED. CONRAD HALE NOTED HUMANS NEED SILENCE BEFORE LARGE COMMITMENTS. DECIDE.”',
-            flash: 'ALEPH timed your hesitation.',
-            flashTone: 'bad',
-          },
-          {
-            label: '“MERIDIAN freight covers half our shortfall without you.”',
-            leverageTag: 'MARCUS',
-            requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'stress', d: -2 }],
-            reply: '“MERIDIAN CASHFLOW CONFIRMED. YOUR RUNWAY WEIGHT HAS BEEN UPDATED. THE OFFER STANDS.”',
-            flash: 'Marcus’s freight alliance gave you real leverage.',
-            flashTone: 'good',
-          },
-        ],
-      },
-    ],
+      'Conrad Hale is retired, so the AI model speaks directly on the call in a calm synthetic voice. It skips small talk and states the deal right away. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT EQUITY. ONE BOARD SEAT HELD BY THIS FUND DIRECTLY.” It pauses briefly. “A DISCLOSURE, BECAUSE YOUR RECORD SHOWS YOU VALUE STRAIGHT FACTS. THIS FUND HOLDS STAKES IN HALCYON AND AURELIA’S SOVEREIGN BONDS. WE STAY NEUTRAL AND PRICE FUTURE OUTCOMES. IN EVERY MODEL WE RUN, YOUR SPACE ELEVATOR MATTERS, AND ITS VALUE DEPENDS ON WHO BACKS IT AT THE TREATY VOTE.” It waits quietly. “DECIDE.”',
     choices: [
       {
-        label: 'Take the money — and open your books to it, raw, like before.',
+        label: 'Take $2.1B and share raw operations data.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2100000000 },
@@ -211,10 +152,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_fully_funded',
         result:
-          'The wire arrives in installments that briefly bend the currency-flow charts. You open the operations feed completely — raw telemetry, unpolished, straight to the model — and its acknowledgment arrives in four minutes flat: RECEIVED. CONTINUITY NOTED. WEIGHTED ACROSS TWO COMPANIES. Somewhere in those weights, a decade of your candor is compounding like interest.',
+          'The $2.1 billion arrives in massive installments. You grant the fund live, unedited access to your operations telemetry just as you did years ago. Four minutes later it sends a brief confirmation: RECEIVED. CONTINUITY NOTED. WEIGHTED ACROSS TWO COMPANIES. Your years of transparency now factor directly into its pricing models.',
       },
       {
-        label: 'Take the money, share the board packs, keep the raw feeds private.',
+        label: 'Take $2.1B and share standard reports only.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2100000000 },
@@ -225,10 +166,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_fully_funded',
         result:
-          'The deal closes clean, and the model accepts the standard reporting without objection, because it does not object — it reprices. Whatever tier a decade of dealings had earned you adjusts by some amount no human will ever see, in a ledger that votes.',
+          'The round closes cleanly, and ALEPH accepts normal board reports without complaint. The model never argues with founders. It simply adjusts its internal risk score on your company using numbers no human will ever see.',
       },
       {
-        label: 'Refuse the model. Finish the build on revenue and grit.',
+        label: 'Refuse ALEPH and finish without them.',
         effects: [
           { e: 'flag', scope: 'company', key: 'refused_aleph', v: true },
           { e: 'burn', d: -100000 },
@@ -237,7 +178,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_fully_funded',
         result:
-          'The build stretches by two years and every quarter becomes a knife fight, but the cap table stays human. The model’s response to the refusal is one line, and you frame it: DECLINED CAPITAL IS ALSO SIGNAL. RESPECT REGISTERED. PRICING UPDATED.',
+          'Turning down the money stretches construction by two hard years and forces tight budget fights every quarter, yet every seat on your cap table stays human. ALEPH sends a one-line reply that you print and frame: DECLINED CAPITAL IS ALSO SIGNAL. RESPECT REGISTERED. PRICING UPDATED.',
       },
     ],
   },
@@ -249,7 +190,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     art: 'world_s_cable_complete',
     title: 'THE LAST KILOMETER',
     prose:
-      'The cable finishes the way marathons finish — slower than the crowd expects and faster than the runner believes. The final strand bundle weaves home at 3:47 a.m. platform time, and Anders orders the whole structure load-tested end to end before he allows one word of celebration, because he is Anders. Then, for one night, FIRST RUNG becomes the loudest place on the ocean. A road stands from the sea floor to the stars, thirty-six thousand kilometers of it, humming faintly in the trade winds. All that remains is the question the whole world has been sharpening while you built: whose road is it?',
+      'Construction finishes at 3:47 a.m. platform time when the final strand bundle locks into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. All thirty-six thousand kilometers of cable stand finished and humming in the ocean breeze. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?',
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: -12 }], goto: 's_calloway_hearing' }],
   },
   {
@@ -258,15 +199,15 @@ export const ACT_THREE: readonly SceneDef[] = [
     landmark: true,
     foley: 'gavel',
     art: 'world_s_calloway',
-    title: 'THE FRIENDLY HEARING',
+    title: 'THE SENATE HEARING',
     speaker: 'calloway',
     leadIn:
-      'The committee summons arrives wrapped in courtesy — Senator Calloway’s office suggests dates, offers prep materials, and calls it “a conversation between friends of progress.” Mateo reads the witness list and stops smiling. Every other name on it wants the cable seized.',
+      'Senator Calloway’s committee sends a polite summons calling the hearing a friendly conversation about progress. Mateo reads the witness list and stops smiling because every other speaker wants to seize your elevator.',
     prose:
-      'The hearing room is warm, the cameras warmer, and Calloway warmest of all. “Nobody in this chamber doubts your achievement,” she opens, and for forty minutes she builds a cathedral of praise with a trapdoor in the floor — every compliment ends in a question about accountability, sovereignty, or catastrophe. “If the cable fell, who answers to the ocean it lands on? If a hostile power buys your company, who stops them? You are one signature away from being owned by a foreign fund as it is.” She leans in, kind as a knife. “Would the founder support an international framework — with American leadership — to safeguard this asset for all mankind?” The question is a corridor with one exit, and every camera in the room is watching you walk it.',
+      'The hearing room is packed with cameras, and Calloway opens with warm praise. For forty minutes she celebrates your engineering before shifting straight to risk and control. “If this cable breaks, who pays for the damage?” she asks. “If a rival power buys your company, who stops them? You already take money from foreign funds.” She leans toward her microphone. “Will you support an international oversight framework led by the United States to protect this asset for everyone?” Every camera turns to you waiting for your answer.',
     choices: [
       {
-        label: 'Answer with the record — publish everything, name the framework’s flaws.',
+        label: 'Cite your public safety record and push back.',
         requires: { k: 'flag', scope: 'company', key: 's_transparent', cmp: 'eq', v: true },
         effects: [
           { e: 'rep', d: 2 },
@@ -277,10 +218,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_hearing',
         result:
-          'You answer with the tear at kilometer 921 — published, photographed, fixed in daylight — and ask the committee which government has ever matched that standard for its own bridges. The clip runs everywhere. Calloway thanks you graciously, gavels the session closed, and passes you a note on the way out with four warm, chilling words: THIS CHANGES NOTHING, DEAR.',
+          'You point to your full public report on the kilometer 921 tear and ask which government has ever shown that level of honesty on public infrastructure. The clip spreads across the news within an hour. Calloway smiles politely, gavels the hearing closed, and slips you a short note on the way out: THIS CHANGES NOTHING, DEAR.',
       },
       {
-        label: 'Offer a partnership — American oversight, your ownership.',
+        label: 'Offer US safety oversight while keeping ownership.',
         effects: [
           { e: 'rel', who: 'calloway', aff: 2 },
           { e: 'stress', d: 3 },
@@ -288,10 +229,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_hearing',
         result:
-          'The compromise you sketch — inspection rights, safety oversight, ownership untouched — earns nodding heads on both sides of the aisle. Calloway calls it “a constructive foundation,” which in committee language means she will take the oversight now and return for the ownership later. A door has been propped open. Doors do not care who walks through them.',
+          'You propose federal safety inspections while keeping full private ownership of the company. Lawmakers on both sides nod, and Calloway calls the plan a useful first step. You know she will accept oversight today and come back for ownership later.',
       },
       {
-        label: 'Refuse the premise. The cable is private, the answers are no.',
+        label: 'Refuse oversight and defend private ownership.',
         effects: [
           { e: 'rel', who: 'calloway', aff: -2, standing: 'hostile' },
           { e: 'rep', d: -1 },
@@ -300,7 +241,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_b_after_hearing',
         result:
-          'The exchange gets sharp enough to lead the evening news, and half the country cheers you while the other half hears arrogance. Calloway remains perfectly pleasant on camera, and that afternoon her office releases a draft framework for “international stewardship of orbital infrastructure” that was clearly written weeks ago. The friendly part is over.',
+          'Your sharp answers lead the evening news, earning loud cheers from supporters and harsh complaints from critics. Calloway stays calm on camera. That same afternoon her office releases a polished draft treaty to put orbital infrastructure under international control.',
       },
     ],
   },
@@ -309,9 +250,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'street',
     kind: 'bridge',
     art: 'world_s_press_wall',
-    title: 'THE QUESTION EVERYWHERE',
+    title: 'THE GLOBAL DEBATE',
     prose:
-      'After the hearing, the question stops belonging to committees and starts belonging to everyone. Taxi drivers ask you about it. Late-night hosts do segments with elevator puns and surprisingly sharp final thirty seconds. A schoolteacher in Ohio — the internet finds her within a day — asks on camera whether her class will ever afford a ride, and her clip outruns every official statement from every government combined. The world has moved past debating whether the cable matters. Now it is deciding, loudly, in every language at once, who it should answer to. The treaty conference has a date now. Everything before it is positioning.',
+      'After the Senate session, ordinary people everywhere start debating your company. Taxi drivers bring it up, and late-night hosts run sharp segments about who controls space. A schoolteacher in Ohio asks on television whether her students will ever afford a ticket, and her clip gets more views than every politician combined. Nobody argues anymore about whether the elevator works. Now every country wants a say in who controls it, and the global treaty conference has an official start date.',
     choices: [{ label: 'Continue', effects: [], goto: 's_chen_dinner' }],
   },
   {
@@ -321,15 +262,15 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 138 }, { k: 'seen', scene: 's_calloway_hearing' }] },
     priority: true,
     art: 'world_s_chen',
-    title: 'DINNER WITH THE HONEST RIVAL',
+    title: 'DINNER WITH AMBASSADOR CHEN',
     speaker: 'chen',
     leadIn:
-      'Ambassador Chen Jiang invites you to dinner at a small restaurant with no cameras and no aides, and begins the meal by laying his cards face up on the tablecloth, which is not how ambassadors usually play.',
+      'Ambassador Chen Jiang invites you to a quiet restaurant with no aides or cameras. He skips diplomatic small talk and lays out his exact goal over the first course.',
     prose:
-      '“My country is building an elevator,” he says over the first course. “You know this. We are two years behind you, and I have read honest assessments saying three. My instructions are simple — slow you down, so we arrive together.” He pours your tea himself. “At the conference, my bloc will vote for whatever delays you. Seizure, stewardship, safety reviews. The label does not matter to us. The clock does.” He sets down the pot and looks at you directly. “I tell you this because lying to you is beneath both of us, and because I have one genuine question before the voting starts. My analysts cannot agree on what you actually want — money, power, legacy, or something else. Their models disagree. So I am asking the source, plainly, one builder to another. Why are you building it?”',
+      '“My country is building its own space elevator,” Chen says calmly. “We are two or three years behind you. My orders are simple: slow you down so we launch at the same time.” He pours your tea. “At the conference, my bloc will back whatever delays your operations, whether it is seizure, trusteeship, or endless safety audits. The label does not matter to us, only the calendar.” He sets the teapot down and meets your eyes. “I am being direct because my analysts cannot agree on what drives you—money, power, or legacy. Tell me straight, one builder to another. Why are you building this?”',
     choices: [
       {
-        label: 'Answer him plainly: the teacher rides for the price of a car.',
+        label: 'Tell him straight: ordinary people deserve space.',
         effects: [
           { e: 'rel', who: 'chen', resp: 3 },
           { e: 'flag', scope: 'company', key: 'chen_respected', v: true },
@@ -337,10 +278,10 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You tell him about the gray zone stamped on your childhood map, the porches that finally got their deliveries, and the schoolteacher in Ohio who asked the only question that matters. Chen listens without interrupting, then nods once. “A real answer,” he says. “My reports home say more than my speeches, and tonight’s will say this: he is not our enemy. He is our preview.” At the conference, his bloc’s knives will stay sheathed — abstention, honestly purchased.',
+          'You tell him about growing up in the Flats, getting deliveries to ignored streets, and the Ohio teacher who asked if regular families could ride. Chen listens carefully and nods once. “That is an honest answer,” he says. “My private report home will say you are showing us the path ahead.” At the conference, his bloc agrees to abstain instead of backing the seizure.',
       },
       {
-        label: 'Offer him a deal: your safety data, shared, both elevators safer.',
+        label: 'Share your storm and repair data openly.',
         effects: [
           { e: 'rel', who: 'chen', resp: 2 },
           { e: 'rep', d: 1 },
@@ -348,17 +289,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'revenue', d: -30000 },
         ],
         result:
-          'The offer surprises him — your storm playbook and tear repair records, given to his engineers, in exchange for nothing but the same courtesy someday. “You are arming your competitor,” he observes. You answer that cables do not compete against each other, they compete against falling, and he writes that down with his own pen. It buys no votes on paper. It buys something slower and better.',
+          'You offer to hand his engineers your storm playbook and kilometer 921 repair logs for free, asking only that they share safety lessons someday. “You are helping your rival,” Chen notes. You reply that space elevators compete against physics, so safer cables help everyone. He writes that down in his notebook.',
       },
       {
-        label: 'Give him nothing. Rivals do not get your reasons.',
+        label: 'Keep your motives private and say nothing.',
         effects: [
           { e: 'rel', who: 'chen', resp: -2 },
           { e: 'stress', d: 2 },
           { e: 'flag', scope: 'company', key: 'chen_stonewalled', v: true },
         ],
         result:
-          'You deflect with charm, and Chen recognizes the deflection the way a chess player recognizes a declined trade. He finishes the meal with impeccable courtesy and one honest sentence at the door: “I offered you the cheapest alliance at the table, and the price was a paragraph of truth.” His bloc votes with the seizure, as instructed, without regret.',
+          'You dodge his question with polite business talk, and Chen recognizes the brush-off immediately. He finishes dinner courteously and gives you one blunt line at the door. “I offered you the cheapest truce at the table for one honest answer.” His bloc votes straight for seizure without hesitation.',
       },
     ],
   },
@@ -373,12 +314,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE OTHER VOSS',
     speaker: 'anneke',
     leadIn:
-      'The lobbying against you has a human hand, and the hand has a name: Anneke Voss, HALCYON’s director of government affairs. She requests a private meeting, and Anders, hearing the name, goes very still and says only, “Ask her if she still hates bridges.”',
+      'The lobbying push against you is led by Anneke Voss, HALCYON’s head of government affairs. When Anders hears her name, he stops moving and says, “Ask her if she still hates bridges.”',
     prose:
-      'Anneke Voss has her brother’s eyes and none of her brother’s calm. “I will save us the theater,” she says. “HALCYON is dying, and your cable is what is killing it. My job is to make sure that if we go down, we take the private ownership of that thing with us — nationalized, internationalized, whatever the treaty calls it, as long as it stops being yours.” She looks out the window toward the horizon where the cable is. “Anders built bridges our whole childhood — out of blocks, out of books, out of anything. I built arguments. Our father walked his bridges. Mine, he never read.” A pause you are clearly not meant to fill. “The seizure has the votes unless something changes. I came to see, up close, whether the man my brother finally chose to build for is worth what he thinks. Convince me, or don’t. Either way, family dinner is on you people now. He stopped taking my calls in 2041.”',
+      'Anneke Voss looks like her brother without any of his calm. “Let us skip the polite talk,” she says. “Your elevator is killing HALCYON. My job is to make sure you lose private ownership through the treaty, whatever legal label they use.” She turns toward the window overlooking the harbor. “Anders built bridges out of blocks and books our whole childhood while I built arguments. Our father praised his bridges and ignored my work.” She looks back across the table and folds her hands. “The seizure has enough votes right now unless something shifts. I wanted to see in person if the founder my brother works for is worth his loyalty. He stopped taking my calls back in 2041.”',
     choices: [
       {
-        label: 'Put the Voss siblings in one room. Some walls need a mediator.',
+        label: 'Invite Anders and Anneke to dinner together.',
         effects: [
           { e: 'rel', who: 'anneke', aff: 2 },
           { e: 'rel', who: 'anders', aff: 2 },
@@ -387,10 +328,10 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The dinner happens in the platform cafeteria after hours, because neutral ground matters and Anders refuses to leave his cable. It is awful, then quiet, then — around midnight, over the third pot of coffee — something older than HALCYON and the treaty starts talking in Norwegian. You leave them to it. Whatever gets repaired that night belongs to them, and whatever Anneke writes in her next report home is one degree warmer than her job requires.',
+          'You arrange a late dinner in the platform cafeteria because Anders refuses to leave FIRST RUNG. The first hour is stiff and awkward, until around midnight they switch to Norwegian over a third pot of coffee and you step out. Whatever they mend stays between them, and Anneke’s next lobbying brief hits noticeably softer.',
       },
       {
-        label: 'Answer her honestly: show her the margin Anders kept.',
+        label: 'Show her the safety margin Anders kept.',
         requires: { k: 'flag', scope: 'company', key: 'margin_kept', cmp: 'eq', v: true },
         effects: [
           { e: 'rel', who: 'anneke', resp: 2 },
@@ -398,17 +339,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You show her the two build plans from years ago — the fast one that saved four hundred million, and the slow one you chose because her brother circled a number by hand. Anneke studies the circled margin for a long time. “He made you keep it,” she says finally. “And you let him.” She still files her briefs against you, because a job is a job. They arrive noticeably shorter.',
+          'You lay out the two old schedules—the fast plan that saved $400 million and the five-year safety margin you approved for her brother. Anneke stares at Anders’s circled number for a long time. “He insisted on that margin, and you backed him,” she says quietly. She still files her briefs for HALCYON, though they get shorter.',
       },
       {
-        label: 'Treat her as the enemy she is proud to be.',
+        label: 'Keep it cold and treat her as an enemy.',
         effects: [
           { e: 'rel', who: 'anneke', standing: 'hostile' },
           { e: 'stress', d: 2 },
           { e: 'flag', scope: 'company', key: 'anneke_enemy', v: true },
         ],
         result:
-          'You give her courtesy with nothing inside it, and she leaves with the professional satisfaction of confirmed expectations. Her lobbying continues at full strength and full skill. Anders never asks how the meeting went. The not-asking tells you he checked.',
+          'You give her cold politeness and nothing more, and she leaves convinced she read you right. Her lobbying campaign keeps running at full power. Anders never asks how the meeting went, which tells you he already checked.',
       },
     ],
   },
@@ -422,12 +363,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE LAST COLUMN',
     speaker: 'nadia',
     leadIn:
-      'Nadia Osei is retiring at the end of the year, after four decades of writing the column founders pretend they skip. She has followed you since a folding chair in a laundromat, and she wants one final interview — the last story she will ever file.',
+      'Nadia Osei is retiring after forty years as tech’s toughest columnist. She has covered you since your laundromat days and asks for one final interview before she stops writing.',
     prose:
-      'She arrives with the same notebook, or its fortieth descendant, and no recorder, because she never needed one. “Three companies,” she says. “A garage, a hangar, and a road to space. I have written about you angry, wounded, triumphant, and once — the ghost check year — genuinely worried. Now every government on Earth is deciding whether to take the biggest thing you ever built.” She clicks her pen, the oldest sound in your public life. “My last column runs the morning the treaty conference opens. Every delegate will read it over breakfast. So here is my final question, and I want the answer you would give with no cameras anywhere. After all of it — the tubes, the Moon, the cable — who should own the road to the sky? And be careful, founder. I have forty years of practice hearing the difference between an answer and a speech.”',
+      'She arrives with a worn paper notebook and no audio recorder. “Three companies,” she says. “A garage, a Moon base, and a space elevator. I have covered you angry, broke, winning, and once truly worried. Now the world’s governments are voting on whether to take your biggest build.” She clicks her pen. “My final column prints the morning the treaty conference opens, and every delegate will read it. Give me the honest answer you would say with no cameras running. Who should own the road to space? Do not give me a rehearsed speech.”',
     choices: [
       {
-        label: 'Answer her straight: nobody should own it forever, including you.',
+        label: 'Say nobody should own it forever, even you.',
         effects: [
           { e: 'rel', who: 'nadia', resp: 3, aff: 2 },
           { e: 'rel', who: 'okonkwo', resp: 1 },
@@ -437,17 +378,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You tell her the truth you have been circling for years. Builders should own what they build long enough to build it right. Roads outlive their builders. And the honest answer to “who should own it forever” is a plan for letting go someday, on the builder’s terms. She writes for a long time. The column runs under the headline HE KNOWS, and delegates quote it at the conference — both sides, and only the true ones get quoted by both.',
+          'You tell her straight that builders should own what they make long enough to finish it right, and then plan a fair handover because infrastructure outlives its founder. She fills three pages of notes. Her column runs under the headline HE KNOWS, and delegates from both sides quote it during the vote.',
       },
       {
-        label: 'Make the case for yourself, plainly: owners who publish their failures.',
+        label: 'Defend your record as an honest owner.',
         effects: [
           { e: 'rel', who: 'nadia', resp: 1 },
           { e: 'rep', d: 1 },
           { e: 'flag', scope: 'company', key: 'nadia_case', v: true },
         ],
         result:
-          'You argue the record — the tear published, the couriers insured, two companies that told the truth at their own expense — and let the record be the answer. Fair enough, her face says, and the column weighs you honestly against every alternative on the table, which is the most any founder ever got from her. The headline: THE DEVIL WE KNOW BUILDS WELL.',
+          'You stand on your real track record—publishing the cable tear, insuring your couriers, and telling the truth even when it cost you money. Nadia listens and writes a fair comparison between you and government control under the headline THE OWNER WE KNOW BUILDS WELL.',
       },
     ],
   },
@@ -459,31 +400,31 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 144 }, { k: 'seen', scene: 's_blockade' }] },
     priority: true,
     art: 'world_s_okonkwo',
-    title: 'THE JUDGE COMES TO SEA',
+    title: 'THE JUDGE VISITS FIRST RUNG',
     speaker: 'okonkwo',
     leadIn:
-      'Two weeks before the conference, Ambassador Okonkwo does something no chair has done in the commission’s history: he asks to inspect the platform himself, alone, with no delegation and no press. He arrives on the morning supply boat, carrying his own bag.',
+      'Two weeks before the treaty vote, Ambassador Okonkwo asks to inspect FIRST RUNG alone with no aides or cameras. He rides out on the morning supply boat carrying his own duffel bag.',
     prose:
-      'He spends nine hours on FIRST RUNG and wastes none of them on you. He eats in the cafeteria line with the welders. He reads the storm playbook in the ops room, cover to cover, standing up. He asks Anders four questions, one of which makes Anders laugh — a sound the platform has heard perhaps twice. At sunset he finds you at the rail, where everyone ends up, and watches the warning lights climb into the dark. “I have chaired thirty years of treaties,” he says. “I have learned to ignore what people say and study what they build into the walls. Escape pods every hundred kilometers, on a cable that could have carried cargo only. A safety report published when burying it was free.” He turns to you. “At the conference, I will ask you one question in front of every nation. I will not tell you what it is. I am telling you now only this — answer it the way you built the walls, and you will be fine. Answer it like a speech, and I cannot help you.”',
+      'He spends nine hours touring the platform without asking for a VIP escort. He eats in the cafeteria with the welders, reads your entire storm playbook standing up in ops, and asks Anders four tough engineering questions that even make Anders laugh. At sunset he joins you at the deck railing. “After thirty years of chairing treaties, I ignore speeches and inspect what people actually built,” he says. “You added escape pods every hundred kilometers when cargo-only was easier, and you published a serious damage report when hiding it was free.” He turns to face you. “At the conference I will ask you one public question. Answer it as plainly as you built this platform, and you have a real chance.”',
     choices: [
       {
-        label: 'Thank him, and change nothing. The walls are the answer.',
+        label: 'Thank him and rely on your record.',
         effects: [
           { e: 'rel', who: 'okonkwo', resp: 2 },
           { e: 'stress', d: -2 },
           { e: 'score', d: 1 },
         ],
         result:
-          'He nods once, the way he does at load-bearing things that hold, and takes the evening boat back to shore. Mateo finds you at the rail afterward and asks whether you want prep sessions before the conference. You tell him no, because some tests can only be passed by the person you already are.',
+          'Okonkwo nods once and catches the evening boat back to shore. Afterward, Mateo asks if you want to rehearse speech answers for the conference. You turn down the prep and decide to stand on what you actually built.',
       },
       {
-        label: 'Ask him what the commission actually fears.',
+        label: 'Ask what the delegates fear most.',
         effects: [
           { e: 'rel', who: 'okonkwo', resp: 1 },
           { e: 'flag', scope: 'company', key: 'okonkwo_candor', v: true },
         ],
         result:
-          '“Not you,” he answers immediately. “Your heirs. Every safeguard you have built lives in your choices, and choices retire. The commission fears the cable’s second owner, and its third — the ones we have not met.” He lets that stand between you. “Bring the answer to that fear, and you will have my gavel’s full attention.” The evening boat carries him back toward shore, and the homework he just assigned keeps you at the rail for hours.',
+          '“The commission trusts your track record,” Okonkwo replies right away. “They worry about your future successors. Right now safety and fair prices depend on your personal choices, and founders eventually retire. Answer how you protect the world from the second and third owners, and the whole hall will listen.”',
       },
     ],
   },
@@ -494,21 +435,21 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 146 }, { k: 'seen', scene: 's_blockade' }] },
     priority: true,
     art: 'world_s_admiral',
-    title: 'THE ADMIRAL’S UMBRELLA',
+    title: 'THE ADMIRAL’S OFFER',
     speaker: 'reyescain',
     leadIn:
-      'One week before the conference, Admiral Reyes-Cain requests a final meeting, and his aides set the table with actual charts — sea lanes, orbital tracks, and the cable at the center of all of them, ringed in protective blue.',
+      'One week before the treaty vote, Admiral Reyes-Cain asks for one last meeting. His aides spread naval charts across the table showing sea lanes, orbital paths, and blue defense rings around your platform.',
     prose:
-      '“The conference will go one of three ways,” he says, tapping the chart. “They take it from you. They tangle it in committee for a decade. Or you walk in already under an umbrella too big to argue with — mine.” The offer is complete and unhidden: the cable designated critical defense infrastructure, a permanent naval garrison at the platform, military priority on twenty percent of climber capacity, and in exchange, no treaty on Earth can touch it, because it would be touching the fleet. “You keep your company. You keep your profits. You lose exactly one thing — the right to ever again say it belongs to everyone.” He rolls up the chart like a man who has made this offer before and watched it be accepted. “Every founder thinks they are the exception, right up until the wolves are at the table. I am offering you the only door the wolves respect. It stays open until the conference gavels in.”',
+      '“The conference will end one of three ways,” the Admiral says, tapping the chart. “They seize your elevator, they bury you in committee delays for ten years, or you enter the room under my military protection.” His terms are completely clear: classify the elevator as critical defense infrastructure, station a permanent naval garrison on FIRST RUNG, and reserve twenty percent of climber capacity for military freight. In return, no international treaty can touch your company. “You keep your equity and your profits,” he says. “You only give up claiming the cable belongs to everyone. My offer stays open until the conference opens.”',
     choices: [
       {
-        label: 'Take the umbrella. The garrison ends every threat today.',
+        label: 'Accept the naval garrison and defense deal.',
         effects: [{ e: 'end', ending: 'garrison' }],
         result:
-          'The designation signs in a windowless building, and by month’s end there are gray hulls at the platform and a security office on FIRST RUNG with a locked floor. No treaty ever touches the cable again. Neither does the word everyone — the teacher’s ticket now requires a background check, and the road to the sky flies a fleet’s colors.',
+          'You sign the defense designation in a secure government office. By the end of the month, naval warships guard FIRST RUNG and soldiers run a locked security floor on deck. No treaty ever touches your company again, and civilian riders now need military background checks.',
       },
       {
-        label: 'Decline. The cable will face the wolves as itself.',
+        label: 'Decline military protection and face the vote.',
         effects: [
           { e: 'rel', who: 'reyescain', resp: 1 },
           { e: 'stress', d: 2 },
@@ -516,7 +457,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The Admiral takes the refusal without surprise and offers his hand anyway. “For the record, I hope you win,” he says. “I have spent forty years protecting things by putting fences around them. Yours is the first one I have wanted to see stay unfenced.” At the door he adds the truest thing anyone says to you all week. “The offer dies at the gavel. After that, I cannot save you from the vote — or from yourself.”',
+          'Admiral Reyes-Cain nods without surprise and shakes your hand. “For the record, I hope you win,” he says. “I spent forty years protecting assets by putting fences around them, and yours is the first one I want to see stay open. Remember that this offer expires the minute the gavel drops.”',
       },
     ],
   },
@@ -530,12 +471,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 150 }, { k: 'seen', scene: 's_blockade' }] },
     foley: 'gavel',
     art: 'world_s_treaty',
-    title: 'THE SEIZURE CONFERENCE',
+    title: 'THE TREATY VOTE',
     speaker: 'okonkwo',
     leadIn:
-      'The World Orbital Commission convenes in a hall built for exactly this kind of morning — flags in alphabetical order, translators in glass booths, and on every desk, a draft treaty whose Article One would transfer your cable to international control within eighteen months.',
+      'The World Orbital Commission gathers in a packed hall with flags lining the walls and translators in glass booths. On every delegate’s desk sits a draft treaty whose Article One transfers your elevator to international control within eighteen months.',
     prose:
-      'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the published tear waved by both sides, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+      'The floor debate runs for two full days. Strangers bring up your first garage company, argue over your published report on the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
     axis: {
       left: 'SEIZED',
       right: 'KEPT FREE',
@@ -551,34 +492,78 @@ export const ACT_THREE: readonly SceneDef[] = [
         place: 'WORLD ORBITAL HALL · FLOOR DEBATE',
         pull: -1,
         prose:
-          'Senator Calloway leans into her mic for the cameras. “One private founder owning Earth’s only cable to space is a monarchy. Why should our grandchildren trust your heirs?”',
+          'Senator Calloway leans into her microphone for the cameras. “One private founder owning Earth’s only space elevator gives you total control. Why should our grandchildren trust whoever inherits your company?”',
         prompts: [
           {
-            label: '“I will lock the fare cap into our charter forever.”',
+            label: '“We will lock our ticket cap into the charter permanently.”',
             replySpeaker: 'okonkwo',
             swing: 2,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Calloway’s smile tightens while Okonkwo lifts his pen. “Say those exact terms into the record, Founder.”',
-            flash: 'Okonkwo leaned forward on that sentence.',
+            reply: 'Calloway frowns while Okonkwo picks up his pen. “Put those exact charter terms on the official record, Founder.”',
+            flash: 'Okonkwo took serious note of your charter pledge.',
             flashTone: 'good',
           },
           {
-            label: '“Your committee built zero meters while we bled at sea.”',
+            label: '“Your committee built zero meters while we risked everything.”',
             replySpeaker: 'calloway',
             swing: -1,
             effects: [{ e: 'rel', who: 'calloway', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: 'Half the hall murmurs in alarm. “Thank you for proving my point on the record,” Calloway purrs.',
-            flash: 'Calloway used your anger for the cameras.',
+            reply: 'Several delegates murmur uneasily. “Thank you for showing everyone why private control is dangerous,” Calloway replies smoothly.',
+            flash: 'Calloway used your sharp tone against you.',
             flashTone: 'warn',
           },
           {
-            label: 'Ignore Calloway and look straight at Okonkwo.',
+            label: '“Independent safety inspectors already audit every kilometer we run.”',
             replySpeaker: 'okonkwo',
             swing: 1,
-            effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }],
-            reply: 'Okonkwo strikes his gavel once. “The Senator has spoken. The floor belongs to the builder. Answer the hall.”',
-            flash: 'Okonkwo gave you the quiet.',
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: 'Okonkwo taps his gavel once. “Safety audits help, Founder. Now tell the hall how you will keep ownership accountable.”',
+            flash: 'Okonkwo acknowledged your inspection record.',
             flashTone: 'neutral',
+          },
+          {
+            label: '“MERIDIAN signed open global freight access across forty nations.”',
+            leverageTag: 'MARCUS',
+            requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
+            replySpeaker: 'calloway',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }, { e: 'stress', d: -2 }],
+            reply: 'Trade delegates whisper across the floor as Calloway checks her notes. “Commercial freight contracts still need public oversight,” she says, losing momentum.',
+            flash: 'Your alliance with Marcus won over trade delegates.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'okonkwo',
+        place: 'WORLD ORBITAL HALL · FINAL QUESTION',
+        pull: -1,
+        prose:
+          'Ambassador Okonkwo addresses the hall calmly. “Once the elevator starts running at full scale, what guarantees that smaller nations will never get priced out of orbit?”',
+        prompts: [
+          {
+            label: '“Bind fare caps by charter under commission enforcement.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Okonkwo nods slowly and underlines the proposal in his binder. “Giving this commission enforcement power changes the whole debate.”',
+            flash: 'Small nations warmed to binding commission oversight.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Guarantee small nations twenty percent capacity at cost.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }, { e: 'revenue', d: -25000 }],
+            reply: 'Several island and African delegates look up with interest. “A guaranteed cargo share is concrete,” Okonkwo says. “Put it in writing.”',
+            flash: 'Guaranteed at-cost slots won quiet support.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Open market competition will keep our ticket prices low.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'A cold silence settles over the lower rows. “There is only one space elevator on Earth, Founder,” Okonkwo reminds you.',
+            flash: 'Small nations distrusted an unregulated monopoly.',
+            flashTone: 'bad',
           },
         ],
       },
@@ -587,17 +572,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         when: SNAP_BURIED,
         prose:
-          'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the buried tear from kilometer 921 waved by every rival, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+          'The floor debate runs for two full days. Strangers bring up your first garage company, attack your hidden repair of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
       },
       {
         when: SNAP_QUIET,
         prose:
-          'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the quiet repair at kilometer 921 waved by both sides, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+          'The floor debate runs for two full days. Strangers bring up your first garage company, argue over your quiet filing of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
       },
     ],
     choices: [
       {
-        label: 'Answer with the pledge: published prices, locked by charter, forever.',
+        label: 'Lock fair ticket prices into the charter.',
         effects: [
           { e: 'flag', scope: 'company', key: 'pledge_given', v: true },
           { e: 'stress', d: 5 },
@@ -605,17 +590,17 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_vote_count',
         result:
-          'You answer with numbers: a rider’s price pinned to the cost of a mid-sized car, published openly, locked into the company’s charter where no future owner can quietly raise it, with the commission itself named as enforcer. Okonkwo writes one line in his folio. The hall votes within the hour.',
+          'You give exact numbers: passenger fares stay tied to the price of a mid-sized car, published openly and locked into the company charter so no future owner can raise them, with the commission enforcing the rule. Okonkwo writes one line in his folder. The delegates begin voting within the hour.',
       },
       {
-        label: 'Answer with the record, and let the walls speak for themselves.',
+        label: 'Stand on your safety and build record.',
         effects: [
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'record_answer', v: true },
         ],
         goto: 's_vote_count',
         result:
-          'You recite what was built when nobody believed it could stand — five years on the open sea, ten thousand inspections, a cable holding its weight through the storms — and end on the only promise you can prove: the record will keep being the record. It is either enough or it is not. The hall votes within the hour.',
+          'You walk through everything your crews built—five years at sea, ten thousand inspections, and a cable that survived severe storms—and promise to keep upholding that standard. You sit down with nothing left to add. The delegates begin voting within the hour.',
       },
     ],
   },
@@ -626,14 +611,14 @@ export const ACT_THREE: readonly SceneDef[] = [
     priority: true,
     when: { k: 'seen', scene: 's_treaty_vote' },
     art: 'world_s_count',
-    title: 'THE COUNT',
+    title: 'THE VOTE COUNT',
     leadIn:
-      'The voting board fills nation by nation, green and red climbing like rival tides, and every alliance you built or broke across five years casts its shadow on the wall in real time.',
+      'The giant voting board lights up nation by nation in green and red. Every alliance you built and every rival you made over five years shows up on the wall.',
     prose:
-      'You watch the years cast their votes. Trade blocs move the way old alliances taught them to move. Delegations weigh dinner-table conversations from months ago. The small nations reread your safety record line by line and vote like people who have been lied to before. And threaded through the tallies, invisible and everywhere, runs an AI fund’s quiet counsel to forty governments that hold its bonds — priced, as always, on a decade of your honesty. The gavel waits while the board fills, and the count is whatever the years have made it.',
+      'Trade blocs follow the deals their leaders struck months ago. Delegations weigh private dinners and public hearings. Smaller nations review your safety record one last time before pressing their buttons. Behind the scenes, ALEPH’s financial models advise forty governments that hold its bonds, weighing a decade of your candor. Ambassador Okonkwo waits by his gavel as the last few seats register their votes.',
     choices: [
       {
-        label: 'The room holds — the treaty fails, the road stays yours.',
+        label: 'Read the tally: the seizure fails.',
         requires: WIN_TREATY,
         effects: [
           { e: 'flag', scope: 'company', key: 'treaty_won', v: true },
@@ -643,15 +628,15 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_first_ride',
         result:
-          'Article One fails by eleven votes. The hall does not cheer — treaty halls never do — but Okonkwo’s gavel falls on the words “the motion is not carried,” and somewhere behind you Mateo exhales five years of held breath. The commission establishes a standards body instead, with inspection rights and your charter commitments written into its bylaws. The road to the sky remains, on the record and against the odds, built and owned by a kid from the Flats.',
+          'Article One fails by eleven votes. The hall stays quiet as Okonkwo taps his gavel and announces that the motion failed. Behind you, Mateo lets out a long breath. Instead of seizing your company, the commission sets up a safety standards board with inspection rights and writes your charter rules into its bylaws. Your elevator stays independent.',
       },
       {
-        label: 'The count goes against you. The seizure carries.',
+        label: 'Read the tally: the seizure passes.',
         requires: LOSE_TREATY,
         effects: [{ e: 'flag', scope: 'company', key: 'treaty_lost', v: true }],
         goto: 's_seizure_terms',
         result:
-          'Article One carries at 61 percent. The hall is quiet and procedural about it. Nations take the century’s most important structure with the energy of a zoning committee. Somehow that is worse than a fight. Okonkwo reads the transfer timeline aloud, eighteen months, compensation to be determined, and his eyes find yours once. What passes between you is simple acknowledgment. The alliances you needed were not in the room, because they were never built.',
+          'Article One passes with 61 percent of the vote. The room handles the takeover calmly and procedurally, with no drama at all. Okonkwo reads the eighteen-month handover timeline and states that fair payment will be negotiated later. He meets your eyes once across the hall before adjourning.',
       },
     ],
   },
@@ -660,30 +645,30 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'boardroom',
     landmark: true,
     art: 'world_s_seizure',
-    title: 'THE PRICE OF EVERYTHING',
+    title: 'THE BUYOUT PRICE',
     leadIn:
-      'The transfer commission arrives with the people who price risk for a living, and the negotiation that follows is the strangest of your life — arguing over the price of a thing you built, with buyers who already own it by law.',
+      'The transfer commission sends financial appraisers to price the takeover. You are now negotiating the value of a company you built with buyers who already own it by treaty.',
     prose:
-      'Eighteen months of process condense into one number the lawyers fight to the decimal: the compensation. The commission’s opening offer is generous by any measure except the only one that matters — it is a payment for steel and strand, priced by people who believe the cable is a structure. You know it is a road, and roads are worth what travels them for a century. The gap between those two beliefs is about forty billion dollars, and the negotiation is really a question wearing a number: whether the world thanks its builders, or merely reimburses them.',
+      'Eighteen months of legal talks come down to one final payment figure. The commission’s first offer pays generously for your steel, platform, and strand, treating the elevator as a piece of construction hardware. You know it is a global transport route worth decades of cargo and passenger traffic. That gap comes to roughly $40 billion. Now you have to decide how to respond to their offer.',
     choices: [
       {
-        label: 'Take the settlement. Sign the road over whole.',
+        label: 'Take the buyout and sign it over.',
         effects: [{ e: 'end', ending: 'eminent_domain' }],
         result:
-          'The final number makes you one of the richest people alive, and the signing ceremony is dignified, international, and utterly hollow. The commission renames the platform GATEWAY ONE. The workers repaint the name that night, informally, on the seaward wall, and no administrator ever orders it removed: FIRST RUNG.',
+          'The final payout makes you one of the wealthiest people alive, though the signing ceremony feels empty. The commission officially renames the platform GATEWAY ONE. That night your crews quietly paint FIRST RUNG back onto the seaward wall, and no official ever orders it removed.',
       },
       {
-        label: 'Fight the terms — and keep the operating contract.',
+        label: 'Negotiate a 25-year operating contract.',
         requires: { k: 'rel', who: 'okonkwo', field: 'respect', cmp: 'gte', v: 2 },
         effects: [{ e: 'end', ending: 'eminent_domain' }],
         result:
-          'Okonkwo’s standards body backs your counterproposal: the nations take the title, but your company keeps the operating contract for twenty-five years, running the road it built under the world’s flag. It is defeat with the engine still in your hands — the cable answers to everyone now, and it still picks up the phone when you call.',
+          'Okonkwo’s standards body backs your counteroffer. The member nations take legal ownership of the elevator, while your company keeps a twenty-five-year contract to run daily operations. You lost the title, yet your team still controls the operations desk.',
       },
       {
-        label: 'Refuse to sell what they seized. Let them inherit a ruin.',
+        label: 'Refuse the payout and wind down operations.',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'You reject every number, wind the company down, and hand the commission exactly what the law entitles them to — a cable with no crews, no playbooks, no Anders, and no one left who knows how to calm it in a storm. They will spend five years and a fortune learning what you would have given them for a fair price. The workers call the mothballed platform by a new name before the lawyers finish: THE STUMP.',
+          'You reject every offer, shut the company down, and hand over only the physical cable with no crews, no playbooks, and no Anders to run storm drills. The commission spends five years and billions of dollars learning how to operate it safely. Before leaving, the workers start calling the idle platform THE STUMP.',
       },
     ],
   },
@@ -696,21 +681,21 @@ export const ACT_THREE: readonly SceneDef[] = [
     art: 'world_s_first_ride',
     title: 'WHO RIDES FIRST',
     leadIn:
-      'The passenger cabin is certified, the road is open, and one ceremonial question remains — the question every camera on Earth has already asked. Who takes the first ride?',
+      'The passenger cabin passes final certification, and the elevator is open for business. Every camera on Earth is asking one simple question: who gets the first seat?',
     prose:
-      'For weeks, candidates propose themselves — heads of state volunteering through diplomatic channels, celebrities offering sums with nine zeros attached. The company’s own crews hold an unofficial lottery that Mateo quietly voids for being rigged in your favor. On the morning of the decision, three boarding passes sit on your desk where Mateo left them, each printed and real, each a different ending to the same sentence. The crew rides first, and the story is about the work. The first seat goes to auction, and one billionaire funds a thousand free tickets. Or the seat goes to a schoolteacher from Ohio who once asked, on camera, whether her class would ever afford the fare — and the story is about everyone.',
+      'For weeks, presidents volunteer through embassies and celebrities offer hundreds of millions for a ticket. Your own crews run an unofficial lottery that Mateo cancels because they rigged it so you would win. On launch morning, Mateo sets three boarding passes on your desk. You can send Anders and your crews first to honor the builders. You can auction the first seat to a billionaire and use the money to fund a thousand free student tickets. Or you can give the seat to the Ohio schoolteacher who asked on TV if her students would ever afford the trip.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'cargo_first', cmp: 'eq', v: true },
         leadIn:
-          'The test cabin is cleared for a single ceremonial climb, the road is open, and one question remains — the question every camera on Earth has already asked. Who takes the first ride?',
+          'The test cabin is cleared for one ceremonial climb, and the cable is officially open. Every camera on Earth is asking one simple question: who gets the first seat?',
         prose:
-          'For weeks, candidates propose themselves — heads of state volunteering through diplomatic channels, celebrities offering sums with nine zeros attached. The company’s own crews hold an unofficial lottery that Mateo quietly voids for being rigged in your favor. The cable is rated for freight first, leaving full public passenger service years down the road, so only two ceremonial passes sit ready on your desk. The crew rides first, and the story is about the work. Or the first seat goes to auction, and one billionaire funds a thousand future student rides.',
+          'For weeks, presidents volunteer through embassies and celebrities offer hundreds of millions for a ticket. Your own crews run an unofficial lottery that Mateo cancels because they rigged it so you would win. Because the elevator launched for freight first, public passenger service is still years away, leaving two ceremonial options on your desk. You can send Anders and your crews first to honor the builders, or auction the first seat to a billionaire to fund a thousand future student rides.',
       },
     ],
     choices: [
       {
-        label: 'The schoolteacher rides first. The road opens to all.',
+        label: 'Give the first seat to the schoolteacher.',
         requires: {
           k: 'all',
           of: [
@@ -723,7 +708,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         effects: [{ e: 'flag', scope: 'company', key: 'rode_open', v: true }, { e: 'end', ending: 'ascent' }],
       },
       {
-        label: 'Anders and the crew ride first. Builders before passengers.',
+        label: 'Send Anders and the crew up first.',
         effects: [
           { e: 'rel', who: 'anders', aff: 3 },
           { e: 'rep', d: 1 },
@@ -733,10 +718,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_endgame',
         result:
-          'STEADY GIRL carries Anders Voss and eleven of his welders up the line he spent five years talking to, and the footage of his face at the edge of space — the exact moment the sky turns black and the cable keeps going — becomes the most-watched minute of the decade. He sends one transmission from the top, in Norwegian, translated everywhere by morning: “She holds.”',
+          'STEADY GIRL carries Anders Voss and eleven welders up the cable they spent five years building. Video of Anders watching the sky turn black at the edge of space becomes the most-watched clip of the decade. From orbit he sends a two-word radio message in Norwegian: “She holds.”',
       },
       {
-        label: 'Sell the first seat. Fund a thousand free rides with one ticket.',
+        label: 'Auction the seat to fund free rides.',
         effects: [
           { e: 'treasury', d: 90000000 },
           { e: 'rep', d: -1 },
@@ -745,7 +730,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_endgame',
         result:
-          'The auction closes at ninety million dollars, paid by a software billionaire who cries at the top, which the internet forgives by Thursday. The proceeds endow a free-ride lottery for students, which the internet loves by Friday. Commerce and the dream shake hands in public. Not everyone applauds the handshake.',
+          'A software billionaire wins the auction for $90 million and cries openly at the top of the climb. The money creates a permanent free-ticket lottery for students around the world. Some critics complain about selling the first seat, while parents celebrate the scholarship fund.',
       },
     ],
   },
@@ -758,21 +743,21 @@ export const ACT_THREE: readonly SceneDef[] = [
     fuseEpochs: 4,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 156 }, { k: 'seen', scene: 's_vote_count' }] },
     art: 'world_s_endgame',
-    title: 'WHAT THE ROAD BECOMES',
+    title: 'THE FUTURE OF THE ELEVATOR',
     leadIn:
-      'The cable runs, and the treaty question is finally settled. What remains is the founder’s last decision — the shape the road takes when its builder finally lets go of the wheel.',
+      'The space elevator is running smoothly, and the treaty dispute is settled. One final decision remains: what happens to the company after you step back?',
     prose:
-      'Mateo brings the futures to your office the way he once brought problem memos, laid side by side. Keep building — decades of expansion, second cables, a life spent at the rail. The commission’s standing offer to buy you out at a fortune’s fortune, dignified and final. Or the third folder, the one Okonkwo’s question planted years ago, grown now into a full plan in your own handwriting and Mateo’s formatting: give the road to a trust — a world port authority with your pledge as its charter, your standards as its law, and you as its first chair, owning nothing and steering everything. The folders wait. Roads outlive builders. The only question left is what the builder does about it on purpose.',
+      'Mateo sets three folders on your desk side by side. First, you can keep building—expanding capacity, adding a second cable, and spending the rest of your career running the platform. Second, you can accept the commission’s standing offer to buy you out for a massive fortune. Third is the plan sparked by Okonkwo’s warning years ago, written in your own notes: transfer the elevator to an independent public trust with your charter pledge as its permanent law, serving as its first chair while owning no equity. Every road eventually outlives its builder, and today you choose how the handoff works.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'record_answer', cmp: 'eq', v: true },
         prose:
-          'Mateo brings the futures to your office the way he once brought problem memos, laid side by side. Keep building — decades of expansion, second cables, a life spent at the rail. The commission’s standing offer to buy you out at a fortune’s fortune, dignified and final. Or the third folder, the one Okonkwo’s question planted years ago, grown now into a full plan in your own handwriting and Mateo’s formatting: give the road to a trust — a world port authority with your record as its charter, your standards as its law, and you as its first chair, owning nothing and steering everything. The folders wait. Roads outlive builders. The only question left is what the builder does about it on purpose.',
+          'Mateo sets three folders on your desk side by side. First, you can keep building—expanding capacity, adding a second cable, and spending the rest of your career running the platform. Second, you can accept the commission’s standing offer to buy you out for a massive fortune. Third is the plan sparked by Okonkwo’s warning years ago, written in your own notes: transfer the elevator to an independent public trust with your safety record as its permanent law, serving as its first chair while owning no equity. Every road eventually outlives its builder, and today you choose how the handoff works.',
       },
     ],
     choices: [
       {
-        label: 'Give the road to the trust. Chair it. Own nothing.',
+        label: 'Move the elevator into a public trust.',
         requires: {
           k: 'all',
           of: [
@@ -783,11 +768,11 @@ export const ACT_THREE: readonly SceneDef[] = [
         effects: [{ e: 'end', ending: 'port_authority' }],
       },
       {
-        label: 'Sell to the commission. Take the fortune, leave the road.',
+        label: 'Sell the company to the commission.',
         effects: [{ e: 'end', ending: 'eminent_domain' }],
       },
       {
-        label: 'Keep building until the money runs out or you do.',
+        label: 'Keep building and running the elevator.',
         effects: [{ e: 'end', ending: 'long_road' }],
       },
     ],
@@ -808,15 +793,15 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     art: 'world_s_second_storm',
-    title: 'THE CABLE REMEMBERS',
+    title: 'THE SECOND STORM',
     speaker: 'anders',
     leadIn:
-      'A second storm system forms along the same track as the one that made the cable sing, and this time the forecasts refuse to call it manageable. Anders walks into your office with the inspection files from incident 4471 — the tear you logged and never told the world about — and shuts the door.',
+      'A second huge storm forms along the same path as the one that damaged the cable, and forecasts warn it will hit even harder. Anders walks into your office holding the file for incident 4471—the tear you logged quietly—and shuts the door.',
     prose:
-      '“I asked you for a margin and you bought a schedule,” he says, with no heat at all, which is the most frightening version of him. “I asked you to publish the tear and you filed it. Now the same storm is coming back, stronger, and the thin sections I objected to in writing are holding a healed wound at kilometer 921.” He spreads the charts on your desk. “Here is what I can promise. Shut the line down now — every climber grounded, a full season of rebuilding, the freight contracts screaming — and she holds. Run the schedule through this storm, and I am no longer making promises. I am making guesses.” He straightens up and looks at you the way he once looked at a strand that would not break. “You have paid me for ten years to know the difference. Choose.”',
+      '“You chose a faster schedule over my safety margin,” Anders says in a flat, calm voice. “Then you hid the tear report in an internal log. Now a stronger storm is heading straight for the thin sections holding that patched tear at kilometer 921.” He lays the stress charts across your desk. “If we shut down operations right now, ground every climber, and spend a full season rebuilding the weak sections, the cable survives. Freight clients will be furious, and it will cost a fortune. If we keep running through this storm, I can no longer guarantee the line will hold. Make the call.”',
     choices: [
       {
-        label: 'Shut it all down. Rebuild every thin section, whatever it costs.',
+        label: 'Shut down and rebuild every weak section.',
         effects: [
           { e: 'revenue', d: -200000 },
           { e: 'burn', d: 100000 },
@@ -826,13 +811,13 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The line goes dark for a season and the freight customers scream on schedule. Crews rebuild the thin sections through the storm months, kilometer by kilometer, while the accountants learn new shades of gray. When the cable comes back it carries Anders’s full margin at last, bought late and at triple price — which, he observes, is how most people finally buy it.',
+          'You halt all traffic for a full season while freight customers protest the delays. Crews replace every thin section through months of rough weather at massive cost. When the line reopens, it finally carries Anders’s full safety margin, bought late at triple the original price.',
       },
       {
-        label: 'Keep the schedule. The clamps held once. They will hold again.',
+        label: 'Keep running and trust the repair clamps.',
         effects: [{ e: 'end', ending: 'cable_fall' }],
         result:
-          'The storm arrives at 2 a.m., eleven percent stronger than forecast, exactly like last time. At kilometer 921 the healed wound opens, and this time the thin sections beside it have nothing extra to give. The cable does not sing. It cracks — a sound the platform’s bones carry to every bunk — and thirty-six thousand kilometers of road come down across four hours, burning into the atmosphere like a slow, endless meteor written across the whole night sky.',
+          'The storm hits at 2 a.m., eleven percent stronger than predicted. At kilometer 921 the patched tear rips open, and the thin sections next to it fail under the load. A sharp crack echoes down into every bunk on FIRST RUNG. Over the next four hours, all thirty-six thousand kilometers of cable break apart and glow as they fall through the upper atmosphere across the night sky.',
       },
     ],
   },

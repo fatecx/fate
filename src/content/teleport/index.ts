@@ -18,49 +18,49 @@ const ENDINGS: readonly EndingDef[] = [
       {
         art: 'world_listing',
         prose:
-          'The pricing call is shorter this time. You have done this before, and the share price you keep repeating is the low, honest one — the price that will not wipe out the ordinary families who buy in if the market turns. The lead banker, who planned around the honest price from the start, closes her binder after twenty minutes and says, “I love a boring pricing call. They’re so rare.”',
+          'The IPO pricing call goes much faster this time. You have been through this before, and you insist on a fair, lower share price so regular buyers will not lose their savings if the stock drops. The lead banker already planned for that number. She closes her binder after twenty minutes and says, “I love a simple pricing call. They are rare.”',
       },
       {
         art: 'end_t_bell',
         prose:
-          'The bell rings at 9:31, because you asked for the same minute on purpose.\n\nOn the podium: a CFO who waited through eleven companies to stand there as an operator, gripping the rail with both hands, and beside her the number 2.61, printed on the banner, the cofounder’s truth that made the whole thing possible. On the big board, under the ticker, where the exchange usually runs a slogan, you paid to keep one line:\n\nEVERY SESSION CARRIES 2.6 SECONDS OF LIGHT-SPEED HONESTY.',
+          'The opening bell rings at 9:31 a.m. because you asked for the exact same time.\n\nStanding beside you on the podium is June, gripping the railing after finally running a company from the inside. Right next to her hangs a banner displaying 2.61, the real signal delay that Dr. Farrokh refused to hide. Under your ticker symbol on the main screen, you paid to run one plain sentence:\n\nEVERY SESSION HAS A REAL 2.6-SECOND SIGNAL DELAY.',
       },
       {
         art: 'end_t_verge',
         prose:
-          'At Shackleton Verge it is mid-shift, and nobody stops working for a bell on another world.\n\nCommander Salazar has the feed up in operations, sound off. At 9:31 Earth time he looks at the screen for four seconds — an eternity, from him — and says, to the room, to the bodies on the schedule, to the boring immortal work:\n\n“Back to it.”\n\nHigh praise. The highest.',
+          'At Shackleton Verge, crews are in the middle of a work shift, and nobody stops working for a stock exchange bell back on Earth.\n\nCommander Salazar keeps the broadcast up on an office monitor with the sound muted. At 9:31 Earth time, he glances at the screen for four seconds and tells the operations room, “Back to work.” Coming from him, that is high praise.',
       },
       {
         art: 'end_t_chair',
         prose:
-          'And in a strip-mall storefront in Ohio, a retired schoolteacher who owns eleven shares — bought at lunch, at the honest price — settles into the chair for her anniversary session.\n\nTwo point six seconds later, on the oldest light in the solar system, a hand rises against the small blue coin of the Earth.\n\nIt waves.',
+          'Inside a strip-mall storefront in Ohio, a retired schoolteacher who bought eleven shares at lunch sits down in a control chair for her anniversary session.\n\nTwo point six seconds later, a robot hand on the Moon lifts up against the small blue Earth in the sky and waves back.',
       },
     ],
     prose:
-      'TELEPORT lists at 9:31 a.m. at the honest price, with the delay printed on the cover of the listing papers. The company that told the truth about distance now belongs to the people who crossed it — teachers’ pensions, index funds, and a schoolteacher in Ohio with eleven shares.',
+      'TELEPORT goes public at 9:31 a.m. at a fair share price, with the 2.6-second delay printed right on the front cover of the offering papers. The company now belongs to teachers’ pensions, index funds, and ordinary people like a retired teacher in Ohio who owns eleven shares.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
-      title: 'THE VIEW FROM ALTITUDE',
+      title: 'WHAT COMES NEXT',
       art: 'inter_t_listing',
       prose:
-        'Two years of quarterly earnings calls and glass offices, rich enough that strangers quote your net worth at parties. The satellite ring grows, the chairs multiply, and the maintenance shifts hum along above you with your name on their chest. At conferences and in green rooms, the same rumor keeps finding you: a new company is forming around the oldest dream in the space business — a space elevator. A real one. A cable from the ground to orbit, with cargo cars climbing it like trains. Goods first, humans someday. They are calling it a skyline. They keep asking one question in every room where your name comes up: who alive has built a road between worlds and told the truth about it twice?',
+        'Two years of quarterly earnings calls and busy offices fly by. You are wealthy enough that strangers bring up your net worth at conferences. Your satellite network keeps growing, new control chairs open every month, and lunar maintenance crews run around the clock. Everywhere you go in the space industry, people whisper about one project: a real space elevator. A physical cable running from Earth’s surface straight to orbit, with cargo cars climbing up and down like trains. People are calling it a skyline, and investors keep asking who has already built two major transport systems without lying about the physics.',
     },
   },
   {
     id: 'swallowed',
-    title: 'SWALLOWED BY THE SKY',
+    title: 'SOLD TO HALCYON',
     kind: 'sale',
     art: 'end_t_swallowed',
     scoreBonus: 6,
     skipYears: 3,
     prose:
-      'The satellite ring changes its names overnight. The bodies at the Verge get repainted and keep working. The storefront chairs move into HALCYON pavilions, where the line moves faster and the magic feels like nothing. You are wealthy in the way the model predicted, to the dollar. Up at the pole, the shifts keep running as if nothing happened, because for the machines, nothing did.',
+      'HALCYON renames the satellite ring overnight and repaints the robots at Shackleton Verge. The storefront control chairs move into HALCYON centers where the lines move faster and the whole experience feels routine. You walk away with the exact payout their financial model predicted. Up on the Moon, the shifts keep running on schedule under new owners.',
     interlude: {
       kicker: 'INTERLUDE · THREE YEARS',
-      title: 'INSIDE THE MANIFEST',
+      title: 'INSIDE HALCYON',
       art: 'inter_t_swallowed',
       prose:
-        'Three years of merger committees and a fancy title that means retired without saying the word. You watch the monopoly run your road the way monopolies run everything: efficiently, joylessly, and only where the margins live. The Verge contract survives. The honest counter gets removed. In the third spring, your ban on competing ends quietly on a Tuesday. That same week, a company planning to build a space elevator — an actual cable from the ground to space — sends three people to your kitchen table. They know exactly what you sold and exactly what it cost. “Help us build the one thing,” they say, “that no launch schedule can bump.”',
+        'You spend three years sitting on merger committees with a big title and very little real power. You watch HALCYON run your network strictly for profit, keeping the Shackleton Verge contract while removing the public delay counter. In the third spring, your non-compete expires on a Tuesday. That same week, three people working on a space elevator come to your house. They want to build a cable from Earth to orbit, and they know exactly what you gave up by selling. “Help us build a road to space,” they say, “that no rocket company can ever block.”',
     },
   },
   {
@@ -71,30 +71,30 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 4,
     skipYears: 1,
     prose:
-      'The bankruptcy people can take the desks and the patents, but nobody can repossess an orbit. So the satellites come down on schedule instead — brought down one by one over six weeks, each a streak of light across somebody’s evening. The last one is visible from the Flats. People come out onto porches that once caught falling packages and watch a company become a meteor shower. People who saw it have never once called it a failure.',
+      'The bankruptcy trustees take the desks and patents, though nobody can repossess satellites in orbit. Instead, the forty relays come down on schedule over six weeks, burning up one by one across the night sky. The final satellite streaks right over the Flats. Neighbors step out onto their porches to watch, and nobody who sees it calls your company a failure.',
     interlude: {
       kicker: 'INTERLUDE · ONE YEAR',
       title: 'THE YEAR OF LETTERS',
       art: 'inter_t_stars',
       prose:
-        'A year of wind-down paperwork and unexpected mail. The company died owing nothing, and your own accounts survived it. The buyout money from the Hyperchute years was never in the company. And consulting pays absurdly well when every space agency on Earth wants to learn how you ran remote operations. Operators write to say the training program got them hired at three agencies. A letter arrives from Shackleton Verge in January. Commander Salazar’s annual letters, it turns out, include companies he considered crew. In the spring, a fat envelope arrives from a group you have never heard of. Inside is a study for a space elevator and a sticky note in an engineer’s hand: WE READ THE ELEVEN SECONDS. WE WANT PEOPLE WHO PUBLISH. CALL US.',
+        'You spend a year finishing shutdown paperwork and opening unexpected mail. The company closed with zero unpaid debts, and your personal savings from Hyperchute stayed safe. Consulting pays very well because every space agency wants to know how you trained your remote operators, and three agencies hire your former crew. In January, a letter arrives from Shackleton Verge because Commander Salazar includes your team on his annual crew list. That spring, a thick envelope arrives from an engineering group planning a space elevator. A sticky note on top reads: WE READ YOUR ELEVEN-SECOND REPORT. WE WANT LEADERS WHO TELL THE TRUTH. CALL US.',
     },
   },
   {
     id: 'puppet',
-    title: 'THE PUPPET SHOW',
+    title: 'THE FAKE SIGNAL',
     kind: 'disgrace',
     art: 'end_t_puppet',
     scoreBonus: 3,
     skipYears: 4,
     prose:
-      'The seamless story prices at the seamless number and makes everyone rich, especially you. The machines guess beautifully, the customers never learn which motions were theirs, and the counter that once hung by a hangar door sits in a collector’s lobby with the date wrong on the plaque. All of it works exactly as sold. The machines do exactly what the customers see. The guessing stays secret, and you settled that question years ago.',
+      'The hidden-delay pitch sells at a huge valuation and makes you very rich. The software predicts user movements smoothly, customers never know which motions were guessed by a computer, and the original delay display ends up in a private collector’s lobby with the wrong date on the plaque. Everything works exactly as marketed, and the guessing stays hidden.',
     interlude: {
       kicker: 'INTERLUDE · FOUR YEARS',
-      title: 'THE MANAGED ENVIRONMENT',
+      title: 'BEHIND CLOSED DOORS',
       art: 'inter_t_puppet',
       prose:
-        'Four years of earnings calls where the word “delay” never appears. The stock performs. The settlements stay sealed. Nadia Osei’s book about the presence era has a chapter with your name on it, and you have never read past its first page. At night, sometimes, you sit in a chair no customer uses anymore — honest mode, the counter running — and watch a robot hand on the Moon copy yours, 2.6 truthful seconds late. In the fourth year, a company planning a space elevator calls. They need money and they need a famous name, and they are flexible about the order.',
+        'Four years of earnings calls pass where nobody ever says the word “delay.” The stock price climbs, and the legal settlements stay sealed. Nadia Osei writes a whole chapter about you in her book on remote robotics, and you stop reading after the first page. Late at night, you sometimes sit alone in an unused control chair switched to honest mode and watch a lunar robot copy your hand 2.6 real seconds later. In the fourth year, a group planning a space elevator calls you because they need major funding and a famous name.',
     },
   },
   {
@@ -105,30 +105,30 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 4,
     skipYears: 2,
     prose:
-      'The company you founded in a hangar with a cardboard box of physics continues without you, professionally managed and model-approved. Your badge photo comes down. The framed 2.61, if it still hung anywhere, goes to storage. The resignations start the same afternoon — two-line letters the trade press quotes for years. The satellite ring flies on over the pole, wearing your decisions and someone else’s name.',
+      'The company you started in a Florida hangar keeps running without you, led by executives chosen by ALEPH’s model. Your security badge is deactivated, and the framed 2.61 sign goes into storage. Resignations begin that same afternoon, with short letters that trade magazines quote for years. Your satellite network keeps orbiting the Moon under someone else’s leadership.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
-      title: 'THE WILDERNESS',
+      title: 'OUTSIDE THE BOARDROOM',
       art: 'inter_t_ousted',
       prose:
-        'Two years of being the cautionary tale at other people’s board dinners. Here is what the board could not take: your shares. They fired you from the job, never from the ownership, and in the second year you quietly sell a piece of your stake back to the company — millions in the bank, wired by the same people who removed you. You watch your company from the outside after that — the launches you planned, the storefronts you picked, the professional CEO running your roadmap well and calling it a turnaround. June calls every Sunday. Omid sends exactly one message, on the anniversary: THE NUMBER IS STILL THE PRODUCT. In the second spring, a company planning to build a space elevator — a cable from the ground straight up to orbit — asks to meet. They are not shopping for a company to buy. They flew here to recruit you. “The board that fired you,” their chair says, “published its reasoning. We read it twice. We concluded we were reading a reference letter.”',
+        'You spend two years hearing your name used as a warning at other founders’ board dinners. Still, the board only fired you from your job and could not touch your shares. In the second year, you sell part of your stake back to the company for millions in cash. From the outside, you watch the new CEO execute your exact launch plan and storefront rollout while calling it a turnaround. June calls every Sunday, and Omid sends one message on the anniversary: THE NUMBER IS STILL THE PRODUCT. In the second spring, a team planning a space elevator flies out to recruit you. “We read the board’s firing memo twice,” their chair tells you. “To us, it read like a recommendation.”',
     },
   },
   {
     id: 'commons',
-    title: 'THE CASCADE BELONGS TO EVERYONE',
+    title: 'THE OPEN STANDARD',
     kind: 'transformation',
     art: 'end_t_commons',
     scoreBonus: 5,
     skipYears: 2,
     prose:
-      'The shared rules go to the standards body with the patents attached, free forever. Within eighteen months, cascade relays circle the Moon wearing eleven flags and four languages, all honest to the millisecond, because the rules you donated make lying a violation. The company becomes one builder among many, smaller and prouder. The number belongs to everyone now, which is why you gave it away.',
+      'You donate the relay rules and patents to an international standards group for free. Within eighteen months, eleven countries are running compatible lunar relay networks in four languages, all following your rule that bans faking the delay. Your company becomes one builder among many, smaller and steady, while the honest standard spreads everywhere.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
-      title: 'THE KEEPER OF THE SPEC',
+      title: 'RUNNING THE STANDARD',
       art: 'inter_t_commons',
       prose:
-        'Two years chairing a standards body — the most powerful boring job in the solar system. The company you kept is smaller now, and still yours, and still profitable, which quietly makes you wealthier every quarter the cascade grows. Agencies defer to you. Monopolies comply with you, slowly, filing objections you answer with citations. The cascade carries presence to the Moon under every flag there is. At the second annual meeting, a team of engineers corners you with feasibility studies and a gleam you recognize from a hangar, years ago. They want to build a space elevator — a cable from the ground to orbit that no launch schedule can bump and no monopoly can own, if someone builds it as public property from the first bolt. “You gave away a protocol,” they say. “Come give away an elevator.”',
+        'You spend two years chairing the international standards committee. The smaller company you kept stays profitable and grows steadily as more nations adopt the relay standard. Space agencies listen to your technical reviews, and even rocket monopolies have to follow your published rules. At the second annual meeting, a group of engineers corners you with blueprints for a space elevator. They want to build a cable from Earth to orbit as open public infrastructure so no single rocket company can ever own it. “You gave away the relay standard,” they tell you. “Now come help us build an open elevator.”',
     },
   },
 ]
@@ -136,43 +136,43 @@ const ENDINGS: readonly EndingDef[] = [
 const PROLOGUE: readonly PrologueBeat[] = [
   {
     kicker: 'PROLOGUE',
-    title: 'THE ITCH',
+    title: 'THE NEXT PROBLEM',
     art: 'prologue_t_itch',
     prose:
-      'It starts with looking up, the way it always has.\n\nThe last company is over, and whatever it paid you in money and cost you in scars, one thing came through untouched: the itch. You catch yourself at windows. You read launch schedules the way other people read box scores. The sky over every city you visit is full of other people’s machines moving other people’s cargo. The one thing you cannot stop thinking about is still up there, waiting.',
+      'It starts when you look back up at the sky.\n\nYour last company is finished. Whatever money it made you and whatever stress it caused, you still want to build again. You keep checking rocket launch schedules in your spare time while other companies fly machines and cargo overhead. One huge problem is still sitting up there unsolved.',
   },
   {
     kicker: 'PROLOGUE',
     title: 'THE PROBLEM',
     art: 'prologue_t_problem',
     prose:
-      'There are people on the Moon now. Bases, crews, contracts, a working pole. Every hour of human work up there costs a fortune and risks a life. Down here, the best machine operators alive sit in chairs, ready to help. Light itself needs 1.3 seconds to reach the Moon, and 1.3 more to come back. Radio moves at that speed too. A hand on the Moon will always answer 2.6 seconds behind the person driving it.\n\nEveryone in the industry says that gap kills remote work. Too laggy to trust. Too dangerous to sell.\n\nEveryone said your last impossible thing was impossible too.',
+      'People are working on the Moon now, with real bases, shifts, and supply contracts at the south pole. Every hour a human works on the lunar surface costs a fortune and puts a life in danger. Back on Earth, skilled operators sit ready to control lunar robots from safety. The problem is physics: radio signals take 1.3 seconds to reach the Moon and 1.3 seconds to come back. A robot hand on the Moon will always move 2.6 seconds after the person driving it.\n\nEveryone in the space industry says that 2.6-second gap makes remote work too slow and too risky to sell.\n\nPeople said your last company was impossible too.',
   },
   {
     kicker: 'PROLOGUE',
     title: 'THE THESIS',
     art: 'prologue_t_thesis',
     prose:
-      'Then someone sends you a nine-year-old research paper. Four hundred pages. Self-published, because no science journal would print math that long.\n\nThe idea inside it is a chain of relay satellites between Earth and Moon, each one handing the signal to the next like firefighters passing buckets. Built right, the chain keeps every handoff clean. The Moon comes down to a guaranteed 2.6 seconds — the smallest delay the laws of physics allow.\n\nThe author spent nine years being politely refused by every agency and fund in the industry. His name is Dr. Omid Farrokh. In the margin of page one, in careful engineer’s handwriting, he has written: THE DELAY IS THE PROOF. PRETENDING IS THE ENEMY.',
+      'Then someone sends you a nine-year-old, four-hundred-page engineering paper. The author self-published it because no science journal wanted to print math that long.\n\nThe paper lays out a chain of relay satellites between Earth and the Moon that pass signals from one node to the next without drops. Built properly, the network locks the connection to a steady 2.6 seconds, the fastest speed physics allows.\n\nEvery agency and venture fund turned the author down for nine years. His name is Dr. Omid Farrokh. On page one, he wrote a note in the margin: THE DELAY IS THE PROOF. PRETENDING IS THE ENEMY.',
   },
   {
     kicker: 'PROLOGUE',
     title: 'THE CAPE',
     art: 'prologue_t_cape',
     prose:
-      'You lease the hangar over the phone, sight unseen, from a county desperate to rent history: Cape Canaveral, the old coast, where the road to space has started for a hundred years.\n\nYou have whatever the last life paid out, a lease, and a Tuesday meeting with a man carrying his life’s work in a cardboard box.\n\nYou are buying a chair on Earth, a body on the Moon, and the two point six seconds in between — sold honest, all the way through.\n\nLast night you filed the papers for a company called TELEPORT, INC., and its whole promise fits in four words.\n\nBe there without going.',
+      'You lease an old hangar at Cape Canaveral over the phone without visiting it first. It is right on the Florida coast where rockets have launched for a century.\n\nYou have the savings left from your last company, a building lease, and a Tuesday meeting with a scientist carrying nine years of research in a cardboard box.\n\nYour product is simple: a control chair on Earth, a robot on the Moon, and an honest 2.6-second link between them.\n\nLast night you filed the papers for TELEPORT, INC. The pitch fits in four words: be there without going.',
   },
 ]
 
 /** The decisions the whole player base gets measured on. */
 const SIGNATURES: readonly SignatureDef[] = [
   { scene: 't_pact', choice: 0, text: 'split the company fifty-fifty with Dr. Farrokh' },
-  { scene: 't_june_condition', choice: 0, text: 'welcomed June Park as the third founder' },
-  { scene: 't_expo_demo', choice: 0, text: 'named the delay out loud on the expo floor' },
-  { scene: 't_blend_debate', choice: 0, text: 'sold the honest delay and made the gap the brand' },
-  { scene: 't_telemetry', choice: 0, text: 'published the eleven seconds and grounded themselves' },
-  { scene: 't_coup_move', choice: 0, text: 'fought the boardroom coup at the head of the table' },
-  { scene: 't_halcyon_offer', choice: 1, text: 'refused HALCYON’s three hundred and forty million' },
+  { scene: 't_june_condition', choice: 0, text: 'brought June Park on as the third cofounder' },
+  { scene: 't_expo_demo', choice: 0, text: 'told the expo crowd the real signal delay out loud' },
+  { scene: 't_blend_debate', choice: 0, text: 'kept the real delay instead of faking instant motion' },
+  { scene: 't_telemetry', choice: 0, text: 'published the full eleven-second log and paused operations' },
+  { scene: 't_coup_move', choice: 0, text: 'fought the boardroom coup directly at the table' },
+  { scene: 't_halcyon_offer', choice: 1, text: 'turned down HALCYON’s three hundred and forty million buyout' },
 ]
 
 /** End-of-chapter badges, judged against final true state. Pure reads. */
@@ -180,43 +180,43 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'even_pact',
     title: 'EVEN PARTNERS',
-    desc: 'Fifty-fifty with the man who brought the physics.',
+    desc: 'You split equity fifty-fifty with Dr. Farrokh.',
     when: { k: 'flag', scope: 'company', key: 'pact_even', cmp: 'eq', v: true },
   },
   {
     id: 'third_founder',
     title: 'THE THIRD FOUNDER',
-    desc: 'June Park came back inside — CFO, cofounder, board seat.',
+    desc: 'June Park joined inside the company as CFO and cofounder.',
     when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
   },
   {
     id: 'number_wall',
-    title: 'THE NUMBER ON THE WALL',
-    desc: 'You named the delay out loud with the whole industry watching.',
+    title: 'THE REAL NUMBER',
+    desc: 'You announced the 2.6-second delay live on the expo floor.',
     when: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true },
   },
   {
     id: 'eleven_seconds',
     title: 'THE ELEVEN SECONDS',
-    desc: 'The full log went to the family, the base, and the world — marked in your own hand.',
+    desc: 'You sent the full sensor log to the family, the base, and the public.',
     when: { k: 'flag', scope: 'company', key: 't_transparent', cmp: 'eq', v: true },
   },
   {
     id: 'held_room',
-    title: 'HELD THE ROOM',
-    desc: 'The model moved against you in your worst season. The board you built said no.',
+    title: 'SURVIVED THE COUP',
+    desc: 'ALEPH tried to remove you, and your board voted to keep you.',
     when: { k: 'flag', scope: 'company', key: 'coup_survived', cmp: 'eq', v: true },
   },
   {
     id: 'clean_money',
-    title: 'NEVER TOOK THE MODEL’S CHECK',
-    desc: 'No ALEPH round, no Hale seat, no coup. Revenue was the round.',
+    title: 'SKIPPED ALEPH',
+    desc: 'You funded TELEPORT with customer revenue and took zero ALEPH money.',
     when: { k: 'flag', scope: 'company', key: 'no_aleph', cmp: 'eq', v: true },
   },
   {
     id: 'still_partners',
     title: 'STILL PARTNERS',
-    desc: 'Dr. Farrokh was whole when the chapter closed — the pact outlived the pressure.',
+    desc: 'You and Dr. Farrokh finished the chapter working together.',
     when: {
       k: 'any',
       of: [
@@ -227,8 +227,8 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   },
   {
     id: 'her_chair',
-    title: 'THE CHAIR',
-    desc: 'Cass Rivera built your operator corps and never once became the excuse.',
+    title: 'BACKED THE CHIEF',
+    desc: 'Cass Rivera built your operator team, and you never blamed him.',
     when: {
       k: 'all',
       of: [
@@ -239,8 +239,8 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   },
   {
     id: 'second_bell',
-    title: 'THE SECOND BELL',
-    desc: 'Two companies, two honest prices, one founder.',
+    title: 'SECOND IPO',
+    desc: 'You took a second company public at a fair share price.',
     when: { k: 'flag', scope: 'company', key: 'rang_bell_t', cmp: 'eq', v: true },
   },
 ]
@@ -250,7 +250,7 @@ export const TELEPORT: ChapterDef = {
   title: 'TELEPORT',
   tagline: 'Be there without going.',
   blurb:
-    'Relay satellites that let people on Earth work on the Moon in real time, through bodies that wait on the surface.',
+    'Relay satellites that let operators on Earth control working robots on the Moon.',
   entry: 't_entry',
   insolvency: 't_insolvency',
   burnout: 't_burnout',

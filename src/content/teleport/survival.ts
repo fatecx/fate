@@ -23,15 +23,15 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     art: 'world_farrokh_loan',
-    title: 'HIS OTHER ACCOUNT',
+    title: 'OMID’S SAVINGS',
     speaker: 'farrokh',
     leadIn:
-      'The runway math has reached the point where everyone can do it in their heads, then quietly stops saying it out loud. Omid asks for five minutes after standup and shuts the door.',
+      'Everyone on the team knows the bank balance is running low, even though nobody brings it up anymore. After standup, Omid asks for five minutes alone and closes the office door.',
     prose:
-      'He puts a personal check on the desk, already signed, amount blank. “My consulting years,” he says. “The money nobody would let me spend on the cascade. Sixty thousand — it’s what there is.” You start to object, and he holds up one hand. “I am being accurate. If this company dies, my life’s work goes back in the cardboard box, and I have done the box. Nine years of the box.” He slides the check an inch closer. “Partners fund the gap. That was the deal even when we didn’t write it down.”',
+      'He sets a signed personal check on your desk with the amount left blank. “This is from my consulting years,” he says. “Sixty thousand dollars. It is everything I have saved.” You try to say no, and he raises a hand to stop you. “Listen to me. If this company dies, my research goes back into a cardboard box, and I already spent nine years waiting.” He pushes the check toward you. “Partners cover the gap when cash runs short.”',
     choices: [
       {
-        label: 'Take it as a loan, papered, with interest.',
+        label: 'Take the $60,000 as a formal loan with interest.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 60000 },
@@ -40,17 +40,17 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'Company counsel writes it up properly at cost — a real note, real interest, real dignity. Money between partners gets written down before it turns poisonous. You both know which kind you want, and sign accordingly.',
+          'Your lawyer writes up a proper loan agreement with fair interest so everything is clear on paper. Both of you sign it and keep the partnership on solid ground.',
       },
       {
-        label: 'Refuse it. Partners don’t eat each other’s savings.',
+        label: 'Refuse his personal savings and find money elsewhere.',
         effects: [
           { e: 'rel', who: 'farrokh', resp: 2 },
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'farrokh_lent', v: true },
         ],
         result:
-          'He takes the check back without argument, tears it once, and puts the halves in his shirt pocket. “Then find the money,” he says, “because I don’t know how to do the box again.” It is the closest he has ever come to asking you for anything.',
+          'Omid takes the check back without arguing, rips it in half, and puts it in his pocket. “Then find the cash,” he says. “I am not going back to waiting.”',
       },
     ],
   },
@@ -68,38 +68,38 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     art: 'world_pawn_body',
-    title: 'THE MUSEUM PIECE',
+    title: 'THE DEMO ROBOT',
     leadIn:
-      'The collector’s email has been flagged for a month. He is a rich space-history type who “acquires artifacts of the presence era.” You know what he wants. It is standing in the corner of the hangar, cabled to a rack, retired.',
+      'An email from a wealthy space-history collector has been sitting in your inbox for a month. He buys early remote-robotics hardware, and you know the exact machine he wants sitting under a cover in the hangar.',
     prose:
-      'Demo Body One waits under a dust sheet by the far wall — the expo machine, the one whose wrist motor you replaced in a hotel bathroom with a borrowed tool. It has sat idle for a year, because the newer bodies turned it into a museum piece. Now a collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days. It turns out monuments can be sold by the pound too.',
+      'Demo Body One sits retired against the far wall. It is the original expo robot whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. Newer models replaced it a year ago. Now the collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days.',
     vary: [
       {
         when: DELAY_NAMED,
         prose:
-          'Demo Body One waits under a dust sheet by the far wall — the expo machine, the one the crowd counted out loud for, the one whose wrist motor you replaced in a hotel bathroom with a borrowed tool. It has sat idle for a year, because the newer bodies turned it into a museum piece. Now a collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days. It turns out monuments can be sold by the pound too.',
+          'Demo Body One sits retired against the far wall. It is the original expo robot the crowd counted out loud for, and the one whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. Newer models replaced it a year ago. Now the collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days.',
       },
     ],
     choices: [
       {
-        label: 'Sell it. Machines work for the company, even this way.',
+        label: 'Sell Demo Body One for $90,000 in cash.',
         effects: [
           { e: 'treasury', d: 90000 },
           { e: 'flag', scope: 'company', key: 'body_pawned', v: true },
           { e: 'stress', d: 4 },
         ],
         result:
-          'The crate — the same casket-sized crate — gets loaded by people who have no idea what they are carrying. In the collector’s lobby it will stand under track lighting with a plaque that gets the date wrong. Payroll clears. The corner of the hangar stays empty for months because nobody can decide what deserves the spot.',
+          'Movers load the original robot into its big shipping crate and haul it off to stand under lights in a collector’s lobby with the wrong date on its plaque. Payroll clears on time, while that corner of the hangar stays empty for months.',
       },
       {
-        label: 'Keep it. Find the payroll money somewhere else.',
+        label: 'Keep the demo robot and find payroll elsewhere.',
         effects: [
           { e: 'flag', scope: 'company', key: 'body_pawned', v: true },
           { e: 'stress', d: 3 },
           { e: 'score', d: 1 },
         ],
         result:
-          'You write the refusal in one line, then walk to the corner of the hangar and stand a while with the machine that started everything. Money keeps a company alive. This is one of the things that tells it where to go. Nineteen days is nineteen days.',
+          'You send a one-line email turning down the offer. You walk over to look at the machine that proved your company worked, then head back to your desk with nineteen days left to make payroll.',
       },
     ],
   },
@@ -117,15 +117,15 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     art: 'world_consult_enemy',
-    title: 'TEACHING THE ANACONDA',
+    title: 'TRAINING HALCYON',
     speaker: 'halcyon',
     leadIn:
-      'The message from HALCYON’s partnership system is so bland it becomes threatening: a six-week paid job where your operations team trains theirs on “remote robot best practices.”',
+      'HALCYON’s partnership portal sends over an unusually polite offer: a six-week paid consulting job where your operations staff trains their team on remote lunar robotics.',
     prose:
-      'One hundred and fifty thousand dollars for six weeks of teaching the launch monopoly how remote Moon work actually runs — the checklists, the handover drills, how you pick an operator. Everyone in the room understands what HALCYON is really buying. Their secret robot lab has spent a year trying to copy your operation and failing, and the model has decided lessons are cheaper than more failures. The spreadsheet adds one fact with no opinion attached: the fee equals one payroll, and it arrives one payroll before you run out.',
+      'They are offering one hundred and fifty thousand dollars for six weeks of lessons covering your checklists, shift handovers, and operator hiring. Everyone on your team knows why HALCYON wants this. Their internal robotics group spent a year trying to copy your system and failed, so their software decided paying for training is cheaper. Your budget sheet adds one blunt fact: that fee covers exactly one payroll, right before your cash runs out.',
     choices: [
       {
-        label: 'Take the engagement. Teach carefully.',
+        label: 'Take the $150,000 consulting job and share only basics.',
         effects: [
           { e: 'treasury', d: 150000 },
           { e: 'flag', scope: 'company', key: 'consulted_enemy', v: true },
@@ -134,17 +134,17 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'Six weeks of teaching the anaconda table manners. Your team is careful about what stays secret, and the checks clear. The industry notices anyway. The trade press runs a paragraph with the word “capitulation” hiding between the lines. Payroll does not care about subtext.',
+          'Your team spends six weeks teaching HALCYON basic procedures while guarding your core secrets. The checks clear on time and cover payroll, though trade reporters write snide articles suggesting you are already folding to your biggest rival.',
       },
       {
-        label: 'Decline. You don’t school the thing hunting you.',
+        label: 'Turn down HALCYON’s money and protect your methods.',
         effects: [
           { e: 'flag', scope: 'company', key: 'consulted_enemy', v: true },
           { e: 'stress', d: 4 },
           { e: 'score', d: 1 },
         ],
         result:
-          'The refusal costs a payroll cycle’s worth of sleep and buys something with no line item. Everyone at the company knows, now, that there is a number the founders won’t take. That knowledge shows up to work differently the next morning.',
+          'Turning down the cash makes the next payroll cycle brutal. At the same time, everyone on staff sees that you refuse to sell out your advantage to a rival, and morale jumps the next morning.',
       },
     ],
   },
@@ -161,14 +161,14 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     art: 'world_great_cut',
-    title: 'THE LIST',
+    title: 'THE CUT LIST',
     leadIn:
-      'The spending spreadsheet becomes the first thing you see every morning and the last thing you see at night, like a newborn that only screams. Somebody has to make the list of cuts. The list is yours to make.',
+      'You open the spending spreadsheet first thing every morning and stare at it again late at night. Cash is nearly gone, and someone has to decide what gets cut. That job falls on you.',
     prose:
-      'Every line on the cut list has a face: the second operator shift, the Mars bench if it still burns, the conference budget, the good coffee, the contractor who fixed the roof and stayed because he believed in the thing. The math is brutal — cut deep enough to survive, but shallow enough that a company worth saving still exists afterward. Founders before you have made this list at kitchen tables, in garages, and in hangars exactly like this one, and every one of them will tell you the same two facts: it works, and you never stop remembering the faces.',
+      'Every budget line represents real people and real work: the second operator shift, the Mars test bench, the travel budget, and the contractor who fixed the hangar roof for cheap because he believed in the mission. You have to cut enough spending to survive without gutting the company’s ability to operate. Every founder who has ever made this list remembers the faces for years.',
     choices: [
       {
-        label: 'Cut deep. Live long enough to be sorry.',
+        label: 'Make deep cuts and lay off eleven people.',
         effects: [
           { e: 'burn', d: -8000 },
           { e: 'flag', scope: 'company', key: 'great_cut', v: true },
@@ -176,17 +176,17 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'rep', d: -1 },
         ],
         result:
-          'Eleven people, one bench, most of the softness. You tell each of them yourself, face to face. It fixes nothing and matters anyway. The building is quieter afterward in a way that has nothing to do with headcount.',
+          'You cut eleven jobs, shut down a test bench, and strip the budget down to essentials. You tell every person face to face yourself. The monthly burn drops sharply, and the hangar feels painfully quiet for weeks.',
       },
       {
-        label: 'Cut shallow. Bet the next deal closes in time.',
+        label: 'Make smaller cuts and bet the next deal closes.',
         effects: [
           { e: 'burn', d: -3000 },
           { e: 'flag', scope: 'company', key: 'great_cut', v: true },
           { e: 'stress', d: 5 },
         ],
         result:
-          'The gentler list cuts the budget lines with no faces, the vendor contracts, your own salary to a dollar. It buys fewer weeks. It keeps the machine whole for the future you are still, against the spreadsheet’s advice, expecting.',
+          'You cancel vendor contracts, trim overhead, and drop your own salary to one dollar without laying off core staff. It buys fewer weeks of runway, though your team stays intact while you chase the next deal.',
       },
     ],
   },

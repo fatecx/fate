@@ -1,37 +1,58 @@
-# PROSE.md — the house standard for player-facing text
+# PROSE.md — the house standard for all player-facing text
 
-Every `prose`, `leadIn`, `result`, ending, interlude, and prologue string in `src/content/` is read by the player. This is the bar. It was earned scene-by-scene on Hyperchute; it applies to every chapter, and to any agent or session that touches content.
+Every `title`, `leadIn`, `prose`, `result`, `choices[].label`, `vary`, `screens`, ending, interlude, prologue, filler, and character bio in `src/content/` is read by the player. This ruleset applies to every word in the game.
+
+**There are no sacred lines.** Only sacred concepts, themes, scenes, facts, and outcomes. If a line sounds cute, literary, clever, or AI-written, rewrite it plain.
 
 ## The bar
 
-**An 8th grader reads it once and gets it.** Short sentences (average under 15 words). Common words. Concrete nouns. Active voice. One idea per sentence.
+**Plain 7th-grade English. Literal, direct, human.**
+Every sentence sounds like a real person talking in a room where money, jobs, or a company are on the line. Not a novelist. Not a movie trailer. Not a riddle.
 
-## The defects
+**The Meeting Test:** Say the line out loud in a real business meeting or text message. If anyone would pause, cringe, or ask "what do you mean?", rewrite it straight.
 
-1. **Semicolons.** Never in player-facing prose. Two sentences, or a comma.
-2. **Negative framing.** Never open with what something is not. "Real porches are not tether tests" is a defect. Say what the porches are. Ban list: "not X but Y", "it wasn't X, it was Y", "Nobody calls it X, which is how you know it is one."
-3. **Riddles.** Every image lands on first read or it gets cut. "The number is not in service", "hope-formatted-as-engineering", "a machine shaped like reaching" — all past defects. If a line needs a second read, rewrite it.
-4. **AI tells.** Triple parallel constructions. "The way X does Y" simile stacks. Stacked em-dash appositives (max one em-dash pair per sentence). "Somewhere, someone…" vagueness. Dramatic ellipses. "…which is somehow the most X part."
-5. **Jargon.**
-   - **Founder-native stays.** The player plays a founder; these are the audience's native words: term sheet, cap table, burn, runway, acqui-hire, board seat, down round, bridge loan, IPO, S-1.
-   - **Everyone else gets translated.** Lawyers, bankers, engineers, and space: EVA → working outside in a suit. Fairing → rocket. Shapefile → map file. The book → the buyers. Underwriters → the bankers running the deal. Receivers → the people who wind down bankrupt companies.
-   - A term that needs a gloss to survive should be replaced instead.
+- Bad: *"MERIDIAN can crush you in a week. Why doesn't my money burn up?"*
+- Good: *"MERIDIAN can outcompete you in a week. What protects my investment?"*
+- Bad: *"Room 4-B smells like toner and judgment."*
+- Good: *"Room 4-B is small and bright. Your forty pages of test data sit on the table."*
+- Bad: *"The garage suddenly smells like possibility instead of dryer sheets."*
+- Good: *"The money lands on Wednesday. You have real cash in the bank now."*
+- Bad: *"He orders pie like a man with nothing left to prove."*
+- Good: *"He orders pie and gets straight to the point."*
+- Bad: *"It is dignified. Dignity, it turns out, is what they give you on the way out."*
+- Good: *"The exit looks polite on paper. You still lost the company."*
 
-## The protections
+## The 7 rules
 
-- **Character voice is not flattened.** June speaks in numbers. Ray growls. Anneke fences. Plain does not mean bland.
-- **The good line is sacred.** "She holds." "Boats are slow." "Paper first, dinner never." If a line is already clean and punchy, leave it alone. Rewriting for its own sake makes new slop.
-- **Facts are load-bearing.** Numbers, names, sequence, and stakes never change in a prose pass.
+1. **Zero metaphors, similes, or poetic pairings.**
+   - Say the literal thing: *outcompete you*, *protect my investment*, *lose my money*, *run out of cash*, *she is angry*, *the deal is dead*.
+   - Ban: *"smells like [concrete] and [abstract]," "like a man who…," "the way a…," "burns up," "evaporates," "vanishes," "rain on dry ground," "bleeds."*
+2. **Zero clever kicker endings.**
+   - Ban: *"it turns out," "which is how you know," "which is worse," "and that is the whole test," "some doors…," "people who…"*
+   - Stop talking as soon as the fact, number, or question is clear.
+3. **Zero negative framing or riddles.**
+   - State what something IS, never what it is not. Ban *"not X, but Y"* and *"it wasn't X, it was Y."*
+   - Never make the player decode a hint. State the offer, threat, deadline, or ask directly.
+4. **Zero semicolons and zero staccato.**
+   - No semicolons anywhere. Use periods or commas.
+   - Do not write three or more tiny narration sentences (≤7 words) in a row. Connect ideas naturally.
+   - Avoid stacked em-dashes (max one per paragraph, prefer simple commas or periods).
+5. **Short, clear sentences. One idea per sentence.**
+   - Cut throat-clearing (*"for one long second," "without looking up," "before anyone can slow her down," "in the way of people who"*).
+   - Keep `prose` crisp and fast to read. Keep `leadIn` to 1–2 direct sentences (≥40 chars). Keep bridge `prose` plain and grounded (≥120 chars).
+6. **Simple, direct, concise choice labels.**
+   - Every choice button names the exact action in 3–10 plain words.
+   - Bad: *"Take her money — and open your books to it, raw, like before."*
+   - Good: *"Take the $2.1B and share raw operations data."*
+   - Bad: *"Refuse. The railway is not for sale."*
+   - Good: *"Refuse the buyout and stay independent."*
+7. **Facts, numbers, names, and logic never change.**
+   - Keep every dollar amount, percentage, week count, character name, company name, scene `id`, `when`, `requires`, `effects`, `goto`, `priority`, `weight`, `fuseEpochs`, `skipToWeek`, and ending outcome 100% intact.
+   - Keep real founder/business words (*term sheet, cap table, burn, runway, board seat, down round, bridge loan, IPO, equity*). Translate obscure legal/aerospace jargon into plain English.
 
-## The hard constraints (tests enforce these)
+## Hard test gates
 
-- Choice **labels** are witness-locked in `tests/economy.spec.ts` — never reword without updating the spec.
-- `leadIn` ≥ 40 chars; bridge `prose` ≥ 120 chars.
-- **Echo shingles**: no 5-word overlap between a choice's `result` and its target scene's prose (`tests/echo.spec.ts`).
-- Run `npx vitest run` after every batch. Green or it doesn't ship.
-
-## The method (learned the hard way)
-
-- Full-scene anchored rewrites. No word-patches — they leave the surrounding slop intact.
-- Read like a player: every line stands alone, because subtitles and beats render one thought at a time.
-- When unsure between `touch` and `rewrite`, choose `rewrite`.
+- `tests/prose.spec.ts` enforces no semicolons, no staccato, no presence hedges, no banned AI-tell tropes, and concise choice labels.
+- `tests/echo.spec.ts` enforces no 5-word overlap between a choice `result` and its target scene prose.
+- `tests/graph.spec.ts` enforces zero dangling refs, `leadIn >= 40` chars, bridge `prose >= 120` chars.
+- `tests/economy.spec.ts` enforces all witness roads and balance invariants.

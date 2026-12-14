@@ -17,7 +17,7 @@ import { cloudLoad, cloudPush, pickSave, getSession, signOut, founderLabel, push
 import { passkeySupported, passkeyRegister, passkeyLogin } from './passkey'
 import { feeCents, claimFeeReceipt, claimPendingFee, WHOP_PLAN_ID } from './fee'
 import { renderLanding } from './landing'
-import { lockCopy } from './locks'
+import { earnedBadge, lockCopy } from './locks'
 import {
   setStage,
   resetStage,
@@ -1482,10 +1482,12 @@ function dramaChoicesInner(sceneId: string): string {
       const holdUi = needsHold
         ? `<span class="cs-hold-fill" aria-hidden="true"></span><span class="cs-hold-hint">HOLD TO SEAL</span>`
         : ''
-      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${holdAttr}>
+      const earned = legal ? earnedBadge(c.requires, st, fmt.name) : null
+      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}${earned ? ' cs-lev-btn' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${holdAttr}>
         ${holdUi}
         <span class="cs-num">${visIdx + 1}</span>
         <span class="cs-choice-body">
+          ${earned ? `<span class="cs-lev-tag">★ ${esc(earned)}</span>` : ''}
           <span class="c-label">${esc(c.label)}</span>
           ${fxChips(c.effects, hideChips)}
           ${req}

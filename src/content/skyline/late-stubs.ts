@@ -13,12 +13,12 @@ export const LATE_STUBS: readonly SceneDef[] = [
     landmark: true,
     title: 'RUNWAY ZERO',
     leadIn:
-      'A company with a road to space dies the same way a garage company dies — the account turns red, the inbox goes quiet, and the phone fills with numbers you owe. The only difference is that this time, four hundred people live inside the thing that is running out of money.',
+      'A billion-dollar space company runs out of money the exact same way a garage startup does. The bank account drops into the red, investors stop calling back, and four hundred workers are living right on top of the platform running dry.',
     prose:
-      'Payroll for a floating city bounces, and the sound it makes is global — the platform makes the evening news on six continents before the bank’s apology email finishes loading. The insurers want calls. The commission wants assurances. Aurelia’s harbor authority expresses, in beautifully formatted language, its concern. Anders keeps the cable crews working without being asked, because bridges do not care who is solvent. A few doors remain open, and all of them are ugly.',
+      'Payroll for your ocean platform bounces, and the news hits evening broadcasts on six continents before the bank’s warning email finishes loading. Insurers demand urgent calls, the commission asks for stability guarantees, and Aurelia’s port authority sends a formal notice of concern. Anders keeps the cable crews working anyway so the structure stays safe. Only a few painful choices remain.',
     choices: [
       {
-        label: 'Bridge loan against the cable itself',
+        label: 'Take a $250M bridge loan against the cable',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         effects: [
           { e: 'treasury', d: 250000000 },
@@ -26,18 +26,19 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bridge_used', v: true },
         ],
         result:
-          'The lending syndicate takes the cable as collateral — the road to space, pledged like a house. During the signing, one banker asks what repossessing it would even look like, and nobody in the room laughs, because everybody in the room has quietly wondered.',
+          'A group of lenders gives you two hundred and fifty million dollars using the space elevator cable itself as collateral. At the signing table, one banker asks how they would ever repossess a space elevator, and nobody laughs because everyone has wondered the same thing.',
       },
       {
-        label: 'Emergency sale to the commission — the nations buy the road',
+        label: 'Sell the elevator to the World Orbital Commission',
         effects: [{ e: 'end', ending: 'eminent_domain' }],
         result:
-          'The transfer that treaties argued about for years gets done in eleven days by accountants, at a distressed price with a dignity clause. The nations own the cable now. The press release thanks you for your service to mankind, and means it, which does not help.',
+          'Accountants close the takeover in eleven days at a steep distress discount. The nations now own your space elevator, and their press release politely thanks you for your service to humanity.',
       },
       {
-        label: 'Surrender',
+        label: 'Shut down SKYLINE and declare bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
-        result: 'Some roads outlast the companies that build them. This becomes one of the sentences people say about you.',
+        result:
+          'You close the company and turn the assets over to bankruptcy trustees. Even without SKYLINE, the cable you built stays standing in the ocean.',
       },
     ],
   },
@@ -47,35 +48,35 @@ export const LATE_STUBS: readonly SceneDef[] = [
     place: 'THE MEDICAL BAY',
     art: 'world_s_burnout',
     landmark: true,
-    title: 'THE BODY KEEPS SCORE',
+    title: 'BREAKING POINT',
     leadIn:
-      'It happens on the helicopter deck, between meetings — a missed step, a gray blur, and the platform medic’s face arriving from very far away. The clinic’s machines are new and expensive, and every one of them agrees with each other about you.',
+      'You collapse on the helicopter deck between meetings after missing a step and losing your balance. You wake up in the platform medical bay with new diagnostic monitors beeping steadily beside your bed.',
     prose:
-      'The doctor is a veteran of oil rigs and navy ships, and she has seen your chart’s shape before. “Founders and captains,” she says. “Same graph, same ending, and I have watched the ending.” Three companies, twenty years, and a body that has been treated like a rental. She is not dramatic about it, which is what makes it land — she simply shows you the numbers and says the platform’s rules give her the authority to ground anyone unfit for duty, and asks, professionally, whether she is about to need it.',
+      'The platform doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Twenty years and three huge companies have pushed your body past its limit. She shows you the numbers and reminds you that platform safety rules let her ground anyone unfit for duty, then asks if she needs to order you ashore.',
     choices: [
       {
-        label: 'Take the forced rest. A month on shore, phone in a drawer.',
+        label: 'Take a full month off on shore to recover',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -1000000 },
         ],
         result:
-          'A month in a house with no rails and no derricks. You sleep nine hours a night by week two, remember what food tastes like by week three, and by week four you can watch the ocean without pricing it. The company runs without you — Mateo sees to that — and the fact that it can is medicine of its own strange kind.',
+          'You spend a full month in a quiet house on shore with your phone locked in a drawer. By week two you are sleeping nine hours a night, and by week four your head is finally clear. Mateo keeps the entire operation running smoothly while you recover.',
       },
       {
-        label: 'Push through. The conference schedule outranks the bloodwork.',
+        label: 'Ignore the doctor and push through the schedule',
         effects: [
           { e: 'stress', d: -12 },
           { e: 'rep', d: -1 },
         ],
         result:
-          'You negotiate with the doctor like she is a vendor, and she extends terms, once, with a note in the file she reads aloud so you both hear it. Nothing left in the tank after this, the note says. She underlines it, you initial it, and that is the whole deal.',
+          'You talk the doctor into clearing you for work one last time. Before signing off, she reads her chart note out loud: “Nothing left in the tank after this.” She underlines it and has you initial the page.',
       },
       {
-        label: 'Walk away. Let the road belong to whoever wants it more.',
+        label: 'Step down and shut down the company',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'There is a version of health that costs a company, and you finally pay it. The wind-down is orderly because Mateo makes it orderly, and the last thing shipped off the platform is everyone’s final paycheck, on time, with a letter you write yourself.',
+          'You decide your health comes first and end the run. Mateo oversees an orderly shutdown, and the last transfer off the platform pays every worker’s final check on time with a personal letter from you.',
       },
     ],
   },

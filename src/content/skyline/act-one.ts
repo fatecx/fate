@@ -16,12 +16,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE STRAND THAT WOULD NOT BREAK',
     speaker: 'anders',
     leadIn:
-      'It started as a factory accident. Your old tether plant, trying to make relay cables cheaper, produced a strand so strong the testing machine broke before the strand did. The lab ordered a bigger testing machine. That one broke too.',
+      'It started as a factory accident. Your old cable plant tried to make cheaper satellite tethers and produced a strand stronger than the test rig. The lab ordered a bigger testing machine, and the strand broke that one too.',
     prose:
-      'Anders Voss has spent thirty years building bridges, and he has spent the last three weeks locked in your materials lab with the strand. He meets you at the test rig with a piece of it stretched across a frame — thinner than a shoelace, holding a truck engine off the floor. “Every engineer alive has done this math as a daydream,” he says. “A cable from the ground to orbit. The material was always the missing piece. It was supposed to be thirty years away.” He hands you the strand, and it weighs nothing at all. That does more convincing than anything he says. “Your factory made it by accident. I checked the math nine times, and I will say this once, quietly. We can build the elevator.”',
+      'Anders Voss has built bridges for thirty years. For the last three weeks he has stayed in your materials lab testing the new strand. He meets you at the test rig where a piece thinner than a shoelace holds a truck engine off the floor. “Every engineer has run the math on a space elevator,” he says. “We always lacked a material strong enough to reach orbit. Everyone thought it was thirty years away.” He hands you a sample, and it weighs almost nothing. “Your factory made it by accident. I checked the math nine times. We can build a cable from Earth to orbit.”',
     choices: [
       {
-        label: 'Hire him to build it. Chief engineer, real equity.',
+        label: 'Hire him as chief engineer with 4% equity.',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'anders' },
@@ -32,10 +32,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_lab',
         result:
-          'He reads the offer once and signs it against the test rig. “Two conditions,” he says. “I set the safety margins, and nobody ever argues me down with a calendar.” You shake on both conditions, and the years ahead will test you on both.',
+          'He reads the offer once and signs it on the test rig. “I have two rules,” he says. “I set the safety margins, and nobody cuts them to hit a deadline.” You shake hands on both terms.',
       },
       {
-        label: 'Hire him on salary. Keep the equity close.',
+        label: 'Hire him on salary and keep all equity.',
         effects: [
           { e: 'meet', who: 'anders' },
           { e: 'rel', who: 'anders', resp: 1 },
@@ -43,10 +43,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_lab',
         result:
-          'He takes the salary without blinking, because the cable matters more to him than the money. Something in his manner stays formal, though — the care of a builder who knows exactly whose name is on the deed.',
+          'He accepts the salary right away because he wants to build the cable. He stays polite and formal with you, treating the job as a strict contract and keeping his distance.',
       },
       {
-        label: 'Slow down. Verify the material with outside labs first.',
+        label: 'Test the strand at outside labs first.',
         effects: [
           { e: 'meet', who: 'anders' },
           { e: 'rel', who: 'anders', resp: 2 },
@@ -56,7 +56,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_lab',
         result:
-          'Three independent labs spend six weeks trying to prove the strand is a fluke. All three fail, and one asks to invest. Anders approves of the caution more than he says. “Good,” is all he offers. From him, that is a speech.',
+          'Three outside labs spend six weeks trying to snap the strand. Every test fails to break it, and one lab asks to invest. Anders nods at the reports. “Good call,” he says.',
       },
     ],
   },
@@ -67,7 +67,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_lab',
     title: 'THE QUIET MONTHS',
     prose:
-      'The company forms around the strand the way a pearl forms around grit. Anders fills the old tether factory with test rigs and hires metallurgists who thought their careers were over. You file patents under boring names, buy the machines that make the machines, and tell nobody anything. Every night the strand gets longer, and every night the number on Anders’s whiteboard — the length the cable must reach to hold itself against the spin of the Earth — stares back, unimpressed. The whiteboard says 36,000 kilometers. The spool in the lab holds four.',
+      'You build the new company around the strand in secret. Anders fills the old factory with test rigs and hires veteran materials engineers. You file patents under plain industrial names, buy custom winding machines, and keep the project out of the press. Every night the lab spools more length. The target on Anders’s whiteboard is 36,000 kilometers, the height needed to hold steady against Earth’s spin. Right now the spool in the lab holds four kilometers.',
     choices: [{ label: 'Continue', effects: [], goto: 's_mateo' }],
   },
   {
@@ -78,12 +78,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE KID FROM THE FLATS',
     speaker: 'mateo',
     leadIn:
-      'The company needs a chief of staff before it needs anything else, because you now run three buildings, forty engineers, and a secret. The best résumé in the stack comes with a cover letter that starts with your first company, not your last one.',
+      'You now run three buildings, forty engineers, and a secret project, so you need a chief of staff. The strongest application in the stack opens with a story about your first company.',
     prose:
-      'Mateo Reyes is twenty-nine and has run operations for a governor and a shipping line. His cover letter says he grew up in the Flats, on a street where the packages fell soft as rain. In the interview he is direct about it. “I was nine when your tubes reached our block. My grandmother stopped riding the bus for her medicine that year. I have wanted to work for you since I was nine, and I want to be clear — that is exactly why you should worry about hiring me. People who admire you make bad guards. So test me.” He slides a one-page memo across the desk. It is a list of five problems your company has right now. You knew about three of them.',
+      'Mateo Reyes is twenty-nine. He ran operations for a governor and a major shipping line. His cover letter explains that he grew up in the Flats, where your delivery tubes served his street. In the interview he gets straight to the point. “I was nine when your tubes reached our block, and my grandmother stopped taking the bus for her medicine. I have wanted to work for you since then. That is why you should be careful about hiring me. Fans make bad advisors, so test me.” He hands you a one-page memo listing five operational problems inside your company. You only knew about three of them.',
     choices: [
       {
-        label: 'Hire him. The honesty is the résumé.',
+        label: 'Hire Mateo as chief of staff.',
         effects: [
           { e: 'meet', who: 'mateo' },
           { e: 'rel', who: 'mateo', aff: 2, resp: 2 },
@@ -91,10 +91,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'He starts Monday and fixes the two problems you did not know about by Thursday. His desk faces the door, and on it sits a photo of a porch with an old delivery tube — the kind your first company installed. You never ask. He never explains.',
+          'He starts Monday and fixes the two problems you missed by Thursday. On his desk he keeps a framed photo of a porch with one of your old delivery tubes. He runs the office cleanly and asks sharp questions in every meeting.',
       },
       {
-        label: 'Hire him, but keep the secret from him for now.',
+        label: 'Hire him, but keep the cable secret.',
         effects: [
           { e: 'meet', who: 'mateo' },
           { e: 'rel', who: 'mateo', aff: -1, resp: 1 },
@@ -102,7 +102,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'He runs the visible company brilliantly and figures out the invisible one in eleven days, because the strand purchases leave a paper trail a good operator can read. He never mentions it. You find out he knows when he hands you a briefing titled THE THING WE ARE NOT DISCUSSING.',
+          'He runs the main office well and figures out the secret project in eleven days because your raw material orders leave a clear paper trail. You learn he knows when he drops a briefing on your desk titled THE PROJECT WE ARE NOT DISCUSSING.',
       },
     ],
   },
@@ -110,62 +110,18 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 's_marcus',
     ambience: 'cafe',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 2,
-    timeoutLine: 'You let the coffee go cold between you — Marcus folded his placemat and paid the check.',
     priority: true,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 6 }, { k: 'met', who: 'marcus' }] },
     art: 'world_s_marcus',
     title: 'THE OLD RIVAL',
     speaker: 'marcus',
     leadIn:
-      'Marcus Vale asks for lunch at a diner near the old Flats corridor, which is his way of saying he knows where everything started. He is grayer now, near the end of his run at MERIDIAN, and he orders pie like a man with nothing left to prove.',
+      'Marcus Vale asks to meet for lunch at a diner near your old Flats corridor. His hair is grayer now, and he is close to retiring from MERIDIAN.',
     prose:
-      'He gets to it before the coffee arrives. “My analysts flagged your factory’s power bills eight months ago. Nobody buys that much testing equipment to make satellite tethers.” He smiles at your face. “Relax. I have told no one, and I am not here to buy you. I tried that once, and you said the best no I ever heard.” He turns his placemat over and draws two boxes. “A cable to orbit is worthless without a ground network feeding it. I run the biggest one on Earth, and in six years, drones are a commodity and MERIDIAN is a museum. I need a future. You need freight contracts, warehouses at the anchor port, and a friend who knows every regulator you are about to meet.” He slides the placemat across. “Partners. The kind you actually needed last time.”',
-    axis: {
-      left: 'OLD RIVALS',
-      right: 'ALLIES',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'marcus',
-        place: 'FLATS DINER · THIRTEEN YEARS LATER',
-        pull: -1,
-        prose:
-          'Marcus sets his fork down beside his pie. “Remember the night I climbed your stairs with two hundred million? Tell me straight: do you still see an enemy?”',
-        prompts: [
-          {
-            label: '“I see the one man who knows how big towers fight.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'marcus', aff: 1, resp: 1 }],
-            reply: 'A real, tired laugh escapes him. “Fair. And the towers coming for this cable make my old office look polite.”',
-            flash: 'Old armor dropped across the diner table.',
-            flashTone: 'good',
-          },
-          {
-            label: '“You tried to bury my first company. Why trust you now?”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
-            reply: '“Because my profit finally points the same way as yours,” Marcus says evenly. “Trust my math.”',
-            flash: 'Marcus respected the blunt challenge.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Study the two boxes drawn on the placemat.',
-            swing: 1,
-            effects: [{ e: 'stress', d: 1 }],
-            reply: 'Marcus nods slowly. “Still careful. You will need that when the nations wake up. Make your call.”',
-            flash: 'Marcus waited for your answer.',
-            flashTone: 'neutral',
-          },
-        ],
-      },
-    ],
+      'He gets straight to business before the coffee arrives. “My analysts flagged your factory power bills eight months ago. Nobody buys that much test gear for normal satellite tethers.” He smiles. “I told no one, and I want to partner with you this time. You already turned down my buyout once.” He flips his placemat over and draws two boxes. “A cable to orbit needs a ground freight network feeding it. I run the biggest network on Earth. In six years delivery drones will be a cheap commodity, and MERIDIAN will stall out. I need a new business, and you need freight contracts, port warehouses, and help with regulators.” He slides the placemat across the table. “Let us build this as partners.”',
     choices: [
       {
-        label: 'Alliance. MERIDIAN feeds the cable, you split the road.',
+        label: 'Partner with MERIDIAN and take $60M.',
         foley: 'pen',
         effects: [
           { e: 'rel', who: 'marcus', aff: 3, resp: 2, standing: 'ally' },
@@ -176,10 +132,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_alliance',
         result:
-          'MERIDIAN wires sixty million dollars as a strategic investment and signs freight contracts that start paying the day the first cargo climbs. The man who once tried to buy your first company shakes your hand across a diner table, and this time both grips mean the same thing.',
+          'MERIDIAN wires $60 million as a strategic investment and signs freight contracts that pay as soon as cargo starts climbing. Your former rival shakes your hand across the diner booth. This time both of you want the same outcome.',
       },
       {
-        label: 'Take his money without the partnership.',
+        label: 'Take the $60M without a freight partnership.',
         effects: [
           { e: 'rel', who: 'marcus', aff: -1, resp: 1 },
           { e: 'treasury', d: 60000000 },
@@ -187,10 +143,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_alliance',
         result:
-          '“Money it is,” he says, and signs without complaint, though something in his shoulders settles an inch lower. He wanted to build one more thing. You bought his check and left the builder at the table.',
+          '“Cash only, then,” Marcus says. He signs the check without arguing, though he looks disappointed. He wanted to help build one last major project, and you kept him as a passive investor.',
       },
       {
-        label: 'Decline. No giants on the cap table this time.',
+        label: 'Turn down Marcus and stay independent.',
         effects: [
           { e: 'rel', who: 'marcus', resp: 2 },
           { e: 'stress', d: 3 },
@@ -198,7 +154,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_alliance',
         result:
-          'He nods slowly, pays for both meals, and leaves you with one sentence that stays: “I fought you once and lost to what you are. Just remember — the people coming for this one make me look like a neighbor.”',
+          'He nods, pays for both lunches, and leaves you with a warning. “I fought your first company and lost. Remember that the governments coming for this project will be much harder to fight than I was.”',
       },
     ],
   },
@@ -208,9 +164,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     place: 'THE FLATS',
     kind: 'bridge',
     art: 'world_s_alliance',
-    title: 'WHAT THE LUNCH MEANT',
+    title: 'AFTER THE DINER LUNCH',
     prose:
-      'Word of the meeting moves through the industry within a week, because a MERIDIAN chairman does not eat pie in the Flats by accident. Nobody knows what was said, and that silence is louder than any statement. Two investment funds that ignored your emails in the spring now ask for meetings. A logistics reporter calls Mateo and asks, carefully, whether the rumors about a “vertical project” are worth her time. The strand in the lab crosses forty kilometers of spooled length the same night, and Anders marks the milestone the way he marks all of them — by writing the next, larger number on the whiteboard and going back to work.',
+      'Word of your lunch with the MERIDIAN chairman spreads through the industry within a week. Nobody knows what you discussed, which gets everyone talking. Two venture funds that ignored your emails in the spring call to ask for meetings. A logistics reporter contacts Mateo and asks if rumors about a vertical transport project are true. That same night the lab spool passes forty kilometers of strand. Anders writes the next target on his whiteboard and goes back to work.',
     choices: [{ label: 'Continue', effects: [], goto: 's_proof' }],
   },
   {
@@ -219,14 +175,14 @@ export const ACT_ONE: readonly SceneDef[] = [
     place: 'THE TEST SITE',
     landmark: true,
     art: 'world_s_proof',
-    title: 'ONE HUNDRED KILOMETERS, STRAIGHT UP',
+    title: 'ONE HUNDRED KILOMETERS UP',
     leadIn:
-      'The test Anders designs is simple to describe and absurd to look at: a balloon platform lifts one end of the strand a hundred kilometers up, to the edge of space, while the other end stays winched to a barge. If the strand holds its own weight at that length, the math for the full cable stops being a daydream.',
+      'Anders sets up a clear field test. A high-altitude balloon lifts one end of the strand one hundred kilometers to the edge of space while a barge winches the bottom end. If the strand holds its own weight, the full space elevator is possible.',
     prose:
-      'At dawn the strand disappears into the sky like a pencil line drawn by someone very patient. Cameras track it until it is invisible, and then the instruments carry the story alone. Tension nominal. Sway within limits. Anders stands at the winch console for six hours and speaks only to the cable, softly, in Norwegian. At 1:14 p.m. the test reaches full load, holds it, and keeps holding it. The barge crew starts to cheer, and Anders raises one hand for silence like a conductor. He waits another full hour before he lets anyone celebrate. Then he turns to you with wet eyes and total calm and says, “Now you may call the bankers.”',
+      'At dawn the balloon carries the strand straight up until cameras can no longer spot it. From there, sensors report every reading back to the barge. Tension holds steady, and sway stays inside safe limits. Anders stands at the winch console for six hours, muttering numbers in Norwegian. At 1:14 p.m. the strand reaches full test load and holds steady. The deck crew starts cheering, and Anders waves them quiet. He waits one full hour to make sure nothing slips. Then he wipes his eyes, turns to you, and says, “Now you can call the investors.”',
     choices: [
       {
-        label: 'Announce it to the world. Full proof, full noise.',
+        label: 'Publish the test footage to the world.',
         effects: [
           { e: 'rep', d: 2 },
           { e: 'flag', scope: 'company', key: 'proof_public', v: true },
@@ -235,17 +191,17 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_famous',
         result:
-          'The footage of a line vanishing into the sky plays on every screen on Earth within a day. Three governments call before dinner. So does every fund you have ever met, two you haven’t, and one number Mateo flags with a note: “This one owns a country’s savings. Careful.”',
+          'The footage of the line climbing to space plays on news channels everywhere within twenty-four hours. Three governments call before dinner, along with dozens of funds. Mateo flags one message with a short note: “This investor runs a nation’s sovereign wealth fund. Be careful.”',
       },
       {
-        label: 'Keep it quiet. Show the proof privately, buyer by buyer.',
+        label: 'Show the proof privately to select investors.',
         effects: [
           { e: 'flag', scope: 'company', key: 'proof_private', v: true },
           { e: 'stress', d: 2 },
         ],
         goto: 's_b_famous',
         result:
-          'You screen the footage in locked rooms for chosen investors, one at a time, and watch each of them go quiet in the same place — the moment the line stops looking like rope and starts looking like a road. Secrets this size leak anyway. Yours buys you about nine weeks of calm.',
+          'You play the test video in private rooms for selected investors, one meeting at a time. Every room goes quiet once they see the cable works. A project this big leaks eventually, and keeping it private buys you nine quiet weeks.',
       },
     ],
   },
@@ -256,7 +212,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_famous',
     title: 'THE WORD ELEVATOR',
     prose:
-      'However carefully the proof travels, the word travels faster. Elevator. It shows up in analyst notes with question marks, then in headlines without them. HALCYON’s stock dips four percent on a rumor and recovers on a denial that names no one. Old friends surface — June calls on a Sunday and laughs for a solid ten seconds before saying anything at all, and Priya sends a one-line email you print and keep: SO IT WAS NEVER ABOUT DELIVERY TRUCKS. In towers you have never visited, files open on you. More than one tower. The age of being underestimated is over for good.',
+      'Even when you keep the video private, the word spreads fast. Space elevator shows up first in analyst notes and then in major headlines. HALCYON’s stock drops four percent on the rumor before recovering after a vague denial. June calls on Sunday and laughs for ten seconds before saying hello. Priya sends a short email that you print for your desk: SO IT WAS NEVER ABOUT DELIVERY TRUCKS. Government offices around the world open files on your company. Nobody underestimates you anymore.',
     choices: [{ label: 'Continue', effects: [], goto: 's_series_a' }],
   },
   {
@@ -269,12 +225,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_series_a',
     title: 'ONE HUNDRED FORTY MILLION',
     leadIn:
-      'The Series A for a space elevator does not look like any round you have raised before. The term sheets arrive bound like books, the diligence teams bring their own structural engineers, and every lead investor wants one thing more than returns — a seat at the table where the century gets decided.',
+      'Raising Series A for a space elevator looks very different from past rounds. Diligence teams bring structural engineers, and every investor wants a board seat on the biggest infrastructure build of the century.',
     prose:
-      'Three offers make the final cut, and Mateo lays them side by side in the war room. A clean syndicate of the big venture funds — one hundred forty million, standard terms, a board seat for the lead. A strategic round built around aerospace giants — more money, more strings, engineers you could use and politics you could choke on. And a card that arrived by courier with no term sheet at all: SHEIKH RASHID AL-MANSOUR, AURELIA SOVEREIGN FUND, printed on paper that feels like cloth, with four handwritten words. WHENEVER YOU ARE READY. Mateo taps that one. “Nine hundred billion under management. Patient as geology. I checked — they have never once led an early round. For you, they are offering to.”',
+      'Mateo spreads three final offers across the conference table. First is a clean syndicate of major venture funds offering $140 million on standard terms with one board seat. Second is a strategic round from aerospace giants offering $180 million plus engineering teams, along with heavy corporate oversight and political strings. Third is a thick cream card delivered by courier with no term sheet attached: SHEIKH RASHID AL-MANSOUR, AURELIA SOVEREIGN FUND, with four handwritten words: WHENEVER YOU ARE READY. Mateo points at the card. “They manage $900 billion and invest for decades. They have never led an early round before, and they want to lead yours.”',
     choices: [
       {
-        label: 'Take the clean venture syndicate. Boring money, free hands.',
+        label: 'Take $140M from the venture syndicate.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 140000000 },
@@ -285,10 +241,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_funded',
         result:
-          'The syndicate closes in three weeks, and June — who organized half of it from her kitchen — takes the board seat as the lead’s representative, which makes the first board meeting feel less like governance and more like family with lawyers. The Aurelia card goes in your desk drawer. It does not feel finished.',
+          'The syndicate closes in three weeks. June organized half the group from her kitchen and takes the lead board seat. You put the Aurelia card in your desk drawer, knowing Sheikh Rashid will reach out again.',
       },
       {
-        label: 'Meet the Sheikh. At least hear the patient money out.',
+        label: 'Take $140M and meet Sheikh Rashid.',
         effects: [
           { e: 'meet', who: 'rashid' },
           { e: 'rel', who: 'rashid', aff: 1 },
@@ -299,10 +255,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_rashid_tea',
         result:
-          'You take the syndicate’s money for the round — and accept the tea. Some doors deserve to be looked through before they are closed, and this one has a country behind it.',
+          'You close the $140 million syndicate round and accept Sheikh Rashid’s invitation for tea. When a $900 billion sovereign fund asks to talk, you want to hear their plans directly.',
       },
       {
-        label: 'Strategic round. The aerospace giants and their strings.',
+        label: 'Take $180M from the aerospace giants.',
         effects: [
           { e: 'treasury', d: 180000000 },
           { e: 'stake', who: 'june', d: 16 },
@@ -312,7 +268,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_funded',
         result:
-          'The giants bring forty million extra and engineering teams that shave months off the platform design. They also bring observers to every meeting and a contract clause Mateo highlights in yellow and labels REMEMBER THIS ONE — a right to review any change of control. Strings pull both ways. Eventually, everything attached to them moves.',
+          'The aerospace firms add $40 million and loan you engineers who cut months off the platform design. They also put observers in every meeting and include a clause giving them review rights over any change of control. Mateo highlights that page in yellow so you keep track of it.',
       },
     ],
   },
@@ -320,70 +276,26 @@ export const ACT_ONE: readonly SceneDef[] = [
     id: 's_rashid_tea',
     ambience: 'hotel',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 0,
-    timeoutLine: 'You let the polite smile stand — Rashid refilled your cup and kept his real design unspoken.',
     art: 'world_s_rashid',
-    title: 'TEA WITH A BELIEVER',
+    title: 'TEA WITH SHEIKH RASHID',
     speaker: 'rashid',
     leadIn:
-      'Sheikh Rashid al-Mansour receives you in a hotel suite arranged like a living room, with no aides, no lawyers, and a teapot he pours from himself. On the table sits a printed copy of an interview you gave eleven years ago, in the garage years, annotated in the margins by hand.',
+      'Sheikh Rashid al-Mansour invites you to a quiet hotel suite with no aides or lawyers. He pours the tea himself beside a printed copy of an interview you gave eleven years ago, covered in his handwritten notes.',
     prose:
-      '“You said something once that I have never forgotten,” he begins, and reads your own words back to you — the line about starting exactly where the giants refuse to go. “My country grew rich on oil, and oil is ending. I manage the savings of a nation that must now buy its future, and everyone sells me the past — refineries, football clubs, office towers.” He sets down the paper. “You are building the only piece of infrastructure that will matter in a hundred years. I am not asking to invest today. I am asking you to remember, when the numbers get too large for the ordinary funds, that there is money in the world that thinks in generations. Mine.” He refills your cup and smiles like a man who has already seen the ending. “The next round, or the one after. Whenever you are ready.”',
-    axis: {
-      left: 'PLAYED',
-      right: 'EQUAL FOOTING',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'rashid',
-        place: 'THE SUITE · QUIET CHESS',
-        pull: -1,
-        prose:
-          'Rashid taps your old interview in the margin. “When your cable needs two billion on a bad Tuesday, who on Earth has the stomach to stay in the boat?”',
-        prompts: [
-          {
-            label: '“Nobody who plans to steal the boat from its crew.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'rashid', resp: 2 }],
-            reply: 'His eyes brighten with pleasure. “Sharp. You hear the hidden terms before lawyers even walk in.”',
-            flash: 'Rashid saw an opponent worth respecting.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Patient money earns a real seat at our table.”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'rashid', aff: 1 }],
-            reply: '“Then we speak the exact same language,” he says warmly, setting a chess piece down three moves early.',
-            flash: 'Rashid felt the door swing wider.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Sip your tea and read his face.',
-            swing: 1,
-            effects: [{ e: 'rel', who: 'rashid', resp: 1 }],
-            reply: 'Rashid chuckles softly. “A builder who listens before signing. Ask me what is really on your mind.”',
-            flash: 'Rashid waited for your real question.',
-            flashTone: 'neutral',
-          },
-        ],
-      },
-    ],
+      'He reads back a line from your old interview about building in places where giant companies refuse to go. “My country got rich on oil, and oil is ending,” he says. “I manage a nation’s savings, and everyone tries to sell me old assets like refineries, football clubs, and office towers.” He sets the paper down. “You are building the only infrastructure that will matter a hundred years from now. I want to be clear that I am asking for nothing today. When your funding rounds get too big for regular venture funds, remember that my fund thinks in generations. Call me on the next round, or the one after that.”',
     choices: [
       {
-        label: 'Thank him honestly. Keep the door open.',
+        label: 'Thank him and keep the door open.',
         effects: [
           { e: 'rel', who: 'rashid', aff: 2 },
           { e: 'flag', scope: 'company', key: 'rashid_door_open', v: true },
         ],
         goto: 's_b_funded',
         result:
-          'You part with a handshake and no promises, which he seems to prefer. In the elevator down, Mateo reads his phone and goes quiet. “While you were in there,” he says, “Aurelia bought two shipping ports and a satellite firm. He collects infrastructure the way other rich men collect art.”',
+          'You shake hands with no formal commitment, and Rashid seems pleased with that. In the elevator down, Mateo checks his phone and frowns. “While you were upstairs, Aurelia bought two shipping ports and a satellite company. He is buying up global infrastructure piece by piece.”',
       },
       {
-        label: 'Ask him the real question: what does Aurelia want to become?',
+        label: 'Ask what Aurelia really wants to become.',
         effects: [
           { e: 'rel', who: 'rashid', resp: 2 },
           { e: 'flag', scope: 'company', key: 'rashid_door_open', v: true },
@@ -392,7 +304,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_funded',
         result:
-          'He studies you for a long moment, then answers with more honesty than you expected and less than you will eventually need. “A fund is a wallet,” he says. “I am tired of being a wallet. I want Aurelia to be a place.” You will remember this conversation in about two years, word for word.',
+          'Rashid thinks briefly before giving a blunt answer. “Right now Aurelia is just a wallet,” he says. “I am tired of running a wallet. I want Aurelia to become a real place.” That sentence stays with you long after you leave the suite.',
       },
     ],
   },
@@ -401,9 +313,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'warehouse',
     kind: 'bridge',
     art: 'world_s_scale',
-    title: 'A COMPANY THE SIZE OF THE JOB',
+    title: 'BUILDING AT SCALE',
     prose:
-      'The money changes the company’s physics. Headcount triples in a quarter, the old tether factory becomes one corner of a campus, and the burn rate crosses three hundred thousand dollars a week — a number that would have killed your first company in an afternoon and now appears in a Tuesday email without comment. Anders’s strand production runs around the clock. Mateo builds the org chart like a hull, watertight compartment by compartment. And on the largest wall of the new headquarters, someone hangs a map of the equatorial oceans, because the next decision is the one that decides everything after it. A cable to space has to start somewhere on Earth.',
+      'The new cash transforms the company fast. Headcount triples in one quarter, the old factory becomes one corner of a full campus, and weekly burn crosses $300,000. Anders runs strand production twenty-four hours a day. Mateo organizes the company into clear, tight departments. On the main headquarters wall, your team hangs a huge map of the equatorial oceans. Before you can build higher, you have to pick the exact spot on Earth where the elevator starts.',
     choices: [{ label: 'Continue', effects: [], goto: 's_site' }],
   },
   {
@@ -413,14 +325,14 @@ export const ACT_ONE: readonly SceneDef[] = [
     stakes: 'reckoning',
     fuseEpochs: 4,
     art: 'world_s_site',
-    title: 'WHERE THE ROAD TOUCHES THE EARTH',
+    title: 'CHOOSING THE ANCHOR SITE',
     leadIn:
-      'The anchor has to sit near the equator, in deep water, away from storms and shipping lanes. The shortlist comes down to three dots on the ocean map, and every dot is really a question about who you will owe.',
+      'The base platform must sit near the equator in deep ocean water, far from major storms and busy shipping lanes. Three spots make the shortlist, and each one changes who holds power over your project.',
     prose:
-      'Anders presents the engineering, then Mateo presents the politics, which is the harder half. Option one — the waters of Kiribela, a small island nation drowning in debt, which would lease you a platform zone for almost nothing because it desperately needs the money. Cheap, fast, and fragile, because desperate landlords can be bought out from over your head. Option two — international waters, owned by no one, governed by treaties older than your parents. Nobody can sell your ground to a rival there, and nobody will defend it for you either. Option three — American waters, with Senator Calloway’s public blessing, her committee’s protection, and every string that comes woven into a flag.',
+      'Anders covers the engineering, and Mateo lays out the politics. Option one is the waters of Kiribela, a small island nation deep in debt. They will lease you a site for $30 million because they urgently need cash, which makes the deal fast and cheap, though a cash-strapped landlord can be bought out later. Option two is international waters governed by old maritime treaties, costing $80 million to build without local ports. No country can sell your lease there, and no navy will guard you either. Option three is American waters for $40 million, backed by Senator Calloway’s committee. You get fast permits and US protection, along with American political control.',
     choices: [
       {
-        label: 'Kiribela. Cheap, fast, and a nation that needs the work.',
+        label: 'Anchor in Kiribela for $30M.',
         effects: [
           { e: 'treasury', d: -30000000 },
           { e: 'burn', d: 60000 },
@@ -429,10 +341,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_site_set',
         result:
-          'The lease signs in a government hall with peeling paint and genuine joy — the deal funds Kiribela’s schools and sea walls for a decade, and the platform will employ half the harbor. The finance minister shakes your hand twice. Behind him, unnoticed for now, a junior aide photographs every page of the agreement for a buyer she has never met.',
+          'You sign the lease in a modest government hall where the finance minister shakes your hand twice. The money funds Kiribela’s schools and sea walls for ten years, and the platform will hire half the harbor. In the back row, a junior aide quietly photographs every page of the contract for an outside buyer.',
       },
       {
-        label: 'International waters. Owned by no one, defended by no one.',
+        label: 'Anchor in international waters for $80M.',
         effects: [
           { e: 'treasury', d: -80000000 },
           { e: 'burn', d: 90000 },
@@ -441,10 +353,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_site_set',
         result:
-          'The lawyers call it the hard road, and they are right — everything costs more when no country is your landlord. But the ground under the cable belongs to a treaty instead of a government, and no single flag can ever claim the road. Anders approves in his quiet way. “Bridges should not have owners,” he says. “Only keepers.”',
+          'Building outside national waters costs much more because you have no local landlord or port authority to help. In return, international treaty law governs the site, so no single country can claim ownership of your base. Anders approves. “A bridge to space belongs to everyone, and we are only its caretakers,” he says.',
       },
       {
-        label: 'American waters. Calloway’s protection, Calloway’s strings.',
+        label: 'Anchor in US waters for $40M.',
         effects: [
           { e: 'meet', who: 'calloway' },
           { e: 'rel', who: 'calloway', aff: 2 },
@@ -454,7 +366,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_site_set',
         result:
-          'Senator Calloway announces the partnership on the Capitol steps with you at her side, and the permits move like they have engines. In private, her handshake lasts one second longer than it needs to. “America keeps what America protects,” she says warmly. It takes you the whole flight home to hear the sentence both ways.',
+          'Senator Calloway announces the site with you on the Capitol steps, and federal permits clear in record time. In private, she holds your handshake firmly. “America protects what America keeps,” she says with a warm smile. On the flight home, you think hard about what that sentence means.',
       },
     ],
   },
@@ -466,7 +378,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_platform_build',
     title: 'STEEL ON THE WATER',
     prose:
-      'The anchor platform grows out of the ocean over the next year the way a city grows — first as pilings and promises, then as a floating harbor the size of forty football fields, ringed by supply ships and impatient weather. Crews rotate in on two-week shifts and come home talking about it the way people talk about cathedrals. The strand factory ships spools by the hundred. Anders moves his office onto the platform itself, into a container with one window, and starts calling the cable “she.” Costs run ahead of every estimate, because everything at sea costs double and everything unprecedented costs triple. The road to space is being built with money that burns like rocket fuel.',
+      'Over the next year the anchor platform rises from the ocean floor. It starts with heavy pilings and grows into a floating harbor the size of forty football fields, surrounded by supply vessels and rough weather. Crews work two-week offshore shifts and talk proudly about the project back home. Your factory ships hundreds of strand spools out to sea. Anders moves his office into a shipping container on deck with a single window. Costs beat every budget forecast because offshore construction costs double and first-of-a-kind engineering costs triple.',
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_year_two' }],
   },
   {
@@ -481,33 +393,33 @@ export const ACT_ONE: readonly SceneDef[] = [
       {
         art: 'cut_s_year_two',
         prose:
-          'The platform gets a name the workers choose themselves: FIRST RUNG.\n\nBy the end of year two it has a cafeteria, a chapel, a gym, and a betting pool on the weather. Four hundred people live where there was only ocean. The cable — her first true segment, anyway — rises from the center derrick and vanishes into the clouds, attached to nothing yet but its own test weights and everyone’s whole heart.',
+          'The crews pick a name for the offshore platform themselves: FIRST RUNG.\n\nBy the end of year two it holds a cafeteria, a chapel, a gym, and four hundred workers living out at sea. The first true segment of the cable rises straight from the center derrick into the clouds, held tight by heavy test weights.',
         vary: [
           {
             when: SITE_KIRIBELA,
             prose:
-              'The platform gets a name the workers choose themselves: FIRST RUNG.\n\nBy the end of year two it has a cafeteria, a chapel, a gym, and a betting pool on the weather. Four hundred people live where there was only ocean, and half of Kiribela’s harbor commutes to it — the ferry from the capital runs twice a day and is never empty. The cable — her first true segment, anyway — rises from the center derrick and vanishes into the clouds, attached to nothing yet but its own test weights and everyone’s whole heart.',
+              'The crews pick a name for the offshore platform themselves: FIRST RUNG.\n\nBy the end of year two it holds a cafeteria, a chapel, a gym, and four hundred workers living out at sea. Half of Kiribela’s harbor works on deck, and the ferry from the capital runs full twice a day. The first true segment of the cable rises straight from the center derrick into the clouds, held tight by heavy test weights.',
           },
           {
             when: SITE_US,
             prose:
-              'The platform gets a name the workers choose themselves: FIRST RUNG.\n\nBy the end of year two it has a cafeteria, a chapel, a gym, and a betting pool on the weather. Four hundred people live where there was only ocean, under a flag that flies from the derrick by contract, with a Coast Guard cutter holding permanent station off the west rail — Senator Calloway’s protection, visible from every window. The cable — her first true segment, anyway — rises from the center derrick and vanishes into the clouds, attached to nothing yet but its own test weights and everyone’s whole heart.',
+              'The crews pick a name for the offshore platform themselves: FIRST RUNG.\n\nBy the end of year two it holds a cafeteria, a chapel, a gym, and four hundred workers living out at sea. An American flag flies from the derrick under your contract, and a Coast Guard cutter stays parked off the west rail as Senator Calloway promised. The first true segment of the cable rises straight from the center derrick into the clouds, held tight by heavy test weights.',
           },
           {
             when: SITE_OPEN_SEA,
             prose:
-              'The platform gets a name the workers choose themselves: FIRST RUNG.\n\nBy the end of year two it has a cafeteria, a chapel, a gym, and a betting pool on the weather. Four hundred people live where there was only ocean, and no flag flies from the derrick, by design — the mast that would hold one holds the weather station instead. The cable — her first true segment, anyway — rises from the center derrick and vanishes into the clouds, attached to nothing yet but its own test weights and everyone’s whole heart.',
+              'The crews pick a name for the offshore platform themselves: FIRST RUNG.\n\nBy the end of year two it holds a cafeteria, a chapel, a gym, and four hundred workers living out at sea. By design, no national flag flies from the derrick, and the top mast holds a weather station instead. The first true segment of the cable rises straight from the center derrick into the clouds, held tight by heavy test weights.',
           },
         ],
       },
       {
         art: 'cut_s_year_two_night',
         prose:
-          'At night, from the platform’s edge, you can see the aircraft warning lights climb the line until they run out — a dotted road going up, unfinished.\n\nEvery person on FIRST RUNG has stood at this rail at least once, looking up at where the lights stop. Nobody ever says anything clever about it. Mostly they just look, the way people look at the thing their life turned out to be for.',
+          'At night, from the edge of the deck, you can see red aircraft warning lights climbing the cable until they fade out into the dark.\n\nAlmost everyone on FIRST RUNG has stood at that railing looking up where the lights end. Most of them stay quiet and watch the line they are building.',
       },
     ],
     prose:
-      'Year two ends with four hundred people living on a platform called FIRST RUNG, under a cable that climbs into the clouds and stops. The hard part — all 36,000 kilometers of it — is next.',
+      'Year two ends with four hundred workers living on FIRST RUNG under a cable that climbs straight into the clouds. The full 36,000 kilometers come next.',
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: -6 }], goto: 's_anders_margin' }],
   },
 ]

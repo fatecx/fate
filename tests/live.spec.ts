@@ -25,16 +25,16 @@ describe('resolveScene — films remember the route through prose only', () => {
 
   it('each panel resolves its own axis independently', () => {
     const r = resolveScene(y3, teleportState({ t_transparent: true, delay_named: true }))
-    expect(r.screens![0].prose).toMatch(/stand dark under your own signature/)
+    expect(r.screens![0].prose).toMatch(/stay closed under the grounding order/)
     expect(r.screens![1].prose).toMatch(/the crowd counting out loud/)
     const only2 = resolveScene(y3, teleportState({ delay_masked: true }))
     expect(only2.screens![0].prose).toBe(y3.screens![0].prose)
-    expect(only2.screens![1].prose).toMatch(/concert pianist/)
+    expect(only2.screens![1].prose).toMatch(/Omid hiding the lag/)
   })
 
   it('first match wins and the record prose is untouched', () => {
     const r = resolveScene(y3, teleportState({ log_sealed: true, blamed_cass: true }))
-    expect(r.screens![0].prose).toMatch(/silence clause held/)
+    expect(r.screens![0].prose).toMatch(/confidentiality agreement held/)
     expect(r.prose).toBe(y3.prose)
     expect(r.screens![0].art).toBe(y3.screens![0].art)
   })
@@ -44,7 +44,7 @@ describe('resolveScene — films remember the route through prose only', () => {
     const st = newGame(CONTENT, 1)
     st.company.id = 'hyperchute'
     st.company.flags = { couriers_enemy: true }
-    expect(resolveScene(sc, st).prose).toMatch(/counter-list of porches/)
+    expect(resolveScene(sc, st).prose).toMatch(/boycott list/)
     st.company.flags = { couriers_enemy: true, couriers_ally: true }
     expect(resolveScene(sc, st).prose).toMatch(/health insurance/)
     st.company.flags = {}
@@ -66,33 +66,33 @@ describe('resolveScene — films remember the route through prose only', () => {
     strapped.company.treasury = 11_000
     strapped.company.weeklyBurn = 14_000
     strapped.company.weeklyRevenue = 2_000
-    expect(resolveScene(y2, strapped).screens![0].prose).toMatch(/secondhand desks/)
-    expect(resolveScene(close, strapped).prose).toMatch(/dangerously thin/)
+    expect(resolveScene(y2, strapped).screens![0].prose).toMatch(/six used desks/)
+    expect(resolveScene(close, strapped).prose).toMatch(/dangerously low/)
 
     const funded = newGame(CONTENT, 1)
     funded.company.treasury = 150_000
     funded.company.weeklyBurn = 4_000
     funded.company.weeklyRevenue = 4_000
-    expect(resolveScene(y2, funded).screens![0].prose).toMatch(/held the cash reserve steady/)
-    expect(resolveScene(close, funded).prose).toMatch(/from customers instead of savings/)
+    expect(resolveScene(y2, funded).screens![0].prose).toMatch(/kept your bank account steady/)
+    expect(resolveScene(close, funded).prose).toMatch(/steady revenue/)
   })
 
   it('reconciles Hyperchute Priya bridges, Delgado leadIn, and suspension counsel with live state', () => {
     const pitch = getScene(CONTENT, 'hyperchute', 'h_priya_pitch')
     const noSeed = newGame(CONTENT, 1)
-    expect(resolveScene(pitch, noSeed).leadIn).toMatch(/watched your prototype sway/)
+    expect(resolveScene(pitch, noSeed).leadIn).toMatch(/prototype testing above Mrs\. Delgado/)
     noSeed.company.flags = { delgado_seed: true }
     expect(resolveScene(pitch, noSeed).leadIn).toMatch(/receipt Mrs\. Delgado taped/)
 
     for (const id of ['h_b_priya_signed', 'h_b_priya_waitlist', 'h_b_priya_alone'] as const) {
       const sc = getScene(CONTENT, 'hyperchute', id)
       const fresh = newGame(CONTENT, 1)
-      expect(resolveScene(sc, fresh).prose).toMatch(/shipping container/)
+      expect(resolveScene(sc, fresh).prose).toMatch(/attorney|lawyer/i)
 
       const withTomas = newGame(CONTENT, 1)
       withTomas.world.rels.tomas = { met: true, affinity: 1, respect: 1, standing: 'neutral' }
       expect(resolveScene(sc, withTomas).prose).toMatch(/Tomás/)
-      expect(resolveScene(sc, withTomas).prose).not.toMatch(/shipping container/)
+      expect(resolveScene(sc, withTomas).prose).not.toMatch(/GET A LAWYER/)
 
       const diySeen = newGame(CONTENT, 1)
       diySeen.company.seen.push('h_b_container')
@@ -111,19 +111,19 @@ describe('resolveScene — films remember the route through prose only', () => {
     const st = newGame(CONTENT, 1)
     st.company.id = 'skyline'
     st.company.flags = { snap_buried: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/buried tear from kilometer 921/)
+    expect(resolveScene(treaty, st).prose).toMatch(/hidden repair of the kilometer 921 tear/)
     st.company.flags = { snap_quiet: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/quiet repair at kilometer 921/)
+    expect(resolveScene(treaty, st).prose).toMatch(/quiet filing of the kilometer 921 tear/)
     st.company.flags = { s_transparent: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/published tear waved by both sides/)
+    expect(resolveScene(treaty, st).prose).toMatch(/published report on the kilometer 921 tear/)
 
     const ride = getScene(CONTENT, 'skyline', 's_first_ride')
     st.company.flags = { cargo_first: true }
     expect(resolveScene(ride, st).leadIn).toMatch(/test cabin is cleared/)
-    expect(resolveScene(ride, st).prose).toMatch(/only two ceremonial passes/)
+    expect(resolveScene(ride, st).prose).toMatch(/two ceremonial options/)
 
     const end = getScene(CONTENT, 'skyline', 's_endgame')
     st.company.flags = { record_answer: true }
-    expect(resolveScene(end, st).prose).toMatch(/your record as its charter/)
+    expect(resolveScene(end, st).prose).toMatch(/safety record as its permanent law/)
   })
 })

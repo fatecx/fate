@@ -14,12 +14,12 @@ export const LATE_STUBS: readonly SceneDef[] = [
     landmark: true,
     title: 'RUNWAY ZERO',
     leadIn:
-      'Space companies die exactly like garage companies. The account turns the same red, and the inbox goes just as quiet. The only difference is how many zeros are on the way down.',
+      'A space startup runs out of cash the exact same way a garage startup does. The bank balance drops into the red, investors stop calling back, and the numbers just have more zeros.',
     prose:
-      'Payroll bounces at a company with hardware around the Moon. The satellite ring keeps flying because objects in orbit do not read the news. Everything on the ground goes brittle at once: the insurer wants a call, the landlord wants a call, and the people who moved their families to the Cape for you want, deserve, more than a call. Doors remain, even now. They are all ugly, and they are all real.',
+      'Payroll bounces while your relay satellites are still circling the Moon. Hardware in orbit keeps moving regardless of your bank account. On the ground, everything hits at once: the insurer calls, the landlord calls, and engineers who moved their families to Florida deserve honest answers. You only have a few hard options left.',
     choices: [
       {
-        label: 'Bridge loan against the constellation itself',
+        label: 'Take a $500,000 bridge loan against your satellites',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         effects: [
           { e: 'treasury', d: 500000 },
@@ -27,10 +27,10 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bridge_used', v: true },
         ],
         result:
-          'Signed at midnight against the relays, the bodies, the patents — the list of pledged assets reads like an inventory of your life. During review, the lender’s engineer asks how someone takes back a satellite. Nobody laughs.',
+          'You sign the loan papers at midnight, pledging the satellites, the lunar robots, and your patents as collateral. During the review, the lender’s engineer asks how anyone repossesses a satellite, and nobody in the room laughs.',
       },
       {
-        label: 'Down round — June doubles down on you',
+        label: 'Take June’s $900,000 down round for 8% equity',
         requires: {
           k: 'all',
           of: [
@@ -52,18 +52,19 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'down_used', v: true },
         ],
         result:
-          'The round that was supposed to arrive dies on somebody’s dashboard. You call June so she hears it from you first. You have stopped expecting anything, and she does the June Park thing, the thing she has done across two companies now: “Then I’m in for my share anyway.” It costs real ownership and a price that stings. She wires it before the call ends, and neither of you ever calls it charity.',
+          'Your main funding round falls apart right before signing. You call June immediately to tell her yourself. Just like at Hyperchute, she listens and says, “I’m still in for my share.” It costs you eight percent equity at a lower valuation, and she wires nine hundred thousand dollars before the call even ends.',
       },
       {
-        label: 'Acqui-hire to HALCYON: the team survives, the road ends',
+        label: 'Sell the team and satellite network to HALCYON',
         effects: [{ e: 'end', ending: 'swallowed' }],
         result:
-          'The monopoly takes the engineers, the patents, and the satellite ring at the distressed price its model has been patiently forecasting since the week it met you. The road around the sky becomes a lane inside it.',
+          'HALCYON buys your engineers, your patents, and your satellites at the bargain price its software planned for from the start. Your independent network gets folded into their company.',
       },
       {
-        label: 'Surrender',
+        label: 'Shut down TELEPORT and file for bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
-        result: 'Some machines are worth more than their company was allowed to be.',
+        result:
+          'You close the company and hand the paperwork to the trustees. Even with the doors closed, your relays and robots proved remote lunar work is real.',
       },
     ],
   },
@@ -74,35 +75,35 @@ export const LATE_STUBS: readonly SceneDef[] = [
     place: 'THE CLINIC',
     art: 'world_t_burnout',
     landmark: true,
-    title: 'THE BODY KEEPS SCORE',
+    title: 'BREAKING POINT',
     leadIn:
-      'A founder’s body has its own alarm. Yours sounds like a waiting room at 4 a.m., a blood pressure cuff, and a doctor reading your intake form with visible professional concern.',
+      'Your body finally forces you to stop. You end up in a clinic waiting room at 4 a.m. with a blood pressure cuff on your arm and a doctor looking closely at your chart.',
     prose:
-      'The diagnosis sounds small, and the doctor treats that as the warning. This is the exit ramp before the dramatic ones. You run a company that lets people stand on the Moon without leaving Earth, and in every way that matters, you have lived inside the building for two years. Every machine in the control bay gets scheduled maintenance. Your body just scheduled its own, and the woman with the clipboard is explaining that kindly and with no room for argument.',
+      'The diagnosis is mild for now, and the doctor tells you that is your one warning before a real emergency. You run a company that lets people work on the Moon, while you have barely left your hangar in two years. Every machine in your control room gets regular maintenance, and the doctor makes it clear that you need the same.',
     choices: [
       {
-        label: 'Take the forced rest. Three real weeks.',
+        label: 'Take three full weeks off to recover',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -30000 },
         ],
         result:
-          'Three weeks of handed-off decisions and phone-free mornings. The company survives you resting. That finding rearranges you more than the bloodwork: it can breathe without you. That fact will matter again someday, in a room with very good chairs.',
+          'You hand off daily decisions and stay off your phone for three weeks. When you get back, the company is still running smoothly without you. Learning that the team can handle things on its own helps you almost as much as the rest.',
       },
       {
-        label: 'White-knuckle it. Decline the diagnosis.',
+        label: 'Ignore the doctor and keep working anyway',
         effects: [
           { e: 'stress', d: -12 },
           { e: 'rep', d: -1 },
         ],
         result:
-          'You negotiate with your own body like it is a vendor, and it extends terms once, the way vendors do — with interest, and a note in the file. “Nothing left in the tank next time.” The doctor’s exact words, written where you will find them again.',
+          'You argue with the doctor and insist on returning to work right away. She writes one clear warning across your chart before letting you leave: “Nothing left in the tank next time.”',
       },
       {
-        label: 'Walk away. Let it all end here.',
+        label: 'Step down and shut down the company',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'Some versions of health cost a company. You pay that price. The wind-down is orderly because whoever is left holding the spreadsheet makes it orderly, and the last thing shipped is everyone’s final paycheck, on time.',
+          'You choose your health over keeping the company alive. The staff runs an orderly shutdown, and the last thing you sign is everyone’s final paycheck on time.',
       },
     ],
   },

@@ -22,12 +22,12 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 3,
     leadIn:
-      'The rent is due Friday. The account is already too thin. You have stared at the numbers for two days when a man from the vinyl-cutting shop knocks. He lost his lease. He asks if you know anyone with space.',
+      'Rent is due Friday, and your bank balance is dangerously low. While you are going over the bills, a man from a nearby vinyl-cutting shop knocks on the door. He just lost his lease and asks if you know anyone with extra space.',
     prose:
-      'You know someone with space. You are standing in it. Half the garage could keep the lights on. He can pay the quarter up front, today. He looks up at the shuttle hanging from the ceiling. “That thing safe?” he asks. “Safer than my landlord,” he decides, and gets out his checkbook.',
+      'You have extra space right here. Renting out half the garage would cover your lease and keep the lights on. He offers to pay the full quarter up front in cash today. He glances up at your shuttle hanging from the ceiling. “Is that thing safe?” he asks. Before you can answer, he shrugs and says it is safer than his old landlord, then pulls out his checkbook.',
     choices: [
       {
-        label: 'Sublet half the garage — quarter up front, cash today.',
+        label: 'Sublet half the garage for cash today.',
         effects: [
           { e: 'treasury', d: 9000 },
           { e: 'burn', d: -400 },
@@ -35,13 +35,13 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'subletter', v: true },
         ],
         result:
-          'By Monday a vinyl cutter hums under Shuttle One, and a stranger’s coffee mug sits on your workbench. The room is cramped. The rent is covered by someone else’s rent. Mrs. Delgado approves so hard she brings him a plant.',
+          'By Monday, a loud vinyl cutter runs right under Shuttle One, and your new tenant’s coffee mug sits on your workbench. The space is cramped, though your rent is fully covered. Mrs. Delgado approves of the deal and brings him a potted plant.',
       },
       {
-        label: 'Keep the space. Find the rent some other way.',
+        label: 'Keep the whole garage and find rent elsewhere.',
         effects: [{ e: 'stress', d: 4 }],
         result:
-          'The garage stays yours, all of it, echoing. You spend the week you just bought figuring out what to sell. Something always remains. That is the scary part.',
+          'You turn him down and keep the entire garage to yourself. You spend the next week sorting through equipment to see what you can sell to make rent.',
       },
     ],
   },
@@ -61,12 +61,12 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 3,
     leadIn:
-      'An angel investor across town — a friend of a friend from Priya’s list — has thirty minutes free on Thursday, and that meeting could save the company. The problem is getting there: your transit card is empty, and so is your wallet.',
+      'An angel investor across town from Priya’s contact list gives you thirty minutes on Thursday. That meeting could save the company, though your transit card and wallet are both empty.',
     prose:
-      'You put on the one good suit — the interview suit, the funeral suit, the suit that has outlived three phones — and the dress shoes that pinch. At the station gate, you pat your pockets, sigh, and give the sorry smile of a man who must have left his wallet at home. The attendant sees the suit and waves you through. The man inside the suit was counting on that.',
+      'You put on your only good suit and your tight dress shoes. At the train station turnstile, you pat your pockets, look frustrated, and act like you left your wallet at home. The station attendant sees your suit and waves you straight through the gate.',
     choices: [
       {
-        label: 'Bluff your way through the gate. The suit rides free.',
+        label: 'Walk through the gate without paying the fare.',
         effects: [
           { e: 'treasury', d: 30000 },
           { e: 'stress', d: 4 },
@@ -74,27 +74,27 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'fare_blagged', v: true },
         ],
         result:
-          'Buzzed through. Forty minutes later you pitch with your back against the wall. The angel writes thirty thousand dollars on the strength of it. On the ride home you load a fare card for a kid in a hoodie.',
+          'The attendant buzzes you through. Forty minutes later, you pitch the investor with total urgency and walk out with a thirty-thousand-dollar check. On the way home, you buy a loaded transit card for a kid waiting at the station.',
       },
       {
-        label: 'Walk it. Ninety minutes each way, arrive honest.',
+        label: 'Walk ninety minutes each way and pay nothing.',
         effects: [
           { e: 'treasury', d: 25000 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'fare_walked', v: true },
         ],
         result:
-          'You arrive with dust on the dress shoes and close a slightly smaller check from a man who respects punctuality less than he thinks he does. Your feet complain for a week.',
+          'You show up sweaty with dust on your dress shoes and close a twenty-five-thousand-dollar check from an investor who hates late arrivals. Your feet ache for the rest of the week.',
       },
       {
-        label: 'Ask Mrs. Delgado for the fare.',
+        label: 'Ask Mrs. Delgado to lend you train fare.',
         effects: [
           { e: 'treasury', d: 30000 },
           { e: 'rel', who: 'marisol', aff: 1 },
           { e: 'stress', d: 2 },
         ],
         result:
-          'She hands you a laminated senior transit pass with a photo of Maria from three streets over. “Maria retired,” Mrs. Delgado says. “She won’t mind.” You close the angel and return the pass with a full fare card taped to it.',
+          'She hands you a laminated senior transit pass with a photo of her retired neighbor Maria. “She won’t mind,” Mrs. Delgado says. You close the thirty-thousand-dollar check and return her pass with a full fare card taped to it.',
       },
     ],
   },
@@ -109,28 +109,28 @@ export const SURVIVAL: readonly SceneDef[] = [
     when: { k: 'treasury', cmp: 'lt', v: 0 },
     weight: 4,
     leadIn:
-      'Below zero, the math gets cruel. The meter on the garage wall eats coins and gives back light. Your stomach growls through the afternoon. Everything you have left adds up to fifteen dollars.',
+      'Once your bank account drops below zero, every dollar counts. The garage electric meter only runs when you feed it coins, and you are hungry. All the cash you have left is fifteen dollars.',
     prose:
-      'The choice sits on the workbench beside the coins. You can buy a week of electricity or a week of food. The shuttle needs the bench powered. You need to eat. You stand in the garage a long time with the money in your fist, learning something no pitch deck will ever hold.',
+      'You lay the fifteen dollars on the workbench and do the math. That cash buys either one week of electricity for the garage or one week of groceries for yourself. The shuttle needs power on the bench, and you need food. You stand there holding the money while trying to pick which one comes first.',
     choices: [
       {
-        label: 'Spend it on the electric meter. Work hungry.',
+        label: 'Pay the electric meter and work hungry.',
         effects: [
           { e: 'stress', d: 5 },
           { e: 'score', d: 2 },
           { e: 'flag', scope: 'company', key: 'chose_the_meter', v: true },
         ],
         result:
-          'The bench hums for seven more days. You work all of them light-headed, precise, and living on plain pasta and tap water. Years from now, someone will ask what founding a company was really like. This story stays yours.',
+          'The workbench stays powered for seven more days. You work through the week dizzy and hungry, eating plain pasta and drinking tap water while you finish the wiring.',
       },
       {
-        label: 'Spend it on food. Plan on paper for a week.',
+        label: 'Buy groceries and work on paper this week.',
         effects: [
           { e: 'stress', d: -3 },
           { e: 'flag', scope: 'company', key: 'chose_the_food', v: true },
         ],
         result:
-          'Tomatoes, rice, eggs — the meal tastes like surrender and vitamins. The bench goes dark for a week, and you plan on paper by the laundromat’s light. Mrs. Delgado stopped charging for that light a while ago. You both keep quiet about it.',
+          'You buy rice, eggs, and tomatoes and eat a real meal. The workbench stays dark for a week while you sketch designs on paper using light from the laundromat stairwell. Mrs. Delgado leaves the stairwell light on for you without saying a word.',
       },
     ],
   },
@@ -140,7 +140,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     place: 'THE KITCHEN TABLE',
     mood: 'dread',
     art: 'world_plastic',
-    title: 'THE PLASTIC',
+    title: 'CREDIT CARDS',
     when: {
       k: 'all',
       of: [
@@ -151,12 +151,12 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     leadIn:
-      'Three envelopes arrive the same week, each holding a credit card you applied for on the same hopeful afternoon. The three limits together barely add up to a used car. Below eight weeks of runway, a used car is a fortune.',
+      'Three envelopes arrive in the mail during the same week, each holding a new credit card you applied for months ago. Combined, the limits barely equal the price of a used car, though with under eight weeks of runway, that cash looks huge.',
     prose:
-      'People with savings call this reckless. People with payroll due Friday understand the room you are in. The math is ugly and simple. Twenty-five thousand across three cards, at interest that would make a loan shark blush. The cards are the only money that says yes today.',
+      'People with comfortable savings call credit card debt reckless, while founders facing payroll on Friday understand the trap. The deal is simple and harsh. You can pull twenty-five thousand dollars across all three cards at terrible interest rates, and it is the only money available today.',
     choices: [
       {
-        label: 'Max them. All three. The railway pays it back or nothing matters.',
+        label: 'Max out all three credit cards for $25,000.',
         effects: [
           { e: 'treasury', d: 25000 },
           { e: 'burn', d: 350 },
@@ -164,15 +164,16 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'maxed_cards', v: true },
         ],
         result:
-          'Three swipes kill your credit score and keep one company alive. The interest starts running like a cab meter you cannot shut off, so you tape the dead cards to the wall as a promise and a threat.',
+          'Three card charges ruin your personal credit score and keep the company alive. High interest charges start piling up immediately, and you tape the maxed-out cards to the garage wall so you never forget the cost.',
       },
       {
-        label: 'Cut them up. Debt with teeth eats founders.',
+        label: 'Cut up the cards and refuse the debt.',
         effects: [
           { e: 'stress', d: 2 },
           { e: 'flag', scope: 'company', key: 'maxed_cards', v: true },
         ],
-        result: 'The scissors make a satisfying sound, and the problem stays exactly the same size. At least now it is an honest problem.',
+        result:
+          'You cut all three cards in half with scissors and throw them in the trash. Your cash shortage stays just as bad, though at least you are not buried in personal credit card debt.',
       },
     ],
   },
@@ -194,9 +195,9 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 2,
     leadIn:
-      'The intro arrives polished. Elliot Vance, president of ATLAS Retail, wants to meet. The place is a coffee shop in the Flats. His assistant calls it charming. You read it as homework.',
+      'An introduction lands in your inbox from Elliot Vance, the president of ATLAS Retail. He wants to meet at a local coffee shop in the Flats.',
     prose:
-      'The shop is four blocks from the garage, with steamed windows and one good table. Through the glass you can see him already there, coat off, your corridor map sketched on a napkin in front of him. A town car idles at the curb, embarrassed about the neighborhood. You push the door open.',
+      'The small coffee shop is four blocks from your garage, with fogged-up windows and one open table by the front glass. From the sidewalk, you spot Vance sitting inside with his coat off and a napkin covered in sketches of delivery routes. A black town car sits idling at the curb outside while you pull the front door open and head in.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_ghost_check' }],
   },
   {
@@ -204,12 +205,12 @@ export const SURVIVAL: readonly SceneDef[] = [
     ambience: 'cafe',
     title: 'SIGNED OVER COFFEE',
     speaker: 'vance',
-    leadIn: 'He stands to shake your hand before you reach the table, and half the shop studies its cups.',
+    leadIn: 'He stands up to shake your hand before you even reach his table, drawing looks from half the room.',
     prose:
-      'He is better in person than his keynote clips. Sharp questions, real laughter, a napkin sketch of your corridor map marked from memory. Then, between refills, he says the sentence founders retell for years. “I’m in. Two hundred and fifty. My own money, separate from ATLAS.” He signs the papers against the window glass and shakes your hand with both of his. “Wire lands within the month,” he says. Everyone in the coffee shop hears it and returns to their cups like professionals.',
+      'In person, he is sharper and warmer than in his conference videos. He asks smart questions about your numbers and checks your neighborhood corridor plan from memory. Between coffee refills, he makes a direct offer. “I’m in for two hundred and fifty thousand,” he says. “My own personal money, separate from ATLAS.” He signs the investment papers right on the table and shakes your hand. “The wire will hit within the month,” he promises while the nearby tables pretend they are not listening.',
     choices: [
       {
-        label: 'Treat it as money in the bank. Start hiring tonight.',
+        label: 'Count on the wire and start hiring tonight.',
         effects: [
           { e: 'meet', who: 'vance' },
           { e: 'stress', d: -3 },
@@ -218,10 +219,10 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_spent', v: true },
         ],
         result:
-          'You post two roles before the coffee is cold. Signed means signed. Signed means money. Everyone in the shop saw him do it.',
+          'You post two job openings before leaving the shop. His signature is on the contract, witnesses watched him sign, and you assume the money is guaranteed.',
       },
       {
-        label: 'Smile, file it, and spend nothing until the wire lands.',
+        label: 'File the papers and wait for the wire.',
         effects: [
           { e: 'meet', who: 'vance' },
           { e: 'stress', d: 2 },
@@ -229,7 +230,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_signed', v: true },
         ],
         result:
-          'The signed papers go into a folder, and you hire nobody until the money is real. You tell only Priya, who nods slowly and says the four hardest words in startup investing: “When it clears, celebrate.”',
+          'You lock the signed paperwork in a folder and refuse to hire anyone until the cash lands in your account. You only tell Priya, who nods and gives you one rule: “Celebrate after the wire clears.”',
       },
     ],
   },
@@ -239,7 +240,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     place: 'HYPERCHUTE HQ',
     mood: 'dread',
     art: 'world_ghost_wire',
-    title: 'THE WIRE THAT NEVER WAS',
+    title: 'THE CANCELED WIRE',
     priority: true,
     when: {
       k: 'all',
@@ -250,12 +251,12 @@ export const SURVIVAL: readonly SceneDef[] = [
       ],
     },
     leadIn:
-      'Elliot Vance’s wire — the two hundred fifty thousand he signed over at the coffee shop — is three weeks late. Week one brings “Legal is processing.” Week two brings silence. Week three brings his assistant dropping the exclamation points. In assistant language, the building is on fire.',
+      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is now three weeks late. In week one, his office said legal was reviewing it. In week two, they stopped replying. In week three, his assistant sent one stiff line promising a call.',
     prose:
-      'The call comes on a Tuesday, from a number outside ATLAS. “I owe you honesty,” Elliot says. He is leaving for a rival with a bigger title. Their rules bar his personal investments, including yours. The money is dead. You have two hires starting Monday against a promise that vanished.',
+      'Elliot finally calls on Tuesday from his personal cell phone. “I owe you the truth,” he says. He is leaving ATLAS for a bigger executive job at a rival company, and his new employer bans him from making personal startup investments. The entire deal is canceled. You have two new hires starting Monday morning, and the money you promised to pay them is gone.',
     choices: [
       {
-        label: 'Take it back. Call both hires tonight and cancel.',
+        label: 'Call both new hires tonight and rescind offers.',
         effects: [
           { e: 'burn', d: -800 },
           { e: 'stress', d: 8 },
@@ -263,10 +264,10 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'Two phone calls you will remember longer than the people you called. The burn drops back to survivable, and the lesson stays with you for the rest of your career. Money counts after it hits the account.',
+          'You make two awful phone calls and cancel both start dates. Your weekly burn drops back to a survivable level, and you learn a hard rule for the rest of your career: money only counts after it hits the bank.',
       },
       {
-        label: 'Keep your word to the hires. Find the money somewhere else.',
+        label: 'Keep both hires and find the money elsewhere.',
         effects: [
           { e: 'stress', d: 10 },
           { e: 'score', d: 2 },
@@ -274,7 +275,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'The hires start Monday, unaware how close it came. Priya finds out anyway — she always finds out — and keeps her face still. Her next intro is to someone who actually wires.',
+          'Both hires start Monday without knowing how close you came to letting them go. Priya finds out anyway and quietly respects your choice. Her very next introduction is to an investor who actually wires money on time.',
       },
     ],
   },
@@ -284,7 +285,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     place: 'HYPERCHUTE HQ',
     mood: 'aftermath',
     art: 'world_ghost_wire',
-    title: 'THE WIRE THAT NEVER WAS',
+    title: 'THE CANCELED WIRE',
     priority: true,
     when: {
       k: 'all',
@@ -296,12 +297,12 @@ export const SURVIVAL: readonly SceneDef[] = [
       ],
     },
     leadIn:
-      'Elliot Vance’s wire — the two hundred fifty thousand he signed over at the coffee shop — is three weeks late. Week one brings “Legal is processing.” Week two brings silence. Week three brings a call from a number outside ATLAS.',
+      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is three weeks late. After a week of legal excuses and a week of silence, a call comes in from a personal phone number outside ATLAS.',
     prose:
-      '“I owe you honesty,” Elliot says. He is leaving ATLAS for a rival, and the new company’s rules bar his personal investments, including the check he signed against the window glass. He apologizes twice. One of them lands. You hold the phone and feel the strange weightlessness of money that stayed imaginary. Across the garage, the budget you refused to touch sits intact.',
+      '“I owe you the truth,” Elliot says. He is leaving ATLAS for a rival company whose strict rules forbid his personal investments, including the deal he signed with you. He apologizes twice and sounds genuinely sorry. You hang up feeling disappointed, though your budget is completely safe because you refused to spend money before it arrived.',
     choices: [
       {
-        label: 'Thank him for calling you himself. Part on good terms.',
+        label: 'Thank him for telling you and part cleanly.',
         effects: [
           { e: 'rel', who: 'vance', aff: 1, resp: 1 },
           { e: 'stress', d: 3 },
@@ -309,17 +310,17 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'He remembers the grace. Elliot resurfaces every few years with new budgets and old guilt. Somewhere in a rival tower, your name now lives in the folder marked SOMEDAY, PROPERLY.',
+          'He appreciates that you stayed calm and professional. Elliot moves through big retail jobs every few years with fresh budgets, and he puts your name in his private folder marked SOMEDAY, PROPERLY.',
       },
       {
-        label: 'Tell him what his broken promise cost you.',
+        label: 'Tell him how badly his broken deal hurt.',
         effects: [
           { e: 'rel', who: 'vance', standing: 'hostile', aff: -2 },
           { e: 'stress', d: 1 },
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'It feels good for one phone call. It also closes every door he might have opened for you later, out of guilt. Some lines feel true and still cost too much.',
+          'Telling him off feels satisfying during the phone call. It also ruins the relationship and closes off any future help or introductions he might have given you later.',
       },
     ],
   },

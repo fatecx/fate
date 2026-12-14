@@ -14,12 +14,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE MAN WITH THE THESIS',
     speaker: 'farrokh',
     leadIn:
-      'The hangar you leased sight unseen smells of salt and old jet fuel. The Cape lies flat and bright outside. After the last company, its calm feels almost like respect.',
+      'You leased an empty hangar near Cape Canaveral without seeing it first. After your last company ended, you finally have room to build something new.',
     prose:
-      'Dr. Omid Farrokh arrives with a cardboard box of bound printouts and a silence where small talk would go. He spent nine years at NASA, trying to fund one idea: a chain of relay satellites that hands a signal from one to the next, cutting a Moon round trip to 2.6 seconds. “Everyone called the market science fiction,” he says, setting the box on your one table. “Then you flew parcels over a neighborhood everyone ignored.” He looks up. “I want my work built, with my name on it, beside someone who ships. I read everything about you, including the bad quarter.” He slides over the top printout. On the cover, in his handwriting: A BODY ON THE MOON, A CHAIR ON EARTH.',
+      'Dr. Omid Farrokh arrives with a cardboard box of bound papers and skips the small talk. He spent nine years at NASA trying to fund one system: a ring of relay satellites that passes a signal around the Moon and cuts a round trip to 2.6 seconds. “Everyone called the market science fiction,” he says, setting the box on your table. “Then you flew parcels over a neighborhood nobody wanted to serve. I want my work built with my name on it beside someone who actually ships. I read everything about you, including your bad quarter.” He slides over the top printout. On the cover, he wrote: A BODY ON THE MOON, A CHAIR ON EARTH.',
     choices: [
       {
-        label: 'Shake his hand. Build it together.',
+        label: 'Shake his hand and build it together',
         effects: [
           { e: 'meet', who: 'farrokh' },
           { e: 'rel', who: 'farrokh', aff: 2, resp: 2 },
@@ -27,10 +27,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_pact',
         result:
-          'His handshake is careful, like the rest of him. “Good,” he says. “Now we have the hard talk. Better before lawyers enter the room.”',
+          'He shakes your hand firmly. “Good,” he says. “Now we need to have the hard conversation before lawyers get involved.”',
       },
       {
-        label: 'Test him first. Pick the thesis apart for an hour.',
+        label: 'Question his math for an hour first',
         effects: [
           { e: 'meet', who: 'farrokh' },
           { e: 'rel', who: 'farrokh', resp: 3 },
@@ -38,10 +38,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_pact',
         result:
-          'You press on signal strength, handover timing, and the fuel needed to keep satellites in place. He answers as if he has waited years for real questions. By the end, the whiteboard is full, and he is smiling for the first time.',
+          'You push him on signal strength, satellite handovers, and station-keeping fuel. He answers every question cleanly and fills the whole whiteboard. By the end of the hour, he is smiling.',
       },
       {
-        label: 'Be honest: you wanted to do this alone.',
+        label: 'Tell him you wanted to build alone',
         effects: [
           { e: 'meet', who: 'farrokh' },
           { e: 'rel', who: 'farrokh', aff: -1, resp: 1 },
@@ -49,7 +49,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_pact',
         result:
-          '“I know,” he says, calm. “Hyperchute was yours alone. This one is physics, and physics has never cared how any founder likes to work.” He waits while you look at the cover page again. He is right, and both of you know it.',
+          '“I know,” he says calmly. “Hyperchute was yours alone. This company needs deep orbital physics, and you need me to build it.” You look at the cover page again and know he is right.',
       },
     ],
   },
@@ -62,52 +62,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE SPLIT',
     speaker: 'farrokh',
     leadIn:
-      'Before lawyers arrive, Omid wants the real deal in plain language: who owns what, who decides, and what each of you is worth.',
+      'Before lawyers draft anything, Omid wants the ownership split settled in plain terms. He wants to know who owns what and who makes the final call.',
     prose:
-      'At one table, Omid writes three splits on a legal pad. “Fifty-fifty means true partners. Sixty-forty means you lead the company and my life’s work lives inside it. Past that,” he taps the third number, “I become an employee with a nice title, and we should say that clearly.” He puts the pen between you. “I invented the relay chain. You know how to make a company survive the world. Circle the number that matches that. I’ll sign it. I’ll also remember it.”',
-    axis: {
-      left: 'BOSS & STAFF',
-      right: 'TRUE PARTNERS',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'farrokh',
-        place: 'THE HANGAR · LEGAL PAD',
-        pull: -1,
-        prose:
-          'Omid sets the pen down beside the numbers. “Two CEOs already asked me to license my relay math and step aside. Why is this room different?”',
-        prompts: [
-          {
-            label: '“Because your math is the company. I need you at the wheel.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'farrokh', aff: 1, resp: 1 }],
-            reply: 'Omid nods slowly, his shoulders relaxing an inch. “Good. Now let the paper match the sentence.”',
-            flash: 'Omid heard a partner, not a buyer.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Because someone still has to close rounds and take heat.”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'farrokh', resp: 1 }, { e: 'stress', d: 1 }],
-            reply: '“True,” Omid says evenly. “And both halves break if the other quits. Circle your number.”',
-            flash: 'Omid respected the blunt math.',
-            flashTone: 'neutral',
-          },
-          {
-            label: '“Because nine years in a drawer pays zero dollars.”',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'farrokh', aff: -1, resp: -1 }, { e: 'stress', d: 2 }],
-            reply: 'His eyes go still. “You sound like the other two CEOs now. Pick a line on the pad.”',
-            flash: 'That line cut deep with Omid.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'Omid writes three equity splits on a yellow legal pad. “Fifty-fifty means equal partners. Sixty-forty means you run the company and my life’s work sits inside it. Anything lower,” he taps the third line, “makes me an employee with a fancy title, and we should admit that out loud.” He sets the pen between you. “I invented the relay chain. You know how to keep a company alive. Circle the split that fits. I will sign it, and I will remember it.”',
     choices: [
       {
-        label: 'Even partners. Fifty-fifty.',
+        label: 'Split the company fifty-fifty as equal partners',
         foley: 'pen',
         effects: [
           { e: 'stake', who: 'farrokh', d: 50 },
@@ -117,10 +77,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_first_night',
         result:
-          'He signs without ceremony. Then he writes the date on the corner of the legal pad and tears it off for you to keep. “For when this gets hard,” he says. “It will.”',
+          'He signs right away. Then he writes the date on the corner of the page, tears it off, and hands it to you. “Keep that for when things get tough,” he says.',
       },
       {
-        label: 'Sixty-forty. Someone has to break ties.',
+        label: 'Take sixty-forty so someone breaks ties',
         foley: 'pen',
         effects: [
           { e: 'stake', who: 'farrokh', d: 40 },
@@ -129,10 +89,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_first_night',
         result:
-          '“Sixty-forty,” he repeats. He signs. “For the record: I’d have taken fifty-five.” It is his only joke all day, and the joke carries weight.',
+          '“Sixty-forty,” he repeats, and signs the sheet. “For the record, I would have taken fifty-five.” He smiles once, then folds his copy and puts it in his pocket.',
       },
       {
-        label: 'Seventy-thirty. Market standard for a technical cofounder.',
+        label: 'Offer seventy-thirty as a standard technical split',
         foley: 'pen',
         effects: [
           { e: 'stake', who: 'farrokh', d: 30 },
@@ -141,7 +101,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_first_night',
         result:
-          'A long pause. He signs, folds his copy with two exact creases, and says, “Market standard. Yes. I have spent nine years learning what the market thinks my work is worth.” He stays polite for the rest of the day. The room loses something.',
+          'He pauses, signs the paper, and folds his copy neatly. “Standard technical split,” he says. “I spent nine years learning what people think my work is worth.” He stays polite all afternoon, and the warmth leaves the room.',
       },
     ],
   },
@@ -153,7 +113,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_hangar_night',
     title: 'TWO CHAIRS, ONE HANGAR',
     prose:
-      'At 11 p.m. the paperwork files. TELEPORT, INC., two signatures, a hangar lease, and a cardboard box of physics. Omid stays late, laying his printouts on a steel shelf like sacred books. Outside, a HALCYON rocket climbs from a pad eleven miles south. You see the light first. The thunder reaches the roof a few seconds later because sound is slow and the rocket is far away. Neither of you speaks. That gap becomes the whole company — the time it takes for a far thing to reach you, and what a machine can do while it waits.',
+      'The incorporation papers file at 11 p.m. TELEPORT, INC. now exists on paper with two signatures, a hangar lease, and a cardboard box of orbital math. Omid stays late and lines up his printouts neatly on a steel shelf. Outside, a HALCYON rocket lifts off from a pad eleven miles south. You see the bright flash first, and the sound hits the roof several seconds later because sound travels slowly across that distance. Neither of you speaks. That short delay is the whole problem your company exists to solve.',
     choices: [{ label: 'Continue', effects: [], goto: 't_june_condition' }],
   },
   {
@@ -166,12 +126,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'JUNE’S CONDITION',
     speaker: 'june',
     leadIn:
-      'June Park calls before the incorporation ink is dry. Of course she already knows. Two days later she flies to the Cape, picks the diner by the causeway, orders before you arrive, and sets a closed folder beside her coffee.',
+      'June Park calls right after your incorporation papers go through. Two days later she flies to the Cape, picks a diner by the causeway, and brings a closed folder.',
     prose:
-      'June listens to the whole pitch without touching her coffee, then opens the folder and slides a seed term sheet across the table, already drafted. “Six hundred and fifty thousand,” she says. “One condition. The money comes with me.” The second page reads CHIEF FINANCIAL OFFICER. “I wrote eleven angel checks and watched other people do the building. Before the money found me, I ran operations for nine years, and that was the work I was actually good at. I’m asking to be your third founder.” For the first time since you have known her, June looks nervous.',
+      'June listens to your full pitch, then opens the folder and slides a drafted seed term sheet across the table. “Six hundred and fifty thousand dollars,” she says. “I have one condition. The money comes with me.” The second page lists her as Chief Financial Officer. “I wrote eleven angel checks and watched other people build. Before I had money, I ran operations for nine years, and that is what I am best at. I want to be your third founder.” For the first time since you met her, June looks nervous.',
     choices: [
       {
-        label: 'Third founder. Welcome home, June.',
+        label: 'Make June your third founder and CFO',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 650000 },
@@ -183,10 +143,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_warroom',
         result:
-          'She exhales like a woman who held her breath through eleven companies. By Friday she has a desk in the hangar, a payroll system, and a spreadsheet titled WAYS WE DIE. She updates it every week, sends it to all three founders, and makes it the funniest document you fear.',
+          'She lets out a long breath and smiles. By Friday she has a desk in the hangar, a working payroll system, and a weekly spreadsheet titled WAYS WE DIE that she sends to all three founders.',
       },
       {
-        label: 'Take the money, keep her an angel. Gently.',
+        label: 'Take her money and keep her an angel',
         effects: [
           { e: 'treasury', d: 400000 },
           { e: 'stake', who: 'june', d: 9 },
@@ -196,10 +156,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_warroom',
         result:
-          'She takes it better than you deserve. She cuts the check to four hundred, wires it that day, and wishes you both luck. Her voice turns formal. Her texts, which once came at midnight full of ideas, now arrive at 10 a.m. full of questions.',
+          'She handles the refusal calmly. She lowers the check to $400,000, wires it the same day, and wishes you luck. After that, her messages turn formal and arrive during office hours full of hard questions.',
       },
       {
-        label: 'No investors yet. Not even June.',
+        label: 'Turn down all investors for now',
         effects: [
           { e: 'rel', who: 'june', resp: 1, aff: -1 },
           { e: 'stress', d: 4 },
@@ -207,7 +167,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_warroom',
         result:
-          '“Huh,” she says, studying you. “Bootstrapping a space company. Best judgment I’ve ever seen from you, or worst.” She pays for lunch and leaves the folder on the table. “When it gets expensive, and it will, you know my number.”',
+          '“Bootstrapping a space company,” she says. “That is either your smartest call or your worst.” She pays for lunch and leaves the folder behind. “Call me when the bills get big.”',
       },
     ],
   },
@@ -218,7 +178,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_warroom',
     title: 'THE MAP OF EVERYTHING',
     prose:
-      'Omid takes over the hangar’s back wall and builds what he calls the map of everything. Flight paths around the Moon, drawn in chalk. Magnets for relay satellites. Cost charts taped over older cost charts. In the center hang two photographs: the Moon, gray and close, and Mars, red and far beyond reach. For a week, every conversation in the building drifts toward the same fight, until on Friday Omid finally calls it — founders only, door shut, one hour. Everyone knows what the hour will decide.',
+      'Omid takes over the back wall of the hangar and builds what he calls the map of everything. He draws lunar flight paths in chalk, places magnets for relay satellites, and tapes new cost charts over old ones. In the center he pins two photos: the gray Moon nearby, and red Mars much farther away. All week, every meeting turns back into an argument over those two photos. On Friday, Omid calls a one-hour founders-only meeting and closes the door.',
     choices: [{ label: 'Continue', effects: [], goto: 't_moon_v_mars' }],
   },
   {
@@ -230,19 +190,19 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'MOON VERSUS MARS',
     speaker: 'farrokh',
     leadIn:
-      'The door shuts, and the argument you have circled all week finally lands on the table. This hour will decide which world TELEPORT serves first.',
+      'The door closes, and the debate you put off all week is now on the table. This meeting decides which world TELEPORT serves first.',
     prose:
-      'Omid starts with Mars. Of course he does. “The Moon is a demo. Mars is the thesis. Four to twenty-four minutes of delay is the problem worth a life.” His relay chain was born for Mars, and the industry knows it. The numbers on the wall tell a harsher story. Mars is a decade and a billion dollars away. The Moon has bases, contracts, tourists, and a 2.6-second delay you can sell honestly if you are brave enough. Omid looks at you. “You’re the tiebreak,” he says quietly. “Break it.”',
+      'Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. Omid looks at you. “You break the tie,” he says quietly. “Make the call.”',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
         prose:
-          'Omid starts with Mars. Of course he does. “The Moon is a demo. Mars is the thesis. Four to twenty-four minutes of delay is the problem worth a life.” His relay chain was born for Mars, and the industry knows it. The numbers on the wall tell a harsher story. Mars is a decade and a billion dollars away. The Moon has bases, contracts, tourists, and a 2.6-second delay you can sell honestly if you are brave enough. June says it plainly: “Mars is a religion. The Moon is a business.” Omid looks at you. “You’re the tiebreak,” he says quietly. “Break it.”',
+          'Omid argues for Mars first. “The Moon is just a demo. Mars is the real mission. A four-to-twenty-four-minute signal delay is a problem worth a lifetime.” He originally designed the relay chain for Mars, and everyone in space knows it. The budget charts on the wall tell a harder truth. Mars is ten years and a billion dollars away. The Moon already has bases, contracts, tourists, and a 2.6-second delay you can sell today. June says it plainly: “Mars is a dream. The Moon is a real business.” Omid looks at you. “You break the tie,” he says quietly. “Make the call.”',
       },
     ],
     choices: [
       {
-        label: 'Moon now. Mars when the cascade earns it — in writing.',
+        label: 'Start with the Moon, promise Mars in writing',
         effects: [
           { e: 'rel', who: 'farrokh', resp: 2, aff: 1 },
           { e: 'flag', scope: 'company', key: 'mars_promised', v: true },
@@ -250,10 +210,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_moon_won',
         result:
-          'You write it on the wall under the red photograph, dated and signed: MARS, WHEN THE MOON PAYS FOR IT. Omid reads it twice. “Then I’ll build you a Moon business,” he says, “that Mars can be proud of.” The argument quiets, for now.',
+          'You write under the Mars photo, dated and signed: MARS, WHEN THE MOON PAYS FOR IT. Omid reads it twice. “Then I will build a Moon business that earns us Mars,” he says.',
       },
       {
-        label: 'Moon only. Take Mars off the wall.',
+        label: 'Commit to the Moon and drop Mars',
         effects: [
           { e: 'rel', who: 'farrokh', aff: -2, resp: -1 },
           { e: 'rel', who: 'june', resp: 2 },
@@ -261,10 +221,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_moon_won',
         result:
-          'You take the red photograph down yourself. That is the honest way, and the room still goes one degree colder. Omid nods, says “Understood,” and works the rest of the day in silence. By morning the photo is gone from the trash. You leave that mystery alone.',
+          'You take the Mars photo off the wall yourself. Omid nods, says “Understood,” and works in silence the rest of the day. The next morning, the photo is missing from the trash can.',
       },
       {
-        label: 'Split the lab. Keep one small Mars bench alive.',
+        label: 'Focus on the Moon, fund one small Mars bench',
         effects: [
           { e: 'burn', d: 2500 },
           { e: 'rel', who: 'farrokh', aff: 3 },
@@ -273,7 +233,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_moon_won',
         result:
-          'One bench, one junior engineer, one long-shot Mars test running at night on borrowed computers. It barely counts as a program. It is a candle, and Omid tends it that way. The ledger records its exact cost, and nobody argues with a number that small. Yet.',
+          'You assign one bench and one junior engineer to run Mars simulations at night on spare servers. It is small, and Omid protects it carefully. The cost is low enough that nobody complains right away.',
       },
     ],
   },
@@ -284,7 +244,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_moon_won',
     title: 'THE COMPANY THE HOUR BUILT',
     prose:
-      'The fight settles into the walls. The map gets rebuilt around one gray photograph, and the company that comes out of that hour is simpler and harder. Relay satellites around the Moon. Robot bodies at the south pole. A chair on Earth that anyone can sit in. Rockets lift off south of you every few days, always carrying someone else’s dream. Rent comes due. Payroll comes due. The box of physics keeps turning into invoices. Next, TELEPORT needs hardware tough enough for another world. The only man who builds machines that good is an hour north, in Fresno.',
+      'The decision holds, and the wall map is redrawn around the Moon. The company plan is simpler now: relay satellites in lunar orbit, robot bodies at the south pole, and a control chair on Earth. Every few days another company’s rocket launches down the coast while your rent and payroll bills keep arriving. Next, TELEPORT needs robot hardware tough enough to work in space. The best machinist you know runs his shop an hour north in Fresno.',
     choices: [{ label: 'Continue', effects: [], goto: 't_ray_bodies' }],
   },
   {
@@ -293,12 +253,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE ONLY HANDS IN TOWN',
     speaker: 'ray',
     leadIn:
-      'Ray Freres has moved his shop twice since Hyperchute and changed almost nothing: the handwritten ledger by the register remains, along with his habit of trusting nobody and delivering early.',
+      'Ray Freres moved his machine shop twice since Hyperchute, yet his setup looks the same. His handwritten ledger still sits by the register, and he still finishes jobs early.',
     prose:
-      'He walks the requirements sheet once, lips moving at the hard parts. You need a robot body that survives moon dust, a 300-degree temperature swing, and a tourist at the controls. “Everyone wants space now,” he says. “Space is just weather that hates you.” His quote is plain: space-grade parts, three prototype bodies. “Cash up front and I start Monday. Terms and you wait behind my other customers. Your call. I remember how you paid last time, and so does the book.”',
+      'Ray reads your spec sheet once. You need three prototype robot bodies that handle sharp moon dust, 300-degree temperature swings, and clumsy tourist operators. “Everyone wants to build for space now,” he says. “Space is just harsh weather.” His price is direct: $120,000 for space-grade parts and three prototype builds. “Pay cash up front and I start Monday. Ask for payment terms and you wait behind my paying clients. I remember how you paid last time, and my ledger does too.”',
     choices: [
       {
-        label: 'Cash up front. Start Monday.',
+        label: 'Pay $120,000 cash up front to start Monday',
         requires: { k: 'treasury', cmp: 'gte', v: 120000 },
         foley: 'pen',
         effects: [
@@ -308,10 +268,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_bodies_started',
         result:
-          'He initials the ledger in front of you, which from Ray Freres is a medal ceremony. The first body frame is on the bench before the wire clears.',
+          'Ray initials his ledger in front of you and nods once. His crew puts the first frame on the workbench before your wire even clears.',
       },
       {
-        label: 'Half now, half on delivery.',
+        label: 'Pay $60,000 now and the rest on delivery',
         requires: { k: 'treasury', cmp: 'gte', v: 60000 },
         effects: [
           { e: 'treasury', d: -60000 },
@@ -320,10 +280,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_bodies_started',
         result:
-          '“Half,” he allows, and slots you behind a satellite job and somebody’s defense contract. You will get your bodies. You will get them when you get them.',
+          '“Half works,” he says, and puts your order behind a satellite bracket job and a defense contract. You will get your robot bodies, just on his schedule.',
       },
       {
-        label: 'Build them in-house. How hard can a Moon robot be?',
+        label: 'Build the robot bodies yourself in-house',
         effects: [
           { e: 'burn', d: 3000 },
           { e: 'stress', d: 5 },
@@ -331,7 +291,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_bodies_started',
         result:
-          'Ray gives the shrug of a man adding your name to a private list called FOUNDERS WHO LEARNED. You hire two machinists and buy the machine that cuts the metal. The hangar starts sounding like a real company and burning money like one too.',
+          'Ray shrugs and closes his ledger. You hire two machinists and buy a milling machine for the hangar. The shop starts building parts fast and spending cash even faster.',
       },
     ],
   },
@@ -342,7 +302,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_first_body',
     title: 'SOMETHING WITH HANDS',
     prose:
-      'Six weeks later, something with hands stands in the corner of the hangar, cabled to a rack like a patient on monitors. It is ugly, test-gray, with camera masts where a head should be. When Omid runs the arm through its wake-up routine, the shop floor stops every time. A machine built to reach asks for that much respect. The relay math lives unseen in server racks. The body is the first piece of TELEPORT you can stand in front of, which makes it the first piece the world can see.',
+      'Six weeks later, a finished prototype stands in the corner of the hangar with cables running to a test rack. It is bare gray metal with camera masts on top instead of a head. Whenever Omid runs the arm through its startup test, everyone on the shop floor stops to watch. The relay software hides inside server racks, so this robot body is the first part of TELEPORT anyone can actually see and understand.',
     choices: [{ label: 'Continue', effects: [], goto: 't_cascade_test' }],
   },
   {
@@ -353,12 +313,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'TWO POINT SIX',
     speaker: 'farrokh',
     leadIn:
-      'The first full relay-chain test uses rented time on three commercial satellites and a leased dish in Chile. The Moon stands in as itself, and every signal travels for real.',
+      'For the first full relay test, you rent time on three commercial satellites and a ground dish in Chile. Every command travels to the Moon and back for real.',
     prose:
-      'Mission control is four desks pushed together. Omid counts down the handover like a man defusing a bomb. The command leaves Earth. The counter he built, huge red digits and no mercy, climbs through the silence. At 2.61 seconds, the test rig at the far end closes its hand around a rubber ball, and four desks of people jump up at once. Omid stays seated, watching the counter with a look you will remember for years. “Two point six,” he says. “That number is the product. The ads can say anything. The customer buys those two point six seconds. Keep the number exactly as it is.”',
+      'Mission control is four desks pushed together in the hangar. Omid calls out the handover countdown while a giant red timer climbs on the main screen. At 2.61 seconds, the test robot at the far end closes its fingers around a rubber ball, and everyone at the desks cheers. Omid stays in his chair and stares at the screen. “Two point six seconds,” he says. “That number is our real product. Marketing can say whatever it wants, and customers are still buying those 2.6 seconds. Protect that number.”',
     choices: [
       {
-        label: 'Frame the number. Hang it where visitors see it.',
+        label: 'Frame 2.61 and hang it by the door',
         effects: [
           { e: 'rel', who: 'farrokh', resp: 2 },
           { e: 'flag', scope: 'company', key: 'cascade_proven', v: true },
@@ -366,20 +326,20 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          '2.61 goes up by the door on a captionless poster. Half the visitors ask about it, which is the point. Omid never mentions the poster, but you catch him straightening it once, with one finger, on his way past.',
+          'You print 2.61 on a plain poster and hang it by the front entrance. Half your visitors ask what it means. Omid never talks about the poster, though you catch him straightening the frame as he walks past.',
       },
       {
-        label: 'Celebrate tonight. Worry about messaging later.',
+        label: 'Throw a hangar dinner for the team tonight',
         effects: [
           { e: 'stress', d: -4 },
           { e: 'flag', scope: 'company', key: 'cascade_proven', v: true },
           { e: 'treasury', d: -2000 },
         ],
         result:
-          'Someone finds a taquería that caters at 9 p.m. and the hangar fills with folding chairs and machinists’ families. It is the first good night the company has ever had, and for one evening nobody says the word runway.',
+          'Someone finds a taco shop willing to cater at 9 p.m., and the machinists bring their families. It is the first relaxed night since you started, and nobody brings up runway once.',
       },
       {
-        label: 'Invite a Shackleton Verge observer to the next run.',
+        label: 'Invite a Shackleton Verge commander to watch',
         effects: [
           { e: 'meet', who: 'salazar' },
           { e: 'rel', who: 'salazar', resp: 2 },
@@ -388,7 +348,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'Commander Rafael Salazar watches by video from the lunar south pole, arms folded, and says three words in forty minutes: “Run it again.” You run it again. It holds. “Interesting,” he says. People who know him later tell you this is the highest rating he has ever given anything with a sales team.',
+          'Commander Rafael Salazar watches by video from the lunar south pole with his arms folded. After forty minutes he says, “Run it again.” You run it again and it holds at 2.61 seconds. “Interesting,” he says, which his staff later tells you is high praise.',
       },
     ],
   },
@@ -415,12 +375,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     ],
     title: 'THE QUOTE',
     leadIn:
-      'The Lunar Commerce Expo is eleven weeks away. For three days, every Moon base operator, tourist broker, and space investor will share one hall. To earn their attention, your test machine needs to become safe enough for a live public demo.',
+      'The Lunar Commerce Expo is eleven weeks away. Every Moon base operator, tourist broker, and space investor will be in one hall, and your prototype must pass safety rules for a live demo.',
     prose:
-      'The quote lands on a Tuesday and sits in the middle of the table like a verdict. It covers toughening the demo body, booking live relay time during the expo, and the insurance the hall demands before you can drive a robot by satellite in front of a crowd. The total sits brutally close to everything the company has left. The math says the same thing no matter who reads it: pay this, and the account drops near zero until new money lands. The expo only works as a full bet.',
+      'The safety and relay quote arrives on Tuesday. It covers flight-rating the demo robot, reserving live satellite relay windows during the expo, and buying the hall insurance required to drive a remote robot in front of a crowd. The full package costs $180,000, nearly all the cash you have left. Paying it will drop your bank balance near zero until new funding arrives, and skipping the safety work means risking the whole demo.',
     choices: [
       {
-        label: 'Pay it in full. Flight-rate everything.',
+        label: 'Pay $180,000 to flight-rate the full setup',
         requires: { k: 'treasury', cmp: 'gte', v: 180000 },
         foley: 'pen',
         effects: [
@@ -430,10 +390,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_allin_expo',
         result:
-          'The wire goes out at 4:59 p.m. The bank balance that returns has one fewer comma than you are used to. Omid looks over your shoulder and says, quietly, “Good. Now it’s real.”',
+          'The wire leaves at 4:59 p.m., draining most of your checking account. Omid looks over your shoulder at the balance and says quietly, “Good. Now we are serious.”',
       },
       {
-        label: 'Half the package. Rate the body, skimp the backup relay.',
+        label: 'Pay $95,000 and skip the backup relay',
         requires: { k: 'treasury', cmp: 'gte', v: 95000 },
         effects: [
           { e: 'treasury', d: -95000 },
@@ -442,10 +402,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_allin_expo',
         result:
-          'One relay path instead of two. Omid signs off with the joy of a surgeon told to operate with one glove. Then he doubles his test schedule without being asked.',
+          'You pay for the robot safety kit and cut the backup relay path. Omid signs off unhappily, then doubles his own testing hours to make sure the single line holds.',
       },
       {
-        label: 'Ray builds it on credit. The ledger remembers.',
+        label: 'Ask Ray to build the kit on credit',
         effects: [
           { e: 'flag', scope: 'company', key: 'demo_fragile', v: true },
           { e: 'rel', who: 'ray', resp: -1 },
@@ -453,7 +413,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_allin_expo',
         result:
-          'Ray hears the bank balance in your voice before you finish asking. He builds the flight kit on terms, initials a new line in the handwritten book, and says only, “Everyone gets one.” You are on the wrong page of the ledger now. Both of you know what that page costs later.',
+          'Ray guesses how low your bank account is before you finish asking. He agrees to build the kit on credit, writes a new line in his ledger, and says, “Everyone gets one favor.” Both of you know you owe him.',
       },
     ],
   },
@@ -464,12 +424,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_allin',
     title: 'ALL OF IT',
     leadIn:
-      'After the quote clears, the account can keep the lights on and payroll paid if nothing surprises you. The expo still has one more page of costs, and every line is a surprise.',
+      'After the safety quote clears, you have just enough cash left for rent and payroll. Then the expo sends a second invoice for the booth and travel.',
     prose:
-      'Booth space. Freight for a robot in a crate the size of a casket. Hall labor, required. Hotel rooms, deposit due now. Do the expo right, and it eats almost everything left. Do it cheap, and ten thousand people meet a cheap company. Skip it, and you wait a full year for another room like this. Around the table, nobody says runway. Everyone has done this math before, at another company, in a worse chair. Three days in that hall will decide what TELEPORT becomes.',
+      'The invoice lists floor space, heavy freight for a robot crate, mandatory union hall labor, and non-refundable hotel deposits. A big booth costs $45,000 and leaves your account almost empty. A tiny booth costs $18,000 and makes you look small next to ten thousand attendees. Skipping the expo means waiting a full year for another room with these buyers. Three days in that convention hall will decide if TELEPORT raises money or stalls.',
     choices: [
       {
-        label: 'The full booth. Look like the future or stay home.',
+        label: 'Spend $45,000 on a full island booth',
         requires: { k: 'treasury', cmp: 'gte', v: 45000 },
         foley: 'pen',
         effects: [
@@ -479,10 +439,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_expo_eve',
         result:
-          'Island booth, twenty-by-twenty, the body on a raised stage under a single spot. The renderings look like a company forty times your size. That is exactly the crime you plan to commit.',
+          'You book a twenty-by-twenty island booth with the robot on a raised stage under a spotlight. The layout makes your tiny team look like a major aerospace company.',
       },
       {
-        label: 'A modest corner booth. Let the machine do the talking.',
+        label: 'Spend $18,000 on a small corner booth',
         requires: { k: 'treasury', cmp: 'gte', v: 18000 },
         effects: [
           { e: 'treasury', d: -18000 },
@@ -491,17 +451,17 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_b_expo_eve',
         result:
-          'Ten-by-ten at the end of an aisle, between a valve maker and a startup selling moon-dust-safe grease. Fine. The body doesn’t know what size the booth is.',
+          'You rent a ten-by-ten booth at the end of an aisle between a valve shop and a moon-dust grease startup. It is cramped, and the robot works the same either way.',
       },
       {
-        label: 'No booth. Borrowed badges and audacity.',
+        label: 'Skip the booth and crash with borrowed badges',
         effects: [
           { e: 'flag', scope: 'company', key: 'expo_crash', v: true },
           { e: 'stress', d: 5 },
         ],
         goto: 't_b_expo_eve',
         result:
-          'Ray’s shop has spare exhibitor badges and a friendly freight handler who owes him. The plan would embarrass a heist movie. Park the crate at his booth’s edge, find power, and demo in the aisle until security notices. Ray points out, delighted, that legends and restraining orders often start the same way.',
+          'Ray lends you spare exhibitor badges and connects you with a friendly freight handler. The plan is simple: park the crate beside his booth, borrow power, and run demos in the aisle until security stops you.',
       },
     ],
   },
@@ -512,67 +472,22 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_expo_eve',
     title: 'THE NIGHT BEFORE',
     prose:
-      'The hotel is the mid-price kind where every hallway smells faintly of chlorine and ambition. You run the company card for the rooms and watch the machine think one second too long before it approves. You decide to leave the mystery alone. Upstairs, Omid checks the relay booking emails until the numbers blur. Below you, in a loading dock lit like an interrogation room, a crate the size of a casket holds the whole company. Tomorrow, ten thousand people will walk past. Tonight, it is the ceiling, the math, and your heart keeping launch time.',
+      'You check into a mid-priced hotel near the convention hall and hand over the company card. The card reader pauses for an extra second before it approves the rooms, and you try not to think about your bank balance. Upstairs, Omid checks the satellite relay booking confirmations again and again. Down in the loading dock, your wooden crate holds the only robot you own. Tomorrow morning, ten thousand people from the space industry will walk past your demo.',
     choices: [{ label: 'Continue', effects: [], goto: 't_expo_demo' }],
   },
   {
     id: 't_expo_demo',
     ambience: 'expo',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 1,
-    timeoutLine: 'You hesitated under the spotlights — your booth team defaulted to scripted patter.',
     art: 'world_expo_demo',
     title: 'A CHAIR ON EARTH',
     leadIn:
-      'Day one. The hall is built from other people’s money: full-size lander mockups, a sixty-foot LED Moon, and HALCYON’s pavilion with its own second floor. Then there is yours: one body, one chair, one live link to a rented test yard, and a counter with big red digits.',
+      'Day one opens inside a hall packed with expensive displays: full-size lander mockups, a sixty-foot LED Moon, and HALCYON’s two-story pavilion. Your setup is one robot, one control chair, a live test-yard link, and a big red timer.',
     prose:
-      'The demo is simple on purpose. A stranger sits in the chair. Far away, the robot body wakes under their hands. They reach. Two point six seconds later, on the screen, the hand reaches too. The delay is visible. Every remote-robot pitch has tried to hide that gap. The crowd is watching to see what you do with it.',
-    axis: {
-      left: 'CROWD LOSES FAITH',
-      right: 'CROWD SOLD',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'farrokh',
-        art: 'world_expo_demo',
-        place: 'EXPO FLOOR · LIVE MIC',
-        pull: -1,
-        prose:
-          'A HALCYON engineer shouts from the front row as the hand lags on screen. “Two point six seconds! Who pays for a robot that moves in slow motion?”',
-        prompts: [
-          {
-            label: '“That is the speed of light. Count it with me.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'farrokh', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'The crowd laughs and starts counting aloud on the next reach. Omid looks at you like you just split the sky.',
-            flash: 'The crowd turned toward your booth.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Our smoothing layer hides the gap on real jobs.”',
-            swing: 0,
-            effects: [{ e: 'rel', who: 'farrokh', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: 'The heckler smirks and moves on, while Omid’s jaw tightens behind the console. “Pick how we run the booth,” he mutters.',
-            flash: 'Omid hated the sales gloss.',
-            flashTone: 'warn',
-          },
-          {
-            label: '“Step into the chair yourself and test it.”',
-            swing: 2,
-            effects: [{ e: 'rep', d: 1 }, { e: 'stress', d: 2 }],
-            reply: 'Phones come up across three rows. Nobody walks past a live dare on an expo floor.',
-            flash: 'The floor stopped to watch your chair.',
-            flashTone: 'good',
-          },
-        ],
-      },
-    ],
+      'The demo is built to be simple. A visitor sits in the control chair and moves their arm. At the distant test yard, the robot arm moves 2.6 seconds later on the screen. Everyone in the crowd can see the lag. Most remote-robot demos try to disguise that pause, and the audience is waiting to see how you handle it.',
     choices: [
       {
-        label: 'Name the delay. Make the room count it out loud.',
+        label: 'Call out the 2.6-second delay out loud',
         effects: [
           { e: 'flag', scope: 'company', key: 'delay_named', v: true },
           { e: 'rel', who: 'farrokh', resp: 3, aff: 2 },
@@ -581,10 +496,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_expo_checks',
         result:
-          '“Two point six seconds,” you tell every audience, every hour, “is the speed of light being honest with you.” By day two, the crowd counts the gap out loud like a launch and cheers when the hand closes. HALCYON’s pavilion has a second floor. You have the only booth in the building with a chant.',
+          'Every hour, you tell the crowd that 2.6 seconds is the real speed of light to the Moon. By day two, visitors count the seconds out loud and cheer when the robot hand closes. Your booth draws the loudest crowd on the floor.',
       },
       {
-        label: 'Choreograph around it. Keep the magic seamless.',
+        label: 'Hide the lag with timed demo scripts',
         effects: [
           { e: 'flag', scope: 'company', key: 'delay_masked', v: true },
           { e: 'rel', who: 'farrokh', resp: -2 },
@@ -592,10 +507,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_expo_checks',
         result:
-          'Scripted motions, props set in advance, and patter timed to cover the gap. It works. The demo feels like magic, and the crowd never learns there was a gap to hide. Omid runs the chair all day with the face of a concert pianist playing a jingle.',
+          'You script every move and time your talking points to cover the 2.6-second gap. Visitors walk away thinking the link is instant. Omid hates hiding the truth and looks grim behind the console all day.',
       },
       {
-        label: 'Hand the chair to strangers. Let the Moon be the Moon.',
+        label: 'Let strangers drive freely with zero script',
         effects: [
           { e: 'flag', scope: 'company', key: 'delay_raw', v: true },
           { e: 'stress', d: 5 },
@@ -604,7 +519,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_expo_checks',
         result:
-          'Unscripted hands, honest gap, occasional fumbles. Once, when the link hiccups, thirty seconds of bare silence arrives and stays with you at 3 a.m. for a year. Strangers still walk away saying the one sentence money cannot buy: “I touched it. It was real.”',
+          'Visitors sit down, fumble the controls, and feel the real delay. One signal hiccup freezes the screen for thirty stressful seconds. Even after that, strangers walk away telling friends they moved a real machine.',
       },
     ],
   },
@@ -616,12 +531,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_expo_checks',
     title: 'THREE PIECES OF PAPER',
     leadIn:
-      'By the last afternoon, your voice is gone, the demo body needs a new wrist motor, and three people are waiting to talk to you at once. There are worse problems. You have had most of them.',
+      'By the final afternoon, your voice is hoarse and the demo robot needs a new wrist motor. Three serious buyers are waiting at your booth at the same time.',
     prose:
-      'They arrive in order of gravity. Commander Rafael Salazar, down from the Moon for the expo and visibly allergic to it, watches the demo twice. “My maintenance backlog at the Verge is nine months. Your body, my base, a paid pilot program. Letter of intent, my signature, today.” Then Elliot Vance of ATLAS, older and still signing things in public, says, “I owed you a proper deal from the last life. Four hundred thousand, strategic, no board seat. SOMEDAY, PROPERLY, and today’s the day.” At the end of the aisle, a calm man in a gray suit wears a badge with a blank company line. Conrad Hale. “ALEPH has been watching your flight records all week,” he says. “The fund would like to lead your Series A. Dinner?”',
+      'Commander Rafael Salazar from the lunar south pole watches the demo twice. “My maintenance backlog at Shackleton Verge is nine months,” he says. “Put your robot at my base for a paid pilot. I will sign a letter of intent today.” Next, Elliot Vance of ATLAS steps up. “I owed you a real deal from your last company. Four hundred thousand dollars, strategic investment, no board seat.” At the end of the aisle stands Conrad Hale in a gray suit. “ALEPH reviewed your test data all week,” he says. “We want to lead your Series A. Can we have dinner tonight?”',
     choices: [
       {
-        label: 'Sign Salazar’s letter of intent on the crate lid, right now.',
+        label: 'Sign Salazar’s pilot letter on the crate first',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'salazar' },
@@ -634,10 +549,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hotel_card',
         result:
-          'He signs on the crate lid like it is a field desk, which for him it is. “Paper first, dinner never,” he says, already leaving. An hour later Vance signs his check at the booth, writing SOMEDAY, PROPERLY on the memo line in fountain pen, and Hale’s dinner invitation still stands. Money from customers before money from investors — Salazar would approve of the order.',
+          'Salazar signs on the wooden crate lid right away. “Signed contracts first, fancy dinners later,” he says, and heads for his flight. An hour later Vance writes his $400,000 check at the booth, and Hale still holds your dinner table.',
       },
       {
-        label: 'Take Vance’s check first, before his company’s lawyers can kill it.',
+        label: 'Take Vance’s $400,000 check at the booth first',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'vance' },
@@ -650,10 +565,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hotel_card',
         result:
-          'He signs it at the booth counter with the same fountain pen as the coffee shop, years ago, and taps the memo line: SOMEDAY, PROPERLY — PAID. “Frame this one too,” he says. Salazar’s letter of intent gets signed twenty minutes later on the crate lid anyway. He waited, arms folded, timing you.',
+          'Vance signs the check at the counter and writes SOMEDAY, PROPERLY on the memo line. Twenty minutes later, Salazar signs the pilot letter on the crate lid anyway, arms folded while he makes you wait.',
       },
       {
-        label: 'Do all three tonight: Salazar’s letter, Vance’s check, dinner with Hale.',
+        label: 'Close Salazar, Vance, and Hale all tonight',
         effects: [
           { e: 'meet', who: 'salazar' },
           { e: 'meet', who: 'vance' },
@@ -664,7 +579,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hotel_card',
         result:
-          'Salazar’s letter at five, Vance’s check at seven, dinner with Conrad Hale at nine. Hale orders for the table without looking at the menu and asks questions that sound pulled from your bank statements. They were.',
+          'You get Salazar’s letter at five, Vance’s check at seven, and sit down with Conrad Hale at nine. Hale orders for the table and asks sharp questions that clearly came straight from your financial history.',
       },
     ],
   },
@@ -676,12 +591,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_hotel_card',
     title: 'DECLINED',
     leadIn:
-      'Checkout, day four. In your bag: a signed letter of intent from a lunar base, an investment check that hasn’t cleared yet, and a handshake deal from dinner. At the front desk, the clerk runs your company card.',
+      'On checkout morning, you have a signed lunar pilot letter, a $400,000 check waiting to clear, and a Series A lead. Then the hotel clerk swipes your company card.',
     prose:
-      'The desk clerk runs the company card for the rooms, and the machine makes a sound you remember from the garage years — one small, polite, catastrophic beep. DECLINED. She tries again, because people are kind, and the machine beeps again. The money is real. You checked the balance twice from the elevator. But the freight company’s automatic charge hit the account at 6 a.m., and a charge that large tripped the bank’s fraud alarm, which froze the card on the spot. The department that unfreezes cards opens Monday. It is Friday. Behind you, half the space industry is checking out of the same hotel, and you are, for one long weekend, a founder with money he cannot touch. The clerk looks up with professional mercy and quietly asks if you have another card.',
+      'The card terminal beeps and flashes DECLINED. The clerk tries a second time and gets the same error. The money is in your account, because you checked your balance in the elevator. The problem is that the freight company’s automatic charge hit at 6 a.m. and tripped your bank’s fraud lock. The fraud desk does not reopen until Monday, and today is Friday. Half the space industry is standing in line behind you while the clerk politely asks for another card.',
     choices: [
       {
-        label: 'Ask June to put it on her personal card.',
+        label: 'Ask June to pay on her personal card',
         requires: {
           k: 'any',
           of: [
@@ -698,10 +613,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'Her personal card taps once. She keeps her eyes on the clerk. The conversation about freight keeps moving, as if nothing happened. In the shuttle to the airport she finally says, “We are never telling Hale about this,” and you both laugh the specific laugh of people who were nearly dead an hour ago.',
+          'June taps her personal card without blinking and keeps talking about freight schedules so nobody notices. On the airport shuttle, she finally says, “We never tell Hale about this,” and you both laugh.',
       },
       {
-        label: 'Accept Omid’s personal card.',
+        label: 'Let Omid put the bill on his card',
         effects: [
           { e: 'rel', who: 'farrokh', aff: 2 },
           { e: 'treasury', d: -9000 },
@@ -711,10 +626,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'He has it out of his wallet before the second beep finishes, and pays a five-figure hotel bill with the flat expression of a man buying gum. Later, on the plane, he says the only thing he will ever say about it: “Nine years nobody funded me. I know that sound. I hear it once. Then I pay.”',
+          'Omid pulls out his wallet before the second beep ends and pays the $9,000 bill calmly. Later on the plane he says, “Nobody funded me for nine years. I know that beep. I pay and move on.”',
       },
       {
-        label: 'Talk the hotel into billing the company later.',
+        label: 'Convince the hotel manager to invoice you later',
         effects: [
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'card_talked', v: true },
@@ -722,7 +637,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'It takes a manager, a copy of Salazar’s signed letter as proof the company is real, and every ounce of charm left in your ruined voice. The hotel agrees to bill you. You walk through a lobby full of the industry you are about to join, locked out of your own money until Monday, carrying the company’s future in a tote bag.',
+          'You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The hotel agrees to send an invoice, and you walk out with your cash frozen until Monday.',
       },
     ],
   },
@@ -739,58 +654,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE MODEL’S OFFER',
     speaker: 'hale',
     leadIn:
-      'Vance’s $400,000 wire lands like rain on dry ground, and the Verge pilot is being turned into a contract. Then ALEPH’s term sheet arrives. Page one is the deal. Page two is a summary of your company, written by the model and sharper than your own board deck.',
+      'Vance’s $400,000 wire clears, and the Verge pilot is turning into a contract. Then ALEPH sends a Series A term sheet along with an AI analysis of your company.',
     prose:
-      'Conrad Hale takes the good chair in your borrowed conference room and lets the document do the talking. Two and a half million dollars, at a fair price — honestly fair, because ALEPH never haggles, it calculates. The part that matters hides in the fine print: one board seat for the fund, filled by Hale, plus the right to pick the fifth director when the board grows. Whoever names that fifth seat may someday control a tie vote. “The model cares about clean board math,” Hale says, watching you read. “Its words, not mine.” In a data center that never sleeps, a system that has read every document you ever signed is waiting for your answer.',
-    axis: {
-      left: 'MODEL CONTROLS',
-      right: 'FOUNDER HOLDS',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true }, delta: 1, reason: 'NAMED THE DELAY' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'hale',
-        art: 'world_hale_terms',
-        place: 'CONFERENCE ROOM · CLAUSE 8(C)',
-        pull: -1,
-        prose:
-          'Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Tell me why a five-person startup gets the first exception.”',
-        prompts: [
-          {
-            label: '“Because your model cannot visit a lunar base when things break.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rel', who: 'aleph', resp: 1 }],
-            reply: 'Hale pauses with a faint smile. “Interesting sentence. The model will remember you said that.”',
-            flash: 'Hale respected the pushback.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Give us the wire clean and we will double your return.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'hale', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“Every founder promises double,” Hale replies smoothly. “The model prices control, not optimism.”',
-            flash: 'Hale brushed off the sales pitch.',
-            flashTone: 'warn',
-          },
-          {
-            label: '“Salazar signed for me on a crate lid. He trusts my seat.”',
-            leverageTag: 'SALAZAR LOI',
-            requires: { k: 'flag', scope: 'company', key: 'verge_loi', cmp: 'eq', v: true },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
-            reply: 'Hale glances at the copied letter of intent in his binder. “Salazar never signs for funds. Point taken.”',
-            flash: 'Salazar’s signature gave you room to push.',
-            flashTone: 'good',
-          },
-        ],
-      },
-    ],
+      'Conrad Hale sits across from you in a borrowed conference room and points to the numbers. ALEPH is offering $2.5 million at a fair valuation. The catch sits in clause 8(c): Hale gets one board seat, and ALEPH gets the right to pick the fifth independent director when the board expands. Whoever picks that fifth seat can control any tie vote later. “Our model insists on clean board control,” Hale says. “It set those terms after reading every file you ever signed.”',
     choices: [
       {
-        label: 'Take it — but the independent seat stays yours to name.',
+        label: 'Take $2.5M, but keep the fifth board seat',
         requires: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true },
         foley: 'pen',
         effects: [
@@ -806,10 +675,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_cut_first_light',
         result:
-          'Hale steps out to “consult,” which means to read. Eleven minutes later he returns. “The model watched your expo demo. It says a founder who names the delay out loud can name a director.” He initials the change by hand. It is the first thing the fund has ever conceded, and Conrad Hale looks briefly, humanly, delighted.',
+          'Hale steps outside to check with ALEPH’s model and returns eleven minutes later. “The model saw your expo demo,” he says. “It says a founder who tells the truth about the lag can pick the fifth director.” He initials the change by hand.',
       },
       {
-        label: 'Take the deal as written. Money now, governance later.',
+        label: 'Accept the $2.5M term sheet as written',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 2500000 },
@@ -822,10 +691,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_cut_first_light',
         result:
-          'You sign the deal as written, exactly as the model expected. Page two had already predicted that. The wire lands before Hale reaches the parking lot. In clause 8(c), a board seat outside your control begins waiting for its day.',
+          'You sign the papers without changes. The $2.5 million wire hits your account before Hale reaches the parking lot, and clause 8(c) stays locked in the agreement.',
       },
       {
-        label: 'Refuse the model’s money. Revenue is the round.',
+        label: 'Refuse ALEPH’s $2.5M and grow on revenue',
         effects: [
           { e: 'flag', scope: 'company', key: 'no_aleph', v: true },
           { e: 'rel', who: 'hale', resp: 2 },
@@ -834,7 +703,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_cut_first_light',
         result:
-          'Hale closes the folder without offense. “For the record, I advised the model you might. It gave that outcome nine percent.” He shakes your hand at the door, and his face carries something like envy. “Most people never get to see what turning it down looks like.”',
+          'Hale closes his folder calmly. “I told the model you might say no, and it gave that a nine percent chance.” He shakes your hand at the door and admits he rarely sees founders turn down their check.',
       },
     ],
   },
@@ -850,7 +719,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       {
         art: 'cut_first_light',
         prose:
-          'The satellites go up three at a time. Three relays per rocket, four launches, a winter of permits and licenses. Then, one night in the hangar, Omid connects the final satellite to the chain. The ring wakes on the wall map like streetlights around the Moon.',
+          'The satellites launch three at a time across four rockets after a long winter of permits and radio licenses. Late one night in the hangar, Omid brings the final satellite online. The full ring lights up across the wall map around the Moon.',
         vary: [
           {
             when: {
@@ -861,18 +730,18 @@ export const ACT_ONE: readonly SceneDef[] = [
               ],
             },
             prose:
-              'The satellites go up three at a time. Three relays per rocket, four launches, a winter of permits and licenses, and launch bills that eat every spare dollar the contracts bring in. Then, one night in the hangar, Omid connects the final satellite to the chain. The ring wakes on the wall map like streetlights around the Moon.',
+              'The satellites launch three at a time across four rockets after a long winter of permits, licenses, and launch bills that take almost every dollar from your contracts. Late one night in the hangar, Omid brings the final satellite online. The full ring lights up across the wall map around the Moon.',
           },
         ],
       },
       {
         art: 'cut_ring_alive',
         prose:
-          'He stays quiet. He stands in front of the map with his hands in his pockets for a long time, looking at nine unfunded years turned into light.\n\nThen he picks up the microphone, opens the test channel to the body waiting at the pole, and says the first word ever carried end to end on his relay chain:\n\n“Hello.”\n\nTwo point six seconds later, the hand at Shackleton waves.',
+          'Omid stands in front of the map with his hands in his pockets, watching nine years of unfunded research finally work in orbit.\n\nThen he picks up the desk microphone, opens the live channel to the robot body at the lunar south pole, and speaks the first word sent across his relay chain:\n\n“Hello.”\n\nTwo point six seconds later, the robot hand at Shackleton waves back.',
       },
     ],
     prose:
-      'The relay ring is complete. TELEPORT is more than a demo with a counter. It is part of how the Moon works now, humming overhead. Year two begins with light.',
+      'The satellite relay ring is complete and running around the Moon. TELEPORT is now a working orbital service, and year two begins.',
     choices: [{ label: 'Begin year two', effects: [{ e: 'stress', d: -8 }], goto: 't_salazar_contract' }],
   },
 ]

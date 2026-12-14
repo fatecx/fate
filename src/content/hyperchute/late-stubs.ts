@@ -14,12 +14,12 @@ export const LATE_STUBS: readonly SceneDef[] = [
     landmark: true,
     title: 'RUNWAY ZERO',
     leadIn:
-      'The warning signs were there for months. Then Tuesday comes, and the banking app’s balance turns a color you have never seen before.',
+      'The cash crunch built up for months. On Tuesday morning, you open the banking app and see your balance drop into the red.',
     prose:
-      'Payroll bounces, and the bank’s notice sounds almost sorry about it. The inbox goes quiet the way it only goes quiet for founders out of money. HYPERCHUTE has weeks left, maybe less. A few doors remain open, and all of them are ugly.',
+      'Payroll bounces, and the bank sends an automated warning email. Investors stop answering your texts once word gets out that you are out of cash. HYPERCHUTE has only weeks left to survive, and every option left on the table is painful.',
     choices: [
       {
-        label: 'Bridge loan against everything',
+        label: 'Take a $40,000 bridge loan against company assets',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         effects: [
           { e: 'treasury', d: 40000 },
@@ -27,10 +27,10 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bridge_used', v: true },
         ],
         result:
-          'Signed at 11 p.m., against the patents, the shuttles, and — if you read the paperwork twice — the tube itself.',
+          'You sign the loan documents at 11 p.m., putting up the patents, the shuttles, and the delivery tube designs as collateral.',
       },
       {
-        label: 'Down round — June doubles down on you',
+        label: 'Take June’s $90,000 down round for 10% equity',
         requires: {
           k: 'all',
           of: [
@@ -47,20 +47,20 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'june_board', v: true },
         ],
         result:
-          'The round died this morning. The lead investor walked away before signing, and the rest scattered. You call June so she hears it from you first. She listens to the whole thing and says, “Then I’m in for my share anyway.” The price gets sweeter for her, and she gets a board seat. She showed up when the term sheet failed. Worth it. You both call it business.',
+          'Your main funding round fell apart this morning when the lead investor backed out. You call June so she hears the bad news directly from you. She listens carefully and says, “I’m still in for my share.” She gets a lower price, ten percent ownership, and a board seat, and she wires the money when nobody else will.',
       },
       {
-        label: 'Acqui-hire to MERIDIAN: the team survives, the dream ends',
+        label: 'Sell the team and patents to MERIDIAN',
         requires: { k: 'met', who: 'marcus' },
         effects: [{ e: 'end', ending: 'acquired' }],
         result:
-          'MERIDIAN takes the engineers, the patents, and the domain name. The railway becomes a slide in someone else’s deck.',
+          'MERIDIAN buys your engineers, your patents, and your domain name. Your neighborhood delivery network gets folded into one of their corporate divisions.',
       },
       {
-        label: 'Surrender',
+        label: 'Shut down the company and declare bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'You pay the final invoices from personal savings. Sixty customers send cards. The Flats still calls it the railway.',
+          'You pay off the final bills using your personal savings. Sixty customers mail you thank-you cards, and people in the Flats still talk about your shuttles.',
       },
     ],
   },
@@ -70,36 +70,37 @@ export const LATE_STUBS: readonly SceneDef[] = [
     place: 'THE APARTMENT',
     mood: 'aftermath',
     art: 'world_burnout',
-    title: 'THE BODY KEEPS SCORE',
+    title: 'BREAKING POINT',
     landmark: true,
     leadIn:
-      'It starts politely. You miss an exit on a road you drive every day. You read the same sentence four times. Coffee does nothing. Then one morning your hands shake over the keyboard and you cannot remember when you started crying.',
+      'It starts with small mistakes. You miss your usual highway exit, reread the same email four times, and coffee stops waking you up. Then one morning your hands start shaking over the keyboard and you break down crying.',
     prose:
-      'Sofia would call it a fault cascade. Priya would call it the thing that kills founders faster than money runs out. The mirror keeps it simpler. The whole company depends on one exhausted body. Something gives this week. You choose what.',
+      'Sofia would call this a system failure, and Priya would warn you that exhaustion kills founders faster than low cash. Looking in the mirror tells you everything you need to know. The entire company depends on your health, and you are out of strength. Something has to change this week.',
     choices: [
       {
-        label: 'Three weeks somewhere with no sky traffic. Doctor\u2019s orders.',
+        label: 'Take three weeks off on doctor’s orders',
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -6000 },
           { e: 'flag', scope: 'company', key: 'burnout_rested', v: true },
         ],
         result:
-          'The company survives three weeks without you, which is its own hard lesson. You come back lighter, and the first thing you do is write down everything that only lived in your head.',
+          'The company keeps running for three weeks without you, which is humbling and reassuring at the same time. You return rested and immediately write down every key process so it is no longer trapped in your head.',
       },
       {
-        label: 'White-knuckle it. Founders don\u2019t rest.',
+        label: 'Push through the exhaustion and keep working',
         effects: [
           { e: 'stress', d: -12 },
           { e: 'rep', d: -1 },
         ],
         result:
-          'You stay at the bench. The work gets done, worse than usual, by someone the team has quietly started managing around. Next time, the same pressure will hit an emptier body.',
+          'You refuse to step away from the workbench. Your work gets sloppier, and your team quietly starts working around you. The next crisis will hit you while you are already worn down.',
       },
       {
-        label: 'Walk away. The receivers can have it.',
+        label: 'Walk away and shut down the company',
         effects: [{ e: 'end', ending: 'bankrupt' }],
-        result: 'Some ledgers only balance when you close them.',
+        result:
+          'You decide your health matters more than saving the business. You hand the keys to the wind-down lawyers and close the doors.',
       },
     ],
   },

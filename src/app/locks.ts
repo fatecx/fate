@@ -12,49 +12,94 @@ import type { GameState } from '../engine/types'
 
 /** Fiction phrasing for boolean gate-flags required positively ("needs …"). */
 export const FLAG_PHRASES: Record<string, string> = {
-  lawyer_ally: 'Tomás retained for points, not cash',
-  transparent: 'the fleet grounded and the fault report published',
-  seed_room_shaken: 'June wavering on the garage terms',
-  seed_room_lost: 'June closing her notebook on the first offer',
-  a_room_shaken: 'the Sandhill partner cooling in the room',
-  a_room_lost: 'the Sandhill partner pulling the lead check',
+  lawyer_ally: 'Tomás hired for equity',
+  transparent: 'the fleet grounded and fault report published',
   // ---- teleport ---------------------------------------------------------------
-  delay_named: 'the delay named out loud at the expo',
-  indep_yours: 'the independent seat kept in founder hands at the term sheet',
+  delay_named: 'the 2.6-second delay named at the expo',
+  indep_yours: 'control of the fifth board seat kept in the term sheet',
   cass_chief: 'Cass Rivera hired as chief teleoperator',
-  t_transparent: 'the eleven seconds published, the fault marked in your own hand',
-  log_sealed: 'the session log under seal',
-  ostra_filed: 'a live OSTRA docket against the monopoly',
-  june_seat: 'June Park on the board as cofounder-CFO',
+  t_transparent: 'the full eleven-second log published',
+  log_sealed: 'the session log kept sealed',
+  ostra_filed: 'a live OSTRA complaint against HALCYON',
+  june_seat: 'June Park on the board as cofounder',
   june_angel: 'June Park on the cap table as an angel',
-  indep_priya: 'Priya Raghavan in the independent seat',
-  aleph_raw: 'ALEPH fed the raw feeds, aborts and all',
-  farrokh_heard: 'the 3 a.m. hearing-out at the dark bench',
-  honest_delay: 'the honest delay as the product',
+  indep_priya: 'Priya Raghavan in the fifth board seat',
+  aleph_raw: 'raw operations data shared with ALEPH',
+  farrokh_heard: 'Omid heard out in the hangar',
+  honest_delay: 'the honest delay kept as the product',
   // ---- skyline ------------------------------------------------------------------
-  asked_rashid: 'the real question asked over tea — what Aurelia wants to become',
-  territory_struck: 'the territory clause struck from Aurelia’s money',
-  s_transparent: 'the tear at kilometer 921 published, marked in your own hand',
-  margin_kept: 'Anders’s safety margin kept over the board’s schedule',
-  humans_rated: 'the cable rated for people, escape pods and all',
-  refused_garrison: 'the Admiral’s umbrella declined before the vote',
-  marcus_alliance: 'Marcus Vale’s alliance signed across a diner table',
-  chen_respected: 'a paragraph of truth given to the honest rival',
-  treaty_won: 'the seizure defeated on the commission floor',
+  asked_rashid: 'Rashid asked directly what Aurelia wants',
+  territory_struck: 'the territory clause cut from Aurelia’s deal',
+  s_transparent: 'the cable tear published openly',
+  margin_kept: 'Anders’s safety margin kept',
+  humans_rated: 'the cable rated for human passengers',
+  refused_garrison: 'the Admiral’s garrison offer turned down',
+  marcus_alliance: 'Marcus Vale signed as an alliance partner',
+  chen_respected: 'honest terms shared with Director Chen',
+  treaty_won: 'the seizure vote defeated',
+}
+
+/** Short gold badge labels shown when an earned choice is UNLOCKED. */
+const EARNED_FLAG_TAGS: Record<string, string> = {
+  lawyer_ally: 'TOMÁS',
+  transparent: 'GROUNDED FLEET',
+  delay_named: 'NAMED DELAY',
+  indep_yours: 'YOUR 5TH SEAT',
+  cass_chief: 'CASS',
+  t_transparent: 'PUBLISHED LOG',
+  log_sealed: 'SEALED LOG',
+  ostra_filed: 'OSTRA FILING',
+  june_seat: 'JUNE ON BOARD',
+  june_angel: 'JUNE',
+  indep_priya: 'PRIYA',
+  aleph_raw: 'RAW DATA',
+  farrokh_heard: 'HEARD OMID',
+  honest_delay: 'HONEST DELAY',
+  asked_rashid: 'ASKED RASHID',
+  territory_struck: 'NO TERRITORY CLAUSE',
+  s_transparent: 'PUBLISHED TEAR',
+  margin_kept: 'SAFETY MARGIN',
+  humans_rated: 'HUMAN-RATED',
+  refused_garrison: 'NO GARRISON',
+  marcus_alliance: 'MARCUS ALLIANCE',
+  chen_respected: 'CHEN',
+  treaty_won: 'TREATY WON',
 }
 
 /** Fiction phrasing for states that CLOSE a door when present ("closed — …"). */
 export const FLAG_CLOSED: Record<string, string> = {
-  lawyer_ally: 'Tomás is already on your cap table; allies don’t bill twice',
-  bridge_used: 'the bridge loan is spent; nobody lends against everything twice',
-  down_used: 'June already doubled down once this life',
-  seed_room_shaken: 'June caught the hedge — she won’t budge on equity now',
-  seed_room_lost: 'you lost June in the garage — the original check is off the table',
-  a_room_shaken: 'the Sandhill partner cooled in the room — pushing for 15% kills the deal',
-  a_room_lost: 'the Sandhill partner closed his laptop — the $2M round fell through',
+  lawyer_ally: 'Tomás is already on your cap table',
+  bridge_used: 'you already used your bridge loan',
+  down_used: 'June already funded a down round',
 }
 
-const CLOSED_FALLBACK = 'a road you took earlier sealed this one'
+const CLOSED_FALLBACK = 'an earlier choice closed this option'
+
+/** If a legal choice was unlocked by an earlier ally, flag, or relationship, return a short badge label. */
+export function earnedBadge(p: Pred | undefined, st: GameState, name: (id: string) => string): string | null {
+  if (!p || !evalPred(p, st)) return null
+  const pick = (node: Pred): string | null => {
+    switch (node.k) {
+      case 'flag':
+        return EARNED_FLAG_TAGS[node.key] ?? null
+      case 'met':
+        return name(node.who).split(' ')[0].toUpperCase()
+      case 'rel':
+        return `${name(node.who).split(' ')[0].toUpperCase()} TRUST`
+      case 'all':
+      case 'any': {
+        for (const child of node.of) {
+          const hit = pick(child)
+          if (hit) return hit
+        }
+        return null
+      }
+      default:
+        return null
+    }
+  }
+  return pick(p)
+}
 
 /** Leaves of the predicate that are failing right now. */
 export function failingLeaves(p: Pred, st: GameState, negate = false): Pred[] {

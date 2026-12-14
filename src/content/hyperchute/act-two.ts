@@ -17,7 +17,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         art: 'cut_year_two',
         bg: 'street',
         prose:
-          'The garage has become an office. Six desks line the floor, and a server rack stands where the workbench used to be. Nine months of drop fees paid for the buildout and held the cash reserve steady as the corridor map spilled onto a second wall.',
+          'Your garage is now a real office with six desks and a server rack where your workbench sat. Nine months of delivery fees paid for the setup and kept your bank account steady while your route map grew onto a second wall.',
         vary: [
           {
             when: {
@@ -28,7 +28,7 @@ export const ACT_TWO: readonly SceneDef[] = [
               ],
             },
             prose:
-              'The garage became an office anyway. Six secondhand desks line the floor, and a used server rack stands where the workbench used to be. Nine months of drop fees covered the buildout and kept the doors open, leaving the bank account right back on the bone as the corridor map spills onto a second wall.',
+              'Your garage is now a small office with six used desks and a secondhand server rack where your workbench sat. Nine months of delivery fees paid for the setup and kept the business open, though cash is tight while your route map grows onto a second wall.',
           },
         ],
       },
@@ -37,11 +37,11 @@ export const ACT_TWO: readonly SceneDef[] = [
         art: 'cut_chute_launch',
         bg: 'street',
         prose:
-          'Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. It sells the same drops for forty percent less and loses money on each one because MERIDIAN can afford it. The war you wanted has arrived, and your company is the target.',
+          'Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. Chute charges forty percent less for the same deliveries and loses money on every drop because MERIDIAN can afford the loss. Your company is now their main target.',
       },
     ],
     prose:
-      'The garage has become an office. Six desks line the floor, and a server rack stands where the workbench used to be. Nine months of drop fees paid for the buildout as the corridor map spilled onto a second wall. Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. It sells the same drops for forty percent less and loses money on each one because MERIDIAN can afford it. The war you wanted has arrived, and your company is the target.',
+      'Your garage is now a real office with six desks and a server rack where your workbench sat. Nine months of delivery fees paid for the setup while your route map grew onto a second wall. Then MERIDIAN launches Chute, a cheaper copy of Hyperchute. Chute charges forty percent less for the same deliveries and loses money on every drop because MERIDIAN can afford the loss. Your company is now their main target.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_price_war' }],
   },
   {
@@ -49,43 +49,43 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'street',
     accent: 'crowd',
     art: 'world_price_war',
-    title: 'THE PRICE OF PRICE',
+    title: 'CHUTE CUTS THE PRICE',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'The first blue tube appears on a lamppost four blocks east. Six more show up overnight, like mushrooms after rain. The stencil says CHUTE. INTRODUCTORY PRICING. Your phone starts buzzing before you finish the second sign.',
+      'A blue Chute tube shows up on a lamppost four blocks east, and six more go up overnight. Every sign offers an introductory discount, and your phone starts ringing before you finish your morning walk.',
     when: { k: 'flag', scope: 'company', key: 'act1_done', cmp: 'eq', v: true },
     prose:
-      'Chute’s lower price works. Your waiting list stalls, and two customers a day move to the blue tubes. The board meets over cold pizza. Right now the board is you, plus anyone you let in. Someone has to move first.',
+      'Chute’s discount is working. Your waitlist stops growing, and two customers a day switch to the blue tubes. You sit down with your team over cold pizza to plan a response. Someone has to make the first move.',
     choices: [
       {
-        label: 'Match them. Burn cash to hold the streets.',
+        label: 'Match Chute’s prices and spend cash to keep customers.',
         effects: [
           { e: 'burn', d: 2600 },
           { e: 'revenue', d: 2200 },
           { e: 'stress', d: 5 },
           { e: 'flag', scope: 'company', key: 'price_war', v: true },
         ],
-        result: 'Your prices now barely cover your costs, but the waiting list stops shrinking. So does your sleep.',
+        result: 'Your new prices barely cover costs, though customers stop leaving the waitlist. Your weekly burn climbs fast.',
         goto: 'h_b_after_pricewar',
       },
       {
-        label: 'Sell reliability — the drop that never misses.',
+        label: 'Keep your prices and promote your on-time record.',
         effects: [
           { e: 'revenue', d: 900 },
           { e: 'rep', d: 1 },
         ],
-        result: 'You publish a weekly on-time report at 99.97%. The Flats notices. Insurance companies start calling.',
+        result: 'You publish a weekly report showing a 99.97% on-time rate. Businesses in the Flats pay attention, and insurance companies start calling.',
         goto: 'h_b_after_pricewar',
       },
       {
-        label: 'Leak Chute’s accident reports to the city.',
+        label: 'Leak Chute’s safety incident reports to city regulators.',
         effects: [
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'chute_dirt', v: true },
           { e: 'rep', d: -1 },
         ],
-        result: 'The files reach the city with no name attached. You tell yourself the reports are accurate, and most of them are.',
+        result: 'You send the incident files to the city anonymously. Most of the reports check out, and city staff start asking questions.',
         goto: 'h_b_after_pricewar',
       },
     ],
@@ -95,10 +95,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'street',
     accent: 'crowd',
     art: 'world_couriers',
-    title: 'THE COLLECTIVE',
+    title: 'THE COURIERS DEMAND MORE',
     weight: 3,
     leadIn:
-      'You know the couriers by first name now — Rosa, Dmitri, and the twins who split one route. Lately their group chat goes quiet when you walk by. That is how you know a real ask is coming.',
+      'You know your contract couriers by name now, including Rosa, Dmitri, and the twins who share a route. Their group chat has gone quiet whenever you walk by, and a formal request is clearly coming.',
     when: {
       k: 'all',
       of: [
@@ -107,10 +107,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'People still handle the last mile. Contract couriers carry the packages the tubes leave downstairs. They arrive with a letter. Make them employees with steady pay and benefits, or they stop carrying your packages up any staircase. MERIDIAN’s couriers asked for nothing and got nothing. Yours read the news.',
+      'Contract couriers still carry packages from your ground-floor tubes up to apartment doors. Today they hand you a signed letter asking to become full employees with steady pay and benefits. If you refuse, they will stop carrying Hyperchute packages. MERIDIAN’s couriers stayed quiet, while yours follow the news closely.',
     choices: [
       {
-        label: 'Say yes. Full employees: W-2s, benefits, everything.',
+        label: 'Hire them as full W-2 employees with benefits.',
         effects: [
           { e: 'burn', d: 3200 },
           { e: 'rep', d: 2 },
@@ -118,28 +118,28 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'couriers_ally', v: true },
           { e: 'stress', d: -3 },
         ],
-        result: 'The letter comes back signed. The note reads FIRST COMPANY TO ASK PROPERLY. Your burn rises, and the neighborhood sees it.',
+        result: 'They return the contract signed with a short thank-you note on top. Your payroll jumps, and the whole neighborhood hears about the deal.',
         goto: 'h_b_after_couriers',
       },
       {
-        label: 'Offer a middle deal: guaranteed pay, no benefits.',
+        label: 'Offer guaranteed hourly pay with no benefits.',
         effects: [
           { e: 'burn', d: 1400 },
           { e: 'stress', d: 3 },
           { e: 'flag', scope: 'company', key: 'couriers_middle', v: true },
         ],
-        result: 'Half of them sign. The other half organize harder.',
+        result: 'Half of the couriers accept the guaranteed pay. The other half keep organizing for full employee status.',
         goto: 'h_b_after_couriers',
       },
       {
-        label: 'Automate the stairs. Machines don’t organize.',
+        label: 'Buy stair-climbing attachments to replace human couriers.',
         effects: [
           { e: 'burn', d: 600 },
           { e: 'rep', d: -2 },
           { e: 'stress', d: 5 },
           { e: 'flag', scope: 'company', key: 'couriers_enemy', v: true },
         ],
-        result: 'You order stair-climbing attachments. They ship in six weeks. Five weeks from now, picket signs show up outside the garage.',
+        result: 'You order stair-climbing units that ship in six weeks. Five weeks later, couriers show up outside your garage with picket signs.',
         goto: 'h_b_after_couriers',
       },
     ],
@@ -150,80 +150,35 @@ export const ACT_TWO: readonly SceneDef[] = [
     place: 'THE FLATS',
     accent: 'street',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 1,
-    timeoutLine: 'You stayed behind the glass while the chants grew louder — the Flats began boycotting your tubes.',
     art: 'world_strike',
-    title: 'THE PORCHES GO QUIET',
+    title: 'THE COURIER STRIKE',
     priority: true,
     fuseEpochs: 2,
     leadIn:
-      'It starts on a Monday with quiet streets. The morning routes never happen. By noon, every receiver sleeve has the same flyer taped to it. The neighborhood has read it, and so have you.',
+      'Monday morning starts with zero completed routes across the neighborhood. By noon, someone has taped the same strike flyer onto every Hyperchute receiver sleeve on the block.',
     when: { k: 'flag', scope: 'company', key: 'couriers_enemy', cmp: 'eq', v: true },
     prose:
-      'The strike is calm and devastating. Couriers refuse every Hyperchute address, and they explain why at each porch. Chute pays its couriers double to cross your picket lines. The neighborhood watches what you do next.',
-    axis: {
-      left: 'BLOCK LOST',
-      right: 'PEACE DEAL',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'marisol',
-        art: 'world_strike',
-        place: 'THE FLATS · PICKET LINE',
-        pull: -1,
-        prose:
-          'Mrs. Delgado holds a strike flyer on her steps. “These drivers carry my granddaughter’s groceries. Tell them straight if they are partners or spare parts.”',
-        prompts: [
-          {
-            label: '“We messed up. Pull up two chairs and fix it.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'marisol', resp: 1 }, { e: 'rep', d: 1 }],
-            reply: 'She props her door open with a milk crate. “Good. Sign a real deal before Chute takes another porch.”',
-            flash: 'Mrs. Delgado backed you facing the block.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Double payroll kills the whole company by Friday.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'marisol', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: '“Then your machine only works when the bottom floor pays for it,” she says. The drivers cross their arms.',
-            flash: 'The picket line hardened against you.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Walk back up the garage stairs.',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'marisol', aff: -2 }, { e: 'stress', d: 3 }],
-            reply: 'Nobody shouts at your back. Someone tapes a fresh flyer right over your mailbox.',
-            flash: 'Walking away cost you the street.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'The strike is organized and costly. Couriers refuse every Hyperchute address and explain the dispute to residents at each porch. Chute pays its couriers double to deliver on your blocks. The neighborhood is watching how you handle the standoff.',
     choices: [
       {
-        label: 'Negotiate. You were wrong about the stairs.',
+        label: 'Negotiate a fair deal with the couriers.',
         effects: [
           { e: 'burn', d: 1800 },
           { e: 'rep', d: 1 },
           { e: 'flag', scope: 'company', key: 'couriers_ally', v: true },
           { e: 'stress', d: -4 },
         ],
-        result: 'You sign the deal at the laundromat on a table still warm from someone’s laundry. Every local channel plays the clip.',
+        result: 'You meet the couriers at the laundromat and sign a real contract on a folding table. Local TV news airs the clip that night.',
         goto: 'h_b_after_strike',
       },
       {
-        label: 'Hold firm. Machines finish the job.',
+        label: 'Hold firm and rely on the stair machines.',
         effects: [
           { e: 'revenue', d: -900 },
           { e: 'stress', d: 6 },
           { e: 'rep', d: -1 },
         ],
-        result: 'The drop success rate holds at 94%, then falls one point each week. The Flats starts a counter-list of porches that refuse your tubes.',
+        result: 'Your delivery success rate starts at 94% and drops a point every week. Residents in the Flats start a list of buildings that ban your tubes.',
         goto: 'h_b_after_strike',
       },
     ],
@@ -245,7 +200,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     title: 'MERIDIAN GOES PUBLIC',
     prose:
-      'MERIDIAN rings the bell on a Tuesday. By the end of the day, it is worth more than the city you live in. Its founder sits on every financial channel, silver-haired and certain under the studio lights. “Logistics is solved. The last mile belongs to whoever owns the sky.” The number behind him reads $91B. Your company still lives in a garage above a laundromat.',
+      'MERIDIAN goes public on a Tuesday and finishes the day worth $91B. Its founder appears on every financial network looking calm under the studio lights. “Delivery is solved,” he says. “The last mile belongs to whoever owns the sky.” Meanwhile, your company still operates out of a garage above a laundromat.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_permit_war' }],
   },
   {
@@ -253,11 +208,11 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'garage',
     accent: 'office',
     art: 'world_audit',
-    title: 'THE AUDIT',
+    title: 'THE CITY AUDIT',
     priority: true,
     fuseEpochs: 4,
     leadIn:
-      'The letter arrives by certified mail, which always feels bad. The letterhead is from the same office that gave you your first corridor. That morning, two men in gray park outside and take careful photos of every receiver sleeve.',
+      'A certified letter arrives from the same city office that approved your first flight corridor. That same morning, two inspectors in gray suits park outside and photograph every receiver sleeve on your block.',
     when: {
       k: 'all',
       of: [
@@ -266,10 +221,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The Office of Aerial Corridors starts a full review of every Hyperchute corridor. The press release calls it “routine,” and MERIDIAN’s lobbyists helped write it. Three of your eleven corridors must stop flying while the office reviews them. The city once loved you. Now people with deeper pockets are working the city against you.',
+      'The Office of Aerial Corridors opens a full safety audit of every Hyperchute route. Their statement calls it routine, though MERIDIAN’s lobbyists helped push for it. Three of your eleven routes must stop flying during the review. City officials used to back you, and now better-funded rivals are pressuring them.',
     choices: [
       {
-        label: 'Unleash Nadia. Make the lobbying the story.',
+        label: 'Give Nadia the lobbying story to publish.',
         requires: { k: 'met', who: 'nadia' },
         goto: 'h_b_after_audit',
         effects: [
@@ -278,10 +233,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'press_war', v: true },
           { e: 'score', d: 1 },
         ],
-        result: 'Her piece runs Sunday under the headline THE SKY IS FOR SALE, and by Monday there are cameras at every hearing.',
+        result: 'Nadia’s story runs Sunday under the headline THE SKY IS FOR SALE. By Monday morning, TV cameras show up at every city hearing.',
       },
       {
-        label: 'Hire the regulator who wrote the rules. For 1.5%.',
+        label: 'Hire a former city regulator for 1.5% equity.',
         goto: 'h_b_after_audit',
         effects: [
           { e: 'meet', who: 'dana' },
@@ -289,17 +244,17 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
           { e: 'flag', scope: 'company', key: 'regulator_insider', v: true },
         ],
-        result: 'Dana Okafor ran the corridors office for nine years. She knows which signatures matter and who avoids calls. The review ends with a bland letter that says the problems are fixed.',
+        result: 'Dana Okafor ran the corridors office for nine years and knows who makes the real calls. The audit closes weeks later with a brief clearance letter.',
       },
       {
-        label: 'Comply completely. Pause the flagged corridors.',
+        label: 'Comply fully and pause the three flagged routes.',
         goto: 'h_b_after_audit',
         effects: [
           { e: 'revenue', d: -1100 },
           { e: 'stress', d: -3 },
           { e: 'rel', who: 'corr', resp: 1 },
         ],
-        result: 'You pause the flagged corridors and give the office every file it asks for. Nine weeks later, the corridors reopen with a praise letter nobody reads.',
+        result: 'You shut down the flagged routes and hand over every requested file. Nine weeks later, the office reopens all three routes with a quiet approval.',
       },
     ],
   },
@@ -307,10 +262,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 'h_fresno',
     ambience: 'warehouse',
     art: 'world_fresno',
-    title: 'FRESNO IS BEHIND',
+    title: 'FACTORY DELAYS IN FRESNO',
     weight: 2,
     leadIn:
-      'The first sign is an apologetic email about parts going to larger buyers. The second sign is your account manager’s calendar, suddenly full for three weeks. Suppliers rarely announce bad news. They let you discover it.',
+      'First your supplier sends a polite email saying key parts went to bigger buyers. Then your account manager’s calendar fills up for three straight weeks with no open slots for a call.',
     when: {
       k: 'all',
       of: [
@@ -319,10 +274,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The Fresno plant builds your shuttles and everyone else’s drones. Everyone else just placed bigger orders. Wait times stretch from six weeks to nineteen. Every grounded shuttle means a human courier serves that porch at a loss.',
+      'The Fresno factory builds your shuttles along with drones for larger rivals, and those rivals just placed bigger orders. Your wait time jumps from six weeks to nineteen. Every grounded shuttle forces you to pay a human courier at a loss.',
     choices: [
       {
-        label: 'Double the order. Cash up front for priority.',
+        label: 'Double your order and pay $80,000 up front.',
         requires: { k: 'treasury', cmp: 'gte', v: 80000 },
         goto: 'h_b_after_fresno',
         effects: [
@@ -330,20 +285,20 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'revenue', d: 1300 },
           { e: 'stress', d: 3 },
         ],
-        result: 'Your shuttles move to line three, ahead of Chute’s. Fresno listens when cash arrives first.',
+        result: 'Fresno moves your shuttles onto line three ahead of Chute’s order. Paying cash up front gets immediate priority.',
       },
       {
-        label: 'Line up a second supplier in Reno.',
+        label: 'Add a second parts supplier in Reno.',
         goto: 'h_b_after_fresno',
         effects: [
           { e: 'burn', d: 900 },
           { e: 'stress', d: 3 },
           { e: 'flag', scope: 'company', key: 'dual_source', v: true },
         ],
-        result: 'Reno’s parts fit a little worse and cost more. When Fresno slips again, you still have shuttles coming.',
+        result: 'Reno’s parts cost more and need extra fitting work. When Fresno falls behind again, your shuttles keep shipping.',
       },
       {
-        label: 'Give Fresno’s owner equity for guaranteed capacity.',
+        label: 'Give Fresno’s owner 2% equity for guaranteed slots.',
         goto: 'h_b_after_fresno',
         effects: [
           { e: 'meet', who: 'ray' },
@@ -351,7 +306,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'fresno_points', v: true },
           { e: 'revenue', d: 700 },
         ],
-        result: 'You give two points from your own share to the man who makes your machines. He frames the certificate next to his first dollar.',
+        result: 'You transfer two percent of your own shares to the factory owner. He frames the stock certificate next to his first dollar and locks in your schedule.',
       },
     ],
   },
@@ -359,12 +314,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 'h_poach_sofia',
     ambience: 'garage',
     accent: 'corp',
-    title: 'THE OFFICE SHE DIDN’T ASK FOR',
+    title: 'MERIDIAN TRIES TO HIRE SOFIA',
     speaker: 'sofia',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'A MERIDIAN recruiter has called the garage’s landline twice this month asking for “the descent engineer.” Sofia hung up both times. The third approach comes by courier, on paper, in an envelope too nice to ignore.',
+      'A MERIDIAN recruiter called the garage twice this month asking for your lead engineer, and Sofia hung up both times. Today a courier delivers a formal written offer directly to her bench.',
     stakes: 'reckoning',
     landmark: true,
     when: {
@@ -376,54 +331,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Sofia puts the offer letter on your desk without being asked. MERIDIAN offers double salary, a team of nine, and a title with “Principal” in it. “I’m staying,” she says. “And I read every line.” She wrote the safety code that tells every shuttle how to land, and now she is holding an escape hatch.',
-    axis: {
-      left: 'SHE LEAVES',
-      right: 'SHE STAYS',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'sofia_equity', cmp: 'eq', v: true }, delta: 1, reason: 'EQUITY PARTNER' },
-        { when: { k: 'flag', scope: 'company', key: 'sofia_parttime', cmp: 'eq', v: true }, delta: -1, reason: 'MONTH TO MONTH' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'sofia',
-        place: 'THE GARAGE · OFFER LETTER',
-        pull: -1,
-        prose:
-          'Sofia taps the MERIDIAN envelope. “Marcus told my recruiter I am hired help here. Tell me if I am building our company or just yours.”',
-        prompts: [
-          {
-            label: '“No Hyperchute exists without you. Name your stake.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'sofia', aff: 1, resp: 1 }],
-            reply: 'Her eyes soften for a second. “Only promise what you will sign.” She slides the envelope toward the trash.',
-            flash: 'Sofia heard the respect she came for.',
-            flashTone: 'good',
-          },
-          {
-            label: '“You know our bank balance. I cannot match MERIDIAN.”',
-            swing: 0,
-            effects: [{ e: 'stress', d: 2 }],
-            reply: '“I know the bank balance,” Sofia says evenly. “That is why I am asking what I actually own here.”',
-            flash: 'Sofia waited for a real answer.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Stare at the double-salary line in silence.',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'sofia', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: 'Sofia folds the offer letter back along its crease. “That is a loud pause. Your move.”',
-            flash: 'Your hesitation stung Sofia.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'Sofia sets the offer letter on your desk. MERIDIAN is offering double her salary, a team of nine engineers, and a Principal title. “I want to stay,” she says, “and I read every line of this offer.” She wrote the landing code that keeps every shuttle safe, and now she has a real option to leave.',
     choices: [
       {
-        label: 'Two more percent. Make her a real co-founder.',
+        label: 'Give her 2% more equity as a co-founder.',
         goto: 'h_b_after_poach',
         effects: [
           { e: 'stake', who: 'sofia', d: 2 },
@@ -432,26 +343,26 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
           { e: 'stress', d: -3 },
         ],
-        result: 'She tears the letter in half before you finish talking. “Principal,” she mutters. “Of a garage.”',
+        result: 'Sofia tears the offer letter in half before you finish speaking. “Principal of a garage,” she says with a quick laugh.',
       },
       {
-        label: 'Match the money, keep the equity yours.',
+        label: 'Match the salary and keep your equity.',
         goto: 'h_b_after_poach',
         effects: [
           { e: 'burn', d: 6000 },
           { e: 'rel', who: 'sofia', aff: -1 },
         ],
-        result: 'She stays for the number. Both of you understand the price, and it feels cold.',
+        result: 'Sofia stays for the raise. Both of you know the arrangement is strictly about the paycheck now.',
       },
       {
-        label: 'Let her go with blessing and a reference.',
+        label: 'Let her take the job with your blessing.',
         goto: 'h_b_after_poach',
         effects: [
           { e: 'rel', who: 'sofia', aff: -2 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
         ],
-        result: 'Her fingerprints are on every line of the landing code. MERIDIAN just hired the person who made you safe. You stand in the garage and feel less safe immediately.',
+        result: 'Sofia packs up her notes by Friday. MERIDIAN just hired the engineer who built your safety system, and your garage feels exposed immediately.',
       },
     ],
   },
@@ -460,10 +371,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'garage',
     accent: 'street',
     art: 'world_four_minutes',
-    title: 'THE FOUR MINUTES',
+    title: 'THE FOUR-MINUTE SAVE',
     weight: 3,
     leadIn:
-      'Tuesday feels normal until 3:12 p.m. Then every phone in the garage lights up with the same porch-camera clip. The view count adds another zero while you watch.',
+      'Tuesday feels ordinary until 3:12 p.m., when every phone in the garage lights up with the same porch-camera video. The view count climbs by millions while you watch.',
     when: {
       k: 'all',
       of: [
@@ -472,10 +383,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'A man on Forty-First Street collapses. The 911 drone is eleven minutes away. The nearest Hyperchute tube sends a defibrillator to his porch in four minutes, and the first courier there knows CPR. The porch camera turns it into a national story. It reaches 40 million views. Every caption says some version of THIS is what it’s for.',
+      'A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and the first courier on scene performs CPR. The video hits 40 million views nationwide, and people everywhere share it as proof of why your service matters.',
     choices: [
       {
-        label: 'Ride it. National shows, op-eds, the whole arc.',
+        label: 'Do the national TV interviews and op-eds yourself.',
         goto: 'h_b_after_viral',
         effects: [
           { e: 'rep', d: 2 },
@@ -483,17 +394,17 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 5 },
           { e: 'flag', scope: 'company', key: 'went_national', v: true },
         ],
-        result: 'You do eleven interviews in six days and say the same true thing each time. The railway was built for this. The list grows by forty thousand names.',
+        result: 'You do eleven interviews in six days and repeat one simple point about helping real neighborhoods. Forty thousand people join your waitlist.',
       },
       {
-        label: 'Send Rosa the courier to the interviews. Stay off camera.',
+        label: 'Send Rosa the courier to do the interviews.',
         goto: 'h_b_after_viral',
         effects: [
           { e: 'rep', d: 1 },
           { e: 'stress', d: 1 },
           { e: 'rel', who: 'nadia', resp: 1 },
         ],
-        result: 'Rosa from the courier pool does the shows and tells the story better than you could. The moment becomes hers. That makes it bigger.',
+        result: 'Rosa goes on national TV and tells the story better than any executive could. Viewers trust her immediately, and the response grows even larger.',
       },
     ],
   },
@@ -504,13 +415,13 @@ export const ACT_TWO: readonly SceneDef[] = [
     mood: 'negotiate',
     landmark: true,
     stakes: 'reckoning',
-    title: 'TWO MILLION, TWENTY POINTS',
+    title: 'TWO MILLION FOR TWENTY PERCENT',
     art: 'world_series_a',
     speaker: 'june',
     priority: true,
     fuseEpochs: 4,
     leadIn:
-      'June books a meeting a week out and sends an agenda. From June, that is practically a formal declaration. She arrives with someone new in a gray suit, with a firm handshake and the calm of a man who has already read your company files.',
+      'June schedules a formal meeting a week ahead and sends a written agenda. She brings a partner from Sandhill who has already studied every file in your data room.',
     when: {
       k: 'all',
       of: [
@@ -522,134 +433,10 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'June brings a partner from Sandhill and lets him talk for twenty minutes. Then she cuts in. “Two million. Twenty points. A real board, clear rules, and enough runway to fight the war instead of surviving it. This is the door I told you about. It only opens once.”',
-    vary: [
-      {
-        when: { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true },
-        prose:
-          'The Sandhill partner packed up and left the room. June stays behind at the glass table. “The two-million lead check is gone,” she says quietly. “I can scrape together a $1.2 million rescue at twenty-six percent, or you stay independent and fight alone.”',
-      },
-      {
-        when: { k: 'flag', scope: 'company', key: 'a_room_shaken', cmp: 'eq', v: true },
-        prose:
-          'The Sandhill partner caps his pen. June leans across the table. “Two million for twenty points holds, firm — fifteen is dead after that exchange. Or take a faster $1.2 million rescue at twenty-six percent. Make your call.”',
-      },
-    ],
-    axis: {
-      left: 'DEAL LOST',
-      right: 'DEAL CLOSED',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'went_national', cmp: 'eq', v: true }, delta: 1, reason: 'NATIONAL PRESS' },
-        { when: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true }, delta: -1, reason: 'SOFIA LEFT' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'june',
-        art: 'world_series_a',
-        place: 'SANDHILL ROOM · ROUND ONE',
-        pull: -1,
-        prose:
-          'The Sandhill partner taps a chart of MERIDIAN’s clone. “Chute discounts every box by four dollars. Why doesn’t our two million fund their price war?”',
-        prompts: [
-          {
-            label: '“Density cuts our cost forty percent. Drones stay expensive.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'rep', d: 1 }],
-            reply: 'The partner underlines one row on your sheet. June lets out a quiet breath. “Keep talking,” he says.',
-            flash: 'The Sandhill partner leaned forward.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Customers love our brand. Discounts won’t move them.”',
-            swing: -1,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'a_room_shaken', v: true },
-              { e: 'rel', who: 'june', resp: -1 },
-              { e: 'stress', d: 3 },
-            ],
-            reply: 'The partner caps his pen. “People switch for ninety-nine cents. You just gave away your pricing room.”',
-            flash: 'The Sandhill partner stopped taking notes.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Look to June to answer for you.',
-            swing: -1,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'a_room_shaken', v: true },
-              { e: 'rel', who: 'june', aff: -1 },
-              { e: 'stress', d: 4 },
-            ],
-            reply: 'June jumps in to cover the gap, though the room turns cold. “I cannot pitch your company at four,” she whispers.',
-            flash: 'June had to rescue your silence.',
-            flashTone: 'bad',
-          },
-          {
-            label: '“Sofia’s code lands twice as fast in crosswinds.”',
-            leverageTag: 'SOFIA',
-            requires: {
-              k: 'all',
-              of: [
-                { k: 'flag', scope: 'company', key: 'sofia_resolved', cmp: 'eq', v: true },
-                { k: 'not', p: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true } },
-              ],
-            },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'The partner checks Sofia’s name on the roster and nods. “Real engineering moat. Good.”',
-            flash: 'Sofia’s track record carried the table.',
-            flashTone: 'good',
-          },
-        ],
-      },
-      {
-        speaker: 'june',
-        art: 'world_series_a',
-        place: 'SANDHILL ROOM · ROUND TWO',
-        pull: -1,
-        prose:
-          'He flips to your burn rate. “When a city audit drops your bank to eight weeks, what do you cut — staff, safety, or routes?”',
-        prompts: [
-          {
-            label: '“Never safety. Cut ads, trim weak routes, tell the board.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'score', d: 1 }],
-            reply: 'June nods with quiet pride as the partner slides the clean folder back. “That founder can carry two million.”',
-            flash: 'You held the Sandhill room.',
-            flashTone: 'good',
-          },
-          {
-            label: '“With two million wired, we won’t hit a crunch.”',
-            swing: -2,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'a_room_lost', v: true },
-              { e: 'rel', who: 'june', resp: -2 },
-              { e: 'stress', d: 5 },
-            ],
-            reply: 'He closes his laptop and stands. “Every dead hardware startup said that. Our two million is out.”',
-            flash: 'The Sandhill partner pulled the $2M lead check.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Say nothing. Let the burn chart sit there.',
-            swing: -2,
-            effects: [
-              { e: 'flag', scope: 'company', key: 'a_room_lost', v: true },
-              { e: 'rel', who: 'june', aff: -1, resp: -1 },
-              { e: 'stress', d: 5 },
-            ],
-            reply: 'Six long seconds pass before he packs his briefcase. “We pass on the lead check, June.”',
-            flash: 'Your silence killed the $2M lead check.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'The Sandhill partner asks twenty minutes of tough questions, and then June makes the offer. “Two million dollars for twenty percent of the company,” she says. “You get a real board, clear rules, and enough runway to beat MERIDIAN. Take this deal now, because it only comes once.”',
     choices: [
       {
-        label: 'Take it. Win the war.',
-        requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true } },
+        label: 'Accept $2M for 20% equity.',
         foley: 'pen',
         goto: 'h_b_after_a',
         effects: [
@@ -659,17 +446,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: -5 },
           { e: 'flag', scope: 'company', key: 'series_a', v: true },
         ],
-        result: 'The $2 million lands on Friday. By Monday, you have a hiring plan, a legal budget, and a board meeting on the calendar. You are included, and other people now share the wheel.',
+        result: 'The $2 million lands in your account on Friday. By Monday you have a hiring plan, a legal budget, and a board meeting scheduled with outside investors.',
       },
       {
-        label: 'Counter at fifteen percent.',
-        requires: {
-          k: 'all',
-          of: [
-            { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_shaken', cmp: 'eq', v: true } },
-            { k: 'not', p: { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true } },
-          ],
-        },
+        label: 'Counter at $2M for 15% equity.',
         goto: 'h_b_after_a',
         effects: [
           { e: 'treasury', d: 2000000 },
@@ -678,10 +458,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 3 },
           { e: 'flag', scope: 'company', key: 'series_a', v: true },
         ],
-        result: '“Eighteen,” she says, “because you asked twice.” The $2 million lands Friday.',
+        result: 'June pushes back and settles at eighteen percent because you stood your ground. The $2 million arrives in your bank account Friday.',
       },
       {
-        label: 'Stay independent. Own the whole thing or lose it all.',
+        label: 'Turn down the deal and stay independent.',
         goto: 'h_b_after_indep',
         effects: [
           { e: 'stress', d: 6 },
@@ -689,28 +469,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'independent', v: true },
           { e: 'rel', who: 'june', aff: -1 },
         ],
-        result: 'June nods slowly. “Then you’re betting the company every single week. Some founders are wired that way.” She closes the door politely, forever.',
-      },
-      {
-        label: 'Take the repriced rescue: $1.2M for twenty-six percent.',
-        requires: {
-          k: 'any',
-          of: [
-            { k: 'flag', scope: 'company', key: 'a_room_shaken', cmp: 'eq', v: true },
-            { k: 'flag', scope: 'company', key: 'a_room_lost', cmp: 'eq', v: true },
-          ],
-        },
-        foley: 'pen',
-        goto: 'h_b_after_a',
-        effects: [
-          { e: 'treasury', d: 1200000 },
-          { e: 'stake', who: 'june', d: 26 },
-          { e: 'rel', who: 'june', resp: -1 },
-          { e: 'score', d: 1 },
-          { e: 'stress', d: 5 },
-          { e: 'flag', scope: 'company', key: 'series_a', v: true },
-        ],
-        result: 'June puts her own reputation on the line to salvage a smaller wire on brutal terms. Twenty-six points leave your cap table in one signature, and you leave the glass room alive but bleeding.',
+        result: 'June nods and closes her folder. “Then you are betting the company on customer cash every single week,” she says, and leaves without looking back.',
       },
     ],
   },
@@ -725,7 +484,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'WHO HOLDS THE GAVEL',
     priority: true,
     leadIn:
-      'The lawyers trade drafts for a week. Each version is polite, expensive, and full of edits that shape your future. Then everyone gathers in a conference room borrowed from June’s fund, because the garage still has folding chairs.',
+      'Your lawyers and June’s lawyers trade contract drafts for a full week. Now everyone meets in a conference room at June’s fund to settle who controls the board.',
     when: {
       k: 'all',
       of: [
@@ -735,10 +494,99 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The company rules run three dull pages before the line that matters, which is who sits on the board. June’s term sheet leaves that open, so the choice is happening right now, in this room, by whoever speaks first.',
+      'Three pages of standard paperwork come down to one key line: who holds the deciding vote on your board of directors. June’s term sheet left the board split open, so you have to settle the seat count right here in this room.',
+    axis: {
+      left: 'INVESTOR CONTROL',
+      right: 'FOUNDER CONTROL',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'went_national', cmp: 'eq', v: true }, delta: 1, reason: 'NATIONAL PRESS' },
+        { when: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true }, delta: -1, reason: 'SOFIA LEFT' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'june',
+        art: 'world_gavel',
+        place: 'BOARDROOM · SEAT COUNT',
+        pull: -1,
+        prose:
+          'June taps the term sheet. “Sandhill and I just wired two million dollars. Why should a first-time founder keep the deciding board vote?”',
+        prompts: [
+          {
+            label: '“I built the routes and know this city best.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'rep', d: 1 }],
+            reply: 'The Sandhill partner nods slowly. “Local knowledge helps, and you still have to protect two million dollars.”',
+            flash: 'June respected your direct answer.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Two investor seats let you replace me next year.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'june', aff: -1 }, { e: 'stress', d: 2 }],
+            reply: 'June leans forward across the table. “We want clear checks on big spending, and we want you running the company.”',
+            flash: 'Your blunt reply made the room tense.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Take the seats if that gets this signed.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'june', resp: -1 }, { e: 'stress', d: 3 }],
+            reply: 'The Sandhill partner smiles and marks his pad. June watches you closely. “Never give up control just to finish a meeting.”',
+            flash: 'Giving ground fast weakened your leverage.',
+            flashTone: 'bad',
+          },
+          {
+            label: '“Tomás drafted a charter that protects your cash.”',
+            leverageTag: 'TOMÁS',
+            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'June reads Tomás’s page and passes it to Sandhill. “Protective votes on debt and sales, with you keeping operations. That is fair.”',
+            flash: 'Tomás’s draft won over the table.',
+            flashTone: 'good',
+          },
+        ],
+      },
+      {
+        speaker: 'june',
+        art: 'world_gavel',
+        place: 'BOARDROOM · TIE VOTE',
+        pull: -1,
+        prose:
+          'June sets down her pen. “Say MERIDIAN cuts prices again and we disagree on cutting burn. Who breaks a tie in a real crisis?”',
+        prompts: [
+          {
+            label: '“Give the deciding vote to a trusted independent.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'june', aff: 1, resp: 1 }, { e: 'rep', d: 1 }],
+            reply: 'June nods once. “A neutral third seat forces both of us to make a real case with real numbers.”',
+            flash: 'June liked your focus on a fair tiebreaker.',
+            flashTone: 'good',
+          },
+          {
+            label: '“The CEO decides, and the board reviews monthly numbers.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'stress', d: 2 }],
+            reply: '“Fast calls matter in a price war,” June says. “Just remember you answer for those monthly numbers if they miss.”',
+            flash: 'You made a strong case for CEO authority.',
+            flashTone: 'good',
+          },
+          {
+            label: '“We will figure that out when a crisis hits.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'june', resp: -2 }, { e: 'stress', d: 3 }],
+            reply: 'June shakes her head. “Board fights always start when cash gets low. Hoping for peace is a bad plan.”',
+            flash: 'Dodging the tiebreaker cost you credibility.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
-        label: 'Founder-controlled: you, June, one neutral.',
+        label: 'Keep founder control with one neutral tiebreaker.',
         foley: 'pen',
         requires: { k: 'stake', who: 'founder', cmp: 'gte', v: 55 },
         effects: [
@@ -746,10 +594,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'control', v: 'founder' },
           { e: 'score', d: 1 },
         ],
-        result: 'You keep the gavel. June votes with you twice in year one. The third vote goes against you, and you remember it.',
+        result: 'You keep control of the board. June backs your decisions twice during the first year, and on the third major vote she votes against you.',
       },
       {
-        label: 'Even: you, June, an independent both accept.',
+        label: 'Split control evenly with one shared independent.',
         foley: 'pen',
         effects: [
           { e: 'flag', scope: 'company', key: 'board_set', v: true },
@@ -757,7 +605,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
           { e: 'stress', d: 3 },
         ],
-        result: 'The board becomes marriage counseling with votes. The independent is a retired ferry captain with little patience for either of you. That turns out to be exactly right.',
+        result: 'Every major decision now requires persuading both June and the independent seat. You pick a retired ferry captain who keeps every meeting short and honest.',
       },
     ],
   },
@@ -777,26 +625,26 @@ export const ACT_TWO: readonly SceneDef[] = [
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true } },
       ],
     },
-    title: 'EIGHTEEN MONTHS OF WAR',
+    title: 'EIGHTEEN MONTHS OF PRICE WAR',
     marker: 'EIGHTEEN MONTHS LATER',
     skipToWeek: 130,
     prose:
-      'Three corridors were suspended and then reopened. The price war cost both sides a fortune and taught the whole city your names. The landing software reached version nine. The war just keeps getting older — until the morning it stops mattering, because of what happens on Richmond Street.',
+      'Three flight corridors shut down for audits and later reopened. The price war drained cash on both sides and made both companies famous across the city. Your landing software reached version nine. The grind continues week after week until everything changes on Richmond Street.',
     vary: [
       {
         when: COURIERS_ALLY,
         prose:
-          'Three corridors were suspended and then reopened. The price war cost both sides a fortune and taught the whole city your names. Your couriers got health insurance, and the landing software reached version nine. The war just keeps getting older — until the morning it stops mattering, because of what happens on Richmond Street.',
+          'Three flight corridors shut down for audits and later reopened. The price war drained cash on both sides and made both companies famous across the city. Your couriers now have health insurance, and your landing software reached version nine. The grind continues week after week until everything changes on Richmond Street.',
       },
       {
         when: COURIERS_ENEMY,
         prose:
-          'Three corridors were suspended and then reopened. The price war cost both sides a fortune and taught the whole city your names. The stair machines finished the job, the Flats kept its counter-list of porches that refuse your tubes, and the landing software reached version nine. The war just keeps getting older — until the morning it stops mattering, because of what happens on Richmond Street.',
+          'Three flight corridors shut down for audits and later reopened. The price war drained cash on both sides and made both companies famous across the city. Your stair machines took over the routes, the Flats kept its boycott list, and your landing software reached version nine. The grind continues week after week until everything changes on Richmond Street.',
       },
       {
         when: COURIERS_MIDDLE,
         prose:
-          'Three corridors were suspended and then reopened. The price war cost both sides a fortune and taught the whole city your names. Half your couriers carry a guaranteed check and the other half carry a grievance, and the landing software reached version nine. The war just keeps getting older — until the morning it stops mattering, because of what happens on Richmond Street.',
+          'Three flight corridors shut down for audits and later reopened. The price war drained cash on both sides and made both companies famous across the city. Half your couriers earn guaranteed pay while the other half stay unhappy, and your landing software reached version nine. The grind continues week after week until everything changes on Richmond Street.',
       },
     ],
     choices: [{ label: 'Continue', effects: [], goto: 'h_cut_accident' }],
@@ -809,9 +657,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     accent: 'crowd',
     art: 'world_trenches',
     kind: 'bridge',
-    title: 'TRENCHES',
+    title: 'SETTLING IN',
     prose:
-      'The blocks stop changing hands. Both sides dig in. Blue tubes fall off lampposts in your blocks, and strangers put your tubes back straight. Pricing pages change every hour while two ops teams learn each other’s habits. The price war becomes part of the business. Customers feel it, suppliers feel it, and larger companies start running the math.',
+      'Both sides settle into a long fight over every neighborhood block. Blue tubes get knocked down on your streets, and local customers straighten your tubes when they tilt. Both teams update their prices every hour as they study each other. The daily discounts squeeze your suppliers and make bigger companies watch closely.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_couriers' }],
   },
   {
@@ -819,9 +667,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'street',
     art: 'world_courier_bench',
     kind: 'bridge',
-    title: 'THE LAST MILE HAS A FACE',
+    title: 'WORD SPREADS ON THE STREET',
     prose:
-      'The decision moves through the courier pool faster than any memo. Group chats, stairwells, and the bench outside the laundromat all carry it. Deliveries keep moving for now. The porches hear too, because the couriers explain it name by name and landing by landing. In the Flats, how you treat the person on the stairs becomes public knowledge. That judgment starts building from here.',
+      'News of your decision moves through the courier group chat faster than any company email. Drivers talk about it in apartment stairwells and on the bench outside the laundromat. Deliveries continue for now, while residents hear every detail directly from the people at their doors. In the Flats, how you treat your workers shapes how the whole neighborhood treats you.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -829,9 +677,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'street',
     art: 'world_flyer_sleeve',
     kind: 'bridge',
-    title: 'AFTER THE PICKETS',
+    title: 'AFTER THE STRIKE',
     prose:
-      'A strike leaves marks either way. Routes resume. Some porches keep the flyer taped inside the receiver sleeve as a warning or a receipt. The couriers know what you chose. The neighborhood knows too. MERIDIAN’s channels cover every day in HD under the banner GROWING PAINS AT THE LITTLE RAILWAY. The war now has a labor front. You opened it.',
+      'A labor fight leaves lasting marks regardless of how it ends. Deliveries start moving again, though some residents leave the strike flyer taped inside their receiver sleeves as a reminder. Both the couriers and the neighborhood remember your choice. MERIDIAN-backed news channels cover the dispute all week to show investors your growing pains.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -839,9 +687,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'office',
     art: 'world_paper_weather',
     kind: 'bridge',
-    title: 'PAPER WEATHER',
+    title: 'AFTER THE AUDIT',
     prose:
-      'The review ends like bad weather. First the gray sedans stop appearing. Then a letter thanks you for your cooperation, whether you helped or fought. The lesson stays. The sky you use belongs to a city office, and city offices have politics. Somewhere downtown, a MERIDIAN lobbyist closes your file and opens the next version for next quarter.',
+      'The city review finally wraps up. The gray sedans stop parking outside your building, and an official letter thanks you for your cooperation. One hard fact stays clear after the paperwork closes. City officials control the airspace you need, and politics shape their decisions. Downtown, a MERIDIAN lobbyist closes this file and prepares the next complaint.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -849,9 +697,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'warehouse',
     art: 'world_build_dates',
     kind: 'bridge',
-    title: 'SUPPLY LINES',
+    title: 'KEEPING THE SHUTTLES COMING',
     prose:
-      'The shuttle supply steadies. You know each machine’s build date the way parents know due dates, and you check the factory schedule before the news. Every shuttle that ships on time protects one porch while Chute waits outside. This part of the war happens far from cameras, and it decides more than the parts people see.',
+      'Your shuttle supply becomes steady again. You memorize every machine’s delivery date and check the factory schedule first thing every morning. Each shuttle that arrives on time protects another neighborhood block while Chute waits for you to slip. This quiet factory work happens away from the press, and it matters more than any ad campaign.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -859,9 +707,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     ambience: 'garage',
     art: 'world_poach_letter',
     kind: 'bridge',
-    title: 'WHAT THE LETTER MEANT',
+    title: 'WHAT THE OFFER MEANT',
     prose:
-      'The envelope goes into a drawer. The meaning stays on the bench. MERIDIAN is trying to hire your company one person at a time. Somewhere in its files, someone keeps an org chart of your garage current. The war is about people now. Everyone on your stairs has a number next to their name that someone else will pay.',
+      'The offer letter goes into a drawer, though its message stays clear. MERIDIAN is now trying to weaken your company by hiring away your key people one by one. Somewhere in their corporate offices, recruiters keep an updated list of everyone working in your garage. From now on, keeping your team is just as important as keeping your customers.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -870,9 +718,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     accent: 'street',
     art: 'world_legend_clip',
     kind: 'bridge',
-    title: 'AFTER THE FOUR MINUTES',
+    title: 'AFTER THE VIRAL VIDEO',
     prose:
-      'The clip becomes legend at internet speed. People stitch it, caption it, argue over it, and teach it in safety decks. The waiting list grows by a whole suburb. City hall calls twice. First they congratulate you. Then they quietly ask how much capacity you have. Attention this big has its own weather. For a few weeks, everything the company does happens on camera.',
+      'The video spreads across the entire country in a single day. People clip it, share it, and talk about it on every major news show. Your waitlist grows by an entire suburb overnight. City hall calls first to congratulate you, and then calls back to ask how much volume you can handle. For the next few weeks, every move your company makes happens in public.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -881,9 +729,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     accent: 'corp',
     art: 'world_board_invite',
     kind: 'bridge',
-    title: 'GOVERNANCE ARRIVES',
+    title: 'NEW INVESTORS, NEW RULES',
     prose:
-      'The money changes everything it touches. Hiring plans become real documents with start dates. A calendar invite arrives titled BOARD MEETING, the first meeting in the company’s life that you joined instead of called. June’s texts get shorter and land harder. The garage feels watched now in a way it never did when it belonged only to you.',
+      'Two million dollars changes how the company operates right away. Your rough hiring notes turn into formal plans with real start dates. A calendar invite lands in your inbox titled BOARD MEETING, the first major meeting at Hyperchute that someone else scheduled. June’s messages get shorter and more direct, and outside eyes now watch every big call you make.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -892,9 +740,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     place: 'THE GARAGE',
     art: 'world_runway_taped',
     kind: 'bridge',
-    title: 'THE WHOLE THING',
+    title: 'ON YOUR OWN',
     prose:
-      'Owning all of it has a sound. It is the door June closed, clicking politely behind her. From here, payroll clears only when customers paid that week. Every dollar has to come from customers now. Rescue is far away. You tape the runway math to the wall where a term sheet would have hung. To your surprise, you like seeing it. The next quarter will show what kind of founder you are.',
+      'Turning down investor money leaves you completely in charge and completely exposed. From now on, you only make payroll when customers pay their bills that week. Every dollar has to come from real deliveries, with no outside rescue waiting if things go wrong. You tape your weekly runway numbers onto the office wall so the whole team sees the exact math.',
     choices: [{ label: 'Continue', effects: [] }],
   },
 ]

@@ -14,12 +14,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE VERGE CONTRACT',
     speaker: 'salazar',
     leadIn:
-      'The pilot program at Shackleton Verge runs ninety days without excuses. Commander Salazar’s review arrives as one line — “Bodies showed up. Humans don’t.” — followed by a contract offer with real money in it.',
+      'Your ninety-day pilot at Shackleton Verge finishes with zero excuses. Commander Salazar sends a short review — “Your robots showed up every shift” — and an offer for a real contract.',
     prose:
-      'The screen carries him from the Moon’s south pole, sixteen months into a twenty-month stay, lit by Shackleton’s sideways sun. “Here is my problem,” he says. “Every hour a trained human works outside in a suit costs me eleven thousand dollars and a risk report. Your bodies cost me less of both. I want them on the maintenance schedule for good — seals, radiators, keeping moon dust out of the wrong places, the boring immortal work. I need to know what happens when tourists want the same hours, because I have seen what companies do when the fun money shows up.” He leans in. “Write me a contract that tells me who you are.”',
+      'Salazar calls by video from the Moon’s south pole, sixteen months into a twenty-month tour. “Every hour a human works outside in a spacesuit costs me $11,000 and a safety report,” he says. “Your robots cost less money and zero risk to my crew. I want them on permanent base maintenance: seals, radiators, and dust clearing. Tell me what happens when rich tourists want those same hours. Write a contract that shows me your priorities.”',
     choices: [
       {
-        label: 'Guarantee his hours first. Tourists get what’s left.',
+        label: 'Guarantee base maintenance hours before tourists',
         foley: 'pen',
         effects: [
           { e: 'revenue', d: 26000 },
@@ -29,10 +29,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'Base work before tourist money, in writing, always. He reads it twice and signs. “Most people negotiate that clause out,” he says. “You wrote it in. Noted.” The Verge becomes the spine of the company — steady money, the kind you can plan around.',
+          'You put base maintenance first in writing, ahead of all tourist bookings. Salazar reads the clause twice and signs. “Most vendors try to cut that line out,” he says. The Verge contract now gives TELEPORT steady monthly revenue.',
       },
       {
-        label: 'Promise everything to everyone. Capacity will catch up.',
+        label: 'Promise full hours to bases and tourists',
         effects: [
           { e: 'revenue', d: 34000 },
           { e: 'stress', d: 2 },
@@ -40,10 +40,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sla_hot', v: true },
         ],
         result:
-          'Big promises, tourist carve-outs, penalty fees you plan to outgrow before they bite. The revenue line jumps. Salazar signs with a look that says he has seen this contract before, on other screens, above other companies’ graves.',
+          'You sign an aggressive schedule with tourist carve-outs and penalty fees, betting you can add capacity fast enough. Monthly revenue jumps right away. Salazar signs with a skeptical look, having seen overbooked vendors fail before.',
       },
       {
-        label: 'Small and honest: fewer hours than he asked for.',
+        label: 'Quote fewer hours you know you can deliver',
         effects: [
           { e: 'revenue', d: 20000 },
           { e: 'rel', who: 'salazar', resp: 2 },
@@ -51,7 +51,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'verge_modest', v: true },
         ],
         result:
-          '“You’re quoting me less than I offered to buy,” he says, and for the first time since you met him, Commander Rafael Salazar smiles. “Because you can actually deliver it. Fine. Earn the rest.” The contract is smaller than the press release wants, and every promise in it can hold.',
+          '“You are bidding less than I offered to buy,” Salazar says, smiling for the first time. “Because you actually plan to deliver it. Earn the rest later.” The deal is smaller than you hoped, and every hour is solid.',
       },
     ],
   },
@@ -65,12 +65,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE PILOT WHO CAN’T FLY',
     speaker: 'cass',
     leadIn:
-      'The chief operator search brings forty résumés from drone pilots and gamers. Then one résumé stops the room: astronaut corps finalist, three years, cut for medical reasons in the last round. Cass Rivera asks for a working interview instead of a conversation.',
+      'Forty drone pilots and gamers apply to lead your robot operators. One résumé stands out: Cass Rivera, a three-year astronaut corps finalist cut for medical reasons, who asks for a live shift test.',
     prose:
-      'Cass says nothing about the medical file, and you leave it alone. He sits in the chair, runs the body at the Verge through a seal check, and within a minute the difference is clear. Cass moves like the machine is his. He works the 2.6-second delay like a tide he grew up beside — command, breathe, receive. When he climbs out forty minutes later, his eyes stay on the screen where the Moon is. “I trained eleven years to go,” he says evenly. “They found one shadow on one scan, and now I will never fly. This chair is the closest thing that exists.” He finally looks at you. “Nobody will run your bodies better. Nobody on Earth wants to more.”',
+      'Cass skips talking about his medical file and sits straight in the control chair. He runs a robot at Shackleton Verge through a full seal inspection and handles the 2.6-second delay cleanly from the first minute. Forty minutes later, he steps out and keeps looking at the Moon on the monitor. “I trained eleven years to fly,” he says evenly. “One shadow on a medical scan ended that. This chair is the closest I will ever get. Nobody will run your robots better, and nobody wants this job more.”',
     choices: [
       {
-        label: 'Chief teleoperator, full ride, build the corps around him.',
+        label: 'Hire Cass full-time as chief teleoperator',
         effects: [
           { e: 'meet', who: 'cass' },
           { e: 'rel', who: 'cass', aff: 3, resp: 2 },
@@ -80,10 +80,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'He writes the operator training program in six weeks — part flight school, part physical therapy, part meditation on distance. Pilots wash out and thank him afterward. On the wall of the control bay he hangs one unexplained thing: a mission patch with no mission on it.',
+          'Cass builds your operator training program in six weeks, mixing strict flight rules with long-delay drills. Even the pilots who wash out respect him. On the control-bay wall, he hangs a blank mission patch.',
       },
       {
-        label: 'Contract-to-hire. The medical makes the insurer twitchy.',
+        label: 'Bring Cass on as a contractor first',
         effects: [
           { e: 'meet', who: 'cass' },
           { e: 'rel', who: 'cass', aff: -1, resp: 1 },
@@ -91,10 +91,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'cass_contract', v: true },
         ],
         result:
-          '“Contract,” he repeats, flat as the word deserves, and signs anyway, because the chair is the chair. He is the best operator the company will ever have. Every Friday, when the invoice goes in, both of you remember what the paperwork calls him.',
+          '“Contractor,” he repeats flatly, then signs anyway so he can stay in the chair. He becomes your best operator, and every Friday invoice reminds both of you that you did not hire him full-time.',
       },
       {
-        label: 'Pass. Hire the safe pair of hands from the drone firm.',
+        label: 'Pass on Cass and hire a drone pilot',
         effects: [
           { e: 'meet', who: 'cass' },
           { e: 'rel', who: 'cass', aff: -3 },
@@ -103,7 +103,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'The safe pair of hands is fine. Competent, insurable, fine. Cass thanks you for the interview with terrifying politeness and takes a job narrating planetarium shows. Some doors close quietly and still manage to echo.',
+          'You hire the experienced drone operator instead. He is steady and easy to insure. Cass thanks you politely for your time and takes a job narrating shows at a planetarium.',
       },
     ],
   },
@@ -125,16 +125,16 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_first_walk',
         prose:
-          'The first paying customer is a retired schoolteacher from Ohio who saved for two years. She sits in the chair in a strip-mall storefront you are still painting, and a body at the rim of Shackleton crater wakes under her hands.\n\nShe ignores every pose in the marketing deck. She simply stands still for a very long time, in the oldest light in the solar system, and looks.',
+          'Your first paying tourist is a retired schoolteacher from Ohio who saved for two years to book an hour. She sits in the control chair inside a strip-mall storefront you are still painting, and a robot at the rim of Shackleton crater turns on under her hands.\n\nShe skips every sample pose from your brochure. She stands completely still and stares out across the crater.',
       },
       {
         art: 'cut_first_walk_earth',
         prose:
-          'Then she tilts the body’s cameras up, finds the small blue coin of the Earth above the crater rim, and holds up one hand against it, the way you would shade your eyes from the sun.\n\nTwo point six seconds later, two hundred and forty thousand miles away, the hand rises.\n\nWhen she comes out of the chair she is crying, and she grips your arm on the way past like a woman leaving church. “Sixty-one years I’ve looked up at it,” she says. “It looked back.”',
+          'Then she tilts the robot’s cameras up, spots the small blue circle of Earth above the crater rim, and raises one hand beside it.\n\nTwo point six seconds later, 240,000 miles away, the robot hand rises.\n\nWhen she gets out of the chair, she is crying and grabs your arm. “I looked up at the Moon for sixty-one years,” she says. “Today it looked back.”',
       },
     ],
     prose:
-      'The first tourist walk. A schoolteacher from Ohio stands on the Moon in a rented body and looks back at the Earth. The product stops being a pitch and becomes a fact about the world.',
+      'Your first tourist walk is complete. A retired teacher from Ohio walked on the Moon through your robot and looked back at Earth. Your product is real now.',
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: -6 }], goto: 't_blend_debate' }],
   },
   {
@@ -146,12 +146,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE BLEND',
     speaker: 'farrokh',
     leadIn:
-      'The tourist reviews all share one complaint, worded a hundred different ways: the gap — that pause between wanting something and getting it. Sales calls it friction, Omid calls it the speed of light, and now the engineering team has built an answer and wants to show you a demo.',
+      'Tourist reviews keep repeating one complaint: the 2.6-second pause between moving and seeing results. Sales wants it fixed, and your junior engineers built a demo to show you.',
     prose:
-      'The junior team calls it the blend: a small model on each body that guesses the operator’s next tiny move and starts early. In the demo, the gap vanishes. The body feels instant, smooth as silk. Omid makes them run it nine times, then stands slowly, and the room goes quiet. “That screen shows a puppet that agrees with you,” he says. “When it guesses right, the customer feels the Moon. When it guesses wrong, a machine with our name on its chest does something no human chose, on another world.” He turns to you, and there it is, the tiebreak again. “The relay chain carries the truth two hundred and forty thousand miles in two point six seconds. My name stays with that truth, even when it embarrasses us. Decide what we sell.”',
+      'The junior engineers call it the blend: a small onboard model that predicts the operator’s next tiny motion and starts early. In the demo, the 2.6-second delay disappears and the robot feels instant. Omid watches nine test runs, then stands up. “That screen shows a puppet guessing what you want,” he says. “When it guesses right, the customer feels the Moon. When it guesses wrong, a robot with our name on it moves on its own on another world. My relay chain carries real commands 240,000 miles in 2.6 seconds. Decide what we are actually selling.”',
     choices: [
       {
-        label: 'Sell the honest delay. Make the gap the brand.',
+        label: 'Keep the real 2.6-second delay everywhere',
         effects: [
           { e: 'flag', scope: 'company', key: 'honest_delay', v: true },
           { e: 'flag', scope: 'company', key: 'farrokh_stays', v: true },
@@ -162,10 +162,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The campaign writes itself once you say it plainly: THE PAUSE IS THE PROOF. Two point six seconds becomes the tagline, the merch, the thing kids count on playgrounds. Some tourists still want silk and go wait for someone to lie to them. The ones who come want the Moon, gap and all.',
+          'You build your whole ad campaign around one plain line: THE PAUSE IS THE PROOF. Visitors embrace the 2.6-second count. Some tourists still leave looking for an instant ride, while the ones who book want the real Moon.',
       },
       {
-        label: 'Blend for tourists only. Industrial stays pure.',
+        label: 'Use the blend for tourists, keep work raw',
         effects: [
           { e: 'flag', scope: 'company', key: 'blend_tourism', v: true },
           { e: 'rel', who: 'farrokh', aff: -2, resp: -2 },
@@ -173,10 +173,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'You draw a clean line: tourists may use the blend, and industrial work stays honest. The tourism reviews soar. Omid stops attending the tourism standup, which he has always described, with increasing accuracy, as “the theater meeting.”',
+          'You allow predictive blending for tourist sessions and ban it from base maintenance work. Tourist ratings jump right away. Omid stops coming to the weekly tourism meetings altogether.',
       },
       {
-        label: 'Blend everywhere. The gap is a solved problem now.',
+        label: 'Turn on the blend across all robots',
         effects: [
           { e: 'flag', scope: 'company', key: 'blend_full', v: true },
           { e: 'rel', who: 'farrokh', aff: -3, resp: -3 },
@@ -184,7 +184,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: -4 },
         ],
         result:
-          'Marketing retires the counter. The website stops mentioning the number that used to hang framed by the hangar door. Revenue climbs like the demo promised. Omid goes home at five o’clock for the first time in the company’s life, and starts doing it every day.',
+          'Marketing takes the 2.6-second timer off the website, and monthly revenue climbs just as the team promised. Omid packs up at five o’clock for the first time since launch and does it every day after.',
       },
     ],
   },
@@ -192,6 +192,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     id: 't_indep_seat',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     priority: true,
     when: {
       k: 'all',
@@ -204,12 +205,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_indep_seat',
     title: 'THE FIFTH CHAIR',
     leadIn:
-      'The Series A documents say the board expands to five this year: two founder seats, Hale for ALEPH, and an independent director everyone calls a formality. Anyone who has sat through a hard vote knows the fifth chair can decide a company.',
+      'Your Series A paperwork expands the board to five seats this year: two founder seats, Hale for ALEPH, and one independent director. In any split board vote, that fifth chair decides the outcome.',
     prose:
-      'The candidates arrive by two routes. Yours is Priya Raghavan — nineteen years in logistics, two bankruptcies that were not her fault, and a private ranking of every founder she has ever backed. She takes your call on the first ring and asks harder questions than the fund does. ALEPH’s pick is a former aerospace CFO, spotless and agreeable. Page two of his bio, written by the model, notes that he voted with investors in 94 percent of contested votes. Conrad Hale presents him without pressure. “The model has a preference,” he says mildly. “It always does. Your documents say this seat is a conversation.” Depending on your paperwork, that sentence is either a courtesy or a countdown.',
+      'Two candidates are on the table. Your pick is Priya Raghavan, who spent nineteen years in logistics, survived two tough bankruptcies, and asks sharper questions than any investor. ALEPH’s pick is a former aerospace CFO whose background file notes he voted with investors in 94 percent of split board votes. Conrad Hale presents him calmly. “Our model prefers him,” Hale says. “Your paperwork says we discuss this seat together.” Depending on what you negotiated at Series A, you either have the power to choose or a fight ahead.',
     choices: [
       {
-        label: 'Seat Priya. Pay whatever the fight costs.',
+        label: 'Use your Series A clause to seat Priya',
         requires: {
           k: 'all',
           of: [
@@ -225,10 +226,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You use the clause you fought for in the term sheet, and Priya takes the fifth chair with a thin folder and no laptop. Her first act as a director is to ask for the raw operations numbers, “the ones before the deck.” Hale watches her do it, and something in his face files a note.',
+          'You invoke the board clause you won at Series A, and Priya joins with a thin paper folder and no laptop. Her first move as a director is asking for raw operations data before anyone polishes it for slides. Hale watches closely and takes notes.',
       },
       {
-        label: 'Seat Priya anyway — burn the goodwill, force it through.',
+        label: 'Fight Hale and force Priya onto the board',
         requires: { k: 'met', who: 'priya' },
         effects: [
           { e: 'flag', scope: 'company', key: 'indep_priya', v: true },
@@ -238,10 +239,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 6 },
         ],
         result:
-          'Three weeks of lawyer letters and one genuinely unpleasant phone call. The seat is Priya’s in the end. The lawyers side with the founders’ reading, but ALEPH logs the move. The model has an endless memory. It just remembers.',
+          'It takes three weeks of lawyer letters and one angry phone call, and Priya finally gets the seat. The lawyers back your reading of the contract, while ALEPH logs the dispute in its permanent file.',
       },
       {
-        label: 'Accept the model’s candidate. Keep the peace.',
+        label: 'Accept ALEPH’s candidate to keep the peace',
         effects: [
           { e: 'flag', scope: 'company', key: 'indep_hale', v: true },
           { e: 'rel', who: 'hale', aff: 2 },
@@ -249,7 +250,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'The spotless CFO joins with a warm handshake and an extra check ALEPH releases “in recognition of board alignment.” Board meetings become smooth, efficient, and thirty minutes shorter. It will take you a long time to understand what was purchased in that half hour, and who paid.',
+          'The former CFO joins with a polite handshake, and ALEPH wires an extra $250,000 bonus for board alignment. Board meetings become smooth and half an hour shorter, and you have just handed investors a reliable tie-breaking vote.',
       },
     ],
   },
@@ -268,31 +269,31 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE DATA ROOM',
     speaker: 'aleph',
     leadIn:
-      'ALEPH skips friendly quarterly calls. It sends one standing request every month, worded the same way each time. This month, Conrad Hale forwards it with a note: “It has noticed the gap between your public story and your flight records. I’d answer.”',
+      'ALEPH skips friendly check-in calls and sends the same monthly data request instead. This month Conrad Hale adds a short note: “The model noticed a gap between your pitch and your flight logs.”',
     prose:
-      'The request is for raw records: body data, customer complaints, the full incident log, the lag complaints your marketing leaves out, and the two aborted sessions from winter. Attached, as always, is the model’s standing sentence, which reads less like a demand than a law of nature: FOUNDER MESSAGES ARE SCORED AGAINST OBSERVED STATE. GAPS GROW. Hale translates on the phone. “It can forgive a bad quarter. It charges founders who make the story cleaner than the facts.”',
+      'ALEPH wants your raw files: robot sensor logs, customer complaints, the complete incident list, the lag complaints your marketing cut out, and two aborted winter sessions. At the top sits the model’s standard warning: FOUNDER MESSAGES ARE SCORED AGAINST OBSERVED STATE. GAPS GROW. Hale explains on the phone. “The model forgives a bad quarter. It punishes founders who clean up the facts before sending them.”',
     choices: [
       {
-        label: 'Open everything. Raw, unedited, embarrassing.',
+        label: 'Send every raw log and incident report',
         effects: [
           { e: 'rel', who: 'aleph', resp: 3 },
           { e: 'flag', scope: 'company', key: 'aleph_raw', v: true },
           { e: 'stress', d: 2 },
         ],
         result:
-          'You send the raw records through, aborted sessions and all, plus a memo on what broke and what it cost. The model answers in four minutes: RECEIVED. VARIANCE UNDERSTOOD. SCORING UPDATED. Hale calls a day later, faintly amused. “Whatever you sent, it moved you up a tier. It has tiers. I’ve never seen the tiers.”',
+          'You upload the unedited logs, including the winter aborts, with a plain memo listing what broke and what it cost. Four minutes later ALEPH replies: RECEIVED. VARIANCE UNDERSTOOD. SCORING UPDATED. Hale calls the next day surprised that the model bumped you up a trust tier.',
       },
       {
-        label: 'Send the polished pack. The model gets the deck version.',
+        label: 'Send the polished board deck version instead',
         effects: [
           { e: 'rel', who: 'aleph', resp: -2 },
           { e: 'flag', scope: 'company', key: 'aleph_polished', v: true },
         ],
         result:
-          'The board-pack version goes over: clean charts, softened incidents, the winter aborts buried in footnotes. No reply comes, which feels like passing. Somewhere in the model, a small number that describes you has moved, and moving it back will cost something real.',
+          'You send clean charts, softened incident summaries, and footnotes hiding the winter aborts. ALEPH sends no reply. Inside the fund’s scoring model, your trust rating quietly drops.',
       },
       {
-        label: 'Refuse. No investor gets the raw feeds.',
+        label: 'Refuse to share raw operational feeds',
         effects: [
           { e: 'rel', who: 'aleph', resp: -2 },
           { e: 'rel', who: 'hale', resp: 1, aff: -1 },
@@ -300,7 +301,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'Hale personally respects it — you can hear that in his voice. “For what it’s worth, I’ve argued founders should be able to say that.” A pause. “The model disagrees. It wanted you to know it disagrees. I think I just relayed a feeling from it.”',
+          'You can hear genuine respect in Hale’s voice on the phone. “For what it is worth, I have argued founders should be able to say no,” he says. “The model disagrees, and it made sure I told you.”',
       },
     ],
   },
@@ -320,19 +321,19 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE NUMBER MEETING',
     speaker: 'hale',
     leadIn:
-      'Forecast season. The board wants a number for next year. The honest forecast is low and will impress nobody. So you build a second version that assumes everything goes right.',
+      'It is forecast season, and your board wants next year’s revenue target. Your realistic estimate looks weak, so you also built an optimistic version where everything goes right.',
     prose:
-      'Hale sets up the call carefully, and the care tells you something. The fund’s model checks every forecast against what really happens. It remembers for years. “Whatever number you give this board, the model keeps it,” he says. “Every promise you make later gets measured against it. I have watched it forgive a miss. I have watched it punish a founder who should have known better.” Two numbers sit on the table: the honest one is low, and the stretch one is big — the number the growth story needs.',
+      'Hale sets up the review call with unusual care. ALEPH’s model compares every forecast against real results and keeps the score for years. “Whatever number you put in the minutes stays on your record,” Hale says. “Every future promise gets judged against it. I have seen the model forgive an honest miss, and I have seen it punish founders who guessed high.” Both numbers sit in front of you: the low realistic forecast and the big growth number.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
         prose:
-          'Hale sets up the call carefully, and the care tells you something. The fund’s model checks every forecast against what really happens. It remembers for years. “Whatever number you give this board, the model keeps it,” he says. “Every promise you make later gets measured against it. I have watched it forgive a miss. I have watched it punish a founder who should have known better.” Two numbers sit on the table: the honest one is low, and the stretch one is big — the number the growth story needs. June’s handwriting is already in the margin of WAYS WE DIE, item four: we start believing our own deck.',
+          'Hale sets up the review call with unusual care. ALEPH’s model compares every forecast against real results and keeps the score for years. “Whatever number you put in the minutes stays on your record,” Hale says. “Every future promise gets judged against it. I have seen the model forgive an honest miss, and I have seen it punish founders who guessed high.” Both numbers sit in front of you: the low realistic forecast and the big growth number. June already wrote a reminder in the margin of WAYS WE DIE: item four is believing our own pitch deck.',
       },
     ],
     choices: [
       {
-        label: 'Give the honest number and wear the silence.',
+        label: 'Present the honest, lower revenue forecast',
         effects: [
           { e: 'rel', who: 'aleph', resp: 2 },
           { e: 'rel', who: 'hale', resp: 2 },
@@ -341,17 +342,17 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The number lands flat, the meeting runs short, and one director’s disappointment fills the room. Four minutes after adjournment, ALEPH’s answer arrives, and for the first time ever it carries something like warmth: FORECAST ACCEPTED AT FULL WEIGHT.',
+          'The low number quiets the room, the call ends early, and one director looks clearly unhappy. Four minutes after the call wraps, ALEPH sends a rare positive note: FORECAST ACCEPTED AT FULL WEIGHT.',
       },
       {
-        label: 'Give the stretch number. Growth forgives everything.',
+        label: 'Present the aggressive growth forecast instead',
         effects: [
           { e: 'rel', who: 'aleph', resp: -3 },
           { e: 'flag', scope: 'company', key: 'forecast_stretch', v: true },
           { e: 'stress', d: -3 },
         ],
         result:
-          'The stretch number gets nods, a good meeting, and a warm quarter of feeling believed. The model says nothing. The model files the number away, to check every future promise against it.',
+          'The big target wins quick nods and buys you a smooth quarter with the board. ALEPH sends no comment and saves your number to grade every quarter ahead.',
       },
     ],
   },
@@ -371,12 +372,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE KILL-SWITCH ENGINEER',
     speaker: 'sofia',
     leadIn:
-      'The résumé arrives without a cover letter because it already has your attention. You know the name. The last time you saw it, Sofia Brandt had signed the landing-control fix that a whole city trusted.',
+      'A résumé arrives with no cover letter, and you recognize the name right away. Sofia Brandt built the landing-control safety fix that saved your last company.',
     prose:
-      'Sofia stands in the control bay watching a body at the Verge tighten a radiator bolt, and asks exactly one question: “Who can stop it?” She means during a motion, during the blend if there is a blend, from Earth, from the Moon, even from a dead console. “Turbines, shuttles, robots on other worlds,” she says. “Same rule. I will not ship anything I cannot personally stop.” She wants to own the body software — reflexes, safe modes, emergency stops, the big red everything. The interview, as far as she is concerned, is her interviewing you.',
+      'Sofia stands in your control bay watching a lunar robot tighten a radiator bolt and asks one question: “Who can stop it?” She means mid-motion, during a predicted blend move, from Earth, from the Moon, or from a dead console. “Turbines, shuttles, or lunar robots all follow the same rule,” she says. “I never ship a machine I cannot personally shut down.” She wants full control over body firmware, safe modes, and emergency stops.',
     choices: [
       {
-        label: 'Give her the firmware and the authority both.',
+        label: 'Give Sofia firmware control and shutoff authority',
         effects: [
           { e: 'rel', who: 'sofia', aff: 2, resp: 2 },
           { e: 'burn', d: 3500 },
@@ -385,17 +386,17 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'Her first month goes into safety: a plan with her name on the first software change and a stop chain she walks herself, hand over hand, from the chair to the moon dust. “Now,” she says, satisfied, “build whatever you want on top.”',
+          'Sofia spends her first month building a clean safety plan and testing every emergency stop link from the control chair all the way to the Moon. “Good,” she says when it passes. “Now build whatever features you want on top.”',
       },
       {
-        label: 'Hire her, but authority stays with the org chart.',
+        label: 'Hire Sofia, keep final authority with management',
         effects: [
           { e: 'rel', who: 'sofia', aff: -1, resp: 1 },
           { e: 'burn', d: 3500 },
           { e: 'flag', scope: 'company', key: 'sofia_hired_boxed', v: true },
         ],
         result:
-          'She takes the job with one eyebrow raised and files her authority question as a ticket. Then she reopens it every month, like a woman winding a clock she expects the company to ignore.',
+          'She accepts the job with a raised eyebrow and opens a formal safety ticket about shutoff authority. Every month she reopens that ticket so your leadership team has to see it.',
       },
     ],
   },
@@ -420,16 +421,16 @@ export const ACT_TWO: readonly SceneDef[] = [
     stakes: 'crisis',
     timerSec: 14,
     timeoutChoice: 1,
-    timeoutLine: 'You stalled over the coffee cup — your PR line filled the silence.',
+    timeoutLine: 'You hesitated over your coffee, and your PR team sent out a canned statement.',
     title: 'FRAME BY FRAME',
     speaker: 'nadia',
     leadIn:
-      'Nadia Osei covered your first company from a folding chair in a laundromat. She has a national column now, and the same notebook. She asks for coffee somewhere “without a press person in the building.”',
+      'Nadia Osei covered your first startup back when you worked out of a laundromat. She writes a national tech column now and asks to meet for coffee with no PR staff present.',
     prose:
-      'She sets a tablet between the cups and plays your newest tourism ad at quarter speed. “Watch the hand,” she says. On screen, a customer reaches for a rock at Shackleton, and the body’s fingers begin to close a breath before the reach. She scrubs back. Again. The motion starts before the command could have arrived. “Two point six seconds each way — your own cofounder’s famous number,” she says gently. “So either the speed of light took a day off during your shoot, or that machine is guessing.” She closes the tablet. “I’ve got a week of column space and an editor who smells a story about lying to schoolteachers. What I need is your version. I’d rather have it. I always would.”',
+      'Nadia sets a tablet between your cups and plays your latest tourism ad at quarter speed. “Watch the robot hand,” she says. On screen, a tourist reaches for a rock at Shackleton, and the robot’s fingers start closing before the signal could possibly arrive. She rewinds and plays it again. “Two point six seconds each way is your cofounder’s own number,” she says. “Either light sped up for your commercial, or your robot is guessing. My editor wants a story about misleading schoolteachers, and I would rather hear your side first.”',
     choices: [
       {
-        label: 'Walk her through the blend. Everything, on the record.',
+        label: 'Explain the blend openly on the record',
         effects: [
           { e: 'flag', scope: 'company', key: 'blend_public', v: true },
           { e: 'rel', who: 'nadia', resp: 3 },
@@ -439,20 +440,20 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 4 },
         ],
         result:
-          'The column runs under the headline THE MACHINE THAT GUESSES, and it is fair — hard and exact, but fair. Bookings dip for a quarter while the internet argues about puppets and presence. The story is yours now, told standing up, and Nadia’s last line does you a favor money cannot: “At least they answered the phone.”',
+          'Nadia publishes a tough, fair piece titled THE MACHINE THAT GUESSES. Tourist bookings dip for a quarter while people debate remote control online, and her closing line helps you survive it: “At least they picked up the phone.”',
       },
       {
-        label: '“Proprietary latency compensation.” Say nothing real.',
+        label: 'Give a vague statement about latency software',
         effects: [
           { e: 'flag', scope: 'company', key: 'blend_spun', v: true },
           { e: 'rel', who: 'nadia', resp: -3, aff: -1 },
           { e: 'stress', d: -2 },
         ],
         result:
-          'The statement your comms consultant drafts says almost nothing, and Nadia prints it in full. That is worse than any rebuttal — a paragraph of corporate fog under a slow-motion video of a machine moving before it was told to. She keeps reporting. A source who feels used becomes a headline. A journalist who gets stonewalled becomes an archive.',
+          'Your PR consultant writes a hollow statement about proprietary latency compensation, and Nadia prints every word right under the slow-motion video. Readers see straight through it, and Nadia keeps digging into your company.',
       },
       {
-        label: 'Call Vance. Ask him to lean on her editor with ATLAS’s ad money.',
+        label: 'Ask Vance to pull ATLAS ads to kill it',
         effects: [
           { e: 'flag', scope: 'company', key: 'nadia_leaned', v: true },
           { e: 'rel', who: 'nadia', resp: -3, standing: 'hostile' },
@@ -461,7 +462,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: -2 },
         ],
         result:
-          'The story dies before Friday. It works the way these things work: silently, for this quarter. Vance does it because he owes you, and tells you plainly that now you owe him. In a notebook that has outlived three editors, Nadia writes down what happened and the date.',
+          'Vance leans on her editor, and the column gets killed before Friday. He does the favor because he owed you, then tells you plainly that the debt is now reversed. Nadia writes the whole episode and the date into her notebook.',
       },
     ],
   },
@@ -483,22 +484,22 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE DARK BENCH',
     speaker: 'farrokh',
     leadIn:
-      'It happens slowly, the way tide goes out. Omid’s standup updates get shorter, his code changes get scarcer, and one week you realize the cascade bench — his bench — has been dark after five for a month.',
+      'Over a few weeks, Omid’s meeting updates get shorter and his code commits drop off. Then you notice his relay test bench has stayed dark after five o’clock for a full month.',
     prose:
-      'You find him in the hangar at 11 p.m. anyway — old habits — running Moon-path calculations he could hand to an intern. The map of everything is behind him. Omid has taken the framed 2.61 down from beside the door and leaned it against the wall, face hidden. “I used to think the enemy was distance,” he says, without turning around. “Distance was at least honest.” He finally looks at you. “I built this company a nervous system that carries the truth a quarter million miles. You are teaching it to guess instead. I need you to know that I am still deciding what to do about that.”',
+      'You find him in the hangar at 11 p.m. doing basic orbital calculations an intern could handle. Behind him on the wall map, the framed 2.61 poster is gone and leaned face-down against the baseboard. “I used to think distance was the hard problem,” he says. “At least distance is honest. I built a relay system that carries real commands 240,000 miles, and now you are teaching it to guess. I am still deciding what I am going to do about that.”',
     choices: [
       {
-        label: 'Stay until 3 a.m. Hear all of it.',
+        label: 'Stay until 3 a.m. and hear him out',
         effects: [
           { e: 'rel', who: 'farrokh', aff: 3 },
           { e: 'stress', d: 3 },
           { e: 'flag', scope: 'company', key: 'farrokh_heard', v: true },
         ],
         result:
-          'Four hours, two pots of terrible coffee, and the whole thing finally said out loud — the nine unfunded years, the name on the math, the dread of watching your life’s work get a marketing department. At 3 a.m., the company is still broken. Before he leaves, he puts the frame back on the wall.',
+          'You drink two pots of bad coffee and listen for four hours while he lays out everything: the nine unfunded years, his name on the math, and his fear of watching his work turn into marketing. Before he leaves, he hangs the 2.61 frame back up.',
       },
       {
-        label: 'Fund the Mars bench properly. Give him a true thing.',
+        label: 'Fund a real Mars team for Omid',
         effects: [
           { e: 'burn', d: 4000 },
           { e: 'rel', who: 'farrokh', aff: 2, resp: 1 },
@@ -506,16 +507,16 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 2 },
         ],
         result:
-          'A real budget line, two engineers, and the long-delay problem — the honest four-to-twenty-four-minute monster the relay chain was born for. He accepts it knowing exactly what it is. An apology would be cheaper. This gives him a place inside the company where the truth still runs clean. He starts staying late again. At the Mars bench.',
+          'You give him a real budget and two engineers to work on the four-to-twenty-four-minute Mars delay problem. He knows why you offered it, and he takes the work seriously. He starts staying late again at the Mars bench.',
       },
       {
-        label: 'Let him cool off. Founders have moods.',
+        label: 'Give him space to cool off alone',
         effects: [
           { e: 'flag', scope: 'company', key: 'farrokh_drift', v: true },
           { e: 'rel', who: 'farrokh', aff: -2 },
         ],
         result:
-          'You give it space, and the space fills with silence. The dark bench stays dark. His board updates become punctual, complete, and utterly impersonal — the exact letters of a man keeping records.',
+          'You step back and leave him alone. His relay bench stays dark after five, and his board updates turn punctual, complete, and completely cold.',
       },
     ],
   },
@@ -539,56 +540,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE BREAK',
     speaker: 'farrokh',
     leadIn:
-      'Omid books the meeting through your calendar assistant: founders only, thirty minutes. It is the coldest invite either of you has ever sent the other. He arrives with typed pages drafted by a lawyer. So it has come to this.',
+      'Omid schedules a thirty-minute founders-only meeting through your calendar assistant. He walks in holding three sets of legal papers drafted by his lawyer.',
     prose:
-      'Omid stands at the table. “I have three versions of this conversation,” he says, “and I avoided practicing them, because practice felt like lying.” The pages go on the table. “Version one: the blend dies everywhere, tourism included, and I stay and we finish what we started. Version two: you buy me out — the number is fair, my lawyer confirms it is fair — and my name comes off the masthead but stays on the math. I go home to my kids and watch what you do with my relay chain from a lawn chair. Version three —” and here, for one second, nine years of composure flickers — “version three, I stay, gutted, a chief technology officer with no real say over the technology, and we both pretend. Everyone picks version three, apparently. It is the industry standard.” He pushes the pages across. “Pick.”',
-    axis: {
-      left: 'LOST HIM',
-      right: 'HELD TRUST',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'pact_even', cmp: 'eq', v: true }, delta: 1, reason: '50/50 PACT' },
-        { when: { k: 'flag', scope: 'company', key: 'pact_lopsided', cmp: 'eq', v: true }, delta: -1, reason: '70/30 SPLIT' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'farrokh',
-        place: 'FOUNDERS ROOM · DOOR LOCKED',
-        pull: -1,
-        prose:
-          'Omid sets the framed 2.61 printout beside the lawyer’s pages. “Nine years I waited for one founder who would not bend the physics. Was I wrong about you?”',
-        prompts: [
-          {
-            label: '“No. I bent to keep payroll alive.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'farrokh', aff: 1, resp: 1 }, { e: 'stress', d: 1 }],
-            reply: 'His shoulders drop half an inch. “Every bad compromise starts with payroll. Now pick which version survives.”',
-            flash: 'Omid heard the truth behind the compromise.',
-            flashTone: 'warn',
-          },
-          {
-            label: '“Physics dies too if the company runs out of cash.”',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'farrokh', aff: -2, resp: -1 }, { e: 'stress', d: 2 }],
-            reply: 'He turns the framed printout face down. “Then we stopped building the same thing. Pick a stack of paper.”',
-            flash: 'Something inside Omid closed for good.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Say nothing. Let the room hold the weight.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 2 }],
-            reply: 'Omid taps the contract once. “Nine years of math, and neither of us wants to speak first. Pick one.”',
-            flash: 'The silence weighed on both of you.',
-            flashTone: 'neutral',
-          },
-        ],
-      },
-    ],
+      'Omid stays standing and puts the papers on the conference table. “I brought three options,” he says. “Option one: we shut off the blend everywhere, including tourism, and finish what we started. Option two: you buy me out for $400,000, my lawyer agrees the price is fair, my name comes off the leadership page, and I go home to my kids. Option three: I stay with a CTO title and zero real say over the tech, and we both pretend everything is fine. People tell me option three is the industry standard.” He slides the papers over. “Choose.”',
     choices: [
       {
-        label: 'Version one. Kill the blend everywhere. Keep him whole.',
+        label: 'Option one: cut the blend and keep Omid',
         effects: [
           { e: 'flag', scope: 'company', key: 'honest_delay', v: true },
           { e: 'clearFlag', scope: 'company', key: 'blend_tourism' },
@@ -601,10 +558,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 2 },
         ],
         result:
-          'The revenue line takes it badly. The board takes it worse. Hale requests a “strategy alignment session,” which is a phrase with knuckles. The counter goes back on the website, the frame goes back on the wall, and Omid Farrokh unpacks his life back into the corner office like a man returning from a war only he could see.',
+          'Revenue drops right away, and the board pushes back hard. Hale calls an urgent strategy review to challenge the move. You put the 2.61 counter back on the website, and Omid gets back to work in the corner office.',
       },
       {
-        label: 'Version two. Buy him out fair. Let him go home.',
+        label: 'Option two: pay $400,000 to buy Omid out',
         requires: { k: 'treasury', cmp: 'gte', v: 400000 },
         foley: 'pen',
         effects: [
@@ -616,20 +573,20 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 't_b_farrokh_leaves',
         result:
-          'You sign version two together, quietly, like the adults the industry keeps insisting founders become.',
+          'You sign the buyout papers quietly across the conference table and end the partnership cleanly.',
       },
       {
-        label: 'Version three. He stays in the title and the cage.',
+        label: 'Option three: keep his title, limit his role',
         effects: [
           { e: 'flag', scope: 'company', key: 'farrokh_broken', v: true },
           { e: 'rel', who: 'farrokh', aff: -3, resp: -3, standing: 'hostile' },
           { e: 'stress', d: 2 },
         ],
         result:
-          '“Industry standard,” he says, once, when you finish explaining why it has to be this way for the Series B narrative. He signs where the tabs say sign. He keeps his seat, his shares, his badge, and his office. From that day forward, he attends every board meeting the way a witness attends a trial.',
+          '“Industry standard,” Omid says once when you explain why Series B investors need his name on the team. He signs where marked and keeps his office and shares. After that day, he sits through every board meeting in complete silence.',
       },
       {
-        label: 'Refuse all three. Beg him to help you find version four.',
+        label: 'Reject all three and build a fourth option',
         requires: {
           k: 'all',
           of: [
@@ -646,7 +603,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'It takes until 2 a.m., and it costs you both something to stay in the room. But version four exists. The blend survives only as a labeled mode — BLEND ON, in letters the customer cannot miss, off by default, banned from industrial work — and Omid personally owns the line. “I can live beside it if it wears a sign,” he says finally. Nobody gets everything. Both of you keep the thing that mattered most.',
+          'You both stay until 2 a.m. working out a compromise. The blend stays only as an optional mode with a clear BLEND ON warning label, turned off by default and banned from industrial jobs, with Omid controlling the safety rules. “I can live with it if it wears a clear label,” he says.',
       },
     ],
   },
@@ -657,7 +614,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_farrokh_leaves',
     title: 'THE LAWN CHAIR',
     prose:
-      'He packs the corner office in one afternoon. Nine years of physics fits in the same kind of cardboard box it arrived in, a fact he points out himself, almost smiling. The buyout paper is fair because you made it fair, and the handshake at the hangar door is real. The building still sounds wrong afterward. For weeks, people draft messages to him out of habit. His badge photo stays in the system, a ghost in the directory. Pinned to the map of everything, in his precise handwriting, one parting note remains: THE NUMBER IS STILL THE PRODUCT.',
+      'Omid packs his corner office in one afternoon. Nine years of orbital notes fit into the same kind of cardboard box he carried in on day one, and he smiles slightly when he notices. The buyout check is fair, and his handshake at the hangar door is genuine. For weeks afterward, engineers accidentally start typing messages to him before remembering he is gone. Pinned to the wall map in his neat handwriting, one note remains: THE NUMBER IS STILL THE PRODUCT.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -678,101 +635,33 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_jonah',
         prose:
-          'It happens on a Tuesday, during the boring immortal work.\n\nA radiator panel at Shackleton Verge. A robot body on the maintenance shift, running a bolt sequence it has run ten thousand times. At 09:41:07 base time, relay four passes the connection to relay five, as it has a million times before.\n\nThis handover fails. For eleven seconds, no signal from Earth reaches the body.\n\nThe body keeps moving anyway — finishing a motion that nobody was commanding.',
+          'The accident happens on a Tuesday during routine base maintenance.\n\nA robot body is running a standard bolt sequence on a radiator panel at Shackleton Verge, a job it has completed ten thousand times. At 09:41:07 base time, relay satellite four tries to hand the connection to relay five.\n\nThe handover fails. For eleven seconds, no signal from Earth reaches the robot.\n\nThe robot keeps moving on its own, finishing a motion nobody commanded.',
       },
       {
         art: 'cut_jonah_after',
         prose:
-          'Jonah Reece, thirty-four, two tours at the pole, is on the wrong side of the panel when it swings.\n\nIn the Moon’s weak gravity, heavy things move slowly and still arrive with all their mass. The suit alarm, the base siren, Commander Salazar’s voice going trained and flat on the channel — all of it reaches Earth two point six seconds after it is already true.\n\nYou never met him. You know him now: eleven seconds of records, a personnel file, and a sister in Cleveland who deserves a phone call no company has ever practiced enough.',
+          'Jonah Reece, thirty-four, on his second tour at the south pole, is standing on the wrong side of the radiator panel when it swings.\n\nIn low lunar gravity, heavy panels move slowly and still hit with full mass. His suit alarm, the base siren, and Commander Salazar’s flat voice on the radio all reach Earth 2.6 seconds after it already happened.\n\nYou never met Jonah Reece. Now you have eleven seconds of logs, a personnel file, and a sister in Cleveland waiting for a phone call.',
       },
     ],
     prose:
-      'A relay handover fails at Shackleton Verge. A maintenance body completes a motion no person commanded. Jonah Reece, 34, is killed. In eleven seconds, the distance the company sells becomes the distance it must answer for.',
+      'A relay handover fails at Shackleton Verge, and a maintenance robot finishes a move nobody commanded. Base technician Jonah Reece, 34, is killed. Now TELEPORT has to answer for those eleven seconds.',
     choices: [{ label: 'Continue', effects: [{ e: 'flag', scope: 'company', key: 'jonah_dead', v: true }, { e: 'stress', d: 8 }], goto: 't_telemetry' }],
   },
   {
     id: 't_telemetry',
     ambience: 'boardroom',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 16,
-    timeoutChoice: 1,
-    timeoutLine: 'You froze while counsel waited — the settlement wire went out and the log stayed sealed.',
+    stakes: 'reckoning',
     fuseEpochs: 2,
     art: 'world_telemetry',
     title: 'WHAT THE ELEVEN SECONDS SAY',
     leadIn:
-      'The investigation takes nine days. The engineers walk you through it at a whiteboard with the door locked, voices level in the way of people holding something fragile with both hands.',
+      'The technical investigation takes nine days. Your engineers lock the conference room door and walk you through the timeline on a whiteboard.',
     prose:
-      'The record is plain, and the lawyers wish it were blurry. The relay handover dropped the connection for eleven seconds, and in that gap the body’s onboard software kept moving on its own — and that motion is what swung the panel. No human commanded it. Your machine acted alone, and a man is dead. The full log sits on the table, printed and tabbed and terrible. Salazar has asked for it, Jonah’s sister has asked for it, and OSTRA can force it out of you later if you make that necessary. The company lawyer presents three folders with plain names: publish, settle, or deflect.',
-    axis: {
-      left: 'SEALED',
-      right: 'FULL TRUTH',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'salazar',
-        place: 'LUNAR CHANNEL · 2.6s DELAY',
-        pull: -1,
-        prose:
-          'Salazar fills the screen from Shackleton. “I loaded Jonah Reece onto a cargo lander today. Are you sending me the raw log or your lawyers?”',
-        prompts: [
-          {
-            label: '“Every line of telemetry goes to you today.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'salazar', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Two point six seconds pass across the dark. Salazar nods once. “Send it before next shift.” The screen goes black.',
-            flash: 'Salazar is holding you to that promise.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Lawyers need to check the handover file first.”',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'salazar', resp: -2, aff: -1 }, { e: 'stress', d: 2 }],
-            reply: 'Two point six seconds of static, then Salazar’s eyes go flat. “A man died on my floor and you check with lawyers.”',
-            flash: 'Salazar will never forget that answer.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Watch the delay counter blink in silence.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 3 }],
-            reply: '“I have twelve other techs out in suits right now,” Salazar says grimly. “Give me an answer.”',
-            flash: 'The silence crossed the Moon untouched.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-      {
-        speaker: 'hale',
-        place: 'BOARD LINE · 4 MINUTES LATER',
-        pull: -1,
-        prose:
-          'Hale calls the instant Salazar drops. “Publish the raw log and tourism dies by Friday. Seal it and Series B lives. Pick who you are.”',
-        prompts: [
-          {
-            label: '“ALEPH claims it prices honesty. Let it price this.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'aleph', resp: 1 }, { e: 'rel', who: 'hale', resp: 1 }],
-            reply: 'A brief pause comes down the line. “Fair,” Hale says quietly. “Sign the folder you can live with.”',
-            flash: 'Hale noted your challenge to the model.',
-            flashTone: 'good',
-          },
-          {
-            label: '“If we die Friday, Jonah’s family gets nothing.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: 2 }],
-            reply: '“Every board lands on that math eventually,” Hale answers evenly. “The three folders are in front of you.”',
-            flash: 'Hale heard the survivor speaking.',
-            flashTone: 'warn',
-          },
-        ],
-      },
-    ],
+      'The facts are clear, even though your lawyers wish they were not. When the satellite handover dropped the link for eleven seconds, the robot’s onboard software kept moving on its own and swung the panel. No human sent that command. Your machine acted alone, and Jonah Reece died. The complete printed log sits on the table. Salazar wants it, Jonah’s sister wants it, and OSTRA can subpoena it later if you refuse. Your lawyer sets down three folders: publish the log, settle and seal it, or blame operator error.',
     choices: [
       {
-        label: 'Publish everything. Ground tourism ops yourself.',
+        label: 'Publish the full log and halt tourist rides',
         effects: [
           { e: 'flag', scope: 'company', key: 't_transparent', v: true },
           { e: 'revenue', d: -10000 },
@@ -784,10 +673,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 2 },
         ],
         result:
-          'The full log goes to Salazar, the sister, OSTRA, and the public, in that order, with the fault marked in your own hand. Tourism stops the same hour, with no return date, by your signature. It costs exactly what the lawyers said it would. Commander Salazar reads all four hundred pages and sends one line: “Bodies stay on my rotation. You tell the truth at altitude. That’s the whole test.”',
+          'You send the full 400-page log to Salazar, Jonah’s sister, OSTRA, and the public with the software fault clearly marked. You shut down tourist operations the same hour. Revenue takes a hard hit. Salazar reads every page and messages one line: “Your robots stay on my shift because you tell the truth.”',
       },
       {
-        label: 'Settle with the family. Seal the log.',
+        label: 'Pay $350,000 to settle and seal the log',
         effects: [
           { e: 'treasury', d: -350000 },
           { e: 'flag', scope: 'company', key: 'log_sealed', v: true },
@@ -795,10 +684,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rel', who: 'salazar', resp: -2 },
         ],
         result:
-          'The settlement is generous, the silence clause is tight, the funeral is private, and the log is sealed. Everything is handled — that is the word the board minutes use, handled — and for one whole quarter it almost feels true, the way held breath almost feels like air.',
+          'You pay a $350,000 settlement with a strict non-disclosure clause, and the technical log stays locked away. The board minutes mark the matter resolved, and for one quiet quarter it almost feels over.',
       },
       {
-        label: 'The operator deviated from procedure. Say it.',
+        label: 'Blame Cass for breaking operator procedure',
         requires: { k: 'flag', scope: 'company', key: 'cass_chief', cmp: 'eq', v: true },
         effects: [
           { e: 'flag', scope: 'company', key: 'blamed_cass', v: true },
@@ -807,7 +696,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: -2 },
         ],
         result:
-          'The statement is four sentences and, by the facts, manages to avoid a lie. Cass Rivera reads it at his console, removes his headset, sets it on the desk with unbearable gentleness, and walks out past the mission patch with no mission on it. He slams nothing. Eleven years of training have that much discipline. The control bay is silent for a week, and the company never feels like the same building again.',
+          'Your four-sentence press release blames operator deviation while avoiding an outright lie. Cass Rivera reads it at his desk, sets his headset down gently, and walks out past his blank mission patch without saying a word. The control bay stays quiet for a week.',
       },
     ],
   },
@@ -820,12 +709,12 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE MANIFEST',
     speaker: 'halcyon',
     leadIn:
-      'The replacement relay for satellite four has been waiting in HALCYON’s launch-prep line for five weeks. Then your whole launch year quietly moves, and the new dates spell out a message.',
+      'Your replacement satellite for relay four has sat in HALCYON’s launch queue for five weeks. Then your whole launch schedule shifts back overnight.',
     prose:
-      'The notice arrives at 3 a.m. from HALCYON’s launch system, machine-generated and machine-polite. Your Q3 slot is now Q1 next year. Your backup slot is “under review.” And priority rebooking is available under the company’s STRATEGIC PARTNERS program — details enclosed. The details are simple, and they amount to a takeover. HALCYON becomes your only launch provider, sees your data, and gets first claim to buy the company if you ever sell. On the wall map, your satellite ring suddenly has a hole in it and a clock on it. The monopoly has noticed you, which was always going to happen once you became worth noticing.',
+      'An automated email from HALCYON arrives at 3 a.m. Your Q3 launch slot has moved to Q1 next year, and your backup slot is under review. Priority rebooking is only open through their Strategic Partners program. The terms attached amount to control: HALCYON becomes your sole launch provider, gets access to your operational data, and holds first right to buy TELEPORT if you ever sell. On your wall map, the satellite ring has an open gap and a deadline. The launch monopoly has decided to squeeze you.',
     choices: [
       {
-        label: 'Pay the expedite fee. Eat it and fly.',
+        label: 'Pay the $200,000 expedite fee to fly now',
         requires: { k: 'treasury', cmp: 'gte', v: 200000 },
         effects: [
           { e: 'treasury', d: -200000 },
@@ -833,10 +722,10 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'Two hundred thousand dollars buys back the launch slot you already paid for once. It feels like paying rent on your own mailbox. The relay flies. The invoice goes in a folder June labels, with terrifying calm, EVIDENCE.',
+          'You pay $200,000 to buy back the launch slot you already paid for. Your replacement relay makes the flight on time. June files the invoice in a new folder labeled EVIDENCE.',
       },
       {
-        label: 'File a spectrum-access complaint with OSTRA.',
+        label: 'File an access complaint with OSTRA',
         effects: [
           { e: 'meet', who: 'ostra' },
           { e: 'flag', scope: 'company', key: 'ostra_filed', v: true },
@@ -844,16 +733,16 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
         ],
         result:
-          'OSTRA acknowledges the filing in 0.4 seconds and copies four treaty groups, two of which may not have met since the nineties. The case number is real, and HALCYON’s lawyers notice it. Monopolies hate paper trails. Your slot moves back without comment.',
+          'OSTRA logs your complaint in 0.4 seconds and copies four international treaty boards. The official case number gets HALCYON’s legal team moving right away. Your original Q3 launch slot returns with no explanation.',
       },
       {
-        label: 'Take the partnership meeting. Know thine enemy.',
+        label: 'Take the partnership meeting to gather intel',
         effects: [
           { e: 'flag', scope: 'company', key: 'halcyon_courted', v: true },
           { e: 'rel', who: 'halcyon', aff: 1 },
         ],
         result:
-          'The meeting is on their campus, in a building shaped like a wing, with humans who visibly wait for a dashboard before they answer. The partnership terms would wrap around the company and tighten a little every year. You commit to nothing and leave knowing two things for free: how badly they want what you built, and how cheap they hope to get it.',
+          'You meet on HALCYON’s campus with executives who check live dashboards before answering basic questions. Their partnership terms would hand them more control over your company every year. You sign nothing and leave knowing how badly they want your network and how cheap they hope to buy it.',
       },
     ],
   },

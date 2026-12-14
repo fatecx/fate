@@ -12,12 +12,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     mood: 'richmond',
     title: 'RICHMOND STREET, 4:51 P.M.',
     prose:
-      'A part in the descent controller fails — version nine, Sofia’s own code — and Shuttle Fourteen drops a forty-pound parcel from sixty feet instead of four. A nurse, fifty-eight, is biking home from the hospital where she has worked for thirty-one years. The parcel hits her and leaves her badly hurt. Someone records it. By midnight, every channel in the city leads with the railway in the sky.',
+      'A part in the version-nine landing software fails, and Shuttle Fourteen drops a forty-pound package from sixty feet up. A fifty-eight-year-old nurse is biking home after a shift at the hospital where she has worked for thirty-one years. The package strikes her and leaves her badly injured. A bystander films the scene, and by midnight every news station in the city leads with Hyperchute.',
     vary: [
       {
         when: SOFIA_GONE,
         prose:
-          'A part in the descent controller fails — version nine, Sofia’s own code, shipped by the people she left it to — and Shuttle Fourteen drops a forty-pound parcel from sixty feet instead of four. A nurse, fifty-eight, is biking home from the hospital where she has worked for thirty-one years. The parcel hits her and leaves her badly hurt. Someone records it. By midnight, every channel in the city leads with the railway in the sky.',
+          'A part in the version-nine landing software fails after Sofia’s former team ships an update, and Shuttle Fourteen drops a forty-pound package from sixty feet up. A fifty-eight-year-old nurse is biking home after a shift at the hospital where she has worked for thirty-one years. The package strikes her and leaves her badly injured. A bystander films the scene, and by midnight every news station in the city leads with Hyperchute.',
       },
     ],
     choices: [{ label: 'Continue', effects: [{ e: 'flag', scope: 'company', key: 'act3_open', v: true }], goto: 'h_accident' }],
@@ -27,86 +27,18 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'accident',
     place: 'RICHMOND STREET',
     landmark: true,
-    stakes: 'crisis',
-    timerSec: 16,
-    timeoutChoice: 2,
-    timeoutLine: 'You froze on the curb — your legal response defaulted to blaming the contractor.',
+    stakes: 'reckoning',
     art: 'world_richmond',
     title: 'THE FIRST FORTY-EIGHT HOURS',
     priority: true,
     fuseEpochs: 2,
     leadIn:
-      'You get the call at 4:53 and reach Richmond Street by 5:20, before the second news van. The parcel still lies on the pavement inside a chalk rectangle. The shuttle’s beacon is off. Then you realize you turned it off from your phone during the drive over.',
+      'You get the call at 4:53 and reach Richmond Street by 5:20, just ahead of the second news van. The damaged package sits inside a police chalk box on the pavement, and you realize you turned off the shuttle’s tracking beacon from your phone on the drive over.',
     prose:
-      'The lawyers tell you to stay silent. The insurance company tells you to wait before paying. Your gut says the machine was yours. The corridors office has opened an emergency investigation. Chute’s couriers are quietly delivering flowers to Ms. Chen’s block. It is cynical, and it is working.',
-    axis: {
-      left: 'COVER-UP',
-      right: 'OWN THE FAULT',
-      start: 0,
-    },
-    confrontation: [
-      {
-        speaker: 'tomas',
-        place: 'RICHMOND ST · 5:21 P.M.',
-        pull: -1,
-        prose:
-          'Your phone buzzes as paramedics lift the gurney. “A reporter just parked behind you,” Tomás snaps. “Say zero words about the software until I get there.”',
-        prompts: [
-          {
-            label: '“A woman is hurt because of my shuttle, Tomás.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'tomas', resp: 1 }, { e: 'rep', d: 1 }, { e: 'stress', d: 2 }],
-            reply: '“Then keep this company alive so it can pay her hospital bills,” he says softly. “Say the wrong line on camera and receivers take the rest.”',
-            flash: 'Tomás heard your conscience override his counsel.',
-            flashTone: 'warn',
-          },
-          {
-            label: '“Draft the shield. Keep cameras off me.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'tomas', aff: 1 }, { e: 'rep', d: -1 }],
-            reply: '“Already typing,” he says over keyboard clicks. “Point at the contractor sleeve until we read the city report.”',
-            flash: 'Tomás moved straight into defense mode.',
-            flashTone: 'neutral',
-          },
-          {
-            label: 'Watch the ambulance pull away in silence.',
-            swing: -1,
-            effects: [{ e: 'stress', d: 3 }],
-            reply: 'The siren fades down Richmond Street. “Do not freeze now,” Tomás says quietly. “The city is already moving.”',
-            flash: 'Your silence worried Tomás.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-      {
-        speaker: 'sofia',
-        place: 'GARAGE LINE · 5:28 P.M.',
-        pull: -1,
-        prose:
-          'Sofia cuts in over the bench hum. “I found the fault in our landing loop. Are we burying my log or putting our names on it?”',
-        prompts: [
-          {
-            label: '“Send the raw file. Every line goes out.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'sofia', resp: 2, aff: 1 }, { e: 'rep', d: 1 }],
-            reply: 'She breathes out once, steadier now. “Uploading it now. At least the truth leaves this building first.”',
-            flash: 'Sofia is holding you to that promise.',
-            flashTone: 'good',
-          },
-          {
-            label: '“Lock the drive. Email nothing.”',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'sofia', aff: -2, resp: -2 }, { e: 'stress', d: 3 }],
-            reply: 'The line stays quiet until you think she hung up. “That was my code on that street,” she whispers, and ends the call.',
-            flash: 'Sofia will remember that order.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'Your lawyers advise you to say nothing, and your insurer tells you to hold off on any payment. You know the faulty shuttle belonged to your company. The corridors office has launched an emergency investigation, while Chute’s couriers deliver flowers to Ms. Chen’s neighborhood. It is a calculated stunt, and it is winning over the block.',
     choices: [
       {
-        label: 'Ground the fleet. Cooperate with everything.',
+        label: 'Ground the fleet and release the fault report.',
         effects: [
           { e: 'revenue', d: -1500 },
           { e: 'treasury', d: -40000 },
@@ -114,25 +46,25 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 8 },
           { e: 'flag', scope: 'company', key: 'transparent', v: true },
         ],
-        result: 'You ground every shuttle before anyone asks and publish the full fault report. Your company lawyer calls it a mistake. The city calls you decent, a word it almost never uses for startups.',
+        result: 'You ground every shuttle immediately and publish the full technical fault report. Your lawyer warns it creates legal risk, while city officials praise you for acting responsibly.',
       },
       {
-        label: 'Settle quietly. NDA, sealed, move on.',
+        label: 'Pay a $90,000 private settlement with an NDA.',
         effects: [
           { e: 'treasury', d: -90000 },
           { e: 'stress', d: 5 },
           { e: 'flag', scope: 'company', key: 'nda', v: true },
         ],
-        result: 'The family’s lawyer is fair. The check is enormous. The deal says everyone stays quiet, including you. The fleet keeps flying. Somewhere in version nine, the same fault keeps flying too.',
+        result: 'Ms. Chen’s lawyer agrees to a fair payout, and you write a huge check with a strict silence clause. Your shuttles keep flying with the same bug still inside version nine.',
       },
       {
-        label: 'Blame the installation contractor. It was their sleeve.',
+        label: 'Blame the outside contractor who mounted the sleeve.',
         effects: [
           { e: 'rep', d: -2 },
           { e: 'stress', d: 4 },
           { e: 'flag', scope: 'company', key: 'blame_shift', v: true },
         ],
-        result: 'Your response to the city is technically true, and everyone who reads it hates you anyway. The contractor’s lawyers answer within a day. Now the news has two stories, and yours is the one with more money behind it.',
+        result: 'Your filing blames the installation contractor, and people see right through it. The contractor’s lawyers fire back the next day, turning the crash into a public fight.',
       },
     ],
   },
@@ -141,65 +73,17 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'cafe',
     accent: 'street',
     mood: 'siege',
-    stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 2,
-    timeoutLine: 'You let the silence sit across the booth — Nadia closed her notebook and ran without you.',
-    title: 'SHE HAS THE REPORT',
+    title: 'NADIA HAS THE LEAKED REPORT',
     speaker: 'nadia',
     priority: true,
     leadIn:
-      'The story has outgrown the city. National news runs the porch-camera clip on a loop, and a senator you have never met says Hyperchute into a microphone. In that noise, your phone buzzes with Nadia’s name.',
+      'The crash is now national news, with cable channels looping the porch video and a senator mentioning Hyperchute during a press conference. In the middle of the noise, Nadia sends an urgent message.',
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
-      'Nadia’s email is two words. “Coffee. Now.” She has the early investigation draft, leaked by someone inside the corridors office. She has forty-eight hours before she publishes what she knows. “I’d rather have it from you,” she says. “I’ll run it either way.”',
-    axis: {
-      left: 'TARGET',
-      right: 'ON THE RECORD',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true }, delta: 1, reason: 'GROUNDED FLEET' },
-        { when: { k: 'flag', scope: 'company', key: 'blame_shift', cmp: 'eq', v: true }, delta: -1, reason: 'BLAMED SLEEVE' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'nadia',
-        place: 'THE DINER · 48 HOURS TO PRINT',
-        pull: -1,
-        prose:
-          'Nadia slides a leaked printout across the booth. “Look me in the eye. Did anyone in your garage know the landing loop could drop a box?”',
-        prompts: [
-          {
-            label: '“We pushed the schedule hard. That call was mine.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'nadia', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Her pen stops tapping. “At least you skipped the talking points. Tell me what goes on the record.”',
-            flash: 'Nadia respected the direct answer.',
-            flashTone: 'good',
-          },
-          {
-            label: '“That is a hostile leak, not a final report.”',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'nadia', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“I checked three timestamps before I sat down,” Nadia says coldly. “Decide if you are a source or a target.”',
-            flash: 'Nadia hardened her tone.',
-            flashTone: 'bad',
-          },
-          {
-            label: 'Stare at the underlined paragraph.',
-            swing: -2,
-            effects: [{ e: 'rel', who: 'nadia', aff: -1 }, { e: 'stress', d: 3 }],
-            reply: 'Nadia clicks her pen shut. “No comment is still a quote. Last chance before I write it myself.”',
-            flash: 'Nadia took your silence as an answer.',
-            flashTone: 'bad',
-          },
-        ],
-      },
-    ],
+      'Nadia’s email says two words: “Coffee. Now.” Someone inside the corridors office leaked her the early investigation draft, and she goes to print in forty-eight hours. “I would rather get your side directly,” she says. “Either way, I am publishing this story.”',
     choices: [
       {
-        label: 'Hand her everything, on record.',
+        label: 'Give her everything on the record.',
         requires: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true },
         effects: [
           { e: 'rep', d: 2 },
@@ -207,24 +91,24 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 3 },
           { e: 'rel', who: 'nadia', aff: 2, resp: 2 },
         ],
-        result: 'Her piece runs with your fault report printed in full and one line everyone repeats. THE FOUNDER GROUNDED THE FLEET BEFORE THE CITY COULD. The woman your shuttle struck is still hurt. The truth is public, and it came from you.',
+        result: 'Nadia prints your full fault report and highlights that you grounded the fleet before the city ordered it. Ms. Chen is still recovering, and the public knows you told the truth.',
       },
       {
-        label: 'Steer her — what to emphasize, what to bury.',
+        label: 'Try to steer her coverage and downplay details.',
         effects: [
           { e: 'rep', d: 1 },
           { e: 'stress', d: 2 },
           { e: 'rel', who: 'nadia', resp: -1 },
         ],
-        result: 'The story runs softer than it could have. In her notebook and in her memory, she marks the exact sentences you asked her to leave out.',
+        result: 'The published article is softer than it could have been. Nadia keeps careful notes on every fact you tried to leave out.',
       },
       {
-        label: 'Stonewall. No comment, again.',
+        label: 'Give her no comment and end the meeting.',
         effects: [
           { e: 'rel', who: 'nadia', standing: 'hostile', aff: -2 },
           { e: 'rep', d: -2 },
         ],
-        result: 'She runs the story without you. The leak looks worse than the report. A headline puts the word “cover-up” above your company’s name.',
+        result: 'Nadia publishes the leaked draft without your response. The headline puts the word “cover-up” right above Hyperchute’s name.',
       },
     ],
   },
@@ -237,7 +121,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     speaker: 'sofia',
     priority: true,
     leadIn:
-      'The garage lights have stayed on every night this week. You find Sofia at the bench at 6 a.m. Cold coffee surrounds her, along with printouts of an error report. The failed line is circled in red until the paper has torn.',
+      'The garage lights have stayed on all night for a week. You find Sofia at her workbench at 6 a.m. surrounded by cold coffee and error logs with the failed line circled heavily in red.',
     when: {
       k: 'all',
       of: [
@@ -248,10 +132,10 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Sofia wrote the code that failed. She has barely slept, and she has rebuilt the landing system three times. Version ten stops safely from any height, anywhere. The part still hanging over her is whether she can stay. “Tell me who we are,” she says, “and I’ll tell you if I’m still here.”',
+      'Sofia wrote the version-nine code that failed, and she has barely slept while rebuilding the landing system from scratch. Version ten stops safely from any height. Now she wants to know what kind of company she works for before deciding whether to stay. “Tell me how we handle mistakes,” she says, “and I will tell you if I am staying.”',
     choices: [
       {
-        label: '“We ground first, publish everything, and fix it in daylight.”',
+        label: 'Promise full honesty and public safety fixes.',
         requires: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true },
         effects: [
           { e: 'rel', who: 'sofia', aff: 2, resp: 2 },
@@ -259,17 +143,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
           { e: 'flag', scope: 'company', key: 'sofia_verdict', v: true },
         ],
-        result: 'She stays. Version ten ships with her name on it. She proves the emergency stop in front of the whole company by dropping a live shuttle onto foam blocks in the laundromat parking lot.',
+        result: 'Sofia stays and puts her name on version ten. She proves the new emergency stop in front of the whole team by dropping a test shuttle onto foam blocks outside.',
       },
       {
-        label: '“We survive. Whatever it takes.”',
+        label: 'Tell her survival comes before everything else.',
         effects: [
           { e: 'rel', who: 'sofia', aff: -3 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_verdict', v: true },
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
         ],
-        result: 'She looks at you for a long moment, then starts packing her tools. Her final code update says, “for whoever inherits this.”',
+        result: 'Sofia listens quietly and then starts packing her tools. Her final software commit leaves a brief note for whoever takes over her code.',
       },
     ],
   },
@@ -278,30 +162,26 @@ export const ACT_THREE: readonly SceneDef[] = [
     ambience: 'hearing',
     accent: 'crowd',
     mood: 'siege',
-    stakes: 'crisis',
-    timerSec: 15,
-    timeoutChoice: 2,
-    timeoutLine: 'The chair called the roll while you hesitated — the ninety-day pause passed uncontested.',
     art: 'world_suspension',
     landmark: true,
     title: 'EMERGENCY SUSPENSION HEARING',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'The notice goes straight to the public website this time, with no courtesy call and no early email. It reads: Friday session, room 4-B, EMERGENCY REVIEW, HYPERCHUTE FLIGHT RIGHTS. The same room where the railway was born will now vote on whether it keeps flying.',
+      'This time the city posts the hearing notice straight to its public website with no advance call. Friday morning in Room 4-B, the same committee that approved your first corridor will vote on shutting down your fleet.',
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
-      'The corridors office votes Friday on whether every Hyperchute corridor must shut down during the investigation. Chute’s lobbyists are pushing a “public safety alternative,” which means Chute everywhere, immediately. You can testify yourself, send Tomás, or accept the pause and save your strength.',
+      'The corridors office votes Friday on grounding every Hyperchute route during the investigation. Chute’s lobbyists are pushing their own system as a safer replacement right away. You can testify in person, send Tomás, or accept a temporary pause.',
     vary: [
       {
         when: { k: 'not', p: { k: 'met', who: 'tomas' } },
         prose:
-          'The corridors office votes Friday on whether every Hyperchute corridor must shut down during the investigation. Chute’s lobbyists are pushing a “public safety alternative,” which means Chute everywhere, immediately. With no retained counsel on your bench, you can testify yourself or accept the pause and save your strength.',
+          'The corridors office votes Friday on grounding every Hyperchute route during the investigation. Chute’s lobbyists are pushing their own system as a safer replacement right away. Since you have no retained lawyer on call, you can testify in person or accept a temporary pause.',
       },
     ],
     choices: [
       {
-        label: 'Testify yourself. Name the victim. Admit version nine failed. Show version ten.',
+        label: 'Testify yourself and present the version-ten fix.',
         requires: { k: 'stress', cmp: 'lt', v: 85 },
         effects: [
           { e: 'stress', d: 7 },
@@ -309,25 +189,25 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
           { e: 'rel', who: 'corr', resp: 2 },
         ],
-        result: 'You testify for eleven minutes with your fleet grounded and the fault report in every commissioner’s hands. The suspension passes 4–1 with a ninety-day review. The one commissioner who votes for you quotes you in the record.',
+        result: 'You testify for eleven minutes and give every commissioner a copy of your fault report. The board still votes 4–1 for a ninety-day suspension, though the dissenting commissioner praises your honesty on the record.',
       },
       {
-        label: 'Send counsel. Let lawyers do lawyer work.',
+        label: 'Send Tomás to argue the legal rules.',
         requires: { k: 'met', who: 'tomas' },
         effects: [
           { e: 'stress', d: 2 },
           { e: 'rep', d: -1 },
         ],
-        result: 'Tomás wins the rule fight and loses the room. The suspension lasts until the office says otherwise. “You should’ve been the one standing there,” he says, gently.',
+        result: 'Tomás wins the technical arguments while losing the room’s sympathy. The board suspends your routes indefinitely. “You needed to stand up there yourself,” Tomás tells you afterward.',
       },
       {
-        label: 'Accept a 90-day pause without a fight.',
+        label: 'Accept a ninety-day pause without fighting.',
         effects: [
           { e: 'revenue', d: -1600 },
           { e: 'stress', d: -4 },
           { e: 'rel', who: 'corr', aff: 1 },
         ],
-        result: 'For ninety days, the sky over the Flats goes quiet. Chute flies your routes at triple surge pricing. The neighborhood remembers who stopped flying and who cashed in.',
+        result: 'Your shuttles stay grounded for ninety days while Chute triples its prices on your old routes. People in the Flats remember who paused for safety and who raised prices.',
       },
     ],
   },
@@ -338,12 +218,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     mood: 'negotiate',
     stakes: 'reckoning',
     landmark: true,
-    title: 'THE OFFER, MID-STORM',
+    title: 'MARCUS MAKES AN OFFER',
     speaker: 'marcus',
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'A month into the storm, the vultures sort themselves by effort. Some email. Some call. One climbs your stairs in person on a Sunday, holding a folder like it has weight.',
+      'A month into the crisis, buyers start circling your company. Most send emails or make quick phone calls, while one competitor walks up your garage stairs on a Sunday afternoon carrying a thick contract folder.',
     when: {
       k: 'all',
       of: [
@@ -353,70 +233,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Marcus Vale comes to the garage on foot, carrying one folder. His face does something you have never seen before. He hesitates. “Acquisition. Two hundred million. Your team joins mine, and the tubes turn blue. Or keep bleeding through an investigation while my company pushes the city office against you. This is arithmetic.” He slides the folder across your own workbench. “Take the arithmetic.”',
-    axis: {
-      left: 'BUYOUT',
-      right: 'STAY FREE',
-      start: 0,
-      startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true }, delta: 1, reason: 'PUBLIC TRUST' },
-      ],
-    },
-    confrontation: [
-      {
-        speaker: 'marcus',
-        place: 'THE GARAGE · SUNDAY NIGHT',
-        pull: -1,
-        prose:
-          'Marcus rests two fingers on the folder. “Two hundred million makes your whole team rich by Friday. What does pride buy that this check cannot?”',
-        prompts: [
-          {
-            label: '“You cloned us and still climbed my stairs.”',
-            swing: 2,
-            effects: [{ e: 'rel', who: 'marcus', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Real respect flashes across his face. “Fair. And I still hold ten billion more patience than your bank does. Decide.”',
-            flash: 'Marcus felt the sting of that line.',
-            flashTone: 'good',
-          },
-          {
-            label: '“What happens to the Flats once the tubes turn blue?”',
-            swing: 1,
-            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
-            reply: '“Whatever clears our quarterly margin,” he answers without blinking. “I came here to buy you, not lie to you.”',
-            flash: 'Marcus gave you the plain truth.',
-            flashTone: 'warn',
-          },
-          {
-            label: 'Stare at the number on the cover.',
-            swing: -1,
-            effects: [{ e: 'rel', who: 'marcus', aff: 1 }, { e: 'stress', d: 2 }],
-            reply: '“Smart,” Marcus murmurs. “Fast talkers leave money on the table. Sign, or send me downstairs.”',
-            flash: 'Marcus read your silence as calculation.',
-            flashTone: 'neutral',
-          },
-          {
-            label: '“Nadia already has your lobbyist emails ready to print.”',
-            leverageTag: 'NADIA',
-            requires: { k: 'met', who: 'nadia' },
-            swing: 2,
-            effects: [{ e: 'rel', who: 'marcus', resp: 2 }, { e: 'stress', d: -2 }],
-            reply: 'His jaw tightens a millimeter. “You learned how to fight above your weight. Then make your call.”',
-            flash: 'Nadia’s leverage put Marcus on his heels.',
-            flashTone: 'good',
-          },
-        ],
-      },
-    ],
+      'Marcus Vale walks into your garage alone and hesitates for a second before speaking. “I am offering two hundred million dollars to buy Hyperchute,” he says. “Your team joins MERIDIAN, and your tubes switch to our network. Otherwise you keep losing money during an investigation while we lobby the city against you. Look at the math and take the deal.”',
     choices: [
       {
-        label: 'Sell. Two hundred million ends every problem.',
+        label: 'Sell Hyperchute to MERIDIAN for $200 million.',
         effects: [
           { e: 'flag', scope: 'company', key: 'offer_done', v: true },
           { e: 'end', ending: 'acquired' },
         ],
       },
       {
-        label: 'Offer them you instead of the company. Take the MERIDIAN job.',
+        label: 'Join MERIDIAN yourself as an executive.',
         requires: { k: 'rel', who: 'marcus', field: 'affinity', cmp: 'gte', v: 1 },
         effects: [
           { e: 'flag', scope: 'company', key: 'offer_done', v: true },
@@ -424,7 +251,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
       },
       {
-        label: 'Refuse. The railway is not for sale.',
+        label: 'Refuse the $200 million buyout and keep fighting.',
         effects: [
           { e: 'stress', d: 5 },
           { e: 'score', d: 2 },
@@ -432,7 +259,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'refused', v: true },
         ],
         goto: 'h_war_room',
-        result: 'You close the folder. Marcus stands and straightens his jacket. For one unguarded second, he looks almost relieved. “Then win,” he says, and takes the stairs down.',
+        result: 'You close the folder and slide it back across the workbench. Marcus stands up and fixes his jacket, looking almost relieved. “Then prove you can win,” he says, and heads downstairs.',
       },
     ],
   },
@@ -447,7 +274,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE WAR ROOM',
     priority: true,
     leadIn:
-      'Word of the refusal gets out by Monday. Marcus keeps quiet, but folders have a way of traveling. The headlines choose the easy picture and print DAVID DECLINES. Everyone who still works for you shows up that night without being asked.',
+      'News of your refusal leaks by Monday morning, and local papers run the headline DAVID DECLINES. That night, everyone still working at Hyperchute shows up at the garage without being asked.',
     when: {
       k: 'all',
       of: [
@@ -456,10 +283,10 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The room fills with whiteboards, cold noodles, and everyone you have left. Three doors remain open. Take the company public, if the numbers and the name can carry it. Give the technology to the whole world. Or fight in the streets for one more quarter, porch by porch, where one mistake can sink the company.',
+      'Your remaining team gathers around the whiteboards with takeout noodles to pick the final move. You have three real options left. Take Hyperchute public if your numbers and reputation are strong enough. Release your technology as open source for anyone to use. Or fight MERIDIAN on the street for one more quarter, knowing one slip will end the company.',
     choices: [
       {
-        label: 'Take the company public.',
+        label: 'File to take Hyperchute public.',
         requires: {
           k: 'all',
           of: [
@@ -472,17 +299,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: -10 },
         ],
         goto: 'h_roadshow',
-        result: 'Choosing gives the room its first deep breath in weeks. The whiteboard clears until only one word remains. LIST.',
+        result: 'Making the call gives the team fresh focus after weeks of doubt. You wipe the whiteboard clean and write one goal in the center: IPO.',
       },
       {
-        label: 'Open-source the stack. Give the railway to everyone.',
+        label: 'Open-source all of Hyperchute’s technology.',
         effects: [
           { e: 'flag', scope: 'company', key: 'endgame', v: true },
           { e: 'end', ending: 'walkaway_opensource' },
         ],
       },
       {
-        label: 'Fight on the streets. One more quarter.',
+        label: 'Fight MERIDIAN on the street for one quarter.',
         effects: [
           { e: 'flag', scope: 'company', key: 'endgame', v: true },
           { e: 'stress', d: 4 },
@@ -498,28 +325,28 @@ export const ACT_THREE: readonly SceneDef[] = [
     mood: 'endgame',
     art: 'world_roadshow',
     landmark: true,
-    title: 'THE ROAD SHOW',
+    title: 'THE IPO ROAD SHOW',
     leadIn:
-      'The bankers running the IPO arrive with a slide template and leave believing the story. Priya says it after the second meeting runs long because they keep asking real questions. Then a calendar invite lands. Eleven cities, nine days, wheels up Monday.',
+      'The investment bankers running your IPO start skeptical, and by the second meeting they ask serious questions and buy into the business. Soon a schedule lands in your inbox for eleven cities in nine days.',
     prose:
-      'Ten cities believe you. The eleventh is where the price gets set, and on that morning MERIDIAN announces a free-delivery quarter across every market you operate in, timed to the minute of your meeting. The syndicate’s number comes back a third of what the story earned, take it or leave it, and the oldest banker at the table explains it without cruelty while cleaning his glasses. “The story is true and the market knows it. What the market does not know is what you do when a giant decides to drown you. Every company that rings that bell has an answer. Show us yours, and this table will still be here.” The window shuts. The wheels-up feeling dies in the hallway outside.',
+      'Investors in the first ten cities back your pitch. On the morning of the eleventh meeting, MERIDIAN announces free deliveries for a full quarter across every neighborhood you serve. The bankers cut your offer price to one third of its expected value. The senior banker explains calmly while cleaning his glasses. “Investors believe your story,” he says. “They just want proof that you can survive a direct attack from a giant. Survive one quarter, and we will still be here.”',
     choices: [
       {
-        label: 'Take the third-of-the-story price — sell to the syndicate.',
+        label: 'Accept the low price and sell to the syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'ipo_done', v: true },
           { e: 'end', ending: 'acquired' },
         ],
       },
       {
-        label: 'One more quarter. Then we come back to this table.',
+        label: 'Wait one more quarter and prove the business.',
         effects: [
           { e: 'flag', scope: 'company', key: 'market_refused', v: true },
           { e: 'stress', d: 4 },
         ],
         goto: 'h_last_stand',
         result:
-          'Nobody at the table laughs, which from bankers is a standing ovation. You fly home in a middle seat, spend the descent writing one line over and over on the back of the term sheet, and walk into the garage holding it up like a permit. WE ANSWER THE QUESTION.',
+          'None of the bankers laugh, which shows they take you seriously. On the flight home, you write one goal across the back of the term sheet and show it to your team: ANSWER THE QUESTION.',
       },
     ],
   },
@@ -531,14 +358,14 @@ export const ACT_THREE: readonly SceneDef[] = [
     stakes: 'reckoning',
     art: 'world_return_table',
     landmark: true,
-    title: 'THE RETURN TO THE TABLE',
+    title: 'BACK AT THE IPO TABLE',
     leadIn:
-      'The invite comes from the bankers this time. Same building, same room, same glasses being cleaned — and a different weather in it, because now they have all seen the quarter you just survived.',
+      'This time the bankers send the invitation. You return to the same conference room with the same senior banker, and the mood is completely different because everyone saw the quarter you just won.',
     prose:
-      'The story used to end at the fault report. Now it ends at the ninety days — the giant’s free-delivery quarter absorbed porch by porch, the schools and the food bank flying free, forty thousand prepaid subscriptions from a city that made up its mind. The oldest banker slides one sheet across the table with the price on it, honest and high, and asks nothing, because the question he asked you in this room already got its answer. Somewhere in the building, someone says “the people’s network” with a straight face, and this time nobody lets it pass — they put it on the cover.',
+      'Your pitch used to end with the accident report, and now it ends with ninety days of real proof. You survived MERIDIAN’s free-delivery quarter, flew free routes for local schools and the food bank, and sold forty thousand prepaid subscriptions. The senior banker slides a single sheet across the table with a fair, high IPO price. Nobody has any doubts left, and the cover of the prospectus calls Hyperchute the people’s network.',
     choices: [
       {
-        label: 'Price it honest. Ring the bell.',
+        label: 'Accept the fair price and take Hyperchute public.',
         requires: {
           k: 'all',
           of: [
@@ -556,7 +383,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
       },
       {
-        label: 'Pull the listing — sell to the syndicate instead.',
+        label: 'Cancel the IPO and sell to the syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'ipo_done', v: true },
           { e: 'end', ending: 'acquired' },
@@ -575,7 +402,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE LAST QUARTER',
     priority: true,
     leadIn:
-      'The choice clears the room down to what matters. One whiteboard holds ninety boxes for ninety days. The first box is already crossed out because today counts.',
+      'Everyone in the garage focuses on one clear target. You draw ninety boxes on the main whiteboard for the next ninety days, and you cross out box one right away.',
     when: {
       k: 'all',
       of: [
@@ -584,10 +411,10 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Bankers are gone. Marcus’s folder is gone. What remains is the Flats, the couriers, the porches, and ninety days to prove the railway deserves the sky. Chute outspends you ten to one. The Flats may still trust you, if you can earn that trust again.',
+      'The bankers are gone, and Marcus’s buyout offer is off the table. All you have left are the Flats, your couriers, and ninety days to prove Hyperchute deserves to survive. Chute is outspending you ten to one, so you have to earn back the neighborhood’s trust fast.',
     choices: [
       {
-        label: 'Win the city back: free routes for schools and the food bank.',
+        label: 'Run free routes for local schools and food banks.',
         requires: {
           k: 'all',
           of: [
@@ -604,17 +431,17 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'last_done', v: true },
         ],
         goto: 'h_ipo_road',
-        result: 'Ninety days later, the Flats is yours again, porch by porch. Forty thousand subscriptions are prepaid because the neighborhood pays for what it trusts. Bankers who stopped calling start calling back. One door remains, and it leads to the IPO price meeting.',
+        result: 'After ninety days, residents across the Flats back you again, buying forty thousand prepaid plans to keep the service alive. Investment bankers who turned you down start calling back to set up a final pricing meeting.',
       },
       {
-        label: 'Sell to the rival syndicate — anyone but MERIDIAN.',
+        label: 'Sell the company to a rival buyer syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'last_done', v: true },
           { e: 'end', ending: 'acquired' },
         ],
       },
       {
-        label: 'Go down swinging. Every corridor, every week, no surrender.',
+        label: 'Keep fighting on every route until cash runs out.',
         effects: [
           { e: 'flag', scope: 'company', key: 'last_done', v: true },
           { e: 'end', ending: 'bankrupt' },

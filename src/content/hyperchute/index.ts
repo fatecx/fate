@@ -19,52 +19,52 @@ const ENDINGS: readonly EndingDef[] = [
         art: 'world_roadshow',
         bg: 'roadshow',
         prose:
-          'The night before the company goes public, the pricing call runs ninety minutes past midnight. The lead banker keeps circling the high share price with his pen — the one that makes headlines. You keep saying the lower one — the one ordinary families can survive if the market turns ugly.\n\nWhen you say it out loud for the last time, the line goes quiet. Priya, on mute in the corner of your screen, closes her eyes like a woman hearing a bet she made years ago finally come in.',
+          'The night before the IPO, the pricing call runs ninety minutes past midnight. The lead banker keeps circling the higher share price that will grab headlines. You stick to the lower share price so regular families will not get wiped out if the stock drops.\n\nWhen you say your final number, the call goes quiet. Priya, muted in the corner of your screen, nods and closes her eyes in relief.',
       },
       {
         art: 'world_bell',
         bg: 'exchange',
         prose:
-          'The exchange floor at 9:28 a.m. smells like carpet cleaner and adrenaline. Somebody hands you a paddle with your own ticker on it, and you realize your hands are steady for the first time in three years.\n\nMrs. Delgado stands at the podium rail in a borrowed coat, house slippers underneath, because at eighty-one she has earned the right to be comfortable at other people’s ceremonies. She holds the ceremonial button the way she once held your first rent envelope — like it belongs to the block.\n\nAt 9:31 she presses it, and the bell rings louder than you expected. It sounds like dryers.',
+          'At 9:28 a.m., the stock exchange floor is loud and crowded. Someone hands you a wooden sign with your ticker symbol on it, and your hands feel steady for the first time in three years.\n\nMrs. Delgado stands at the podium rail in a borrowed coat and her house slippers. At eighty-one, she decided she was going to stay comfortable. She rests her hand on the bell button and smiles at the cameras.\n\nAt 9:31, she presses it, and the opening bell rings across the whole room.',
       },
       {
         art: 'world_dawn_flights',
         bg: 'wind',
         prose:
-          'By the time the market closes, the railway in the sky belongs to teachers’ pension funds, index funds, and a retired dispatcher in Ohio who bought eleven shares at lunch. The cover of the offering documents says what the lawyers fought and lost. THE NEIGHBORHOODS IT SERVES.\n\nOver the Flats that evening, the shuttles hover where they always have, dropping packages soft as rain onto porches that used to sit in a gray zone on somebody’s map. The map was wrong. You are the proof.',
+          'By the time the market closes, shares in your aerial delivery network belong to teachers’ pension funds, index funds, and a retired dispatcher in Ohio who bought eleven shares at lunch. The front cover of the offering document keeps the line your lawyers tried to cut: THE NEIGHBORHOODS IT SERVES.\n\nOver the Flats that evening, your shuttles hover on schedule and lower packages gently onto porches that used to sit inside a gray no-service zone. The old map was wrong, and your company proved it.',
       },
       {
         art: 'world_legend_clip',
         bg: 'corp',
         prose:
-          'Somewhere in a MERIDIAN planning office, a printer hums out a new corridor map. The old LOW-DENSITY YIELD stamp over your neighborhood is gone.\n\nThe new stamp says COMPETITOR.',
+          'Back in a MERIDIAN planning office, a printer pushes out an updated city delivery map. The old LOW-DENSITY YIELD label over your neighborhood is gone, and the new label reads COMPETITOR.',
       },
     ],
     prose:
-      'HYPERCHUTE lists at 9:31 a.m. Mrs. Delgado holds the ceremonial button on the exchange floor, still wearing her house slippers under the borrowed coat. The railway in the sky belongs to the street it was built for — and to the founder who held the line against a giant, a discount, and common sense.',
+      'HYPERCHUTE goes public at 9:31 a.m. Mrs. Delgado presses the opening bell on the exchange floor in her house slippers and a borrowed coat. Your delivery network now belongs to the people it serves, and you built it without selling out to MERIDIAN.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
-      title: 'THE BELL AND AFTER',
+      title: 'AFTER THE IPO',
       art: 'inter_h_ipo',
       prose:
-        'Two years of board decks and quarterly smiles. You are rich in the way headlines understand. The sky over the Flats is full of your shuttles and someone else’s ambitions. Every parcel that drops soft as rain makes the next impossible thing itch. June answers on the first ring, the way she has since the beginning. “I knew it. What are we building?”',
+        'Two years of board decks and quarterly investor calls pass quickly. You now have real wealth, and your shuttles fly across the Flats every day. Running a steady public company leaves you restless for a bigger problem. June picks up on the first ring when you call. “I knew you would call,” she says. “What are we building next?”',
     },
   },
   {
     id: 'acquired',
     art: 'end_acquired',
-    title: 'DISSOLVED INTO BLUE',
+    title: 'SOLD TO MERIDIAN',
     kind: 'sale',
     scoreBonus: 6,
     skipYears: 4,
     prose:
-      'The tubes still run. MERIDIAN painted them blue and sends them wherever margins are best, which is rarely where anyone lives. You are rich. Some nights that feels like winning. Some nights the Flats sticker on the receiver sleeve tells the truth.',
+      'The delivery tubes still run, painted in MERIDIAN blue. The company moves them to wealthy neighborhoods with higher profit margins and cuts back service in the Flats. You walk away rich, though keeping the old Flats sticker on your desk reminds you what you gave up.',
     interlude: {
       kicker: 'INTERLUDE · FOUR YEARS',
-      title: 'THE HANDCUFFS',
+      title: 'THE NON-COMPETE',
       art: 'inter_h_acquired',
       prose:
-        'Four years of vesting inside the company that buried you. A good office with your name on the door and no window. You watch MERIDIAN starve your corridors, close them, and call it efficiency. In the fourth winter you pass your old prototype in the lobby glass. The non-compete expired in June. You call June Park that night. She picks up before the first ring ends. “There you are,” she says. “What took you so long?”',
+        'You spend four years vesting inside the company that bought you out. You have a nice office with your name on the door and no window. You watch MERIDIAN cut funding for your neighborhood routes, shut them down, and call it cost control. In the fourth winter, you walk past your old prototype locked in a lobby display case. Your non-compete expired in June. You call June Park that night, and she answers on the first ring. “There you are,” she says. “What took you so long?”',
     },
   },
   {
@@ -75,13 +75,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 4,
     skipYears: 1,
     prose:
-      'The bank takes the shuttles back. The neighborhood keeps what it saw. Sixty porches watched parcels fall out of the sky like weather that loved them. Doors close. Some stay unlocked.',
+      'The bank repossesses the shuttles and closes the garage. Still, sixty families in the Flats saw packages drop smoothly onto their porches and proved the idea worked. The company closed, and the people who watched you build it remember your name.',
     interlude: {
       kicker: 'INTERLUDE · ONE YEAR',
       title: 'THE YEAR OF ODD JOBS',
       art: 'inter_h_bankrupt',
       prose:
-        'A year in your parents’ basement, consulting for people who want your scar tissue more than your ideas. Your old bedroom still has the model rockets. At dinner, the quiet feels like its own kind of love. You drive a delivery van for a competitor for three months, just to learn their routes from the inside. The cards from sixty porches live in a shoebox you keep private. When the phone finally rings about something new, failure has made you ready.',
+        'You spend a year living in your parents’ basement and consulting for founders who need your hard-earned advice. Your old model rockets still sit on the shelf in your bedroom, and dinner with your parents is quiet and supportive. You even drive a delivery van for a rival company for three months to learn their routes from the inside. You keep the thank-you cards from sixty Flats porches in a private shoebox. When the phone finally rings about a new company, your failure has prepared you for it.',
     },
   },
   {
@@ -92,30 +92,30 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 3,
     skipYears: 5,
     prose:
-      'The badge is heavy. Each year it feels lighter. Your old prototype hangs in the MERIDIAN lobby under glass, labeled HERITAGE ARTIFACT. Sometimes you ride past the laundromat in the black car and keep your eyes on the road.',
+      'Your MERIDIAN security badge feels heavy at first, and then you get used to it. Your old prototype hangs in the corporate lobby under glass with a plaque calling it a HERITAGE ARTIFACT. Some mornings your company car drives past the old laundromat, and you keep your eyes straight ahead.',
     interlude: {
       kicker: 'INTERLUDE · FIVE YEARS',
       title: 'THE VIEW FROM INSIDE',
       art: 'inter_h_become',
       prose:
-        'Five years, three promotions, one division. You are very good at this, which makes it worse. The corridors you once flew close in April, quietly. The press release has your signature at the bottom because that is the job. At night, you open the folder of things you would build if you were free. The non-compete runs out on a Tuesday. You are at June’s door Wednesday.',
+        'Five years pass with three promotions and your own division. You are very good at running a huge corporation, which bothers you more than you admit. In April, the company quietly shuts down the old Flats routes, and you sign the press release because it is your job. Late at night, you still open a private folder of projects you want to build on your own. Your non-compete ends on a Tuesday, and you show up at June’s door on Wednesday.',
     },
   },
   {
     id: 'walkaway_opensource',
     art: 'end_opensource',
-    title: 'THE STACK BELONGS TO EVERYONE',
+    title: 'THE DESIGNS BELONG TO EVERYONE',
     kind: 'transformation',
     scoreBonus: 5,
     skipYears: 2,
     prose:
-      'You publish everything — the flight controller, the tube spec, the descent safety case. Within a year, four hundred small railways cross four hundred neighborhoods. Each one wears a different name. That is exactly what you wanted.',
+      'You publish all of your designs for free, including the flight software, the tube blueprints, and the safety reports. Within a year, four hundred small delivery lines are running in four hundred different neighborhoods under local names. That is exactly what you wanted to see.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
       title: 'THE FOUNDATION',
       art: 'inter_h_open',
       prose:
-        'Two years keeping the foundation lean and the spec honest. Four hundred little skies, each with its own name. Then a postcard arrives from Cape Canaveral — relay satellites, launch windows, and a handwritten line. THE NEXT RAILWAY DOESN’T STOP AT THE ATMOSPHERE. You know the handwriting. It used to be yours.',
+        'You spend two years running a small nonprofit foundation to keep the open technical standard clean and honest. Four hundred local delivery networks are running across the country. Then a postcard arrives from Cape Canaveral showing relay satellites, launch schedules, and a handwritten note: THE NEXT DELIVERY LINE GOES PAST THE ATMOSPHERE. You recognize the ambition immediately.',
     },
   },
 ]
@@ -126,55 +126,55 @@ const PROLOGUE: readonly PrologueBeat[] = [
     title: 'THE CITY FROM BELOW',
     art: 'prologue_below',
     prose:
-      'You grew up in the Flats, the poor end of the city.\n\nWhen you were nineteen, the delivery drones arrived — a hundred thousand of them, blue and quiet, flying over your roof to the rich hills. Every kid on your block learned their blinking lights the way other kids learn constellations.\n\nThe drones never stopped on your street. Nothing that flies ever stopped on your street.',
+      'You grew up in the Flats, the poorest part of the city.\n\nWhen you were nineteen, the delivery drones arrived. A hundred thousand quiet blue drones flew over your roof every day on their way to the wealthy hills. Every kid on your block knew the pattern of their blinking lights by heart.\n\nThe drones never landed on your street. They only flew over it.',
   },
   {
     kicker: 'PROLOGUE · 2031',
     title: 'THE OLD WAY',
     art: 'prologue_street',
     prose:
-      'In the Flats, deliveries still came the old way. A courier on a beat-up e-bike, racing a delivery app’s timer for rent money. Your neighbor Mrs. Okafor riding the bus forty minutes each way for her insulin, because the corner pharmacy closed.\n\nYou watched it every day. After a while, just watching started to feel like a choice you were making.',
+      'In the Flats, deliveries still worked the old way. Couriers rode beat-up electric bikes, racing delivery-app timers just to make rent. Your neighbor Mrs. Okafor took a forty-minute bus ride each way to pick up her insulin because the corner pharmacy closed.\n\nYou watched this happen every day. Eventually, you got tired of just watching and decided to build a better option.',
   },
   {
     kicker: 'PROLOGUE · THE MACHINE',
     title: 'EIGHT YEARS INSIDE IT',
     art: 'prologue_dispatch',
     prose:
-      'You know exactly how those drones work, because routing them was your job for eight years.\n\nA headset, a dispatch floor, a MERIDIAN subcontractor. MERIDIAN LOGISTICS NETWORKS — the ninety-one-billion-dollar giant whose routing computer makes eleven million decisions a minute, while the executives mostly announce whatever it already decided.\n\nOn launch days the managers wore a T-shirt: LOGISTICS IS A SOLVED PROBLEM. For the rich hills, it was.',
+      'You know how those delivery drones work because you spent eight years routing them.\n\nYou sat on a dispatch floor with a headset, working for a MERIDIAN subcontractor. MERIDIAN LOGISTICS NETWORKS is a ninety-one-billion-dollar giant whose software makes eleven million routing decisions a minute while executives take credit for the results.\n\nOn launch days, the managers wore T-shirts that said LOGISTICS IS A SOLVED PROBLEM. That was true for the wealthy hills.',
   },
   {
     kicker: 'PROLOGUE · THE MACHINE',
-    title: 'THE VERDICT',
+    title: 'THE MAP',
     art: 'prologue_map',
     prose:
-      'Over your desk hung the company’s delivery map. Your whole neighborhood — your school, your mother’s block, the laundromat on the corner — sat inside a gray zone stamped LOW-DENSITY YIELD.\n\nThat’s company language for: not worth delivering to.\n\nYou stared at that stamp for eight years. A verdict, printed in clean corporate type, on every street you ever loved.',
+      'MERIDIAN’s city delivery map hung right over your desk. Your entire neighborhood, including your old school, your mother’s block, and the corner laundromat, sat inside a gray area stamped LOW-DENSITY YIELD.\n\nIn corporate language, that meant your neighborhood was too poor to serve.\n\nYou stared at that gray zone on the map for eight years, watching the company write off every street you grew up on.',
   },
   {
     kicker: 'PROLOGUE · THE TUESDAY',
     title: 'EVERYTHING YOU HAD',
     art: 'prologue_garage',
     prose:
-      'You quit on a Tuesday. No speech. You left the headset on the desk and took the stairs.\n\nThen you sold everything you owned. The savings, the car, half an apartment deposit — $120,000, everything you have ever been worth, moved into a company account that didn’t have a company yet.\n\nYou kept one thing: an idea for a startup that would not leave you alone.\n\nThe money bought a garage above the Sudz & Spin laundromat, four months of late nights, and a pile of parts. Dryer heat through the floorboards. Solder smoke. And slowly, hanging from a rope under the ceiling, a machine taking shape — the thing you saw every night when you closed your eyes on the dispatch floor.',
+      'You quit on a Tuesday without making a speech. You set your headset on the desk and walked out.\n\nThen you cashed out everything you owned. Your savings, your car, and half an apartment deposit added up to $120,000, and you put all of it into a new business bank account.\n\nYou kept one clear idea you could not stop working on.\n\nThat money paid for a garage above the Sudz & Spin laundromat, four months of late nights, and a pile of hardware parts. Warm air from the dryers rose through the floorboards while you soldered circuits. Slowly, hanging from a rope under the ceiling, your first prototype came together.',
   },
   {
     kicker: 'PROLOGUE · THE RAILWAY',
-    title: 'SOFT AS RAIN',
+    title: 'THE SKY DELIVERY LINE',
     art: 'prologue_corridor',
     prose:
-      'The idea is a railway in the sky.\n\nSmall self-flying shuttles that park two hundred feet above the street, like train cars on an invisible track, and lower each package down a soft tube to any porch with a catch-sleeve. Four minutes from warehouse to doorstep, soft as rain, priced like a bus ticket.\n\nWhere MERIDIAN sends a swarm of drones, you run one quiet line — over the exact streets their map says are worthless.\n\nThat is the whole plan, and it makes you grin at 3 a.m.: start where MERIDIAN refuses to go. One approved air corridor over one forgotten neighborhood. Sixty paying porches. Then the next street, then the next — until their LOW-DENSITY YIELD map is your empire, drawn in orange.\n\nLast night you filed the papers for a company called HYPERCHUTE, INC. It is one hundred percent yours, and it is worth exactly nothing.\n\nFor now.',
+      'The idea is simple: a delivery line in the sky.\n\nSmall self-flying shuttles hover two hundred feet above the street along a fixed route and lower each package down a soft tube to a porch catch-sleeve. Deliveries take four minutes from warehouse to doorstep, land gently, and cost about as much as a bus ticket.\n\nWhile MERIDIAN flies swarms of drones over rich neighborhoods, you will run one quiet line over the streets they ignore.\n\nYour plan is straightforward. Win one city air corridor over one neglected neighborhood, sign up sixty paying porches, and expand street by street until the whole gray zone is your territory.\n\nLast night you filed the papers for HYPERCHUTE, INC. You own one hundred percent of it, and right now it is worth zero.',
   },
 ]
 
 /** The decisions the whole player base gets measured on — the record screen
  *  renders "N% of founders …" from live tallies. Text completes that stem. */
 const SIGNATURES: readonly SignatureDef[] = [
-  { scene: 'h_seedling', choice: 0, text: 'took Mrs. Delgado’s cruise fund at one percent' },
-  { scene: 'h_couriers', choice: 0, text: 'made the couriers full employees' },
-  { scene: 'h_accident', choice: 0, text: 'grounded the fleet before the city could ask' },
-  { scene: 'h_press_storm', choice: 0, text: 'handed Nadia the full fault report, on the record' },
-  { scene: 'h_sofia_verdict', choice: 0, text: 'told Sofia to publish everything — she stayed' },
-  { scene: 'h_offer', choice: 2, text: 'refused Marcus Vale’s two hundred million' },
-  { scene: 'h_ipo_road', choice: 0, text: 'priced it honest and rang the bell' },
+  { scene: 'h_seedling', choice: 0, text: 'took Mrs. Delgado’s cruise fund for one percent equity' },
+  { scene: 'h_couriers', choice: 0, text: 'hired the couriers as full-time employees' },
+  { scene: 'h_accident', choice: 0, text: 'grounded the fleet before the city ordered it' },
+  { scene: 'h_press_storm', choice: 0, text: 'gave Nadia the full fault report on the record' },
+  { scene: 'h_sofia_verdict', choice: 0, text: 'let Sofia publish the full report so she stayed' },
+  { scene: 'h_offer', choice: 2, text: 'turned down Marcus Vale’s two hundred million buyout' },
+  { scene: 'h_ipo_road', choice: 0, text: 'priced the IPO fairly and rang the opening bell' },
 ]
 
 /** End-of-chapter badges, judged against final true state. Pure reads. */
@@ -182,19 +182,19 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'laundry_receipt',
     title: 'THE LAUNDRY RECEIPT',
-    desc: 'Mrs. Delgado’s cruise fund is on your cap table.',
+    desc: 'You gave Mrs. Delgado equity in exchange for her cruise fund.',
     when: { k: 'flag', scope: 'company', key: 'delgado_seed', cmp: 'eq', v: true },
   },
   {
     id: 'grounded_first',
     title: 'GROUNDED FIRST',
-    desc: 'You stopped the fleet before anyone could make you.',
+    desc: 'You grounded the fleet before any regulator forced you to.',
     when: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true },
   },
   {
     id: 'version_ten',
     title: 'VERSION TEN',
-    desc: 'Sofia stayed, and the fix shipped with her name on the commit.',
+    desc: 'Sofia stayed on the team and shipped the software fix herself.',
     when: {
       k: 'all',
       of: [
@@ -205,14 +205,14 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   },
   {
     id: 'asked_properly',
-    title: 'FIRST COMPANY TO ASK PROPERLY',
-    desc: 'Every courier a W-2. The letter came back signed.',
+    title: 'HIRED FULL-TIME',
+    desc: 'You hired every courier as a W-2 employee and won their support.',
     when: { k: 'flag', scope: 'company', key: 'couriers_ally', cmp: 'eq', v: true },
   },
   {
     id: 'never_saved',
-    title: 'NEVER NEEDED SAVING',
-    desc: 'No bridge, no down round, never a week in the red.',
+    title: 'NEVER NEEDED A RESCUE',
+    desc: 'You finished with no bridge loan, no down round, and no missed payroll.',
     when: {
       k: 'all',
       of: [
@@ -224,20 +224,20 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   },
   {
     id: 'street_saint',
-    title: 'THE STREET REMEMBERS',
-    desc: 'Credibility of +8 or better when the story closed.',
+    title: 'TRUSTED ON THE STREET',
+    desc: 'You finished the chapter with a credibility score of +8 or higher.',
     when: { k: 'rep', cmp: 'gte', v: 8 },
   },
   {
     id: 'majority_founder',
-    title: 'NEVER DILUTED OUT',
-    desc: 'Walked out of chapter one still owning more than half.',
+    title: 'MAJORITY OWNER',
+    desc: 'You finished chapter one still owning more than half of the company.',
     when: { k: 'stake', who: 'founder', cmp: 'gte', v: 51 },
   },
   {
     id: 'bell_ringer',
-    title: 'THE BELL',
-    desc: 'Priced it honest. The people’s network went public.',
+    title: 'OPENING BELL',
+    desc: 'You priced the stock fairly and took HYPERCHUTE public.',
     when: { k: 'flag', scope: 'company', key: 'rang_bell', cmp: 'eq', v: true },
   },
 ]
@@ -245,9 +245,9 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
 export const HYPERCHUTE: ChapterDef = {
   id: 'hyperchute',
   title: 'HYPERCHUTE',
-  tagline: 'A railway in the sky, built from a garage.',
+  tagline: 'An aerial delivery line built from a garage.',
   blurb:
-    'Delivery shuttles that park two hundred feet over the block and lower packages onto the porches the big drones fly past.',
+    'Self-flying shuttles that hover two hundred feet over the street and lower packages onto porches that big delivery drones skip.',
   entry: 'h_seedling',
   insolvency: 'h_insolvency',
   burnout: 'h_burnout',

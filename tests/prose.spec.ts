@@ -103,4 +103,26 @@ describe('prose quality', () => {
     const hits = all.filter((x) => HEDGE.test(x.text)).map((x) => x.where)
     expect(hits, hits.join(', ')).toEqual([])
   })
+
+  it('no AI-novelist tells, poetic clichés, or clever kickers anywhere in prose', () => {
+    const AI_TELLS =
+      /\bsmells like [^.,!?]+ and \b|\blike a (man|woman|person|child|dog|ghost|king|conductor|witness|soldier|lawyer|animal) (who|with|trying|watching|buying|holding|returning|placing|calming|looking)\b|\bthe way (a|an|the) [a-z]+ (looks|does|moves|holds|speaks|watches|waits|collects|reads)\b|\bit turns out\b|\bwhich is (how you know|worse|the whole|the real|almost|practically)\b|\brain on dry ground\b/i
+    const hits = all.filter((x) => AI_TELLS.test(x.text)).map((x) => `${x.where}: ${x.text.match(AI_TELLS)?.[0]}`)
+    expect(hits, hits.join('\n')).toEqual([])
+  })
+
+  it('every choice label is simple, direct, and concise (<= 13 words, no semicolons)', () => {
+    const bad: string[] = []
+    for (const ch of Object.values(CONTENT.chapters)) {
+      for (const s of ch.scenes) {
+        s.choices.forEach((c, i) => {
+          const words = c.label.trim().split(/\s+/).length
+          if (c.label.includes(';') || words > 13) {
+            bad.push(`${ch.id}/${s.id}#${i} (${words}w): ${c.label}`)
+          }
+        })
+      }
+    }
+    expect(bad, bad.join('\n')).toEqual([])
+  })
 })

@@ -152,13 +152,13 @@ export const CLIFFHANGER = {
     speakerName: 'Mrs. Delgado',
     speakerRole: 'Landlady — Sudz & Spin',
     leadIn:
-      'Week one as a founder tastes like instant coffee. Dryer drums shake the floor below you. At 8 a.m., while you solder a motor mount, the stairs creak. You know that walk. Your landlady is coming up, and she wants an answer.',
+      'It is your first week working out of the room above the laundromat. At 8 a.m., while you solder a motor mount, you hear footsteps coming up the stairs. Your landlady wants to talk.',
     prose:
-      'Mrs. Delgado owns the laundromat, the building, and — after thirty years — this whole block’s respect. She climbs the stairs at 8 a.m. with a rent envelope in one hand and a question she has practiced all morning. “Every day you are up here. Machines humming. My dryers vibrate. Don’t you have a job?” You tell her the truth: this is the job now — a railway in the sky that drops packages soft as rain onto every block, even the Flats. She studies the hanging shuttle for a long, calm minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says, and pulls a second envelope from her apron — creased, warm, wrapped with a bank band. Ten thousand dollars. She pushes it across the workbench with one finger. “I want to put my money in your company. I was saving for a cruise. Boats are slow.”',
+      'Mrs. Delgado owns the laundromat and the building, and everyone on this block respects her. She comes upstairs with your rent envelope and asks why your machines are running every day. “Don’t you have a job?” she asks. You explain your plan to build an overhead delivery line that lowers packages gently onto porches across the neighborhood, including the Flats. She looks at the hanging prototype for a minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says. She pulls a second envelope from her apron with ten thousand dollars in cash inside and sets it on your workbench. “I was saving for a cruise, but I want to invest in your company instead.”',
     choices: [
-      'Take it. One percent, notarized on a laundry receipt.',
-      'Take it as a loan. Pay her back double, someday.',
-      'Refuse. Her cruise money isn’t venture capital.',
+      'Take $10k for 1% on a signed receipt',
+      'Take $10k as a loan and repay double',
+      'Turn down her $10k cruise savings',
     ],
   },
 }
@@ -460,13 +460,13 @@ export const ZH_CN_LANDING: LandingCopy = {
     aurelia: 'AURELIA',
   },
   signatures: {
-    'took Mrs. Delgado’s cruise fund at one percent': '以1%股权收下了德尔加多太太的邮轮积蓄',
-    'made the couriers full employees': '让快递员全部成为正式员工',
-    'grounded the fleet before the city could ask': '在市政府开口前就让全部穿梭机停飞',
-    'handed Nadia the full fault report, on the record': '把完整故障报告交给纳迪娅，并允许公开引用',
-    'told Sofia to publish everything — she stayed': '让索菲娅公开一切——她留了下来',
-    'refused Marcus Vale’s two hundred million': '拒绝了马库斯·维尔的两亿美元',
-    'priced it honest and rang the bell': '如实定价并敲响了上市钟',
+    'took Mrs. Delgado’s cruise fund for one percent equity': '以1%股权收下了德尔加多太太的邮轮积蓄',
+    'hired the couriers as full-time employees': '让快递员全部成为正式员工',
+    'grounded the fleet before the city ordered it': '在市政府开口前就让全部穿梭机停飞',
+    'gave Nadia the full fault report on the record': '把完整故障报告交给纳迪娅，并允许公开引用',
+    'let Sofia publish the full report so she stayed': '让索菲娅公开一切——她留了下来',
+    'turned down Marcus Vale’s two hundred million buyout': '拒绝了马库斯·维尔的两亿美元',
+    'priced the IPO fairly and rang the opening bell': '如实定价并敲响了上市钟',
   },
 }
 
