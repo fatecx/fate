@@ -17,6 +17,8 @@ We checked the live checkout plan, save schema and passkey challenges without ma
 
 ## Evidence
 
+The [negotiation and reading pass](ui-audit.md#negotiation-and-reading-pass--december-14-2026) compares the later production baseline `6c2a143` with the revised nine negotiations. It includes the rollback order, the checks for unchanged outcomes and a separate test of the first-button shortcut. The new script export contains 1,376 blocks and the suite now has 167 tests.
+
 The original 90 tests passed while fresh biographies ignored their seeds, negotiation prompts could repeat, and a founder who missed Marcus could lose the entire Skyline story. A structural graph alone cannot detect those failures. The new [coverage record](../sim/audit.json) stores the seed of a completed life for every individual item. The [interactive map](../map.html) shows complete played routes with the requested decision highlighted. Search an ID or title and press Enter. Use **View playthrough** to see the exact choices through all three companies. Solid links are direct consequences. Dotted links identify potential dependencies. Draw conditions apply when the dealer selects the scene. A direct link can bring it forward. The clock waits while the player reads and the week advances when the queue empties. The deadlines express game time.
 
 | Item | Exercised |

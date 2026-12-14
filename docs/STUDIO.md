@@ -15,13 +15,15 @@ The review snapshot remains separate and contains no player or backend. To retir
 ## Review a decision
 
 1. Press **/** or **⌘K** (**Ctrl K** on Windows). Find `h_june_term` or search for a line of dialogue.
-2. In **June’s Offer**, open a round to see the replies and their requirements. **Final choices** shows the terms the founder can eventually accept.
+2. In **June’s Offer**, open a round to see the replies and their requirements. **After both replies** shows how the scene closes before **Final choices**. For the Sandhill meeting, [open the Series A scene](https://fate.cx/studio#scene/hyperchute:h_series_a) and select **Try scene**.
 3. **Try reply** starts from a position where that reply is legal. Try a different answer, continue, undo or reset. Closing the preview drops the rehearsal. It never loads or writes a player save.
 4. **View path** shows how the founder got there. Drag along the stress chart or expand **All decisions along this path**. Pick any step to inspect or play from there. The highlighted answer is the recorded one.
 
 **Story** lists scenes in script order. **Story map** shows direct links and possible dependencies. A dotted link means a scene checks a condition another choice can affect. The engine resolves the actual sequence from the queue, eligibility, prior choices and seed.
 
 **Cast** links characters to scenes through speakers, replies, effects and conditions. **Mechanics** explains the economy and links achievements to the chapter close that earned them. **Game brief** records the creative intent, including why a founder who loses all three companies should still have a memorable life.
+
+The script and preview put replies in the same order as the game. Studio can show a locked reply for review. The player only sees eligible replies. The number on a button is a screen position. Keep the original prompt index in the script anchor so edits, saves and replays still refer to the same answer.
 
 ## Which data to trust
 
