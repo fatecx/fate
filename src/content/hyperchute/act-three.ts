@@ -152,6 +152,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_verdict', v: true },
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
+          { e: 'flag', scope: 'world', key: 'sofia_gone', v: true },
         ],
         result: 'Sofia listens quietly and then starts packing her tools. Her final software commit leaves a brief note for whoever takes over her code.',
       },
@@ -168,7 +169,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     priority: true,
     fuseEpochs: 3,
     leadIn:
-      'This time the city posts the hearing notice straight to its public website with no advance call. Friday morning in Room 4-B, the same committee that approved your first corridor will vote on shutting down your fleet.',
+      'This time the city posts the hearing notice straight to its public website with no advance call. Friday morning in Room 4-B, the committee that oversees your routes will vote on shutting down your fleet.',
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
       'The corridors office votes Friday on grounding every Hyperchute route during the investigation. Chute’s lobbyists are pushing their own system as a safer replacement right away. You can testify in person, send Tomás, or accept a temporary pause.',
@@ -274,7 +275,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE WAR ROOM',
     priority: true,
     leadIn:
-      'News of your refusal leaks by Monday morning, and local papers run the headline DAVID DECLINES. That night, everyone still working at Hyperchute shows up at the garage without being asked.',
+      'News of your refusal leaks by Monday morning. That night, everyone still working at Hyperchute shows up at the garage without being asked. You pull out a letter from the city. Routes can reopen once version ten passes inspection.',
     when: {
       k: 'all',
       of: [
@@ -283,7 +284,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Your remaining team gathers around the whiteboards with takeout noodles to pick the final move. You have three real options left. Take Hyperchute public if your numbers and reputation are strong enough. Release your technology as open source for anyone to use. Or fight MERIDIAN on the street for one more quarter, knowing one slip will end the company.',
+      'Your remaining team gathers around the whiteboards with takeout noodles to pick the final move. A public offering needs strong numbers and a good reputation. You could also release the technology for free or fight MERIDIAN for one more quarter. To fly again, the crew will have to get the new software cleared.',
     choices: [
       {
         label: 'File to take Hyperchute public.',
@@ -332,7 +333,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       'Investors in the first ten cities back your pitch. On the morning of the eleventh meeting, MERIDIAN announces free deliveries for a full quarter across every neighborhood you serve. The bankers cut your offer price to one third of its expected value. The senior banker explains calmly while cleaning his glasses. “Investors believe your story,” he says. “They just want proof that you can survive a direct attack from a giant. Survive one quarter, and we will still be here.”',
     choices: [
       {
-        label: 'Accept the low price and sell to the syndicate.',
+        label: 'Accept the low price and sell to MERIDIAN’s syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'ipo_done', v: true },
           { e: 'end', ending: 'acquired' },
@@ -358,11 +359,11 @@ export const ACT_THREE: readonly SceneDef[] = [
     stakes: 'reckoning',
     art: 'world_return_table',
     landmark: true,
-    title: 'BACK AT THE IPO TABLE',
+    title: 'AT THE IPO TABLE',
     leadIn:
-      'This time the bankers send the invitation. You return to the same conference room with the same senior banker, and the mood is completely different because everyone saw the quarter you just won.',
+      'The bankers send the invitation. On the conference table is a copy of your customer list, printed on a stack of paper thicker than the prospectus.',
     prose:
-      'Your pitch used to end with the accident report, and now it ends with ninety days of real proof. You survived MERIDIAN’s free-delivery quarter, flew free routes for local schools and the food bank, and sold forty thousand prepaid subscriptions. The senior banker slides a single sheet across the table with a fair, high IPO price. Nobody has any doubts left, and the cover of the prospectus calls Hyperchute the people’s network.',
+      'The bankers have read the accident report. Now they want to hear about the quarter you just survived. You flew free routes for schools and the food bank, then sold forty thousand prepaid subscriptions. The senior banker slides over two offers. A public listing at a fair price depends on full disclosure, enough cash, and a strong record. MERIDIAN’s group of buyers is ready to sign today.',
     choices: [
       {
         label: 'Accept the fair price and take Hyperchute public.',
@@ -379,11 +380,12 @@ export const ACT_THREE: readonly SceneDef[] = [
         effects: [
           { e: 'flag', scope: 'company', key: 'ipo_done', v: true },
           { e: 'flag', scope: 'company', key: 'rang_bell', v: true },
+          { e: 'flag', scope: 'world', key: 'rang_bell', v: true },
           { e: 'end', ending: 'triumph_ipo' },
         ],
       },
       {
-        label: 'Cancel the IPO and sell to the syndicate.',
+        label: 'Cancel the IPO and sell to MERIDIAN’s syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'ipo_done', v: true },
           { e: 'end', ending: 'acquired' },
@@ -411,7 +413,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The bankers are gone, and Marcus’s buyout offer is off the table. All you have left are the Flats, your couriers, and ninety days to prove Hyperchute deserves to survive. Chute is outspending you ten to one, so you have to earn back the neighborhood’s trust fast.',
+      'The city clears version ten for flight. Marcus has withdrawn his original offer, but a MERIDIAN-led group is willing to buy at a discount. You have ninety days to prove Hyperchute can survive on its own. Chute is outspending you ten to one, so you have to earn back the neighborhood’s trust fast.',
     choices: [
       {
         label: 'Run free routes for local schools and food banks.',
@@ -431,10 +433,10 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'last_done', v: true },
         ],
         goto: 'h_ipo_road',
-        result: 'After ninety days, residents across the Flats back you again, buying forty thousand prepaid plans to keep the service alive. Investment bankers who turned you down start calling back to set up a final pricing meeting.',
+        result: 'After ninety days, residents across the Flats back you again, buying forty thousand prepaid plans to keep the service alive. Investment bankers start calling to set up a pricing meeting.',
       },
       {
-        label: 'Sell the company to a rival buyer syndicate.',
+        label: 'Sell the company to a MERIDIAN-led syndicate.',
         effects: [
           { e: 'flag', scope: 'company', key: 'last_done', v: true },
           { e: 'end', ending: 'acquired' },

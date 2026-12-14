@@ -19,7 +19,7 @@ const ENDINGS: readonly EndingDef[] = [
         art: 'world_roadshow',
         bg: 'roadshow',
         prose:
-          'The night before the IPO, the pricing call runs ninety minutes past midnight. The lead banker keeps circling the higher share price that will grab headlines. You stick to the lower share price so regular families will not get wiped out if the stock drops.\n\nWhen you say your final number, the call goes quiet. Priya, muted in the corner of your screen, nods and closes her eyes in relief.',
+          'The night before the IPO, the pricing call runs ninety minutes past midnight. The lead banker keeps circling the higher share price that will grab headlines. You stick to the lower share price so regular families will not get wiped out if the stock drops.\n\nWhen you say your final number, the call goes quiet. Across the table, the lawyer who drafted the offer closes his eyes in relief.',
       },
       {
         art: 'world_bell',
@@ -58,13 +58,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 6,
     skipYears: 4,
     prose:
-      'The delivery tubes still run, painted in MERIDIAN blue. The company moves them to wealthy neighborhoods with higher profit margins and cuts back service in the Flats. You walk away rich, though keeping the old Flats sticker on your desk reminds you what you gave up.',
+      'MERIDIAN paints your delivery tubes blue and brings them to wealthy neighborhoods with higher profit margins. You keep the old Flats sticker on your desk as a reminder of what you gave up.',
     interlude: {
       kicker: 'INTERLUDE · FOUR YEARS',
       title: 'THE NON-COMPETE',
       art: 'inter_h_acquired',
       prose:
-        'You spend four years vesting inside the company that bought you out. You have a nice office with your name on the door and no window. You watch MERIDIAN cut funding for your neighborhood routes, shut them down, and call it cost control. In the fourth winter, you walk past your old prototype locked in a lobby display case. Your non-compete expired in June. You call June Park that night, and she answers on the first ring. “There you are,” she says. “What took you so long?”',
+        'You spend four years vesting inside the company that bought you out. You have a nice office with your name on the door and no window. You watch MERIDIAN shelve your plans for the neighborhood and call it cost control. In the fourth winter, you walk past your old prototype locked in a lobby display case. Your non-compete expired in June. You call June Park that night, and she answers on the first ring. “There you are,” she says. “What took you so long?”',
     },
   },
   {
@@ -75,13 +75,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 4,
     skipYears: 1,
     prose:
-      'The bank repossesses the shuttles and closes the garage. Still, sixty families in the Flats saw packages drop smoothly onto their porches and proved the idea worked. The company closed, and the people who watched you build it remember your name.',
+      'You take down the HYPERCHUTE sign and clear out the garage. Word spreads through the Flats before the last box reaches the curb. Neighbors stop at the stairs to ask what you will build next.',
     interlude: {
       kicker: 'INTERLUDE · ONE YEAR',
       title: 'THE YEAR OF ODD JOBS',
       art: 'inter_h_bankrupt',
       prose:
-        'You spend a year living in your parents’ basement and consulting for founders who need your hard-earned advice. Your old model rockets still sit on the shelf in your bedroom, and dinner with your parents is quiet and supportive. You even drive a delivery van for a rival company for three months to learn their routes from the inside. You keep the thank-you cards from sixty Flats porches in a private shoebox. When the phone finally rings about a new company, your failure has prepared you for it.',
+        'You spend a year living in your parents’ basement and consulting for founders who need your hard-earned advice. Your old model rockets still sit on the shelf in your bedroom, and dinner with your parents is quiet and supportive. You even drive a delivery van for a rival company for three months to learn their routes from the inside. You keep the old garage sign under your bed. When the phone finally rings about a new company, your failure has prepared you for it.',
     },
   },
   {
@@ -172,7 +172,7 @@ const SIGNATURES: readonly SignatureDef[] = [
   { scene: 'h_couriers', choice: 0, text: 'hired the couriers as full-time employees' },
   { scene: 'h_accident', choice: 0, text: 'grounded the fleet before the city ordered it' },
   { scene: 'h_press_storm', choice: 0, text: 'gave Nadia the full fault report on the record' },
-  { scene: 'h_sofia_verdict', choice: 0, text: 'let Sofia publish the full report so she stayed' },
+  { scene: 'h_sofia_verdict', choice: 0, text: 'promised public safety fixes and kept Sofia on the team' },
   { scene: 'h_offer', choice: 2, text: 'turned down Marcus Vale’s two hundred million buyout' },
   { scene: 'h_ipo_road', choice: 0, text: 'priced the IPO fairly and rang the opening bell' },
 ]
@@ -212,10 +212,12 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'never_saved',
     title: 'NEVER NEEDED A RESCUE',
-    desc: 'You finished with no bridge loan, no down round, and no missed payroll.',
+    desc: 'You reached Marcus’s offer without a rescue round, a bridge loan or a missed payroll.',
     when: {
       k: 'all',
       of: [
+        { k: 'flag', scope: 'company', key: 'offer_done', cmp: 'eq', v: true },
+        { k: 'not', p: { k: 'flag', scope: 'company', key: 'series_a_rescue', cmp: 'eq', v: true } },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'down_used', cmp: 'eq', v: true } },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'insolvency_open', cmp: 'eq', v: true } },
@@ -231,8 +233,14 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'majority_founder',
     title: 'MAJORITY OWNER',
-    desc: 'You finished chapter one still owning more than half of the company.',
-    when: { k: 'stake', who: 'founder', cmp: 'gte', v: 51 },
+    desc: 'You faced Marcus’s offer and finished chapter one still owning more than half the company.',
+    when: {
+      k: 'all',
+      of: [
+        { k: 'flag', scope: 'company', key: 'offer_done', cmp: 'eq', v: true },
+        { k: 'stake', who: 'founder', cmp: 'gt', v: 50 },
+      ],
+    },
   },
   {
     id: 'bell_ringer',

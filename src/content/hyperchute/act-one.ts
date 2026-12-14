@@ -13,7 +13,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     landmark: true,
     speaker: 'marisol',
     leadIn:
-      'It is your first week working out of the room above the laundromat. At 8 a.m., while you solder a motor mount, you hear footsteps coming up the stairs. Your landlady wants to talk.',
+      'It is your first week working for your own company. At 8 a.m., while you solder a motor mount, you hear footsteps coming up the stairs. Your landlady wants to talk.',
     prose:
       'Mrs. Delgado owns the laundromat and the building, and everyone on this block respects her. She comes upstairs with your rent envelope and asks why your machines are running every day. “Don’t you have a job?” she asks. You explain your plan to build an overhead delivery line that lowers packages gently onto porches across the neighborhood, including the Flats. She looks at the hanging prototype for a minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says. She pulls a second envelope from her apron with ten thousand dollars in cash inside and sets it on your workbench. “I was saving for a cruise, but I want to invest in your company instead.”',
     choices: [
@@ -69,7 +69,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Mrs. Delgado heads back downstairs and the workspace is quiet again. Your prototype hangs from the ceiling, ready for your next move.',
     title: 'THE GARAGE',
     prose:
-      'You rent this second-floor room above the Sudz & Spin laundromat in the Flats. Your prototype shuttle hangs from a rope above the workbench, built from rotors and a delivery tube pulled from an old bank drive-through. Your company paperwork says you own one hundred percent of HYPERCHUTE. Outside the window, a MERIDIAN delivery drone flies past. Nobody at City Hall knows you are working up here yet.',
+      'You rent this second-floor room above the Sudz & Spin laundromat in the Flats. Your prototype shuttle hangs from a rope above the workbench, built from rotors and a delivery tube pulled from an old bank drive-through. Your name sits at the top of HYPERCHUTE’s first list of shareholders. Outside the window, a MERIDIAN delivery drone flies past. Nobody at City Hall knows you are working up here yet.',
     choices: [
       {
         label: 'Apply for a city flight permit first',
@@ -112,7 +112,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       },
     ],
     prose:
-      'Priya Raghavan managed freight networks across three continents and worked through two company bankruptcies. She looks around the garage for a few seconds and gets straight to business. “You built a machine that drops boxes onto people’s homes,” she says. “You have no permits, no insurance, and you do not know which deputy commissioner already dislikes you. I can fix all three.” She slides a contract across the workbench offering to join as an advisor for two percent equity vesting over twelve months, including her industry introductions.',
+      'Priya Raghavan managed freight networks across three continents and worked through two company bankruptcies. She looks around the garage for a few seconds and gets straight to business. “You built a machine that drops boxes onto people’s homes,” she says. “You need to keep the city on your side, get the right insurance, and find out which deputy commissioner already dislikes you. I can help with all three.” She slides a contract across the workbench offering to join as an advisor for two percent equity vesting over twelve months, including her industry introductions.',
     choices: [
       {
         label: 'Give Priya 2% equity as advisor',
@@ -226,7 +226,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Your application sits in PENDING status for eleven days. On Tuesday morning, the portal updates with a rejection notice that is longer than your filing.',
     when: { k: 'all', of: [{ k: 'flag', scope: 'company', key: 'pilot_booked', cmp: 'eq', v: true }, { k: 'not', p: { k: 'flag', scope: 'company', key: 'permit_done', cmp: 'eq', v: true } }] },
     prose:
-      'The Office of Aerial Corridors rejects your pilot permit in less than a second. The automated notice copies three city agencies, including the Department of Sidewalk Integrity. At the bottom, the system states in capital letters: YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
+      'The Office of Aerial Corridors has denied your flight permit. The automated notice copies three city agencies, including the Department of Sidewalk Integrity. At the bottom, the system states in capital letters: YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
     choices: [
       {
         label: 'Appeal the denial with flight test data',
@@ -353,7 +353,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'YOUR DEMO VIDEO LEAKS',
     priority: true,
     leadIn:
-      'Your customer waitlist passes two hundred names the same week your rooftop test video leaks from a private group chat. Outside attention arrives earlier than planned.',
+      'Your list of interested neighbors passes two hundred names the same week your rooftop test video leaks from a private group chat. Outside attention arrives earlier than planned.',
     when: {
       k: 'all',
       of: [
@@ -377,7 +377,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     ambience: 'garage',
     landmark: true,
     stakes: 'reckoning',
-    title: 'ONE FIFTY FOR EIGHT',
+    title: 'JUNE’S OFFER',
     speaker: 'june',
     prose:
       'June turns her phone toward you to show a wiring diagram of your shuttle marked up with her own notes. “I did my homework,” she says. “Here is my offer: one hundred fifty thousand dollars for eight percent of the company. I only back ideas I can explain clearly to other investors, and local overhead delivery makes sense to me.”',
@@ -510,7 +510,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
         ],
         goto: 'h_b_wired',
-        result: 'She thinks for a second without blinking. “Seven percent, because you asked,” she says. “Take it now, because I will not negotiate again.”',
+        result: 'She thinks for a second without blinking. “Seven percent, because you asked,” she says. You sign before she can change her mind.',
       },
       {
         label: 'Turn her down and bootstrap',
@@ -610,7 +610,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'You run all your deliveries at dawn before city inspectors start their shifts. Neighbors and their friends sign waivers printed at the laundromat, and they pay real money for the service. Last night, however, a city van circled your block twice while tracking your airspace.',
     choices: [
       {
-        label: 'Keep flying unlicensed until the hearing',
+        label: 'Keep flying unlicensed before sunrise',
         effects: [
           { e: 'revenue', d: 1900 },
           { e: 'stress', d: 6 },
@@ -633,7 +633,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'foodbank', v: true },
         ],
         goto: 'h_b_grey_strain',
-        result: 'Your volunteer food-bank drops are legal and draw local press. Both the city attorney and June Park start following your updates.',
+        result: 'The food bank can legally fly under its own permit. It pays $300 a week toward parts, and the city attorney starts following your updates.',
       },
     ],
   },
@@ -656,10 +656,10 @@ export const ACT_ONE: readonly SceneDef[] = [
     },
     fuseEpochs: 4,
     prose:
-      'Sofia Brandt spent years writing emergency-stop software for wind turbines to keep heavy rotors safe. She reads your flight logs on her way up, spots the bug causing your rough landings, and patches it on your laptop before even sitting down. Then she states her terms: ninety-five hundred dollars a month full-time, or three percent equity with a smaller salary. “I looked at your cap table,” she says. “You can afford one of those.”',
+      'Sofia Brandt spent years writing emergency-stop software for wind turbines to keep heavy rotors safe. She reads your flight logs on her way up, spots the bug causing your rough landings, and patches it on your laptop before even sitting down. She sketches three budgets for her time, parts, and testing. Full-time costs $9,500 a week. With three percent equity she can do it for $5,200. A weekly contract covers just the urgent fixes for $4,000.',
     choices: [
       {
-        label: 'Hire Sofia full-time for $9,500 a month',
+        label: 'Hire Sofia full-time for $9,500 a week',
         effects: [
           { e: 'burn', d: 9500 },
           { e: 'meet', who: 'sofia' },
@@ -672,7 +672,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         result: 'By Friday, she cuts half the code out of your landing system and fixes the rough drops.',
       },
       {
-        label: 'Give Sofia 3% equity and $5,200 a month',
+        label: 'Give Sofia 3% equity and $5,200 a week',
         effects: [
           { e: 'burn', d: 5200 },
           { e: 'meet', who: 'sofia' },
@@ -683,10 +683,10 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_equity', v: true },
         ],
         goto: 'h_b_sofia_settled',
-        result: 'She accepts the equity deal and shakes your hand. She works half-time for now, which keeps your monthly burn under control.',
+        result: 'She accepts the equity deal and shakes your hand. She works half-time for now, which keeps your weekly burn under control.',
       },
       {
-        label: 'Hire Sofia as a $4,000 monthly contractor',
+        label: 'Hire Sofia as a $4,000 weekly contractor',
         effects: [
           { e: 'burn', d: 4000 },
           { e: 'meet', who: 'sofia' },
@@ -696,7 +696,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_parttime', v: true },
         ],
         goto: 'h_b_sofia_settled',
-        result: 'She agrees to work month to month, though she makes it clear she will not turn down a better offer.',
+        result: 'She agrees to work week to week, though she makes it clear she will not turn down a better offer.',
       },
     ],
   },
@@ -813,7 +813,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     accent: 'night',
     art: 'world_waitlist',
     landmark: true,
-    title: 'ELEVEN WEEKS IN',
+    title: 'THE FIRST QUARTER',
     priority: true,
     leadIn:
       'Three months pass quickly when you are busy keeping a new business running. On a Tuesday morning, you stand at the top of the stairs and look at how much has changed.',
@@ -998,7 +998,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'REAL ON PAPER',
     prose:
-      'The legal packet arrives three days later with sticky tabs marking every signature line. Inside are your corporate charter, company bylaws, the invention assignment giving HYPERCHUTE ownership of your hardware, and a standard stock option plan. Spending $18,000 on paperwork feels dull, though Tomás insists it is the smartest money you will spend all year. “Nobody calls me when things go smoothly,” he says before leaving. He adds one free tip at the door: “Paperwork protects you from lawsuits, and you still need an experienced operator who knows real freight.”',
+      'The legal packet arrives three days later with sticky tabs marking every signature line. Inside are your corporate charter, company bylaws, the invention assignment giving HYPERCHUTE ownership of your hardware, and a standard stock option plan. Spending $18,000 on paperwork feels dull, though Tomás insists it is the smartest money you will spend all year. “Nobody calls me when things go smoothly,” he says before leaving. He adds one free tip at the door: “Paperwork helps with lawsuits. For the hard calls on freight, keep an experienced operator close.”',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1108,7 +1108,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'NO ROOM FOR ERROR',
     prose:
-      'Flying without a permit means a single bad drop on the wrong porch could put HYPERCHUTE in the news and shut you down. Even on cautious runs, your shuttle shakes in crosswinds because the landing code reacts too late. Sitting on the stairs at midnight reviewing flight logs, you realize you cannot fix this software on your own. You need an expert safety engineer before a gust causes a real accident.',
+      'The city offers a way to keep flying. Get a safety review, fix the rough landings, and you can apply for a temporary corridor. Even on cautious runs, your shuttle shakes in crosswinds because the landing code reacts too late. Sitting on the stairs at midnight reviewing flight logs, you realize you cannot fix this software on your own. You need an expert safety engineer before a gust causes a real accident.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_sofia_hire' }],
   },
   {
@@ -1118,7 +1118,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'STEADY LANDINGS',
     prose:
-      'In her first week, Sofia rewrites the landing controller from scratch and labels her code updates with blunt notes like “fixed” and “do not touch.” The shuttle stops oscillating in wind gusts, and hard landings disappear from your daily logs. She builds a foam crash-test rig in the corner with one rule: ask before touching her equipment. Late that night, a black sedan parks across the street for twenty minutes before driving away. People outside the neighborhood are starting to pay attention.',
+      'In her first week, Sofia rewrites the landing controller from scratch and labels her code updates with blunt notes like “fixed” and “do not touch.” The shuttle stops shaking in wind gusts. You take the clean logs to City Hall, where an inspector clears the route for regular service. She builds a foam crash-test rig in the corner with one rule: ask before touching her equipment. Late that night, a black sedan parks across the street for twenty minutes before driving away. People outside the neighborhood are starting to pay attention.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -1139,7 +1139,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'IN HER NOTEBOOK',
     prose:
-      'Reporters leave the building and keep the story on file. Nadia now has a draft profile of you and HYPERCHUTE ready for the next time aerial delivery makes local news, and in this city that moment always comes. Even before anything prints, the meeting was useful. Hearing your company questioned by a sharp reporter showed you exactly which weak spots outsiders notice first.',
+      'Nadia keeps a folder on HYPERCHUTE for the next time aerial delivery makes local news. You start one of your own. At the top of the first page, you write the question you most dread hearing from a reporter. How safe are the drops?',
     choices: [{ label: 'Continue', effects: [] }],
   },
 ]

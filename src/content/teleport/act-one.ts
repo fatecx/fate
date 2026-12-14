@@ -1,4 +1,5 @@
 import type { SceneDef } from '../schema'
+import { NO_ALEPH } from './preds'
 
 /**
  * TELEPORT — Act One: THE PACT AND THE EXPO.
@@ -16,7 +17,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'You leased an empty hangar near Cape Canaveral without seeing it first. After your last company ended, you finally have room to build something new.',
     prose:
-      'Dr. Omid Farrokh arrives with a cardboard box of bound papers and skips the small talk. He spent nine years at NASA trying to fund one system: a ring of relay satellites that passes a signal around the Moon and cuts a round trip to 2.6 seconds. “Everyone called the market science fiction,” he says, setting the box on your table. “Then you flew parcels over a neighborhood nobody wanted to serve. I want my work built with my name on it beside someone who actually ships. I read everything about you, including your bad quarter.” He slides over the top printout. On the cover, he wrote: A BODY ON THE MOON, A CHAIR ON EARTH.',
+      'Dr. Omid Farrokh arrives with a cardboard box of bound papers and skips the small talk. He spent nine years at NASA trying to fund one system: a ring of relay satellites that passes a signal around the Moon and cuts a round trip to 2.6 seconds. “Everyone called the market science fiction,” he says, setting the box on your table. “I read about your plan to fly parcels over a neighborhood nobody wanted to serve. You built a working prototype above a laundromat. That is the kind of partner I want.” He slides over the top printout. On the cover, he wrote: A BODY ON THE MOON, A CHAIR ON EARTH.',
     choices: [
       {
         label: 'Shake his hand and build it together',
@@ -113,7 +114,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_hangar_night',
     title: 'TWO CHAIRS, ONE HANGAR',
     prose:
-      'The incorporation papers file at 11 p.m. TELEPORT, INC. now exists on paper with two signatures, a hangar lease, and a cardboard box of orbital math. Omid stays late and lines up his printouts neatly on a steel shelf. Outside, a HALCYON rocket lifts off from a pad eleven miles south. You see the bright flash first, and the sound hits the roof several seconds later because sound travels slowly across that distance. Neither of you speaks. That short delay is the whole problem your company exists to solve.',
+      'At 11 p.m. you add Omid’s name to the company papers. TELEPORT, INC. now has two founders, a hangar lease, and a cardboard box of orbital math. Omid stays late and lines up his printouts neatly on a steel shelf. Outside, a HALCYON rocket lifts off from a pad eleven miles south. You see the bright flash first, and the sound hits the roof almost a minute later because sound travels slowly across that distance. Neither of you speaks. That short delay is the whole problem your company exists to solve.',
     choices: [{ label: 'Continue', effects: [], goto: 't_june_condition' }],
   },
   {
@@ -128,7 +129,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'June Park calls right after your incorporation papers go through. Two days later she flies to the Cape, picks a diner by the causeway, and brings a closed folder.',
     prose:
-      'June listens to your full pitch, then opens the folder and slides a drafted seed term sheet across the table. “Six hundred and fifty thousand dollars,” she says. “I have one condition. The money comes with me.” The second page lists her as Chief Financial Officer. “I wrote eleven angel checks and watched other people build. Before I had money, I ran operations for nine years, and that is what I am best at. I want to be your third founder.” For the first time since you met her, June looks nervous.',
+      'June listens to your full pitch, then opens the folder and slides a drafted seed term sheet across the table. “Six hundred and fifty thousand dollars,” she says. “I have one condition. The money comes with me.” The second page lists her as Chief Financial Officer. “I wrote eleven angel checks and watched other people build. Before I had money, I ran operations for nine years, and that is what I am best at. I want to be your third founder.” June looks nervous as she waits for your answer.',
     choices: [
       {
         label: 'Make June your third founder and CFO',
@@ -253,9 +254,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE ONLY HANDS IN TOWN',
     speaker: 'ray',
     leadIn:
-      'Ray Freres moved his machine shop twice since Hyperchute, yet his setup looks the same. His handwritten ledger still sits by the register, and he still finishes jobs early.',
+      'Ray Freres runs a machine shop where everyone writes orders in a paper ledger by the register. His crew has a reputation for finishing jobs early.',
     prose:
-      'Ray reads your spec sheet once. You need three prototype robot bodies that handle sharp moon dust, 300-degree temperature swings, and clumsy tourist operators. “Everyone wants to build for space now,” he says. “Space is just harsh weather.” His price is direct: $120,000 for space-grade parts and three prototype builds. “Pay cash up front and I start Monday. Ask for payment terms and you wait behind my paying clients. I remember how you paid last time, and my ledger does too.”',
+      'Ray reads your spec sheet once. You need three prototype robot bodies that handle sharp moon dust, 300-degree temperature swings, and clumsy tourist operators. “Everyone wants to build for space now,” he says. “Space is just harsh weather.” His price is direct: $120,000 for space-grade parts and three prototype builds. “Pay cash up front and I start Monday. Ask for payment terms and you wait behind my paying clients. You can also buy a single prototype for half the price.”',
     choices: [
       {
         label: 'Pay $120,000 cash up front to start Monday',
@@ -271,22 +272,24 @@ export const ACT_ONE: readonly SceneDef[] = [
           'Ray initials his ledger in front of you and nods once. His crew puts the first frame on the workbench before your wire even clears.',
       },
       {
-        label: 'Pay $60,000 now and the rest on delivery',
+        label: 'Pay $60,000 for a single prototype',
         requires: { k: 'treasury', cmp: 'gte', v: 60000 },
         effects: [
           { e: 'treasury', d: -60000 },
+          { e: 'meet', who: 'ray' },
           { e: 'flag', scope: 'company', key: 'bodies_terms', v: true },
           { e: 'stress', d: 2 },
         ],
         goto: 't_b_bodies_started',
         result:
-          '“Half works,” he says, and puts your order behind a satellite bracket job and a defense contract. You will get your robot bodies, just on his schedule.',
+          '“One body, then,” he says, and puts your order behind a satellite bracket job and a defense contract. You have one chance to get the demo right.',
       },
       {
         label: 'Build the robot bodies yourself in-house',
         effects: [
           { e: 'burn', d: 3000 },
           { e: 'stress', d: 5 },
+          { e: 'meet', who: 'ray' },
           { e: 'flag', scope: 'company', key: 'bodies_diy', v: true },
         ],
         goto: 't_b_bodies_started',
@@ -315,7 +318,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'For the first full relay test, you rent time on three commercial satellites and a ground dish in Chile. Every command travels to the Moon and back for real.',
     prose:
-      'Mission control is four desks pushed together in the hangar. Omid calls out the handover countdown while a giant red timer climbs on the main screen. At 2.61 seconds, the test robot at the far end closes its fingers around a rubber ball, and everyone at the desks cheers. Omid stays in his chair and stares at the screen. “Two point six seconds,” he says. “That number is our real product. Marketing can say whatever it wants, and customers are still buying those 2.6 seconds. Protect that number.”',
+      'Mission control is four desks pushed together in the hangar. Omid calls out the handover countdown while a giant red timer climbs on the main screen. At 2.61 seconds, the video feed shows the test robot closing its fingers around a rubber ball, and everyone at the desks cheers. Omid stays in his chair and stares at the screen. “Two point six seconds,” he says. “That number is our real product. Marketing can say whatever it wants, and customers are still buying those 2.6 seconds. Protect that number.”',
     choices: [
       {
         label: 'Frame 2.61 and hang it by the door',
@@ -377,7 +380,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'The Lunar Commerce Expo is eleven weeks away. Every Moon base operator, tourist broker, and space investor will be in one hall, and your prototype must pass safety rules for a live demo.',
     prose:
-      'The safety and relay quote arrives on Tuesday. It covers flight-rating the demo robot, reserving live satellite relay windows during the expo, and buying the hall insurance required to drive a remote robot in front of a crowd. The full package costs $180,000, nearly all the cash you have left. Paying it will drop your bank balance near zero until new funding arrives, and skipping the safety work means risking the whole demo.',
+      'The safety and relay quote arrives on Tuesday. It covers flight-rating the demo robot, reserving live satellite relay windows during the expo, and buying the hall insurance required to drive a remote robot in front of a crowd. The full package costs $180,000. You can spend less by cutting the backup link or asking Ray to cover the kit on credit.',
     choices: [
       {
         label: 'Pay $180,000 to flight-rate the full setup',
@@ -390,7 +393,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_allin_expo',
         result:
-          'The wire leaves at 4:59 p.m., draining most of your checking account. Omid looks over your shoulder at the balance and says quietly, “Good. Now we are serious.”',
+          'The wire leaves at 4:59 p.m., one minute before the bank closes. Omid looks over your shoulder at the balance and says quietly, “Good. Now we are serious.”',
       },
       {
         label: 'Pay $95,000 and skip the backup relay',
@@ -424,9 +427,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_allin',
     title: 'ALL OF IT',
     leadIn:
-      'After the safety quote clears, you have just enough cash left for rent and payroll. Then the expo sends a second invoice for the booth and travel.',
+      'Just as you settle the safety plan, the expo sends a second invoice for the booth and travel.',
     prose:
-      'The invoice lists floor space, heavy freight for a robot crate, mandatory union hall labor, and non-refundable hotel deposits. A big booth costs $45,000 and leaves your account almost empty. A tiny booth costs $18,000 and makes you look small next to ten thousand attendees. Skipping the expo means waiting a full year for another room with these buyers. Three days in that convention hall will decide if TELEPORT raises money or stalls.',
+      'The invoice lists floor space, heavy freight for a robot crate, mandatory union hall labor, and non-refundable hotel deposits. A big booth costs $45,000 and puts you beside the main entrance. A tiny booth costs $18,000 and makes you look small next to ten thousand attendees. Skipping the expo means waiting a full year for another room with these buyers. Three days in that convention hall will decide if TELEPORT raises money or stalls.',
     choices: [
       {
         label: 'Spend $45,000 on a full island booth',
@@ -472,7 +475,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_expo_eve',
     title: 'THE NIGHT BEFORE',
     prose:
-      'You check into a mid-priced hotel near the convention hall and hand over the company card. The card reader pauses for an extra second before it approves the rooms, and you try not to think about your bank balance. Upstairs, Omid checks the satellite relay booking confirmations again and again. Down in the loading dock, your wooden crate holds the only robot you own. Tomorrow morning, ten thousand people from the space industry will walk past your demo.',
+      'You check into a mid-priced hotel near the convention hall and hand over the company card. The card reader pauses for an extra second before it approves the rooms, and you try not to think about your bank balance. Upstairs, Omid checks the satellite relay booking confirmations again and again. Down in the loading dock, a wooden crate holds your demo robot. Tomorrow morning, ten thousand people from the space industry will walk past your demo.',
     choices: [{ label: 'Continue', effects: [], goto: 't_expo_demo' }],
   },
   {
@@ -496,7 +499,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_expo_checks',
         result:
-          'Every hour, you tell the crowd that 2.6 seconds is the real speed of light to the Moon. By day two, visitors count the seconds out loud and cheer when the robot hand closes. Your booth draws the loudest crowd on the floor.',
+          'Every hour, you tell the crowd that the signal needs 2.6 seconds to get to the Moon and back. By day two, visitors count the seconds out loud and cheer when the robot hand closes. Your demo draws the loudest crowd on the floor.',
       },
       {
         label: 'Hide the lag with timed demo scripts',
@@ -531,9 +534,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_expo_checks',
     title: 'THREE PIECES OF PAPER',
     leadIn:
-      'By the final afternoon, your voice is hoarse and the demo robot needs a new wrist motor. Three serious buyers are waiting at your booth at the same time.',
+      'By the final afternoon, your voice is hoarse and the demo robot needs a new wrist motor. A commander and two investors are waiting beside the crate.',
     prose:
-      'Commander Rafael Salazar from the lunar south pole watches the demo twice. “My maintenance backlog at Shackleton Verge is nine months,” he says. “Put your robot at my base for a paid pilot. I will sign a letter of intent today.” Next, Elliot Vance of ATLAS steps up. “I owed you a real deal from your last company. Four hundred thousand dollars, strategic investment, no board seat.” At the end of the aisle stands Conrad Hale in a gray suit. “ALEPH reviewed your test data all week,” he says. “We want to lead your Series A. Can we have dinner tonight?”',
+      'Commander Rafael Salazar from the lunar south pole watches the demo twice. “My maintenance backlog at Shackleton Verge is nine months,” he says. “Put your robot at my base for a paid pilot. I will sign a letter of intent today.” Next, retail executive Elliot Vance steps up. “I want to back this project. Four hundred thousand dollars for an advance order of control chairs.” At the end of the aisle stands Conrad Hale in a gray suit. “ALEPH reviewed your test data all week,” he says. “We want to lead your Series A. Can we have dinner tonight?”',
     choices: [
       {
         label: 'Sign Salazar’s pilot letter on the crate first',
@@ -549,10 +552,10 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hotel_card',
         result:
-          'Salazar signs on the wooden crate lid right away. “Signed contracts first, fancy dinners later,” he says, and heads for his flight. An hour later Vance writes his $400,000 check at the booth, and Hale still holds your dinner table.',
+          'Salazar signs on the wooden crate lid right away. “Signed contracts first, fancy dinners later,” he says, and heads for his flight. An hour later Vance writes his $400,000 check by the demo, and Hale still holds your dinner table.',
       },
       {
-        label: 'Take Vance’s $400,000 check at the booth first',
+        label: 'Take Vance’s $400,000 check first',
         foley: 'pen',
         effects: [
           { e: 'meet', who: 'vance' },
@@ -565,7 +568,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hotel_card',
         result:
-          'Vance signs the check at the counter and writes SOMEDAY, PROPERLY on the memo line. Twenty minutes later, Salazar signs the pilot letter on the crate lid anyway, arms folded while he makes you wait.',
+          'Vance signs the check on your crate and writes CONTROL CHAIRS on the memo line. Twenty minutes later, Salazar signs the pilot letter on the crate lid anyway, arms folded while he makes you wait.',
       },
       {
         label: 'Close Salazar, Vance, and Hale all tonight',
@@ -593,7 +596,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'On checkout morning, you have a signed lunar pilot letter, a $400,000 check waiting to clear, and a Series A lead. Then the hotel clerk swipes your company card.',
     prose:
-      'The card terminal beeps and flashes DECLINED. The clerk tries a second time and gets the same error. The money is in your account, because you checked your balance in the elevator. The problem is that the freight company’s automatic charge hit at 6 a.m. and tripped your bank’s fraud lock. The fraud desk does not reopen until Monday, and today is Friday. Half the space industry is standing in line behind you while the clerk politely asks for another card.',
+      'The card terminal beeps and flashes DECLINED. The clerk tries a second time and gets the same error. The freight company’s automatic charge hit at 6 a.m. and tripped your bank’s fraud lock. The fraud desk does not reopen until Monday, and today is Friday. Half the space industry is standing in line behind you while the clerk politely asks for another card.',
     choices: [
       {
         label: 'Ask June to pay on her personal card',
@@ -613,7 +616,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'June taps her personal card without blinking and keeps talking about freight schedules so nobody notices. On the airport shuttle, she finally says, “We never tell Hale about this,” and you both laugh.',
+          'June puts the $9,000 bill on her own card. You schedule her reimbursement for Monday. On the airport shuttle, she finally says, “We never tell Hale about this,” and you both laugh.',
       },
       {
         label: 'Let Omid put the bill on his card',
@@ -626,7 +629,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'Omid pulls out his wallet before the second beep ends and pays the $9,000 bill calmly. Later on the plane he says, “Nobody funded me for nine years. I know that beep. I pay and move on.”',
+          'Omid pulls out his wallet before the second beep ends and pays the $9,000 bill calmly. On the plane you schedule his reimbursement. “Nobody funded me for nine years,” he says. “I know that beep.”',
       },
       {
         label: 'Convince the hotel manager to invoice you later',
@@ -637,7 +640,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The hotel agrees to send an invoice, and you walk out with your cash frozen until Monday.',
+          'You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The manager agrees to invoice you later. You spend the weekend calling the expo organizers until they apply your prepaid room deposit to the bill.',
       },
     ],
   },
@@ -684,7 +687,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         place: 'CONFERENCE ROOM · CLAUSE 8(C)',
         pull: -1,
         prose:
-          'Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Why should a five-person startup get our first exception?”',
+          'Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Why should your startup get our first exception?”',
         prompts: [
           {
             label: '“Your model cannot run a lunar base when hardware breaks.”',
@@ -787,7 +790,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_cut_first_light',
         result:
-          'Hale steps outside to check with ALEPH’s model and returns eleven minutes later. “The model saw your expo demo,” he says. “It says a founder who tells the truth about the lag can pick the fifth director.” He initials the change by hand.',
+          'Hale steps outside to check with ALEPH’s model and returns eleven minutes later. “The model accepted your case,” he says. “You get to pick the fifth director.” He crosses out clause 8(c) and initials the change by hand.',
       },
       {
         label: 'Accept the $2.5M term sheet as written',
@@ -834,22 +837,16 @@ export const ACT_ONE: readonly SceneDef[] = [
           'The satellites launch three at a time across four rockets after a long winter of permits and radio licenses. Late one night in the hangar, Omid brings the final satellite online. The full ring lights up across the wall map around the Moon.',
         vary: [
           {
-            when: {
-              k: 'any',
-              of: [
-                { k: 'treasury', cmp: 'lt', v: 200000 },
-                { k: 'runway', cmp: 'lt', v: 10 },
-              ],
-            },
+            when: NO_ALEPH,
             prose:
-              'The satellites launch three at a time across four rockets after a long winter of permits, licenses, and launch bills that take almost every dollar from your contracts. Late one night in the hangar, Omid brings the final satellite online. The full ring lights up across the wall map around the Moon.',
+              'You pay for launch slots with customer advances, keeping ALEPH off the board. Four rockets carry three satellites apiece. Late one night in the hangar, Omid brings the final satellite online. The full ring lights up across the wall map around the Moon.',
           },
         ],
       },
       {
         art: 'cut_ring_alive',
         prose:
-          'Omid stands in front of the map with his hands in his pockets, watching nine years of unfunded research finally work in orbit.\n\nThen he picks up the desk microphone, opens the live channel to the robot body at the lunar south pole, and speaks the first word sent across his relay chain:\n\n“Hello.”\n\nTwo point six seconds later, the robot hand at Shackleton waves back.',
+          'Omid stands in front of the map with his hands in his pockets, watching nine years of unfunded research finally work in orbit.\n\nThen he picks up the desk microphone, opens the live channel to the robot body at the lunar south pole, and speaks the first word sent across his relay chain:\n\n“Hello.”\n\nTwo point six seconds later, the screen shows the robot hand at Shackleton waving back.',
       },
     ],
     prose:

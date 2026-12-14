@@ -14,7 +14,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     landmark: true,
     title: 'RUNWAY ZERO',
     leadIn:
-      'The cash crunch built up for months. On Tuesday morning, you open the banking app and see your balance drop into the red.',
+      'On Tuesday morning you open the banking app. The company has spent its last dollar.',
     prose:
       'Payroll bounces, and the bank sends an automated warning email. Investors stop answering your texts once word gets out that you are out of cash. HYPERCHUTE has only weeks left to survive, and every option left on the table is painful.',
     choices: [
@@ -47,7 +47,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'june_board', v: true },
         ],
         result:
-          'Your main funding round fell apart this morning when the lead investor backed out. You call June so she hears the bad news directly from you. She listens carefully and says, “I’m still in for my share.” She gets a lower price, ten percent ownership, and a board seat, and she wires the money when nobody else will.',
+          'You call June with the numbers before she can hear the bad news from somebody else. She agrees to wire the cash in exchange for a new block of shares worth ten percent and a seat on the board.',
       },
       {
         label: 'Sell the team and patents to MERIDIAN',
@@ -60,7 +60,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
         label: 'Shut down the company and declare bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'You pay off the final bills using your personal savings. Sixty customers mail you thank-you cards, and people in the Flats still talk about your shuttles.',
+          'You pay off the final bills using your personal savings. People in the Flats still talk about the shuttles you built in a room above the laundromat.',
       },
     ],
   },
@@ -75,7 +75,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     leadIn:
       'It starts with small mistakes. You miss your usual highway exit, reread the same email four times, and coffee stops waking you up. Then one morning your hands start shaking over the keyboard and you break down crying.',
     prose:
-      'Sofia would call this a system failure, and Priya would warn you that exhaustion kills founders faster than low cash. Looking in the mirror tells you everything you need to know. The entire company depends on your health, and you are out of strength. Something has to change this week.',
+      'The doctor asks when you last slept through the night. You have to pull out your calendar to work it out. The entire company depends on your health, and you are out of strength. Something has to change this week.',
     choices: [
       {
         label: 'Take three weeks off on doctor’s orders',

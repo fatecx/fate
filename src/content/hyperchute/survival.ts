@@ -61,9 +61,9 @@ export const SURVIVAL: readonly SceneDef[] = [
     },
     weight: 3,
     leadIn:
-      'An angel investor across town from Priya’s contact list gives you thirty minutes on Thursday. That meeting could save the company, though your transit card and wallet are both empty.',
+      'An angel investor across town gives you thirty minutes on Thursday. That meeting could save the company, though your transit card and wallet are both empty.',
     prose:
-      'You put on your only good suit and your tight dress shoes. At the train station turnstile, you pat your pockets, look frustrated, and act like you left your wallet at home. The station attendant sees your suit and waves you straight through the gate.',
+      'You put on your only good suit and your tight dress shoes. The station attendant sees your empty pockets and holds a hand over the button that opens the gate. Mrs. Delgado is still at the laundromat nearby. You have time to ask her for help or walk the whole way.',
     choices: [
       {
         label: 'Walk through the gate without paying the fare.',
@@ -106,10 +106,10 @@ export const SURVIVAL: readonly SceneDef[] = [
     art: 'world_fifteen',
     title: 'FIFTEEN DOLLARS',
     landmark: true,
-    when: { k: 'treasury', cmp: 'lt', v: 0 },
+    when: { k: 'runway', cmp: 'lt', v: 1 },
     weight: 4,
     leadIn:
-      'Once your bank account drops below zero, every dollar counts. The garage electric meter only runs when you feed it coins, and you are hungry. All the cash you have left is fifteen dollars.',
+      'The company cannot cover another week of bills. Your own wallet holds fifteen dollars, the garage electric meter needs coins, and you still have to eat.',
     prose:
       'You lay the fifteen dollars on the workbench and do the math. That cash buys either one week of electricity for the garage or one week of groceries for yourself. The shuttle needs power on the bench, and you need food. You stand there holding the money while trying to pick which one comes first.',
     choices: [
@@ -170,7 +170,6 @@ export const SURVIVAL: readonly SceneDef[] = [
         label: 'Cut up the cards and refuse the debt.',
         effects: [
           { e: 'stress', d: 2 },
-          { e: 'flag', scope: 'company', key: 'maxed_cards', v: true },
         ],
         result:
           'You cut all three cards in half with scissors and throw them in the trash. Your cash shortage stays just as bad, though at least you are not buried in personal credit card debt.',
@@ -230,7 +229,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_signed', v: true },
         ],
         result:
-          'You lock the signed paperwork in a folder and refuse to hire anyone until the cash lands in your account. You only tell Priya, who nods and gives you one rule: “Celebrate after the wire clears.”',
+          'You lock the signed paperwork in a folder and refuse to hire anyone until the cash lands in your account. You scrawl a reminder across the folder in red ink. CELEBRATE AFTER THE WIRE CLEARS.',
       },
     ],
   },
@@ -264,7 +263,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'You make two awful phone calls and cancel both start dates. Your weekly burn drops back to a survivable level, and you learn a hard rule for the rest of your career: money only counts after it hits the bank.',
+          'You make two awful phone calls and cancel both start dates. You cross the salaries off the budget. From now on, money only counts after it hits the bank.',
       },
       {
         label: 'Keep both hires and find the money elsewhere.',
@@ -299,7 +298,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is three weeks late. After a week of legal excuses and a week of silence, a call comes in from a personal phone number outside ATLAS.',
     prose:
-      '“I owe you the truth,” Elliot says. He is leaving ATLAS for a rival company whose strict rules forbid his personal investments, including the deal he signed with you. He apologizes twice and sounds genuinely sorry. You hang up feeling disappointed, though your budget is completely safe because you refused to spend money before it arrived.',
+      '“I owe you the truth,” Elliot says. He is leaving ATLAS for a rival company whose strict rules forbid his personal investments, including the deal he signed with you. He apologizes twice and sounds genuinely sorry. You hang up feeling disappointed, though at least you never put that money in the budget.',
     choices: [
       {
         label: 'Thank him for telling you and part cleanly.',
@@ -320,7 +319,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'Telling him off feels satisfying during the phone call. It also ruins the relationship and closes off any future help or introductions he might have given you later.',
+          'Telling him off feels satisfying during the phone call. Elliot hangs up before you finish, and the next email you send him goes unanswered.',
       },
     ],
   },

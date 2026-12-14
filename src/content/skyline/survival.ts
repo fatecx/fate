@@ -21,9 +21,9 @@ export const SURVIVAL: readonly SceneDef[] = [
     art: 'world_s_guarantee',
     title: 'THE STEEL INVOICE',
     leadIn:
-      'Your main steel supplier demands an urgent meeting. You owe them forty million dollars, and they are holding the next steel shipment at the dock until someone guarantees payment. Without that steel, two thousand workers on the platform will sit idle at full pay in eleven days.',
+      'Your main steel supplier demands an urgent meeting. Your next shipment is sitting on the dock. The supplier will release it once you can show enough cash to cover the steel and the crews who install it.',
     prose:
-      'SKYLINE cannot cover the forty-million-dollar bill this month, and commercial banks want six weeks of paperwork you do not have. The supplier will accept one thing today: your personal financial guarantee backed by everything you earned from your last two companies. Your lawyer walks through the risk slowly to make sure you understand. If SKYLINE fails after you sign, the supplier can seize your homes, your shares, and every dollar in your personal accounts.',
+      'A lender offers a $40 million loan today if you personally guarantee it. Otherwise the bank needs six weeks to review your paperwork. Your lawyer walks through the risk slowly to make sure you understand. If SKYLINE fails after you sign, the lender can come after your savings and your shares.',
     choices: [
       {
         label: 'Sign the $40M personal guarantee to keep building.',
@@ -35,17 +35,16 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'The steel ships out that same afternoon. For the next four months until the funding round closes, every storm warning and shipping delay feels intensely personal because your entire net worth is on the line.',
+          'The loan clears that afternoon and the steel ships out. Every delay now puts both the company and your own savings at risk.',
       },
       {
-        label: 'Refuse the guarantee and slow down construction.',
+        label: 'Refuse the guarantee and delay the steel shipment.',
         effects: [
           { e: 'revenue', d: -60000 },
           { e: 'stress', d: 5 },
-          { e: 'flag', scope: 'company', key: 'guaranteed_steel', v: true },
         ],
         result:
-          'Work on the platform slows to half speed while your finance team finishes the bank paperwork, and two thousand workers go home on reduced shifts. It costs you a full season and bad press, though your personal savings stay protected.',
+          'Your crews go on reduced shifts while the finance team works through the bank paperwork. It costs you a full season and bad press, though your personal savings stay protected.',
       },
     ],
   },
@@ -56,38 +55,37 @@ export const SURVIVAL: readonly SceneDef[] = [
       k: 'all',
       of: [
         { k: 'runway', cmp: 'lt', v: 10 },
-        { k: 'not', p: { k: 'flag', scope: 'company', key: 'sold_old_shares', cmp: 'eq', v: true } },
+        { k: 'not', p: { k: 'flag', scope: 'company', key: 'sold_bridge_rights', cmp: 'eq', v: true } },
         { k: 'age', cmp: 'gte', v: 40 },
       ],
     },
     weight: 2,
     art: 'world_s_sell_shares',
-    title: 'THE OLD FORTUNE',
+    title: 'THE PATENT SALE',
     leadIn:
-      'Your finance team’s weekly report sounds an urgent warning. Payroll for the floating platform is due in twenty days, the next investor round is stuck in review, and the only fast cash available is the stock you still own from TELEPORT.',
+      'The finance team has marked the next payroll date in red. A materials company has offered cash for some of your early patents.',
     prose:
-      'Your TELEPORT shares sit safely in a personal account as your backup fortune from the last company. Selling a huge block of stock quickly means taking a sharp discount in public, and Wall Street analysts will either praise your commitment or panic about SKYLINE’s cash. Mateo lays out the choice plainly. “That is your personal safety net, boss. If you sell it to fund payroll, you either look heroic if we survive or wiped out if we fail.”',
+      'The buyer wants the right to use your strand in bridges and tunnels. Mateo sets the offer on your desk. “We keep the elevator rights. They pay us $120 million now, and they keep every dollar they make on bridges. Or we keep the patents and cut costs here.”',
     choices: [
       {
-        label: 'Sell $120M in TELEPORT shares to make payroll.',
+        label: 'Sell the bridge and tunnel rights for $120M.',
         effects: [
           { e: 'treasury', d: 120000000 },
           { e: 'stress', d: 6 },
-          { e: 'flag', scope: 'company', key: 'sold_old_shares', v: true },
+          { e: 'flag', scope: 'company', key: 'sold_bridge_rights', v: true },
           { e: 'score', d: 1 },
         ],
         result:
-          'The stock sale hits the market before opening bell, and analysts split right down the middle between praising your guts and warning about cash trouble. Payroll clears with nine days to spare, while your personal safety net shrinks sharply.',
+          'The buyer wires the money in time for payroll. You watch them announce a suspension bridge on the evening news and wonder what those rights will be worth in ten years.',
       },
       {
-        label: 'Keep your shares and slash platform spending instead.',
+        label: 'Keep the rights and cut platform costs instead.',
         effects: [
           { e: 'burn', d: -120000 },
           { e: 'stress', d: 5 },
-          { e: 'flag', scope: 'company', key: 'sold_old_shares', v: true },
         ],
         result:
-          'You cut platform expenses hard, stretching contractor shifts, combining supply boat runs, and closing the second cafeteria at night. The crews complain, though operations hold together and your personal shares stay untouched.',
+          'You cut platform expenses hard, stretching contractor shifts, combining supply boat runs, and closing the second cafeteria at night. The crews complain, though operations hold together and you keep the rights to the strand.',
       },
     ],
   },
@@ -129,11 +127,10 @@ export const SURVIVAL: readonly SceneDef[] = [
         effects: [
           { e: 'rel', who: 'volkov', resp: 2 },
           { e: 'stress', d: 6 },
-          { e: 'flag', scope: 'company', key: 'aurelia_advance', v: true },
           { e: 'score', d: 1 },
         ],
         result:
-          'Volkov accepts your refusal with quiet respect and jots a note in notebook forty-three. Cash stays painfully tight for weeks, while your supply ships keep flying your own flag and nobody controls your lifeline.',
+          'Volkov accepts your refusal with quiet respect and jots a note in notebook forty-three. Cash stays painfully tight, but you keep the right to choose your own suppliers.',
       },
     ],
   },
@@ -154,7 +151,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'Money gets tight enough that the platform crews notice before reporters do. Supply runs combine, overtime stops, and rumors spread quickly among four hundred workers. The shift leads ask to meet with you in the main cafeteria so everyone can attend.',
     prose:
-      'The head welder, a woman named Osei who is no relation to the journalist, speaks for the group. “We can read a supply manifest, boss. You are maybe eight weeks from missing payroll.” She slides a stack of papers across the table with three hundred and eighty signatures. “Here is our business offer. Every crew member on FIRST RUNG takes a fifteen percent pay cut until your next round closes in exchange for company shares. We built this platform, and we want to own part of it.” Four hundred workers wait quietly for your answer.',
+      'The head welder, a woman named Osei who is no relation to the journalist, speaks for the group. “We can read a supply manifest, boss. You have less than six weeks of cash left.” She slides a stack of papers across the table with three hundred and eighty signatures. “Here is our business offer. Every crew member on FIRST RUNG takes a fifteen percent pay cut in exchange for company shares. We built this platform, and we want to own part of it.” Four hundred workers wait quietly for your answer.',
     choices: [
       {
         label: 'Accept the 15% pay cut and give crews equity.',
@@ -175,7 +172,6 @@ export const SURVIVAL: readonly SceneDef[] = [
         effects: [
           { e: 'stress', d: 5 },
           { e: 'rep', d: 1 },
-          { e: 'flag', scope: 'company', key: 'platform_paycut', v: true },
         ],
         result:
           'You tell the room clearly that you will sell your own assets before cutting their paychecks. The crews respect the decision, even while grumbling a little. Osei folds up the signed petition and hands it to you anyway. “Keep it so you know we were ready to back you,” she says.',

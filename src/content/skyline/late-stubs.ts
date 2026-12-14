@@ -13,12 +13,12 @@ export const LATE_STUBS: readonly SceneDef[] = [
     landmark: true,
     title: 'RUNWAY ZERO',
     leadIn:
-      'A billion-dollar space company runs out of money the exact same way a garage startup does. The bank account drops into the red, investors stop calling back, and four hundred workers are living right on top of the platform running dry.',
+      'A space company runs out of money the same way a garage startup does. The bank freezes payments and investors stop calling back.',
     prose:
-      'Payroll for your ocean platform bounces, and the news hits evening broadcasts on six continents before the bank’s warning email finishes loading. Insurers demand urgent calls, the commission asks for stability guarantees, and Aurelia’s port authority sends a formal notice of concern. Anders keeps the cable crews working anyway so the structure stays safe. Only a few painful choices remain.',
+      'Payroll bounces. Before the bank’s warning email finishes loading, an insurer is on the phone asking how you plan to keep the crews safe. Anders asks who can cover the next shift. Only a few painful choices remain.',
     choices: [
       {
-        label: 'Take a $250M bridge loan against the cable',
+        label: 'Take a $250M bridge loan against the project',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         effects: [
           { e: 'treasury', d: 250000000 },
@@ -26,19 +26,19 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bridge_used', v: true },
         ],
         result:
-          'A group of lenders gives you two hundred and fifty million dollars using the space elevator cable itself as collateral. At the signing table, one banker asks how they would ever repossess a space elevator, and nobody laughs because everyone has wondered the same thing.',
+          'A group of lenders accepts the patents, equipment, and strand inventory as collateral. As you sign the last page, one banker asks how they would ever repossess a space elevator. Nobody laughs.',
       },
       {
-        label: 'Sell the elevator to the World Orbital Commission',
+        label: 'Sell the project to the World Orbital Commission',
         effects: [{ e: 'end', ending: 'eminent_domain' }],
         result:
-          'Accountants close the takeover in eleven days at a steep distress discount. The nations now own your space elevator, and their press release politely thanks you for your service to humanity.',
+          'Accountants close the takeover in eleven days at a steep distress discount. The member nations now own the project, and their press release politely thanks you for your service to humanity.',
       },
       {
         label: 'Shut down SKYLINE and declare bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'You close the company and turn the assets over to bankruptcy trustees. Even without SKYLINE, the cable you built stays standing in the ocean.',
+          'You close the company and turn the assets over to bankruptcy trustees. The crews bring in the equipment and lock the last gate.',
       },
     ],
   },
@@ -52,7 +52,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     leadIn:
       'You collapse on the helicopter deck between meetings after missing a step and losing your balance. You wake up in the platform medical bay with new diagnostic monitors beeping steadily beside your bed.',
     prose:
-      'The platform doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Twenty years and three huge companies have pushed your body past its limit. She shows you the numbers and reminds you that platform safety rules let her ground anyone unfit for duty, then asks if she needs to order you ashore.',
+      'The platform doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Three companies have pushed your body past its limit. She shows you the numbers and reminds you that platform safety rules let her ground anyone unfit for duty, then asks if she needs to order you ashore.',
     choices: [
       {
         label: 'Take a full month off on shore to recover',

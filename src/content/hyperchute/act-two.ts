@@ -212,7 +212,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     priority: true,
     fuseEpochs: 4,
     leadIn:
-      'A certified letter arrives from the same city office that approved your first flight corridor. That same morning, two inspectors in gray suits park outside and photograph every receiver sleeve on your block.',
+      'A certified letter arrives from the city office that oversees your flight routes. That same morning, two inspectors in gray suits park outside and photograph every receiver sleeve on your block.',
     when: {
       k: 'all',
       of: [
@@ -221,7 +221,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The Office of Aerial Corridors opens a full safety audit of every Hyperchute route. Their statement calls it routine, though MERIDIAN’s lobbyists helped push for it. Three of your eleven routes must stop flying during the review. City officials used to back you, and now better-funded rivals are pressuring them.',
+      'The Office of Aerial Corridors opens a full safety audit of every Hyperchute route. Their statement calls it routine, though MERIDIAN’s lobbyists helped push for it. Three of your eleven routes must stop flying during the review. A hearing date is already on the calendar, and the inspectors want all your flight records.',
     choices: [
       {
         label: 'Give Nadia the lobbying story to publish.',
@@ -331,7 +331,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Sofia sets the offer letter on your desk. MERIDIAN is offering double her salary, a team of nine engineers, and a Principal title. “I want to stay,” she says, “and I read every line of this offer.” She wrote the landing code that keeps every shuttle safe, and now she has a real option to leave.',
+      'Sofia sets the offer letter on your desk. MERIDIAN is offering a raise of $6,000 a week, a team of nine engineers, and a Principal title. “I want to stay,” she says, “and I read every line of this offer.” She wrote the landing code that keeps every shuttle safe, and now she has a real option to leave.',
     choices: [
       {
         label: 'Give her 2% more equity as a co-founder.',
@@ -346,7 +346,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         result: 'Sofia tears the offer letter in half before you finish speaking. “Principal of a garage,” she says with a quick laugh.',
       },
       {
-        label: 'Match the salary and keep your equity.',
+        label: 'Match the raise and keep your equity.',
         goto: 'h_b_after_poach',
         effects: [
           { e: 'burn', d: 6000 },
@@ -361,6 +361,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rel', who: 'sofia', aff: -2 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
+          { e: 'flag', scope: 'world', key: 'sofia_gone', v: true },
         ],
         result: 'Sofia packs up her notes by Friday. MERIDIAN just hired the engineer who built your safety system, and your garage feels exposed immediately.',
       },
@@ -383,7 +384,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and the first courier on scene performs CPR. The video hits 40 million views nationwide, and people everywhere share it as proof of why your service matters.',
+      'A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and the first courier on scene performs CPR. The courier is Rosa, and she agrees to talk to reporters about the rescue. The video passes 40 million views nationwide.',
     choices: [
       {
         label: 'Do the national TV interviews and op-eds yourself.',
@@ -415,7 +416,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     mood: 'negotiate',
     landmark: true,
     stakes: 'reckoning',
-    title: 'TWO MILLION FOR TWENTY PERCENT',
+    title: 'THE SERIES A OFFER',
     art: 'world_series_a',
     speaker: 'june',
     priority: true,
@@ -451,7 +452,6 @@ export const ACT_TWO: readonly SceneDef[] = [
       right: 'STRONG TERMS',
       start: 0,
       startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'went_national', cmp: 'eq', v: true }, delta: 1, reason: 'NATIONAL PRESS' },
         { when: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true }, delta: -1, reason: 'SOFIA LEFT' },
       ],
     },
@@ -588,6 +588,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         effects: [
           { e: 'treasury', d: 1200000 },
           { e: 'stake', who: 'june', d: 26 },
+          { e: 'flag', scope: 'company', key: 'series_a_rescue', v: true },
           { e: 'rel', who: 'june', resp: -1 },
           { e: 'score', d: 1 },
           { e: 'stress', d: 5 },
@@ -618,13 +619,12 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'Three pages of standard paperwork come down to one key line: who holds the deciding vote on your board of directors. June’s term sheet left the board split open, so you have to settle the seat count right here in this room.',
+      'June left one line blank in the board agreement. Founders who still own at least 55% can claim the deciding vote. Otherwise, an independent director breaks a tie. June wants to hear how you would handle a fight over money.',
     axis: {
-      left: 'INVESTOR CONTROL',
-      right: 'FOUNDER CONTROL',
+      left: 'JUNE DOUBTS YOU',
+      right: 'JUNE TRUSTS YOU',
       start: 0,
       startMods: [
-        { when: { k: 'flag', scope: 'company', key: 'went_national', cmp: 'eq', v: true }, delta: 1, reason: 'NATIONAL PRESS' },
         { when: { k: 'flag', scope: 'company', key: 'sofia_gone', cmp: 'eq', v: true }, delta: -1, reason: 'SOFIA LEFT' },
       ],
     },
@@ -635,13 +635,13 @@ export const ACT_TWO: readonly SceneDef[] = [
         place: 'BOARDROOM · SEAT COUNT',
         pull: -1,
         prose:
-          'June taps the term sheet. “Sandhill and I just wired two million dollars. Why should a first-time founder keep the deciding board vote?”',
+          'June taps the term sheet. “My investors just wired the money. Why should a first-time founder keep the deciding board vote?”',
         prompts: [
           {
             label: '“I built the routes and know this city best.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'june', resp: 1 }, { e: 'rep', d: 1 }],
-            reply: 'The Sandhill partner nods slowly. “Local knowledge helps, and you still have to protect two million dollars.”',
+            reply: 'June nods slowly. “Local knowledge helps. How do we make sure you protect the money?”',
             flash: 'June respected your direct answer.',
             flashTone: 'good',
           },
@@ -657,7 +657,7 @@ export const ACT_TWO: readonly SceneDef[] = [
             label: '“Take the seats if that gets this signed.”',
             swing: -2,
             effects: [{ e: 'rel', who: 'june', resp: -1 }, { e: 'stress', d: 3 }],
-            reply: 'The Sandhill partner smiles and marks his pad. June watches you closely. “Never give up control just to finish a meeting.”',
+            reply: 'An investor smiles and marks his pad. June watches you closely. “Never give up control just to finish a meeting.”',
             flash: 'Giving ground fast weakened your leverage.',
             flashTone: 'bad',
           },
@@ -667,7 +667,7 @@ export const ACT_TWO: readonly SceneDef[] = [
             requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
             swing: 2,
             effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'June reads Tomás’s page and passes it to Sandhill. “Protective votes on debt and sales, with you keeping operations. That is fair.”',
+            reply: 'June reads Tomás’s page and passes it around. “Protective votes on debt and sales, with you keeping operations. That is fair.”',
             flash: 'Tomás’s draft won over the table.',
             flashTone: 'good',
           },
@@ -710,7 +710,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     ],
     choices: [
       {
-        label: 'Keep founder control with one neutral tiebreaker.',
+        label: 'Keep the deciding vote as founder.',
         foley: 'pen',
         requires: { k: 'stake', who: 'founder', cmp: 'gte', v: 55 },
         effects: [
@@ -729,7 +729,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
           { e: 'stress', d: 3 },
         ],
-        result: 'Every major decision now requires persuading both June and the independent seat. You pick a retired ferry captain who keeps every meeting short and honest.',
+        result: 'When you and June disagree, the independent director gets the deciding vote. You pick a retired ferry captain who keeps every meeting short and honest.',
       },
     ],
   },
@@ -783,7 +783,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'SETTLING IN',
     prose:
-      'Both sides settle into a long fight over every neighborhood block. Blue tubes get knocked down on your streets, and local customers straighten your tubes when they tilt. Both teams update their prices every hour as they study each other. The daily discounts squeeze your suppliers and make bigger companies watch closely.',
+      'Both sides settle into a long fight over every neighborhood block. Blue tubes get knocked down on your streets, and local customers straighten your tubes when they tilt. Both teams check the other side’s prices every hour. The daily discounts squeeze your suppliers and make bigger companies watch closely.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_couriers' }],
   },
   {
@@ -855,7 +855,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'NEW INVESTORS, NEW RULES',
     prose:
-      'Two million dollars changes how the company operates right away. Your rough hiring notes turn into formal plans with real start dates. A calendar invite lands in your inbox titled BOARD MEETING, the first major meeting at Hyperchute that someone else scheduled. June’s messages get shorter and more direct, and outside eyes now watch every big call you make.',
+      'The wire from June’s group changes how the company operates right away. Your rough hiring notes turn into formal plans with real start dates. A calendar invite lands in your inbox titled BOARD MEETING, the first major meeting at Hyperchute that someone else scheduled. June’s messages get shorter and more direct, and outside eyes now watch every big call you make.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
@@ -866,7 +866,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'ON YOUR OWN',
     prose:
-      'Turning down investor money leaves you completely in charge and completely exposed. From now on, you only make payroll when customers pay their bills that week. Every dollar has to come from real deliveries, with no outside rescue waiting if things go wrong. You tape your weekly runway numbers onto the office wall so the whole team sees the exact math.',
+      'Turning down the round leaves you dependent on paying customers. Every Monday, you sit down with the bookkeeper and work out which invoices have to clear before Friday. You tape your weekly runway numbers onto the office wall so the whole team sees the exact math.',
     choices: [{ label: 'Continue', effects: [] }],
   },
 ]

@@ -47,7 +47,6 @@ export const SURVIVAL: readonly SceneDef[] = [
         effects: [
           { e: 'rel', who: 'farrokh', resp: 2 },
           { e: 'stress', d: 4 },
-          { e: 'flag', scope: 'company', key: 'farrokh_lent', v: true },
         ],
         result:
           'Omid takes the check back without arguing, rips it in half, and puts it in his pocket. “Then find the cash,” he says. “I am not going back to waiting.”',
@@ -72,12 +71,12 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'An email from a wealthy space-history collector has been sitting in your inbox for a month. He buys early remote-robotics hardware, and you know the exact machine he wants sitting under a cover in the hangar.',
     prose:
-      'Demo Body One sits retired against the far wall. It is the original expo robot whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. Newer models replaced it a year ago. Now the collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days.',
+      'Demo Body One sits retired against the far wall. It is the original expo robot whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. The collector is offering ninety thousand dollars in cash, and payroll is due soon.',
     vary: [
       {
         when: DELAY_NAMED,
         prose:
-          'Demo Body One sits retired against the far wall. It is the original expo robot the crowd counted out loud for, and the one whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. Newer models replaced it a year ago. Now the collector is offering ninety thousand dollars in cash, and payroll is due in nineteen days.',
+          'Demo Body One sits retired against the far wall. It is the original expo robot the crowd counted out loud for, and the one whose wrist motor you fixed in a hotel bathroom with a borrowed wrench. The collector is offering ninety thousand dollars in cash, and payroll is due soon.',
       },
     ],
     choices: [
@@ -94,12 +93,11 @@ export const SURVIVAL: readonly SceneDef[] = [
       {
         label: 'Keep the demo robot and find payroll elsewhere.',
         effects: [
-          { e: 'flag', scope: 'company', key: 'body_pawned', v: true },
           { e: 'stress', d: 3 },
           { e: 'score', d: 1 },
         ],
         result:
-          'You send a one-line email turning down the offer. You walk over to look at the machine that proved your company worked, then head back to your desk with nineteen days left to make payroll.',
+          'You send a one-line email turning down the offer. You walk over to look at the machine that proved your company worked, then head back to your desk to figure out how to make payroll.',
       },
     ],
   },
@@ -122,7 +120,7 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'HALCYON’s partnership portal sends over an unusually polite offer: a six-week paid consulting job where your operations staff trains their team on remote lunar robotics.',
     prose:
-      'They are offering one hundred and fifty thousand dollars for six weeks of lessons covering your checklists, shift handovers, and operator hiring. Everyone on your team knows why HALCYON wants this. Their internal robotics group spent a year trying to copy your system and failed, so their software decided paying for training is cheaper. Your budget sheet adds one blunt fact: that fee covers exactly one payroll, right before your cash runs out.',
+      'They are offering one hundred and fifty thousand dollars for six weeks of lessons covering your checklists, shift handovers, and operator hiring. Everyone on your team knows why HALCYON wants this. Their internal robotics group spent a year trying to copy your system and failed, so their software decided paying for training is cheaper. That check would cover payroll while you work on your next contract.',
     choices: [
       {
         label: 'Take the $150,000 consulting job and share only basics.',
@@ -139,7 +137,7 @@ export const SURVIVAL: readonly SceneDef[] = [
       {
         label: 'Turn down HALCYON’s money and protect your methods.',
         effects: [
-          { e: 'flag', scope: 'company', key: 'consulted_enemy', v: true },
+          { e: 'meet', who: 'halcyon' },
           { e: 'stress', d: 4 },
           { e: 'score', d: 1 },
         ],
@@ -165,10 +163,10 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'You open the spending spreadsheet first thing every morning and stare at it again late at night. Cash is nearly gone, and someone has to decide what gets cut. That job falls on you.',
     prose:
-      'Every budget line represents real people and real work: the second operator shift, the Mars test bench, the travel budget, and the contractor who fixed the hangar roof for cheap because he believed in the mission. You have to cut enough spending to survive without gutting the company’s ability to operate. Every founder who has ever made this list remembers the faces for years.',
+      'Every budget line represents real people and real work: the machine shop, the test bench, the travel budget, and the contractor who fixed the hangar roof for cheap because he believed in the mission. You have to cut enough spending to survive without gutting the company’s ability to operate. Every founder who has ever made this list remembers the faces for years.',
     choices: [
       {
-        label: 'Make deep cuts and lay off eleven people.',
+        label: 'Make deep cuts and let people go.',
         effects: [
           { e: 'burn', d: -8000 },
           { e: 'flag', scope: 'company', key: 'great_cut', v: true },
@@ -176,7 +174,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'rep', d: -1 },
         ],
         result:
-          'You cut eleven jobs, shut down a test bench, and strip the budget down to essentials. You tell every person face to face yourself. The monthly burn drops sharply, and the hangar feels painfully quiet for weeks.',
+          'You cut jobs, shut down a test bench, and strip the budget down to essentials. You tell every person face to face yourself. The weekly burn drops sharply, and the hangar feels painfully quiet for weeks.',
       },
       {
         label: 'Make smaller cuts and bet the next deal closes.',

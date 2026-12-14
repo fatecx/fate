@@ -33,7 +33,7 @@ const CHARACTERS: Record<string, CharacterDef> = {
   marcus: {
     id: 'marcus',
     name: 'Marcus Vale',
-    role: 'VP of Logistics Networks, MERIDIAN',
+    role: 'MERIDIAN executive',
     blurb: 'He runs MERIDIAN’s delivery network and likes to show up in person to close deals.',
     hiddenTrait: 'He enjoys acquiring rival founders and bringing them under his management.',
   },
@@ -41,7 +41,7 @@ const CHARACTERS: Record<string, CharacterDef> = {
     id: 'corr',
     name: 'Office of Aerial Corridors',
     role: 'City permit authority (AI)',
-    blurb: 'This automated city office rejects permit applications in 0.4 seconds and sends copies to dozens of other departments.',
+    blurb: 'This automated city office reviews flight permits and sends copies of its decisions to dozens of other departments.',
     hiddenTrait: 'Its main goal is keeping the city out of public trouble. Useful projects get pushed onto someone else’s desk.',
   },
   sofia: {
@@ -165,8 +165,8 @@ const CHARACTERS: Record<string, CharacterDef> = {
     id: 'mateo',
     name: 'Mateo Reyes',
     role: 'Chief of staff',
-    blurb: 'He grew up in the Flats watching your packages land on porches. Now he is twenty-nine and keeps your entire operation organized.',
-    hiddenTrait: 'He keeps a photo on his desk of a porch with a delivery tube on it. He has never told you that it is his grandmother’s house.',
+    blurb: 'He grew up in the Flats and heard about your first company there. Now he is twenty-nine and keeps your entire operation organized.',
+    hiddenTrait: 'He keeps a photo of a porch in the Flats on his desk. He has never told you that it is his grandmother’s house.',
   },
   okonkwo: {
     id: 'okonkwo',

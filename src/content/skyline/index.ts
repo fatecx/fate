@@ -18,44 +18,44 @@ const ENDINGS: readonly EndingDef[] = [
       {
         art: 'end_s_teacher',
         prose:
-          'Her name is Dana Whitfield. She teaches fourth grade in Ohio, and three years ago she asked a TV reporter whether her class would ever afford a ride to space.\n\nOn the morning of the first passenger trip, she boards climber PILGRIM wearing her school lanyard because her students voted that she had to. The fare printed on her ticket matches your pledge: the price of a mid-sized car, locked into the company charter and enforced by the commission.',
+          'Her name is Dana Whitfield. She teaches fourth grade in Ohio, and she once asked a TV reporter whether her class would ever afford a ride to space.\n\nOn the morning of the first passenger trip, she boards climber PILGRIM wearing her school lanyard because her students voted that she had to. The price printed on the ticket matches the cost of a mid-sized car. Her class spent a whole week comparing it with the price of a rocket launch.',
       },
       {
         art: 'end_s_ascent',
         prose:
-          'The climb takes two days. At four hundred kilometers up, she teaches a live lesson to eleven million students, and she tears up only once when the sky turns black outside the window while the cable keeps rising.\n\nWhen she reaches the orbital station, she holds her class photo up to the main window facing Earth.\n\nDown on FIRST RUNG, four hundred crew members pack the cafeteria and watch the live feed in total quiet.',
+          'The climb takes five days. At four hundred kilometers up, she teaches a live lesson to eleven million students, and she tears up only once when the sky turns black outside the window while the cable keeps rising.\n\nWhen she reaches the orbital station, she holds her class photo up to the main window facing Earth.\n\nDown on FIRST RUNG, four hundred crew members pack the cafeteria and watch the live feed in total quiet.',
       },
       {
         art: 'end_s_flats',
         prose:
-          'Back in the Flats, on the block where a laundromat once sat under your garage, a corner screen plays the climb all day.\n\nMrs. Delgado watched your first package land on her porch years ago, filming the whole thing on her phone. She has passed away now. Her granddaughter, who used to ride the bus forty minutes for insulin, stands on that same porch holding her young daughter up to see the screen.\n\n“That road to space started right here,” she tells her.',
+          'Back in the Flats, on the block where a laundromat once sat under your garage, a corner screen plays the climb all day.\n\nMrs. Delgado used to own the laundromat. She passed away before she could see the elevator. Her granddaughter, who used to ride the bus forty minutes for insulin, stands on that same porch holding her young daughter up to see the screen.\n\n“That road to space started right here,” she tells her.',
       },
     ],
     prose:
-      'The seizure treaty failed, your price pledge held, and a fourth-grade teacher rode the space elevator for the price of a mid-sized car. Your company owns the cable, the charter protects the low fare, and ordinary people can finally save up for a ticket to orbit.',
+      'The seizure treaty failed, and a fourth-grade teacher rode the space elevator for the price of a mid-sized car. Your company owns the cable. For the first time, ordinary people can save up for a ticket to orbit.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
       title: 'THE VIEW FROM THE TOP',
       art: 'inter_s_ascent',
       prose:
-        'Two years of passenger climbs bring students, families, and retirees up to orbit for the price of a car. Your company makes steady profits like a shipping port while serving the public, which baffles Wall Street analysts and wins over everyone else. At the top of the cable, freight transfers to the Moon keep breaking records. Every traffic report highlights the same gap: hundreds of workers live in temporary dorms at the lunar south pole with no real town around them. Some evenings, you stand by the platform railing watching climbers rise and start working out the numbers for one final company.',
+        'Two years of passenger climbs bring students, families, and retirees up to orbit for the price of a car. Your company makes steady profits like a shipping port while serving the public, which baffles Wall Street analysts and wins over everyone else. At the top of the cable, freight transfers to the Moon keep breaking records. Every traffic report highlights the same gap: hundreds of workers live in temporary dorms at the lunar south pole with no real town around them. Some evenings, you stand by the platform railing watching climbers rise and wonder which passenger will build the first town.',
     },
   },
   {
     id: 'eminent_domain',
-    title: 'EMINENT DOMAIN',
+    title: 'IN PUBLIC HANDS',
     kind: 'sale',
     art: 'end_s_domain',
     scoreBonus: 7,
     skipYears: 3,
     prose:
-      'The governments seize the elevator and pay a large sum for the steel and patents, while cutting you out of the future. The commission runs the cable slowly by committee, and ticket prices stay high because officials avoid taking risks. Out on the ocean platform, the workers’ original FIRST RUNG paint still shows through under the new official coats.',
+      'The World Orbital Commission takes ownership of the elevator project. Every major investment now needs a committee vote. Out on the platform, the workers’ original FIRST RUNG paint still shows through under the new official coats.',
     interlude: {
       kicker: 'INTERLUDE · THREE YEARS',
       title: 'WATCHING FROM SHORE',
       art: 'inter_s_domain',
       prose:
-        'You spend three years watching your elevator run from the shore. The government buyout left you unimaginably rich. You fund universities, buy back the old laundromat block for the neighborhood, and still cannot spend the interest. The commission runs the cable at half capacity, and you read every quarterly traffic report closely. What bothers you most is what is happening at the top of the line: the Moon has work crews and contracts, yet nobody is building a real town for them. In the third spring, you hire a team to survey the lunar south pole.',
+        'For three years, you read every quarterly report on the elevator. You know the names of the crews behind every figure. Each proposal for a new route needs more signatures than your first company had employees. What bothers you most is what is happening at the top of the line: the Moon has work crews and contracts, yet nobody is building a real town for them. In the third spring, you hire a team to survey the lunar south pole.',
     },
   },
   {
@@ -66,13 +66,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 4,
     skipYears: 1,
     prose:
-      'Your company runs out of cash and shuts down, leaving the cable dark and tied up in court. Still, thirty-six thousand kilometers of cable remain standing from the ocean straight into orbit. At sunset, ships steer by it and kids point it out from the coast. People nickname it The Stump, and everyone knows you built it.',
+      'You shut down SKYLINE. Back at the materials lab, the stump of the original strand still hangs from the machine it broke. The lab director cuts off a short piece and gives it to you for the ride home.',
     interlude: {
       kicker: 'INTERLUDE · ONE YEAR',
       title: 'AFTER THE SHUTDOWN',
       art: 'inter_s_stump',
       prose:
-        'A year of legal meetings and quiet weeks passes. Your crews quickly find strong jobs because having FIRST RUNG on a résumé opens doors across three industries. Anders takes a university job teaching engineering students how to build safely at huge scale, and his lectures pack triple the normal crowd. You settle the debts, protect the workers as much as the law allows, and watch the dark cable stay standing through every storm. When a buyer group eventually acquires the elevator from bankruptcy court, they will need someone who knows how to restart it, and everyone knows who to call.',
+        'A year of legal meetings and quiet weeks passes. Anders takes a university job teaching engineering students how to build safely at huge scale. At the end of his first term, he invites you to speak. You pass the piece of strand down the rows and ask the students what they would make with it.',
     },
   },
   {
@@ -106,7 +106,7 @@ const ENDINGS: readonly EndingDef[] = [
       title: 'THE FOUNDING MINISTER',
       art: 'inter_s_minister',
       prose:
-        'You spend three years running infrastructure for a brand-new country built like a tech company, with short meetings and new flags everywhere. Rashid keeps every promise he made, and Katarina Volkov becomes a close ally who always tells you the blunt truth. The cable thrives, ticket prices drop, and Aurelia grows from nine buildings to ninety. Still, you sign every letter under a government title instead of your own company, and some mornings you miss being independent. In the third year, you draft Aurelia’s lunar settlement law and quietly register one plot at the lunar south pole in your own personal name.',
+        'You spend three years running infrastructure for a brand-new country built like a tech company, with short meetings and new flags everywhere. Rashid keeps every promise he made, and Katarina Volkov becomes a close ally who always tells you the blunt truth. The cable thrives, freight prices drop, and Aurelia grows from nine buildings to ninety. Still, you sign every letter under a government title instead of your own company, and some mornings you miss being independent. In the third year, you draft Aurelia’s lunar settlement law and quietly register one plot at the lunar south pole in your own personal name.',
     },
   },
   {
@@ -117,13 +117,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 9,
     skipYears: 2,
     prose:
-      'You turn the elevator into an international public trust on your own terms, locking in your low ticket pledge and Anders’s safety rules while keeping the chairman’s seat. World governments sign on because it removes their fear of a private monopoly, and your crews back it once Anders approves the charter. Ticket prices drop twice in the first year. Historians debate whether you gave away a fortune or secured permanent control of space access.',
+      'You turn the elevator into an international public trust on your own terms, setting affordable fares and adopting Anders’s safety rules while keeping the chairman’s seat. World governments sign on because it removes their fear of a private monopoly, and your crews back it once Anders approves the charter. Freight prices drop twice in the first year. Historians debate whether you gave away a fortune or secured permanent control of space access.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
       title: 'CHAIRMAN OF THE PORT',
       art: 'inter_s_port',
       prose:
-        'You spend two years chairing the orbital port authority without taking a salary. Governments file complaints that your safety board answers with clear data, and the elevator carries thousands of regular passengers every year at the pledged low fare. Meanwhile, the lunar south pole is filling up with rotating work crews who have nowhere permanent to stay. At the second annual board dinner, a retired Anders leans over and asks the exact question on your mind: “The road to space is finished. Now what are we building at the other end of it?”',
+        'You spend two years chairing the orbital port authority without taking a salary. Governments file complaints that your safety board answers with clear data, and the public trust sets aside money for affordable passenger service. Meanwhile, the lunar south pole is filling up with rotating work crews who have nowhere permanent to stay. At the second annual board dinner, a retired Anders leans over and asks the exact question on your mind: “The road to space is finished. Now what are we building at the other end of it?”',
     },
   },
   {
@@ -140,7 +140,7 @@ const ENDINGS: readonly EndingDef[] = [
       title: 'YEARS AT SEA',
       art: 'inter_s_builder',
       prose:
-        'Four years of rapid growth follow, with a second cable rising off the coast of Kiribela and filling that nation’s treasury with huge port fees. You hand the CEO job to Mateo during a loud cafeteria ceremony and take one simple role for yourself: leading the next big project. Your climbers now ship habitats, machinery, and work crews to the Moon around the clock. Every month, returning workers ask the same question during exit interviews: why is there still no real town on the Moon? In the fourth year, you launch a formal lunar survey to build one.',
+        'Four years of rapid growth follow, with a second cable rising off the coast of Kiribela and filling that nation’s treasury with huge port fees. You hand the CEO job to Mateo during a loud cafeteria ceremony and take one simple role for yourself: leading the next big project. Your climbers now deliver habitats and machinery to ships bound for the Moon around the clock. Every month, returning workers ask the same question during exit interviews: why is there still no real town on the Moon? In the fourth year, you launch a formal lunar survey to build one.',
     },
   },
   {
@@ -151,13 +151,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 0,
     skipYears: 2,
     prose:
-      'The cable snaps and falls for four hours, burning across the night sky and halting space elevators for a generation. Nobody on the platform dies because Anders’s strict evacuation drills save every worker. The official investigation lasts three years and confirms every warning in his old safety memos. You proved a space elevator could be built, and you cut the safety margin that kept it standing.',
+      'The cable snaps and falls for four hours, burning across the night sky and halting space elevators for a generation. Nobody on the platform dies because Anders’s strict evacuation drills save every worker. The official investigation lasts two years and confirms every warning in his old safety memos. You proved a space elevator could be built, and you cut the safety margin that kept it standing.',
     interlude: {
       kicker: 'INTERLUDE · TWO YEARS',
       title: 'THE INQUIRY',
       art: 'inter_s_fall',
       prose:
-        'Two years of hearings, legal settlements, and tense meetings follow. You testify honestly every single time, and Anders sits beside you giving plain factual answers without ever attacking you in public. One vital thing survives the wreck: the engineering proof. The cable held up for years before the thinner sections failed, so every engineer on Earth now knows both how to build one and what happens when you cut safety margins. In the second winter, a new engineering group calls to ask what you would change next time. You spend six hours walking them through every mistake while they take notes.',
+        'Two years of hearings, legal settlements, and tense meetings follow. You testify honestly every single time, and Anders sits beside you giving plain factual answers without ever attacking you in public. One vital thing survives the wreck: the engineering proof. The cable held until the thinner sections failed, so every engineer on Earth now knows both how to build one and what happens when you cut safety margins. In the second winter, a new engineering group calls to ask what you would change next time. You spend six hours walking them through every mistake while they take notes.',
     },
   },
 ]
@@ -169,7 +169,7 @@ const PROLOGUE: readonly PrologueBeat[] = [
     art: 'prologue_s_accident',
     bg: 'warehouse',
     prose:
-      'It begins with a lucky factory mistake.\n\nYour old plant, the one that built relay tethers for TELEPORT, was testing a cheaper cable formula. One batch came out wrong. When engineers put it in the stress tester to snap it, the testing machine broke instead. They figured the machine was faulty, ordered a stronger one, and broke that machine too.\n\nOn the third test, they used a massive hydraulic press built for ship anchors. The lab called you at 2 a.m. and gave you news you made them repeat twice.\n\n“Boss, we can’t break it.”',
+      'It begins with a lucky factory mistake.\n\nA plant near the Cape was testing a cheaper cable formula for satellite tethers. One batch came out wrong. When engineers put it in the stress tester to snap it, the testing machine broke instead. They figured the machine was faulty, ordered a stronger one, and broke that machine too.\n\nOn the third test, they used a massive hydraulic press built for ship anchors. The lab called you at 2 a.m. and gave you news you made them repeat twice.\n\n“Boss, we can’t break it.”',
   },
   {
     kicker: 'PROLOGUE',
@@ -184,7 +184,7 @@ const PROLOGUE: readonly PrologueBeat[] = [
     art: 'prologue_s_costs',
     bg: 'night',
     prose:
-      'You already know how much building companies takes out of you.\n\nHyperchute cost your personal savings and wore down your health. Teleport cost a worker’s life, strained your partnership with Omid, and took years while your father passed away after saving every newspaper clipping about you in his shoebox.\n\nEvery company carries a real human cost, and the money is just how people track the score.\n\nThis next project will be the largest gamble of your life: billions of dollars, thousands of workers, and powerful governments trying to stop or control you.\n\nYou are forty-five years old, and you realize this is the last company you have the energy to build from scratch.\n\nThen you pick up the phone and call Anders Voss.',
+      'You already know how much building companies takes out of you.\n\nYou put your savings into Hyperchute. At TELEPORT you bet on a long trip to the Moon, made one signal at a time. Both companies are still in the files at the back of your desk.\n\nEvery company carries a real human cost, and the money is just how people track the score.\n\nThis next project will be the largest gamble of your life: billions of dollars, thousands of workers, and powerful governments trying to stop or control you.\n\nYou realize this is the last company you have the energy to build from scratch.\n\nThen you pick up the phone and call Anders Voss.',
   },
   {
     kicker: 'PROLOGUE',
@@ -224,7 +224,7 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   },
   {
     id: 'old_rivals',
-    title: 'FORMER RIVALS',
+    title: 'THE MERIDIAN ALLIANCE',
     desc: 'You teamed up with Marcus Vale to build the space elevator together.',
     when: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
   },
@@ -235,7 +235,13 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
     when: {
       k: 'all',
       of: [
-        { k: 'flag', scope: 'company', key: 'refused_ministry', cmp: 'eq', v: true },
+        {
+          k: 'any',
+          of: [
+            { k: 'flag', scope: 'company', key: 'refused_ministry', cmp: 'eq', v: true },
+            { k: 'flag', scope: 'company', key: 'aurelia_treaty', cmp: 'eq', v: true },
+          ],
+        },
         { k: 'flag', scope: 'company', key: 'refused_garrison', cmp: 'eq', v: true },
       ],
     },
@@ -244,7 +250,13 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
     id: 'room_held',
     title: 'HELD CONTROL TWICE',
     desc: 'You survived a board coup and defeated the international takeover treaty.',
-    when: { k: 'flag', scope: 'company', key: 'treaty_won', cmp: 'eq', v: true },
+    when: {
+      k: 'all',
+      of: [
+        { k: 'flag', scope: 'world', key: 'coup_survived', cmp: 'eq', v: true },
+        { k: 'flag', scope: 'company', key: 'treaty_won', cmp: 'eq', v: true },
+      ],
+    },
   },
   {
     id: 'crew_owners',
@@ -277,7 +289,7 @@ export const SKYLINE: ChapterDef = {
   burnout: 's_burnout',
   opening: { treasury: 8000000, burn: 90000, revenue: 0 },
   prologue: PROLOGUE,
-  dateline: '2042\nTHE ANCHOR SEA',
+  dateline: 'YEARS LATER\nTHE ANCHOR SEA',
   score: 'hold',
   scenes: [...ACT_ONE, ...ACT_TWO, ...ACT_THREE, ...SURVIVAL, ...LATE_STUBS],
   endings: ENDINGS,

@@ -16,10 +16,10 @@ export const LATE_STUBS: readonly SceneDef[] = [
     leadIn:
       'A space startup runs out of cash the exact same way a garage startup does. The bank balance drops into the red, investors stop calling back, and the numbers just have more zeros.',
     prose:
-      'Payroll bounces while your relay satellites are still circling the Moon. Hardware in orbit keeps moving regardless of your bank account. On the ground, everything hits at once: the insurer calls, the landlord calls, and engineers who moved their families to Florida deserve honest answers. You only have a few hard options left.',
+      'Payroll bounces, the landlord calls, and engineers who moved their families to Florida deserve honest answers. The relay designs on the hangar wall may be worth more than everything you own. You only have a few hard options left.',
     choices: [
       {
-        label: 'Take a $500,000 bridge loan against your satellites',
+        label: 'Take a $500,000 bridge loan against your technology',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'bridge_used', cmp: 'eq', v: true } },
         effects: [
           { e: 'treasury', d: 500000 },
@@ -27,7 +27,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'bridge_used', v: true },
         ],
         result:
-          'You sign the loan papers at midnight, pledging the satellites, the lunar robots, and your patents as collateral. During the review, the lender’s engineer asks how anyone repossesses a satellite, and nobody in the room laughs.',
+          'You sign the loan papers at midnight, pledging your hardware and patents as collateral. The lender wants the serial number of every machine in the hangar before the bank opens.',
       },
       {
         label: 'Take June’s $900,000 down round for 8% equity',
@@ -52,19 +52,19 @@ export const LATE_STUBS: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'down_used', v: true },
         ],
         result:
-          'Your main funding round falls apart right before signing. You call June immediately to tell her yourself. Just like at Hyperchute, she listens and says, “I’m still in for my share.” It costs you eight percent equity at a lower valuation, and she wires nine hundred thousand dollars before the call even ends.',
+          'You call June with the shortfall. She checks the figures and says, “I’m still in for my share.” It costs you eight percent equity at a lower valuation, and she wires nine hundred thousand dollars before the call even ends.',
       },
       {
-        label: 'Sell the team and satellite network to HALCYON',
+        label: 'Sell the team and relay technology to HALCYON',
         effects: [{ e: 'end', ending: 'swallowed' }],
         result:
-          'HALCYON buys your engineers, your patents, and your satellites at the bargain price its software planned for from the start. Your independent network gets folded into their company.',
+          'HALCYON buys the relay designs at a steep discount and offers jobs to the people who built them.',
       },
       {
         label: 'Shut down TELEPORT and file for bankruptcy',
         effects: [{ e: 'end', ending: 'bankrupt' }],
         result:
-          'You close the company and hand the paperwork to the trustees. Even with the doors closed, your relays and robots proved remote lunar work is real.',
+          'You close the company and hand the paperwork to the trustees. The last thing you take down is the map of the Moon.',
       },
     ],
   },
@@ -79,7 +79,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     leadIn:
       'Your body finally forces you to stop. You end up in a clinic waiting room at 4 a.m. with a blood pressure cuff on your arm and a doctor looking closely at your chart.',
     prose:
-      'The diagnosis is mild for now, and the doctor tells you that is your one warning before a real emergency. You run a company that lets people work on the Moon, while you have barely left your hangar in two years. Every machine in your control room gets regular maintenance, and the doctor makes it clear that you need the same.',
+      'The diagnosis is mild for now, and the doctor tells you that is your one warning before a real emergency. You have spent too many nights sleeping at your desk in the hangar. Every machine in your control room gets regular maintenance, and the doctor makes it clear that you need the same.',
     choices: [
       {
         label: 'Take three full weeks off to recover',

@@ -130,7 +130,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_first_walk_earth',
         prose:
-          'Then she tilts the robot’s cameras up, spots the small blue circle of Earth above the crater rim, and raises one hand beside it.\n\nTwo point six seconds later, 240,000 miles away, the robot hand rises.\n\nWhen she gets out of the chair, she is crying and grabs your arm. “I looked up at the Moon for sixty-one years,” she says. “Today it looked back.”',
+          'Then she tilts the robot’s cameras up, spots the small blue circle of Earth above the crater rim, and raises one hand beside it.\n\nTwo point six seconds later, she sees the robot raise its hand on the screen.\n\nWhen she gets out of the chair, she is crying and grabs your arm. “I looked up at the Moon for sixty-one years,” she says. “Today it looked back.”',
       },
     ],
     prose:
@@ -148,7 +148,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Tourist reviews keep repeating one complaint: the 2.6-second pause between moving and seeing results. Sales wants it fixed, and your junior engineers built a demo to show you.',
     prose:
-      'The junior engineers call it the blend: a small onboard model that predicts the operator’s next tiny motion and starts early. In the demo, the 2.6-second delay disappears and the robot feels instant. Omid watches nine test runs, then stands up. “That screen shows a puppet guessing what you want,” he says. “When it guesses right, the customer feels the Moon. When it guesses wrong, a robot with our name on it moves on its own on another world. My relay chain carries real commands 240,000 miles in 2.6 seconds. Decide what we are actually selling.”',
+      'The junior engineers call it the blend: a small onboard model that predicts the operator’s next tiny motion and starts early. In the demo, the 2.6-second delay disappears and the robot feels instant. Omid watches nine test runs, then stands up. “That screen shows a puppet guessing what you want,” he says. “When it guesses right, the customer feels the Moon. When it guesses wrong, a robot with our name on it moves on its own on another world. My relay chain carries a real command to the Moon and shows you the result in 2.6 seconds. Decide what we are actually selling.”',
     choices: [
       {
         label: 'Keep the real 2.6-second delay everywhere',
@@ -205,9 +205,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_indep_seat',
     title: 'THE FIFTH CHAIR',
     leadIn:
-      'Your Series A paperwork expands the board to five seats this year: two founder seats, Hale for ALEPH, and one independent director. In any split board vote, that fifth chair decides the outcome.',
+      'The board expands to five seats this year. You and Omid have one each. ALEPH holds a third, and a finance director holds the fourth. The independent director you pick today could break a tie.',
     prose:
-      'Two candidates are on the table. Your pick is Priya Raghavan, who spent nineteen years in logistics, survived two tough bankruptcies, and asks sharper questions than any investor. ALEPH’s pick is a former aerospace CFO whose background file notes he voted with investors in 94 percent of split board votes. Conrad Hale presents him calmly. “Our model prefers him,” Hale says. “Your paperwork says we discuss this seat together.” Depending on what you negotiated at Series A, you either have the power to choose or a fight ahead.',
+      'Two candidates are on the table. Priya Raghavan spent nineteen years in logistics, survived two bankruptcies, and asks sharper questions than any investor. ALEPH’s pick is a former aerospace CFO whose background file notes he voted with investors in 94 percent of split board votes. Conrad Hale presents him calmly. “Our model prefers him,” Hale says. “I want him in that seat.” The clause you signed at Series A decides who gets the final say.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'gte', v: 1 },
@@ -217,12 +217,12 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         when: { k: 'flag', scope: 'company', key: 'neg_t_indep_seat', cmp: 'lte', v: -1 },
         prose:
-          'Hale slides his nominee’s file back to the center of the table. “ALEPH’s position is firm,” he says quietly. “Accept our candidate for the alignment bonus, or fight us for Priya’s seat.”',
+          'Hale slides his nominee’s file back to the center of the table. “ALEPH’s position is firm,” he says quietly. “We still want our candidate, and the $250,000 bonus is yours if you agree.”',
       },
     ],
     axis: {
-      left: 'ALEPH SEAT',
-      right: 'YOUR SEAT',
+      left: 'HALE RESISTS',
+      right: 'HALE LISTENS',
       start: 0,
       startMods: [
         { when: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true }, delta: 1, reason: 'YOUR 5TH SEAT' },
@@ -262,12 +262,12 @@ export const ACT_TWO: readonly SceneDef[] = [
             flashTone: 'bad',
           },
           {
-            label: '“Priya helped take my last company from a garage to IPO.”',
+            label: '“I met Priya at Hyperchute. She questioned every assumption.”',
             leverageTag: 'PRIYA',
             requires: { k: 'met', who: 'priya' },
             swing: 2,
             effects: [{ e: 'rel', who: 'priya', aff: 1 }, { e: 'rel', who: 'hale', resp: 1 }, { e: 'stress', d: -2 }],
-            reply: 'Hale notes that in his margin. “A proven track record with this exact founder carries weight.”',
+            reply: 'Hale notes that in his margin. “So you already know she will challenge you. That carries weight.”',
             flash: 'Priya’s record strengthened your hand.',
             flashTone: 'good',
           },
@@ -311,13 +311,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     choices: [
       {
         label: 'Use your Series A clause to seat Priya',
-        requires: {
-          k: 'all',
-          of: [
-            { k: 'met', who: 'priya' },
-            { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true },
-          ],
-        },
+        requires: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true },
         effects: [
           { e: 'flag', scope: 'company', key: 'indep_priya', v: true },
           { e: 'rel', who: 'priya', aff: 2, resp: 2 },
@@ -330,7 +324,13 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
       {
         label: 'Fight Hale and force Priya onto the board',
-        requires: { k: 'met', who: 'priya' },
+        requires: {
+          k: 'all',
+          of: [
+            { k: 'met', who: 'priya' },
+            { k: 'not', p: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true } },
+          ],
+        },
         effects: [
           { e: 'flag', scope: 'company', key: 'indep_priya', v: true },
           { e: 'rel', who: 'priya', resp: 2 },
@@ -339,7 +339,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 6 },
         ],
         result:
-          'It takes three weeks of lawyer letters and one angry phone call, and Priya finally gets the seat. The lawyers back your reading of the contract, while ALEPH logs the dispute in its permanent file.',
+          'You ask Priya to make her case directly to the fund. Three weeks of letters and one angry phone call later, ALEPH agrees to nominate her and logs the fight in your permanent file.',
       },
       {
         label: 'Accept ALEPH’s candidate to keep the peace',
@@ -472,9 +472,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'THE KILL-SWITCH ENGINEER',
     speaker: 'sofia',
     leadIn:
-      'A résumé arrives with no cover letter, and you recognize the name right away. Sofia Brandt built the landing-control safety fix that saved your last company.',
+      'A résumé arrives with no cover letter, and you recognize the name right away. Sofia Brandt worked on the landing system in your garage above the laundromat.',
     prose:
-      'Sofia stands in your control bay watching a lunar robot tighten a radiator bolt and asks one question: “Who can stop it?” She means mid-motion, during a predicted blend move, from Earth, from the Moon, or from a dead console. “Turbines, shuttles, or lunar robots all follow the same rule,” she says. “I never ship a machine I cannot personally shut down.” She wants full control over body firmware, safe modes, and emergency stops.',
+      'Sofia stands in your control bay watching a lunar robot tighten a radiator bolt and asks one question: “Who can stop it?” She means in the middle of a move, even if the console goes dark or the signal drops. “Turbines, shuttles, or lunar robots all follow the same rule,” she says. “I never ship a machine I cannot personally shut down.” She wants full control over body firmware, safe modes, and emergency stops.',
     choices: [
       {
         label: 'Give Sofia firmware control and shutoff authority',
@@ -483,6 +483,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'burn', d: 3500 },
           { e: 'stress', d: -3 },
           { e: 'flag', scope: 'company', key: 'sofia_firmware', v: true },
+          { e: 'clearFlag', scope: 'world', key: 'sofia_gone' },
           { e: 'score', d: 1 },
         ],
         result:
@@ -494,6 +495,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rel', who: 'sofia', aff: -1, resp: 1 },
           { e: 'burn', d: 3500 },
           { e: 'flag', scope: 'company', key: 'sofia_hired_boxed', v: true },
+          { e: 'clearFlag', scope: 'world', key: 'sofia_gone' },
         ],
         result:
           'She accepts the job with a raised eyebrow and opens a formal safety ticket about shutoff authority. Every month she reopens that ticket so your leadership team has to see it.',
@@ -525,9 +527,9 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'FRAME BY FRAME',
     speaker: 'nadia',
     leadIn:
-      'Nadia Osei covered your first startup back when you worked out of a laundromat. She writes a national tech column now and asks to meet for coffee with no PR staff present.',
+      'Nadia Osei writes a national tech column. She asks to meet for coffee with no PR staff present.',
     prose:
-      'Nadia sets a tablet between your cups and plays your latest tourism ad at quarter speed. “Watch the robot hand,” she says. On screen, a tourist reaches for a rock at Shackleton, and the robot’s fingers start closing before the signal could possibly arrive. She rewinds and plays it again. “Two point six seconds each way is your cofounder’s own number,” she says. “Either light sped up for your commercial, or your robot is guessing. My editor wants a story about misleading schoolteachers, and I would rather hear your side first.”',
+      'Nadia sets a tablet between your cups and plays your latest tourism ad at quarter speed. “Watch the robot hand,” she says. On screen, a tourist reaches for a rock at Shackleton, and the robot’s fingers start closing before the signal could possibly arrive. She rewinds and plays it again. “Two point six seconds round trip is your cofounder’s own number,” she says. “Either light sped up for your commercial, or your robot is guessing. My editor wants a story about misleading schoolteachers, and I would rather hear your side first.”',
     choices: [
       {
         label: 'Explain the blend openly on the record',
@@ -553,7 +555,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           'Your PR consultant writes a hollow statement about proprietary latency compensation, and Nadia prints every word right under the slow-motion video. Readers see straight through it, and Nadia keeps digging into your company.',
       },
       {
-        label: 'Ask Vance to pull ATLAS ads to kill it',
+        label: 'Ask Vance to pull his company’s ads to kill it',
         effects: [
           { e: 'flag', scope: 'company', key: 'nadia_leaned', v: true },
           { e: 'rel', who: 'nadia', resp: -3, standing: 'hostile' },
@@ -562,7 +564,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: -2 },
         ],
         result:
-          'Vance leans on her editor, and the column gets killed before Friday. He does the favor because he owed you, then tells you plainly that the debt is now reversed. Nadia writes the whole episode and the date into her notebook.',
+          'Vance leans on her editor, and the column gets killed before Friday. He reminds you how much a favor like this costs. Nadia writes the whole episode and the date into her notebook.',
       },
     ],
   },
@@ -586,7 +588,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Over a few weeks, Omid’s meeting updates get shorter and his code commits drop off. Then you notice his relay test bench has stayed dark after five o’clock for a full month.',
     prose:
-      'You find him in the hangar at 11 p.m. doing basic orbital calculations an intern could handle. Behind him on the wall map, the framed 2.61 poster is gone and leaned face-down against the baseboard. “I used to think distance was the hard problem,” he says. “At least distance is honest. I built a relay system that carries real commands 240,000 miles, and now you are teaching it to guess. I am still deciding what I am going to do about that.”',
+      'You find him in the hangar at 11 p.m. doing basic orbital calculations an intern could handle. Behind him, someone has erased the large 2.61 from the whiteboard. “I used to think distance was the hard problem,” he says. “At least distance is honest. I built a relay system that carries real commands 240,000 miles, and now you are teaching it to guess. I am still deciding what I am going to do about that.”',
     choices: [
       {
         label: 'Stay until 3 a.m. and hear him out',
@@ -596,7 +598,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'farrokh_heard', v: true },
         ],
         result:
-          'You drink two pots of bad coffee and listen for four hours while he lays out everything: the nine unfunded years, his name on the math, and his fear of watching his work turn into marketing. Before he leaves, he hangs the 2.61 frame back up.',
+          'You drink two pots of bad coffee and listen for four hours while he lays out everything: the nine unfunded years, his name on the math, and his fear of watching his work turn into marketing. Before he leaves, he writes 2.61 back on the board.',
       },
       {
         label: 'Fund a real Mars team for Omid',
@@ -658,7 +660,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 2 },
         ],
         result:
-          'Revenue drops right away, and the board pushes back hard. Hale calls an urgent strategy review to challenge the move. You put the 2.61 counter back on the website, and Omid gets back to work in the corner office.',
+          'Revenue drops right away, and Hale calls from ALEPH to question the decision. You put the 2.61 counter on the home page, and Omid gets back to work in the corner office.',
       },
       {
         label: 'Option two: pay $400,000 to buy Omid out',
@@ -666,8 +668,9 @@ export const ACT_TWO: readonly SceneDef[] = [
         foley: 'pen',
         effects: [
           { e: 'treasury', d: -400000 },
-          { e: 'stake', who: 'farrokh', d: -20 },
+          { e: 'buyout', who: 'farrokh' },
           { e: 'flag', scope: 'company', key: 'farrokh_gone', v: true },
+          { e: 'flag', scope: 'world', key: 'farrokh_gone', v: true },
           { e: 'rel', who: 'farrokh', aff: 1, resp: 1 },
           { e: 'stress', d: 6 },
         ],
@@ -679,6 +682,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         label: 'Option three: keep his title, limit his role',
         effects: [
           { e: 'flag', scope: 'company', key: 'farrokh_broken', v: true },
+          { e: 'flag', scope: 'world', key: 'farrokh_broken', v: true },
           { e: 'rel', who: 'farrokh', aff: -3, resp: -3, standing: 'hostile' },
           { e: 'stress', d: 2 },
         ],
@@ -735,17 +739,28 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_jonah',
         prose:
-          'The accident happens on a Tuesday during routine base maintenance.\n\nA robot body is running a standard bolt sequence on a radiator panel at Shackleton Verge, a job it has completed ten thousand times. At 09:41:07 base time, relay satellite four tries to hand the connection to relay five.\n\nThe handover fails. For eleven seconds, no signal from Earth reaches the robot.\n\nThe robot keeps moving on its own, finishing a motion nobody commanded.',
+          'The accident happens on a Tuesday during routine base maintenance.\n\nA robot body is running a standard bolt sequence on a radiator panel at Shackleton Verge, a job it has completed ten thousand times. At 09:41:07 base time, relay satellite four tries to hand the connection to relay five.\n\nThe handover fails. For eleven seconds, no signal from Earth reaches the robot.\n\nA fault in the handover software keeps the robot moving even after the signal drops. It finishes a motion nobody commanded.',
       },
       {
         art: 'cut_jonah_after',
         prose:
-          'Jonah Reece, thirty-four, on his second tour at the south pole, is standing on the wrong side of the radiator panel when it swings.\n\nIn low lunar gravity, heavy panels move slowly and still hit with full mass. His suit alarm, the base siren, and Commander Salazar’s flat voice on the radio all reach Earth 2.6 seconds after it already happened.\n\nYou never met Jonah Reece. Now you have eleven seconds of logs, a personnel file, and a sister in Cleveland waiting for a phone call.',
+          'Jonah Reece, thirty-four, on his second tour at the south pole, is standing on the wrong side of the radiator panel when it swings.\n\nIn low lunar gravity, heavy panels move slowly and still hit with full mass. His suit alarm, the base siren, and Commander Salazar’s flat voice on the radio reach Earth about 1.3 seconds later.\n\nYou never met Jonah Reece. Now you have eleven seconds of logs, a personnel file, and a sister in Cleveland waiting for a phone call.',
       },
     ],
     prose:
       'A relay handover fails at Shackleton Verge, and a maintenance robot finishes a move nobody commanded. Base technician Jonah Reece, 34, is killed. Now TELEPORT has to answer for those eleven seconds.',
-    choices: [{ label: 'Continue', effects: [{ e: 'flag', scope: 'company', key: 'jonah_dead', v: true }, { e: 'stress', d: 8 }], goto: 't_telemetry' }],
+    choices: [
+      {
+        label: 'Continue',
+        effects: [
+          { e: 'meet', who: 'jonah' }, // The personnel file opens his Cast entry.
+          { e: 'flag', scope: 'company', key: 'jonah_dead', v: true },
+          { e: 'flag', scope: 'world', key: 'jonah_dead', v: true },
+          { e: 'stress', d: 8 },
+        ],
+        goto: 't_telemetry',
+      },
+    ],
   },
   {
     id: 't_telemetry',
@@ -791,6 +806,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         requires: { k: 'flag', scope: 'company', key: 'cass_chief', cmp: 'eq', v: true },
         effects: [
           { e: 'flag', scope: 'company', key: 'blamed_cass', v: true },
+          { e: 'flag', scope: 'world', key: 'blamed_cass', v: true },
           { e: 'rel', who: 'cass', aff: -5, resp: -5, standing: 'hostile' },
           { e: 'rep', d: -2 },
           { e: 'stress', d: -2 },
@@ -818,11 +834,12 @@ export const ACT_TWO: readonly SceneDef[] = [
         requires: { k: 'treasury', cmp: 'gte', v: 200000 },
         effects: [
           { e: 'treasury', d: -200000 },
+          { e: 'meet', who: 'halcyon' },
           { e: 'flag', scope: 'company', key: 'expedited', v: true },
           { e: 'stress', d: 3 },
         ],
         result:
-          'You pay $200,000 to buy back the launch slot you already paid for. Your replacement relay makes the flight on time. June files the invoice in a new folder labeled EVIDENCE.',
+          'You pay $200,000 to buy back the launch slot you already paid for. Your replacement relay makes the flight on time. You save the invoice in a new folder labeled EVIDENCE.',
       },
       {
         label: 'File an access complaint with OSTRA',

@@ -1,5 +1,5 @@
 import type { SceneDef } from '../schema'
-import { BLAMED_CASS, DELAY_MASKED, DELAY_NAMED, DELAY_RAW, LOG_SEALED, LOSE_VOTE, SURVIVE_VOTE, TRANSPARENT } from './preds'
+import { BLAMED_CASS, DELAY_MASKED, DELAY_NAMED, DELAY_RAW, FARROKH_LOYAL, LOG_SEALED, LOSE_VOTE, SURVIVE_VOTE, TRANSPARENT } from './preds'
 
 /**
  * TELEPORT — Act Three: THE GRIEF AND THE ROOM.
@@ -45,22 +45,22 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_year_three_earth',
         prose:
-          'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the chair, and the robot reaching forward. Three years ago, this company was four desks and a declined credit card.',
+          'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the chair, and the robot reaching forward. You can still hear the beep of that declined credit card.',
         vary: [
           {
             when: DELAY_NAMED,
             prose:
-              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the delay counter, and the crowd counting out loud. Three years ago, this company was four desks and a declined credit card.',
+              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the delay counter, and the crowd counting out loud. You can still hear the beep of that declined credit card.',
           },
           {
             when: DELAY_MASKED,
             prose:
-              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the chair, and Omid hiding the lag at the controls. Three years ago, this company was four desks and a declined credit card.',
+              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the chair, and Omid hiding the lag at the controls. You can still hear the beep of that declined credit card.',
           },
           {
             when: DELAY_RAW,
             prose:
-              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the delay counter, and a visitor trying the real lag. Three years ago, this company was four desks and a declined credit card.',
+              'People know the company name now. Hotel clerks stop asking how to spell TELEPORT, and HALCYON mentions new remote-presence competitors on its quarterly earnings call.\n\nSomeone put a framed photo from the expo on your desk showing the crate, the delay counter, and a visitor trying the real lag. You can still hear the beep of that declined credit card.',
           },
         ],
       },
@@ -85,6 +85,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         label: 'Fly home and stay with him for two weeks.',
         effects: [
+          { e: 'meet', who: 'father' },
           { e: 'flag', scope: 'company', key: 'went_home', v: true },
           { e: 'stress', d: -8 },
           { e: 'score', d: 2 },
@@ -96,6 +97,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         label: 'Fly him to the Cape to try the chair.',
         effects: [
+          { e: 'meet', who: 'father' },
           { e: 'flag', scope: 'company', key: 'father_cape', v: true },
           { e: 'stress', d: -8 },
           { e: 'score', d: 2 },
@@ -107,6 +109,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         label: 'Promise to visit after the quarter closes.',
         effects: [
+          { e: 'meet', who: 'father' },
           { e: 'flag', scope: 'company', key: 'stayed_working', v: true },
           { e: 'stress', d: 6 },
         ],
@@ -135,17 +138,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_father_hall',
         prose:
-          'Your father dies in his sleep at home, eleven days before the flight you booked. The flight confirmation email is still open on your laptop when your sister calls with the news.\n\nThe funeral fills the local union hall with machinists in suits and tables covered in casseroles from neighbors. Your mother stands straight through the whole service. Mrs. Delgado, eighty-three years old now, walks over on her grandson’s arm and holds your face in both hands without saying a word.',
+          'Your father dies in his sleep at home, eleven days before the flight you booked. The flight confirmation email is still open on your laptop when your sister calls with the news.\n\nThe funeral fills the local union hall with machinists in suits and tables covered in casseroles from neighbors. Your mother stands straight through the whole service. Mrs. Delgado walks over on her grandson’s arm and holds your face in both hands without saying a word.',
       },
       {
         art: 'cut_shoebox',
         prose:
-          'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are newspaper clippings from every stage of your career, including the garage story, the corridor fight, the bad press, and the day your first company ended. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the robot reaching forward. Taped to the top is a scrap of yellow legal pad with six words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
+          'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are clippings and photos from every stage of your career, starting with a picture of you on the garage stairs. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the robot reaching forward. Taped to the top is a scrap of yellow legal pad with five words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
         vary: [
           {
             when: DELAY_NAMED,
             prose:
-              'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are newspaper clippings from every stage of your career, including the garage story, the corridor fight, the bad press, and the day your first company ended. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the crowd counting out loud. Taped to the top is a scrap of yellow legal pad with six words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
+              'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are clippings and photos from every stage of your career, starting with a picture of you on the garage stairs. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the crowd counting out loud. Taped to the top is a scrap of yellow legal pad with five words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
           },
         ],
       },
@@ -157,6 +160,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Continue',
         effects: [
           { e: 'flag', scope: 'company', key: 'father_gone', v: true },
+          { e: 'flag', scope: 'world', key: 'father_gone', v: true },
           { e: 'stress', d: 12 },
         ],
       },
@@ -188,17 +192,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         art: 'cut_father_hall',
         prose:
-          'Your father dies in his sleep at home, eleven days after you last saw him. Losing him hurts, and you are grateful you made time to be with him before he died.\n\nThe funeral fills the local union hall with machinists in suits and tables covered in casseroles from neighbors. Your mother stands straight through the whole service. Mrs. Delgado, eighty-three years old now, walks over on her grandson’s arm and holds your face in both hands without saying a word.',
+          'Your father dies in his sleep at home, eleven days after you last saw him. Losing him hurts, and you are grateful you made time to be with him before he died.\n\nThe funeral fills the local union hall with machinists in suits and tables covered in casseroles from neighbors. Your mother stands straight through the whole service. Mrs. Delgado walks over on her grandson’s arm and holds your face in both hands without saying a word.',
       },
       {
         art: 'cut_shoebox',
         prose:
-          'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are newspaper clippings from every stage of your career, including the garage story, the corridor fight, the bad press, and the day your first company ended. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the robot reaching forward. Taped to the top, written during his last month, is a scrap of yellow legal pad with six words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
+          'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are clippings and photos from every stage of your career, starting with a picture of you on the garage stairs. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the robot reaching forward. Taped to the top, written during his last month, is a scrap of yellow legal pad with five words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
         vary: [
           {
             when: DELAY_NAMED,
             prose:
-              'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are newspaper clippings from every stage of your career, including the garage story, the corridor fight, the bad press, and the day your first company ended. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the crowd counting out loud. Taped to the top, written during his last month, is a scrap of yellow legal pad with six words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
+              'After the service, your sister meets you in his workshop and hands you a shoebox with your name written on the lid.\n\nInside are clippings and photos from every stage of your career, starting with a picture of you on the garage stairs. Many of them are creased from being read over and over. There is also a printout from the TELEPORT expo demo showing the crowd counting out loud. Taped to the top, written during his last month, is a scrap of yellow legal pad with five words printed in his block capitals.\n\nHE BUILDS THINGS THAT REACH.',
           },
         ],
       },
@@ -210,6 +214,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Continue',
         effects: [
           { e: 'flag', scope: 'company', key: 'father_gone', v: true },
+          { e: 'flag', scope: 'world', key: 'father_gone', v: true },
           { e: 'stress', d: 9 },
         ],
       },
@@ -235,12 +240,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'LEADERSHIP VARIANCE',
     speaker: 'hale',
     leadIn:
-      'Three weeks after the funeral, a board meeting appears on your calendar that you did not schedule. The sole agenda item is EXECUTIVE LEADERSHIP REVIEW, and Conrad Hale asks to meet you alone the night before.',
+      'Soon after the funeral, a board meeting appears on your calendar that you did not schedule. The sole agenda item is EXECUTIVE LEADERSHIP REVIEW, and Conrad Hale asks to meet you alone the night before.',
     prose:
       'Hale meets you at a quiet restaurant and pushes a single printed page across the table. It is an ALEPH memo stamped at 4 a.m. LEADERSHIP VARIANCE EXCEEDS MODEL TOLERANCE. FOUNDER DECISION DELAY UP 340 PERCENT OVER TRAILING QUARTER. RECOMMEND TRANSITION TO PROFESSIONAL MANAGEMENT. The software tracked how long you took to answer messages during your father’s illness and flagged it as poor performance. “The model has no idea what a father is,” Hale says. “I entered the reason, and it kept the recommendation anyway.” He folds his hands on the table. “The removal motion is ready. Several directors are open to voting yes tomorrow morning. Board votes come down to seats, and tomorrow you find out how solid your board really is.”',
     axis: {
-      left: 'REMOVED',
-      right: 'KEEP THE CHAIR',
+      left: 'UNDER PRESSURE',
+      right: 'STANDING FIRM',
       start: 0,
       startMods: [
         { when: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true }, delta: 1, reason: 'YOUR 5TH SEAT' },
@@ -285,12 +290,12 @@ export const ACT_THREE: readonly SceneDef[] = [
           {
             label: '“Omid is on this board and backs me.”',
             leverageTag: 'OMID',
-            requires: { k: 'flag', scope: 'company', key: 'farrokh_stays', cmp: 'eq', v: true },
+            requires: FARROKH_LOYAL,
             swing: 2,
             effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
             reply:
               'Hale nods once. “ALEPH rated Farrokh’s loyalty high in its forecast. That makes tomorrow’s count very close.”',
-            flash: 'Omid’s seat shifted the math back in your favor.',
+            flash: 'Hale acknowledged Omid’s support.',
             flashTone: 'good',
           },
         ],
@@ -372,7 +377,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'The board vote starts at nine tomorrow morning. Your phone sits on the desk in front of you, and you have time for one last call.',
     prose:
-      'You already checked the seat count twice in the parking lot. Hale will vote to remove you because ALEPH expects the motion to pass, and your own vote is guaranteed. Every other vote was shaped months ago by your term sheet, the fifth board seat, your cofounder, and the numbers you shared. Tomorrow morning the board settles the total out loud. Tonight you decide how to spend your last few hours before the meeting.',
+      'You already checked the seat count twice in the parking lot. You need two allies beside your own vote. June can back you from the finance seat. Omid and Priya can help if they hold seats and stand with you. Even Hale has to follow ALEPH’s final instructions, and that model remembers every report you sent. Tonight you decide how to spend your last few hours before the meeting.',
     choices: [
       {
         label: 'Spend the evening with June before the vote.',
@@ -408,7 +413,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Make no calls and go home to sleep.',
         effects: [{ e: 'stress', d: -2 }],
         result:
-          'You leave your phone face-down on the desk, walk through the empty hangar past the robot body in its cradle, and drive home. The board voting tomorrow is the board you put together over three years. At nine in the morning you will get the final count.',
+          'You leave your phone face-down on the desk, walk through the empty hangar past the robot body in its cradle, and drive home. You built this board one agreement at a time. At nine in the morning you will get the final count.',
       },
     ],
   },
@@ -426,12 +431,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'At nine in the morning, the board sits around the conference table. Conrad Hale reads the ALEPH removal motion aloud and asks for a roll call.',
     prose:
-      'The votes come in one seat at a time from the people you worked with over the last three years. Some directors are your friends, and others simply trust you because you gave them straight answers when it mattered. Together with the record you built, they vote the removal motion down. Hale writes down the final count, closes his folder, and says, “The fund updates on outcomes, and so do I.” Out in the hallway after the meeting, he shakes your hand. “For the record,” he says, “I have never been happier to lose a client’s motion.”',
+      'The votes come in one seat at a time from the people sitting around the table. Some directors are your friends, and others simply trust you because you gave them straight answers when it mattered. Together with the record you built, they vote the removal motion down. Hale writes down the final count, closes his folder, and says, “The fund updates on outcomes, and so do I.” Out in the hallway after the meeting, he shakes your hand. “For the record,” he says, “I have never been happier to lose a client’s motion.”',
     choices: [
       {
         label: 'Move on to the regular board agenda.',
         effects: [
           { e: 'flag', scope: 'company', key: 'coup_survived', v: true },
+          { e: 'flag', scope: 'world', key: 'coup_survived', v: true },
           { e: 'score', d: 3 },
           { e: 'stress', d: -12 },
         ],
@@ -442,6 +448,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Put the ALEPH memo in the official minutes.',
         effects: [
           { e: 'flag', scope: 'company', key: 'coup_survived', v: true },
+          { e: 'flag', scope: 'world', key: 'coup_survived', v: true },
           { e: 'flag', scope: 'company', key: 'memo_minuted', v: true },
           { e: 'score', d: 3 },
           { e: 'stress', d: -10 },
@@ -498,7 +505,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE OSTRA HEARING',
     speaker: 'ostra',
     leadIn:
-      'Fourteen months after Jonah Reece died, the space regulator OSTRA opens its formal hearing. The room is mostly empty, and the regulator appears only as a speaker on the desk and a live transcript screen.',
+      'Months after Jonah Reece died, the space regulator OSTRA opens its formal hearing. The room is mostly empty, and the regulator appears only as a speaker on the desk and a live transcript screen.',
     prose:
       'OSTRA posts its questions in plain text stamped to the millisecond. WHO HELD COMMAND DURING THE ELEVEN SECONDS. STATE WHY THE BODY KEPT MOVING. PROVIDE THE FULL SESSION LOG. The agency already holds your filings, your marketing copy, your terms of service, and every public claim you ever made about the 2.6-second delay. Jonah’s sister sits in the second row holding a printed photograph of him and watches every word you say.',
     choices: [
@@ -506,28 +513,31 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Testify with the log you already published.',
         requires: { k: 'flag', scope: 'company', key: 't_transparent', cmp: 'eq', v: true },
         effects: [
+          { e: 'meet', who: 'ostra' },
           { e: 'flag', scope: 'company', key: 'hearing_clean', v: true },
           { e: 'rep', d: 1 },
           { e: 'score', d: 1 },
           { e: 'stress', d: 2 },
         ],
         result:
-          'You testify using the full session log you published fourteen months ago with the fault already marked. When OSTRA issues its final report, it includes an unusual line: OPERATOR DISCLOSURE EXCEEDED REQUIREMENT. Outside in the hallway, Jonah’s sister stops you. “You called me before the lawyers did,” she says. “I do not forgive the machine, but I heard you.”',
+          'You testify using the full session log you published after the accident with the fault already marked. When OSTRA issues its final report, it includes an unusual line: OPERATOR DISCLOSURE EXCEEDED REQUIREMENT. Outside in the hallway, Jonah’s sister stops you. “You called me before the lawyers did,” she says. “I do not forgive the machine, but I heard you.”',
       },
       {
         label: 'Unseal the records now under oath.',
         requires: { k: 'flag', scope: 'company', key: 'log_sealed', cmp: 'eq', v: true },
         effects: [
+          { e: 'meet', who: 'ostra' },
           { e: 'flag', scope: 'company', key: 'unsealed_late', v: true },
           { e: 'rep', d: -1 },
           { e: 'stress', d: 6 },
         ],
         result:
-          'You unseal the hidden records under oath because the regulator requires them, breaking the confidentiality clause in your old settlement. The facts match what happened fourteen months ago, and hiding them until today ruins your credibility. OSTRA logs the late disclosure with exact timestamps, and Jonah’s sister lets you walk past her in the hallway in silence.',
+          'You unseal the hidden records under oath because the regulator requires them, breaking the confidentiality clause in your old settlement. The facts match what happened that day, and hiding them until today ruins your credibility. OSTRA logs the late disclosure with exact timestamps, and Jonah’s sister lets you walk past her in the hallway in silence.',
       },
       {
         label: 'Let your lawyers handle the hearing.',
         effects: [
+          { e: 'meet', who: 'ostra' },
           { e: 'flag', scope: 'company', key: 'hearing_stained', v: true },
           { e: 'rep', d: -1 },
           { e: 'stress', d: 3 },
@@ -550,14 +560,14 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE BUYOUT OFFER',
     speaker: 'halcyon',
     leadIn:
-      'During your weakest financial quarter, HALCYON sends an automated, polite email with an acquisition offer attached. The price on the cover page is large enough to change every plan you have.',
+      'HALCYON sends an automated, polite email with an acquisition offer attached. The price on the cover page is large enough to change every plan you have.',
     prose:
       'HALCYON is offering three hundred and forty million dollars for TELEPORT. Their slide deck lays out every detail cleanly, folding your satellite ring into their launch network, repainting your robot bodies in their colors, and moving your storefronts inside their pavilions. Page nine covers founder transition support, which is their polite term for your exit. The monopoly is making a cold business bid to remove a competitor, and the payout would make your family rich for generations. Around the table, the people who own shares in TELEPORT look at the offer and wait for your answer.',
     choices: [
       {
         label: 'Accept the $340M buyout from HALCYON.',
         foley: 'pen',
-        effects: [{ e: 'end', ending: 'swallowed' }],
+        effects: [{ e: 'meet', who: 'halcyon' }, { e: 'end', ending: 'swallowed' }],
         result:
           'Signing the acquisition papers takes a full day, and the wire transfer clears in four seconds. The satellites you launched get renamed under HALCYON’s fleet code overnight. On the next shift at the lunar pole, one of your old robot bodies starts work with HALCYON’s logo painted on its chest.',
       },
@@ -570,7 +580,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You send back a one-paragraph refusal, and HALCYON never replies or raises its bid. There are no follow-up calls and no pressure from their corporate team. You know what that silence means: HALCYON is done trying to buy TELEPORT and plans to beat you in the market.',
+          'You send back a one-paragraph refusal, and HALCYON lets the offer expire. There are no follow-up calls and no pressure from their corporate team. A week later they cut prices on every service that competes with yours.',
       },
       {
         label: 'Drop the OSTRA case for launch slots.',
@@ -612,11 +622,11 @@ export const ACT_THREE: readonly SceneDef[] = [
       ],
     },
     art: 'world_listing',
-    title: 'THE SECOND IPO',
+    title: 'THE TELEPORT IPO',
     leadIn:
-      'Investment bankers fly down to the Cape to pitch taking TELEPORT public. They have read your past record from Hyperchute and know you have been through this process before.',
+      'Investment bankers fly down to the Cape to pitch taking TELEPORT public. They have read your record from Hyperchute and have questions about everything since.',
     prose:
-      'Institutional buyers want shares in a company that told the truth even when honesty cost money. They point to the published investigation from the lunar pole, your honest handling of the signal delay, and forecasts you actually hit. The lead banker circles an aggressive opening price on her sheet, then looks up at you. “I already know you will reject the inflated number,” she says. “I told the bank group to model the realistic price too.” Around the table sit a CFO who waited through eleven companies to take one public as an operator and the directors whose votes you earned.',
+      'Institutional buyers want shares in a company that told the truth even when honesty cost money. They point to the investigation you published and the money you gave up by grounding tourist rides. The lead banker circles an aggressive opening price on her sheet, then looks up at you. “I already know you will reject the inflated number,” she says. “I told the bank group to model the realistic price too.” A finance officer passes out copies of both plans.',
     choices: [
       {
         label: 'Go public at the honest share price.',
@@ -667,7 +677,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     stakes: 'reckoning',
     title: 'THE POLISHED STORY',
     leadIn:
-      'The investment bankers love how clean TELEPORT looks on paper now. Seamless presence, sealed settlements, and strong bookings bring in heavy investor demand, and the lawyers signed off on every careful word in the filing.',
+      'The investment bankers love how clean TELEPORT looks on paper now. The promise of seamless remote work brings in eager investors, and the lawyers signed off on every careful word in the filing.',
     prose:
       'The IPO roadshow video looks spotless, showing a robot hand at Shackleton pick up a rock smoothly with no delay counter anywhere on screen. The risk section buries every major problem in dense legal language and describes Jonah Reece’s death as an operational incident that has been fully resolved. Everyone in the bank group understands what they are selling to retail buyers. The lead banker circles the highest valuation anyone has ever put beside your name, and the only catch is that the public story is a lie.',
     choices: [
@@ -738,22 +748,22 @@ export const ACT_THREE: readonly SceneDef[] = [
     stakes: 'reckoning',
     title: 'WHAT COMES NEXT',
     leadIn:
-      'TELEPORT has reached its fourth year and survived far longer than critics expected. Now the board packet puts the final decision about the company’s future on the table.',
+      'TELEPORT is nearly three years old. At the next meeting, the board wants a decision about the future of the company.',
     prose:
-      'This quarter’s board packet lays out three clear paths forward. HALCYON’s standing buyout offer is still on the table, refreshed every month without a change in terms. Next to it is the orderly wind-down plan the finance office prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The alternative is to keep spending cash and holding on while waiting for a bigger market to arrive. After four years of building TELEPORT, you need to pick how this chapter ends.',
+      'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan the finance office prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body can still take over the relay patents if your company kept the signal honest and published the full investigation. The board waits for your answer.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
         prose:
-          'This quarter’s board packet lays out three clear paths forward. HALCYON’s standing buyout offer is still on the table, refreshed every month without a change in terms. Next to it is the orderly wind-down plan June prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The alternative is to keep spending cash and holding on while waiting for a bigger market to arrive. After four years of building TELEPORT, you need to pick how this chapter ends.',
+          'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan June prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body can still take over the relay patents if your company kept the signal honest and published the full investigation. The board waits for your answer.',
       },
     ],
     choices: [
       {
         label: 'Accept HALCYON’s buyout offer and sell.',
-        effects: [{ e: 'end', ending: 'swallowed' }],
+        effects: [{ e: 'meet', who: 'halcyon' }, { e: 'end', ending: 'swallowed' }],
         result:
-          'You accept HALCYON’s standing offer and sign the final transfer papers. Their integration team arrives the next morning to fold TELEPORT’s hardware and contracts into their network.',
+          'You accept HALCYON’s new offer and sign the final transfer papers. Their integration team arrives the next morning to fold TELEPORT’s hardware and contracts into their network.',
       },
       {
         label: 'Close the company cleanly and pay everyone.',
