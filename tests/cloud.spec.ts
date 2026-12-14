@@ -6,6 +6,7 @@ const db = vi.hoisted(() => ({
   auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'alice' } } } })) },
   from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(), insert: vi.fn().mockReturnThis(), maybeSingle: vi.fn(), single: vi.fn(),
+  order: vi.fn().mockReturnThis(), limit: vi.fn(),
 }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => db }))
 
@@ -113,4 +114,14 @@ it('preserves the signed path across a different start or an earlier negotiation
   expect(pickSave(local, remote)).toBe(remote)
   remote.st.history[0].prompts = [1, 0]
   expect(pickSave(local, remote)).toBe(local)
+})
+
+it('ranks each cohort before limiting the list and distinguishes errors from empty results', async () => {
+  const { fetchLeaderboard } = await import('../src/app/cloud')
+  db.limit.mockResolvedValueOnce({data:[]}).mockResolvedValueOnce({error:{}})
+  expect(await fetchLeaderboard(21, 'human')).toEqual([])
+  expect(db.eq).toHaveBeenCalledWith('cohort','human')
+  expect(db.eq.mock.invocationCallOrder[0]).toBeLessThan(db.limit.mock.invocationCallOrder[0])
+  expect(await fetchLeaderboard(21, 'machine')).toBeNull()
+  expect(db.eq).toHaveBeenLastCalledWith('cohort','model')
 })

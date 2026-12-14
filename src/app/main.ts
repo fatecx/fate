@@ -1095,12 +1095,12 @@ function transcriptHtml(): string {
           const chNo = ['ONE', 'TWO', 'THREE'][(CHAPTERS as readonly string[]).indexOf(b.company ?? '')] ?? ''
           const outcome = b.kindLabel
             ? `<div class="memoir-outcome">${esc(b.kindLabel)} — “${esc(b.endingTitle ?? '')}”</div>`
-            : `<div class="memoir-line">${esc(b.endingTitle ?? '')} · walked away with ${esc(b.stake ?? '')}%</div>`
+            : `<div class="memoir-line">${esc(b.endingTitle ?? '')} · ${esc(b.stake ?? '')}% stake before exit</div>`
           const stats = b.kindLabel
             ? `<div class="memoir-stats">
                 <span><b>${b.weeks ?? '—'}</b> weeks</span>
-                <span><b>${esc(b.stake ?? '')}%</b> walked away with</span>
-                <span><b>${b.cash !== undefined ? fmtMoney(b.cash) : '—'}</b> at close</span>
+                <span><b>${esc(b.stake ?? '')}%</b> stake before exit</span>
+                <span><b>${b.cash !== undefined ? fmtMoney(b.cash) : '—'}</b> company balance</span>
                 <span><b>${(b.cred ?? 0) >= 0 ? '+' : ''}${b.cred ?? '—'}</b> cred</span>
                 <span><b>${b.score ?? '—'}</b> founder score</span>
               </div>
@@ -3163,7 +3163,7 @@ const KIND_LABEL: Record<string, string> = {
 
 function outcomeLabel(c: ChapterClose): string {
   if (c.endingId === 'ascent') return 'FIRST PASSENGER ASCENT'
-  if (c.endingId === 'eminent_domain') return 'EMINENT DOMAIN'
+  if (c.endingId === 'eminent_domain') return 'PUBLIC OWNERSHIP'
   return KIND_LABEL[c.ending.kind] ?? c.ending.kind.toUpperCase()
 }
 
@@ -3399,8 +3399,8 @@ function showChapterReport(): void {
     <div class="rep-ending">“${esc(c.ending.title)}”</div>
     <div class="rep-grid">
       <div class="rep-stat"><b>${c.weeks}</b><span>WEEKS<br/>LIVED</span></div>
-      <div class="rep-stat"><b>${c.stake}%</b><span>FINAL<br/>STAKE</span></div>
-      <div class="rep-stat"><b>${fmtMoney(c.cash)}</b><span>CASH AT<br/>CLOSE</span></div>
+      <div class="rep-stat"><b>${c.stake}%</b><span>STAKE AT<br/>EXIT</span></div>
+      <div class="rep-stat"><b>${fmtMoney(c.cash)}</b><span>COMPANY<br/>BALANCE</span></div>
       <div class="rep-stat"><b>${c.cred >= 0 ? '+' : ''}${c.cred}</b><span>CRED</span></div>
       <div class="rep-stat"><b>${c.score}</b><span>FOUNDER<br/>SCORE</span></div>
     </div>

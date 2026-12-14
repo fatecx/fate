@@ -60,7 +60,7 @@ async function boot(): Promise<void> {
       </div>
     </header>
     <main class="lb-main">
-      <div class="lb-intro">Every biography on the record — one signature, one life, ranked by founder score. One million machine lives set the bar before the doors opened; humans have been climbing past them since. Nothing here can be reset or replayed.</div>
+      <div class="lb-intro">The top 20 founders by score. Your own rank appears after you close a company. The machine entries were selected from one million simulations under earlier rules.</div>
       <nav class="lb-filter" id="lbFilter">
         <button class="lb-fbtn on" data-c="all">ALL</button>
         <button class="lb-fbtn" data-c="human">✍ HUMANS</button>
@@ -80,31 +80,33 @@ async function boot(): Promise<void> {
     if (!howPop.hidden && !howPop.contains(e.target as Node)) howPop.hidden = true
   })
 
-  const [rows, session] = await Promise.all([fetchLeaderboard(), getSession()])
+  const TOP = 20
+  // Read one extra row per list to catch a tie at the cutoff.
+  const [all, human, machine, session] = await Promise.all([
+    fetchLeaderboard(TOP + 1), fetchLeaderboard(TOP + 1, 'human'), fetchLeaderboard(TOP + 1, 'machine'), getSession(),
+  ])
+  const lists = { all, human, machine }
   const me = session?.user.id
   const table = document.getElementById('lbTable')!
 
   // My row and true rank, even when it sits beyond the fetch window.
-  const myRow = rows.find((r) => r.user_id === me) ?? (me ? await fetchFounderRow(me) : null)
+  const myRow = all?.find((r) => r.user_id === me) ?? (me ? await fetchFounderRow(me) : null)
   const myCohort = (myRow?.cohort ?? 'human') === 'human' ? 'human' : 'machine'
   let myRankAll: number | null = null
   let myRankCohort: number | null = null
-  if (me && myRow && !rows.some((r) => r.user_id === me)) {
+  if (me && myRow && !all?.some((r) => r.user_id === me)) {
     ;[myRankAll, myRankCohort] = await Promise.all([
       founderRank(Number(myRow.score)),
       founderRank(Number(myRow.score), myCohort),
     ])
   }
 
-  const TOP = 20
-
-  const render = (filter: string): void => {
-    const vis = rows.filter((r) => {
-      const c = r.cohort ?? 'human'
-      if (filter === 'human') return c === 'human'
-      if (filter === 'machine') return c !== 'human'
-      return true
-    })
+  const render = (filter: keyof typeof lists): void => {
+    const vis = lists[filter]
+    if (!vis) {
+      table.innerHTML = '<div class="lb-loading">The ledger is unavailable. Check your connection and reload.</div>'
+      return
+    }
     if (!vis.length) {
       table.innerHTML = `<div class="lb-loading">${filter === 'human' ? 'No human founder has closed a chapter yet. The machines are waiting.' : 'No founders on the record yet. The first name here will have earned it.'}</div>`
       return
@@ -160,7 +162,7 @@ async function boot(): Promise<void> {
     const b = (e.target as HTMLElement).closest('.lb-fbtn') as HTMLElement | null
     if (!b) return
     document.querySelectorAll('.lb-fbtn').forEach((x) => x.classList.toggle('on', x === b))
-    render(b.dataset.c ?? 'all')
+    render(b.dataset.c === 'human' || b.dataset.c === 'machine' ? b.dataset.c : 'all')
   })
 }
 

@@ -213,19 +213,24 @@ export async function fetchDecisionSplit(company: string): Promise<Record<string
   return out
 }
 
-/** Top of the founders ledger, best score first. */
-export async function fetchLeaderboard(limit = 100): Promise<FounderRow[]> {
-  if (!supa) return []
+/** Filter before applying the limit, even when one cohort owns every top score. */
+export async function fetchLeaderboard(limit: number, cohort?: 'human' | 'machine'): Promise<FounderRow[] | null> {
+  if (!supa) return null
   try {
-    const { data } = await supa
+    let q = supa
       .from('founders')
       .select('user_id,wallet,chain,score,chapters,weeks,endings,cohort,model')
+    if (cohort === 'human') q = q.eq('cohort', 'human')
+    if (cohort === 'machine') q = q.eq('cohort', 'model')
+    const { data, error } = await q
       .order('score', { ascending: false })
       .order('weeks', { ascending: true })
+      .order('user_id')
       .limit(limit)
+    if (error) return null
     return (data ?? []) as FounderRow[]
   } catch {
-    return []
+    return null
   }
 }
 
@@ -250,7 +255,7 @@ export async function founderRank(score: number, cohort?: 'human' | 'machine'): 
   try {
     let q = supa.from('founders').select('user_id', { count: 'exact', head: true }).gt('score', score)
     if (cohort === 'human') q = q.eq('cohort', 'human')
-    if (cohort === 'machine') q = q.neq('cohort', 'human')
+    if (cohort === 'machine') q = q.eq('cohort', 'model')
     const { count } = await q
     return count === null ? null : count + 1
   } catch {
