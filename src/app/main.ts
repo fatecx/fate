@@ -1901,18 +1901,14 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
     const stageEl = document.getElementById('csStage')
     if (stageEl) stageEl.classList.remove('can-advance')
   } else {
-    choicesEl.innerHTML = `
-      ${axisBarHtml(scene, axisScore, axisDelta, axisNote, false)}
-      <div class="cs-bridge-bar">
-        <button class="cs-continue" id="csConfrontNext"><span>${step + 1 < list.length ? 'Next exchange' : 'Move to the table'}</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
-      </div>`
+    choicesEl.innerHTML = axisBarHtml(scene, axisScore, axisDelta, axisNote, false)
     choicesEl.hidden = false
     deck.classList.add('deciding')
     controls.innerHTML = `
       <div class="cs-bar">
         <span class="cs-nav-spacer"></span>
         <div class="cs-pips">${pips}</div>
-        <span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>
+        <button class="cs-next-btn" id="csConfrontNext">${step + 1 < list.length ? 'NEXT EXCHANGE' : 'MOVE TO THE TABLE'} <span>▸</span><kbd class="kbd">space</kbd></button>
       </div>`
     const stageEl = document.getElementById('csStage')
     if (stageEl) stageEl.classList.add('can-advance')
@@ -2000,7 +1996,13 @@ function advanceConfrontation(): void {
 // After scrolling down to a choice, read the next beat from its first line.
 function revealBeat(deck: HTMLElement): void {
   if (deck.parentElement) deck.parentElement.scrollTop = 0
-  if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView({ block: 'start' })
+  const bounds = deck.getBoundingClientRect()
+  const footer = document.getElementById('csControls')
+  // On a phone the whole page scrolls. Keep the question and its answers together.
+  if (bounds.top < 0 || (footer && deck.classList.contains('deciding') &&
+      matchMedia('(max-width: 780px)').matches && bounds.bottom > footer.getBoundingClientRect().top)) {
+    deck.scrollIntoView({ block: 'start' })
+  }
 }
 
 function showDramaBeat(index: number): void {
@@ -2098,10 +2100,10 @@ function showDramaBeat(index: number): void {
 
   const backBtn =
     dramaIndex > 0 ? `<button class="cs-nav-btn" id="csPrev" title="Previous beat (←)">◂</button>` : `<span class="cs-nav-spacer"></span>`
-  const curScene = liveScene(dramaSceneId)
-  const isBridge = continueIndex(curScene) >= 0
+  const continuation = continueIndex(scene)
+  const simpleContinue = continuation >= 0 && scene.choices[continuation].label === 'Continue'
 
-  if (isLast && !hasPendingConfrontation) {
+  if (isLast && !hasPendingConfrontation && !simpleContinue) {
     choicesEl.innerHTML = dramaChoicesInner(dramaSceneId)
     choicesEl.hidden = false
     deck.classList.add('deciding')
@@ -2111,16 +2113,18 @@ function showDramaBeat(index: number): void {
     deck.classList.remove('deciding')
   }
 
-  const visibleChoiceCount = isLast && !hasPendingConfrontation ? choicesEl.querySelectorAll('.choice').length : curScene.choices.length
+  const visibleChoiceCount = choicesEl.querySelectorAll('.choice').length
   const nextBtn = !isLast
     ? `<button class="cs-next-btn" id="csNext">NEXT <span>▸</span><kbd class="kbd">space</kbd></button>`
     : hasPendingConfrontation
       ? `<button class="cs-next-btn crisis-enter" id="csEnterConfront">ENTER NEGOTIATION <span>▸</span><kbd class="kbd">space</kbd></button>`
-      : isBridge
-        ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
-        : isHighStakes
-          ? `<span class="cs-choose-cue reckoning-cue">HOLD 1–${visibleChoiceCount} TO SEAL</span>`
-          : `<span class="cs-choose-cue">1–${visibleChoiceCount} TO CHOOSE</span>`
+      : simpleContinue
+        ? `<button class="cs-next-btn" id="csContinue" data-i="${continuation}">CONTINUE <span>▸</span><kbd class="kbd">space</kbd></button>`
+        : continuation >= 0
+          ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
+          : isHighStakes
+            ? `<span class="cs-choose-cue reckoning-cue">HOLD 1–${visibleChoiceCount} TO SEAL</span>`
+            : `<span class="cs-choose-cue">1–${visibleChoiceCount} TO CHOOSE</span>`
   const advanceHint =
     !isLast && !advanceHintSeen
       ? `<div class="cs-advance-hint" id="csAdvanceHint">CLICK ANYWHERE TO ADVANCE · OR PRESS SPACE</div>`
@@ -2136,10 +2140,7 @@ function showDramaBeat(index: number): void {
 
   const stageEl = document.getElementById('csStage')
   if (stageEl) {
-    const canAdvance =
-      !isLast ||
-      hasPendingConfrontation ||
-      Boolean(choicesEl.querySelector('.cs-continue:not(.locked)'))
+    const canAdvance = !isLast || hasPendingConfrontation || continuation >= 0
     stageEl.classList.toggle('can-advance', canAdvance)
   }
   revealBeat(deck)
@@ -2662,7 +2663,7 @@ app.addEventListener('click', (e) => {
     showConfrontationBeat(0, 'prompt')
     return
   }
-  const choice = target.closest('.choice') as HTMLElement | null
+  const choice = target.closest('.choice, #csContinue') as HTMLElement | null
   if (choice) {
     if (choice.matches('.locked, .picked, :disabled') || choice.closest('.past')) return
     if (choice.dataset.hold === '1') {
@@ -2846,7 +2847,7 @@ app.addEventListener('click', (e) => {
         }
         // Click anywhere advances single-choice bridges too, just like Space.
         // Multi-choice decisions still require an intentional pick.
-        const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
+        const bridgeBtn = document.querySelector<HTMLElement>('#csContinue, #csChoices .cs-continue:not(.locked)')
         if (bridgeBtn) {
           markAdvanceHintSeen()
           bridgeBtn.click()
@@ -2994,7 +2995,7 @@ window.addEventListener('keydown', (e) => {
       showConfrontationBeat(0, 'prompt')
       return
     }
-    const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')
+    const bridgeBtn = document.querySelector<HTMLElement>('#csContinue, #csChoices .cs-continue:not(.locked)')
     if (bridgeBtn) {
       markAdvanceHintSeen()
       bridgeBtn.click()

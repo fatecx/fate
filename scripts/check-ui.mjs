@@ -81,8 +81,13 @@ async function resume(page, blob) {
 // Click through the actual readers, including seal confirmation for keyboard-free activation.
 async function step(page) {
   const action = await page.evaluate(() => {
+    const face = document.querySelector('#csBeatWrap .cs-speaker-face')
+    if (face && !face.closest('.cs-kind-dialogue')?.querySelector('.cs-quote')) throw new Error('Portrait on narration')
+    for (const action of document.querySelectorAll('#csNext, #csContinue, #csConfrontNext, #csEnterConfront')) {
+      if (!action.matches('#csControls .cs-bar .cs-next-btn')) throw new Error('Misplaced ' + action.id)
+    }
     const button = document.querySelector('#scrSkip, #record, #next') ??
-      document.querySelector('#csNext, #csEnterConfront, #csConfrontNext, .cs-confront-btn') ??
+      document.querySelector('#csNext, #csContinue, #csEnterConfront, #csConfrontNext, .cs-confront-btn') ??
       document.querySelector('.cs-choices:not([hidden]) .choice:not(.locked), .choices:not(.past) .choice:not(.locked):not(.picked)')
     if (document.querySelector('a[href="/ledger"]')) throw new Error('Online ledger in local game')
     if (document.querySelector('.crashcard') || !button?.getClientRects().length) {
@@ -198,7 +203,7 @@ async function checkPaths(page, mode) {
         if (document.querySelector('.crashcard')) break
         if (ending && document.getElementById('record')) return document.querySelector('.tk-title').textContent
         if (!ending && load().revision > revision) return load()
-        const selector = reply ? '.cs-confront-btn[data-ci="' + index + '"]' : '.choice[data-i="' + index + '"]'
+        const selector = reply ? '.cs-confront-btn[data-ci="' + index + '"]' : ':is(.choice, #csContinue)[data-i="' + index + '"]'
         const next = document.querySelector('#scrSkip, #csNext, #csEnterConfront, #csConfrontNext')
         const button = next ?? document.querySelector(selector)
         if (!button?.getClientRects().length) {
