@@ -1,5 +1,7 @@
 # DESIGN.md — fate
 
+> Historical design brief. The current game ends with Skyline, after three companies. See [the launch audit](docs/LAUNCH_AUDIT.md) for implemented rules, compatibility and evidence.
+
 **One life. Three companies. Every scar carries forward.**
 
 A narrative founder saga for fate.cx. You play a single founder across a decades-long biography in a near-future world remade by AI corporations. Companies live and die; you persist. Citizen Sleeper is the quality bar: deterministic mechanics wearing excellent prose, constant near-scarcity, consequences that only compound.

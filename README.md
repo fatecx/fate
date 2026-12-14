@@ -1,33 +1,45 @@
-# FATE
+# FATE, INC.
 
-**A narrative founder saga. One life. Three companies. Every scar carries forward.**
+You start Hyperchute in a garage in 2031. The people you meet and the promises you make follow you to Teleport and Skyline. The final retrospective looks back 25 years after you started. The number of weeks you actually run each company depends on your decisions.
 
-fate.cx — you play a startup founder in a near-future world being remade by AI corporations. Found a company, fight for it, lose it or take it public — then wake up the next morning and start again, in the same persistent world, as the same person, with your reputation intact and your enemies remembering. Death is a chapter break, never a restart.
+See the [launch audit](docs/LAUNCH_AUDIT.md) for findings, verification, and rollback. The [design brief](DESIGN.md) contains early proposals, including a fourth company. The playable game has three.
 
-Citizen Sleeper-class ambition: a deterministic spine wearing excellent prose.
+## Review a path
 
-## Status
+Open [map.html](map.html) locally. Choose a scene to see its conditions, negotiation rounds, replies, and consequences. Open **View playthrough** to read a complete route with the selected step highlighted. Each recorded decision also has a replay command. For example, this route takes the first two companies public and carries passengers to orbit.
 
-**Design phase — pre-code.** The full systems spec lives in [`DESIGN.md`](./DESIGN.md). Agent rules in [`AGENTS.md`](./AGENTS.md).
-
-## Planned shape
-
-- **Three chapters, fixed order**: HYPERCHUTE (garage delivery railway) → TELEPORT (Moon telepresence) → SKYLINE (space elevator). No selection screen — each life opens when the last one ends.
-- **Three meters total**: Runway, Stress, Reputation. The cap table and your connection web are living fiction, not meters.
-- **Real-startup texture**: advisors and lawyers paid in cash *or* equity, referral chains that open doors (or waste them), permit wars, hardware economics.
-- **Presentation**: text-first narrative scenes (typewriter prose, choices, fuses) dressed with character portraits and rare full-scene art for the big beats.
-- **Price**: $20, diegetic — the buy button is the check you wire into your first company.
-
-## Stack (planned)
-
-Vite + React + TypeScript + Tailwind/shadcn · Supabase persistence · wallet auth scaffold harvested from `terminus` · deterministic TS scenario engine (`src/engine`) with LLM-rendered prose only.
-
-## Repo map
-
+```sh
+npm run audit -- --seed=3
 ```
-DESIGN.md     game systems + content spec (source of truth)
-AGENTS.md     rules for agents working here
-CLAUDE.md     Claude Code entry point
-docs/         premises, rosters, playtest notes
-src/          (empty until Phase 1)
+
+The map contains spoilers and editing tools. The web build encrypts it when `FATE_MAP_PASS` is configured. Keep the plaintext file out of public hosting.
+
+## Verify a change
+
+Use Node 22 and install dependencies with `npm ci` on a clean checkout.
+
+```sh
+npm run typecheck
+npm test
+npm run audit -- --verify
+npm run build
 ```
+
+The replay check runs the distinct first-seen seeds recorded in [sim/audit.json](sim/audit.json). For a deeper run, `npm run audit -- --forks` tries every other answer at each of those saved positions. See [browser checks](docs/ui-audit.md) for both readers. After an intentional rule change, generate a new sample into a temporary file and review the misses and differences before replacing that record.
+
+```sh
+npm run audit -- 10000 /tmp/fate-review.json
+```
+
+Use `npm run script` to export the current story into `script.md` and its matching lock. Save any outstanding editorial work before regenerating. Use `npm run map` to regenerate the local map independently of a web build.
+
+## Code
+
+- `src/content` contains the typed chapters, cast, conditions, and effects.
+- `src/engine` runs deterministic decisions and save compatibility.
+- `src/app` contains the web and local readers, landing page, sound, and ledger.
+- `api` handles passkeys, payments, withdrawal, and editorial saves.
+- `tests/sim/roads.ts` records targeted routes to every ending.
+- `scripts/sim` runs larger playtests. The original million-life simulation predates negotiations. It remains a historical comparison.
+
+Pushes to main start the production workflow. Check [AGENTS.md](AGENTS.md) and the release checks in the audit first.

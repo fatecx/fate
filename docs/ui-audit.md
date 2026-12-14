@@ -19,9 +19,12 @@ Run from the repository root.
 npm run typecheck
 npm test -- tests/stage.spec.ts tests/locks.spec.ts tests/sound.spec.ts
 node scripts/check-ui.mjs
+node scripts/check-ui.mjs --all
 ```
 
-The optional browser check uses Playwright Core and its Chromium binary. If installed elsewhere, set `NODE_PATH` to the directory containing `playwright-core`. The audit used version 1.64.1. It bundles the local game in memory and intercepts all requests. It plays one first-legal-choice biography per reader with reduced motion, reloads on each negotiation response and verifies final resume. In each reader it also tests nine negotiations including older saves, six closed queues both treaty results and rejection of a corrupt transcript. These saved positions test presentation independently of how a player reaches them.
+The optional browser check uses Playwright Core and its Chromium binary. If installed elsewhere, set `NODE_PATH` to the directory containing `playwright-core`. The audit used version 1.64.1. It bundles the local game in memory and intercepts all requests. It plays one first-legal-choice biography per reader with reduced motion, reloads on each negotiation response and verifies final resume. Each reader also tests nine negotiations including older saves, a bankruptcy during a negotiation, six closed queues, both treaty results and recovery from a corrupt transcript.
+
+With `--all`, each reader also loads 458 positions drawn from complete playthroughs. It activates 376 authored exits and 63 replies, compares the full saved state with the reducer and checks all 19 ending titles. Consecutive scripted films share one save at the end of the sequence.
 
 Additional Chromium checks used real pointer and keyboard events, interrupted holds, a reload during the decision animation, damaged saves and widths from 320 to 1366 pixels. A separate local mock exercised unavailable account records, paid and zero-fee warnings, duplicate callbacks, a stale cache after withdrawal, failed writes, retry and blocking withdrawal after failed sync. Live passkeys, payments, refunds and cross-device sync still require a staging check.
 

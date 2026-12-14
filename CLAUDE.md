@@ -1,6 +1,8 @@
+> **Launch audit update** · See [docs/LAUNCH_AUDIT.md](docs/LAUNCH_AUDIT.md) for the current branch tests, save compatibility and revised rules. The historical simulation below predates negotiations and the audit. Production builds disable developer controls. The original million-life artifacts remain archived.
+
 # CLAUDE.md — fate
 
-Narrative founder-saga game — public title **FATE, INC.** (fate.cx; X @fateinc; contact dev@fate.cx; developer credit: Playure). Design phase — read `DESIGN.md` before any work; it is the source of truth for systems and content. Agent rules in `AGENTS.md` apply here in full.
+Narrative founder game **FATE, INC.** at fate.cx. X @fateinc · dev@fate.cx · developed by Playure. Read `AGENTS.md` and `README.md` first. The playable chapters and rules live in `src/content` and `src/engine`. `DESIGN.md` records the early design.
 
 ## What this is
 
@@ -13,7 +15,7 @@ One persistent biography: you are a startup founder in a near-future world of AI
 - Game must be fully playable as text at all times — art never blocks.
 - Runway / Stress / Reputation are the only meters.
 
-## Current phase
+## Pre-audit release notes
 
 **NEXT: Tauri desktop app.** The Tauri shell EXISTS and works (`src-tauri/`, Tauri v2, no plugins/IPC — the game is pure webview). Build: `source ~/.tokens && npx tauri build` → `src-tauri/target/release/bundle/macos/FATE.app` (arm64; `beforeBuildCommand` runs the full web build into `dist/`, which is bundled — offline-complete). Bundle target is `app` only: the tauri `dmg` script needs Finder-automation perms headless shells lack — make DMGs with `hdiutil create -srcfolder` (staging dir with FATE.app + /Applications symlink). Icons come from `npm run icons` (`scripts/gen-brand-icons.mjs` writes `src-tauri/icons/` incl. icon.icns — 824/1024 macOS plate, burnt paper + orbital spine; Arc-benchmark grid). **Desktop mode seam (`DESKTOP` in `src/app/main.ts`)**: inside Tauri (`__TAURI_INTERNALS__` or `tauri:` protocol) the app plays as a local founder (uid `desktop`, localStorage saves via `saveUid()`, no landing, no filing fee, `entitled=true`).
 

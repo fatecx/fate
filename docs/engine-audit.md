@@ -16,6 +16,8 @@ Commit `49ca6c8` fixes the reducer, the simulation clients and the tests.
 
 Older saves recorded a negotiation bar without a round number. The engine preserves that bar and resumes at the deal. This can skip a remaining reply in an old mid-negotiation save. It prevents a second award for a reply that was already applied. New saves resume from the exact recorded response.
 
+Revision `d15c1e8` predates the pressure bar. In commit `96daf25`, a saved Hyperchute room marked lost resumes at the repriced offer. A shaken room keeps the original price without the counteroffer. Existing numeric pressure always takes priority. Some early saves applied reply effects without leaving any marker. The game cannot distinguish those positions from an untouched room, so one exchange can repeat on upgrade.
+
 ## Verification
 
 - `npm run typecheck` and `npm test -- tests/engine.spec.ts tests/determinism.spec.ts tests/economy.spec.ts tests/live.spec.ts tests/stage.spec.ts` check persistence, seed handling, all 108 fully unlocked two-reply combinations, early closures and 1,000 simulated biographies. The 21 routes in `tests/sim/roads.ts` each verify a specific decision and ending across all 19 endings.
