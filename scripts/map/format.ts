@@ -41,9 +41,9 @@ export function makeFmt(characters: Record<string, CharacterDef>) {
       case 'age':
         return `company week ${OP[p.cmp]} ${p.v}`
       case 'all':
-        return p.of.map(fmtPred).join(' AND ')
+        return '(' + p.of.map(fmtPred).join(' AND ') + ')'
       case 'any':
-        return p.of.map(fmtPred).join(' OR ')
+        return '(' + p.of.map(fmtPred).join(' OR ') + ')'
       case 'not':
         return `NOT (${fmtPred(p.p)})`
     }
@@ -65,6 +65,8 @@ export function makeFmt(characters: Record<string, CharacterDef>) {
         return `Founder score ${fx.d >= 0 ? '+' : '−'}${Math.abs(fx.d)}`
       case 'stake':
         return `${name(fx.who)} ${fx.d >= 0 ? '+' : '−'}${Math.abs(fx.d)}% equity`
+      case 'buyout':
+        return `Buy out ${name(fx.who)} in full`
       case 'rel': {
         const parts: string[] = []
         if (fx.aff) parts.push(`affinity ${fx.aff >= 0 ? '+' : ''}${fx.aff}`)

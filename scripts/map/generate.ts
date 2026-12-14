@@ -11,6 +11,7 @@ import { MOODS, TENSION } from '../../src/content/sound'
 import type { ChapterDef } from '../../src/content/schema'
 import type { Pred } from '../../src/engine/predicates'
 import { makeFmt } from './format'
+import audit from '../../sim/audit.json'
 
 interface MapNode {
   id: string
@@ -24,7 +25,16 @@ interface MapNode {
   prose?: string
   endKind?: string
   priority?: boolean
-  fuse?: boolean
+  fuse?: number
+  skipToWeek?: number
+  variants?: string[]
+  negotiation?: {
+    start: number
+    modifiers: string[]
+    rounds: { speaker: string; prose: string; pull: number; prompts: {
+      label: string; requires?: string; swing: number; effects: string[]; reply: string
+    }[] }[]
+  }
   /** Formatted `when` — THE WORLD deals this scene in once the condition ripens. */
   dealt?: string
   /** Forced-ruin badge: '$0' (insolvency) or 'STRESS 100' (burnout). */
@@ -43,7 +53,7 @@ interface MapChapter {
   id: string
   title: string
   tagline: string
-  stats: { scenes: number; choices: number; endings: number }
+  stats: { scenes: number; choices: number; replies: number; endings: number }
   nodes: MapNode[]
   edges: MapEdge[]
   width: number
@@ -51,9 +61,9 @@ interface MapChapter {
 }
 
 function nodeSize(n: Omit<MapNode, 'x' | 'y' | 'w' | 'h'>): { w: number; h: number } {
-  if (n.kind === 'ending') return { w: 168, h: 58 }
-  const lines = Math.min(3, Math.ceil((n.prose?.length ?? 0) / 210))
-  return { w: 208, h: 64 + lines * 15 }
+  // The preview always has two lines. Reserve a second chip row in negotiation rooms.
+  if (n.kind === 'ending') return { w: 168, h: 80 }
+  return { w: 208, h: n.negotiation ? 148 : 114 }
 }
 
 function layoutChapter(id: string, def: ChapterDef): MapChapter {
@@ -61,18 +71,33 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
   // Namespace ids per chapter so focus-mode traversal never crosses chapters.
   const pid = (x: string): string => `${id}:${x}`
 
-  const nodesRaw: Omit<MapNode, 'x' | 'y'>[] = []
-  const byId = new Map<string, Omit<MapNode, 'x' | 'y'>>()
+  const nodesRaw: Omit<MapNode, 'x' | 'y' | 'w' | 'h'>[] = []
+  const byId = new Map<string, Omit<MapNode, 'x' | 'y' | 'w' | 'h'>>()
 
   for (const s of def.scenes) {
-    const n: Omit<MapNode, 'x' | 'y'> = {
+    const n: Omit<MapNode, 'x' | 'y' | 'w' | 'h'> = {
       id: pid(s.id),
       kind: 'scene',
       title: s.title,
       speaker: s.speaker ? CONTENT.characters[s.speaker]?.name : undefined,
       prose: s.prose,
       priority: s.priority === true,
-      fuse: s.fuseEpochs !== undefined,
+      fuse: s.fuseEpochs,
+      skipToWeek: s.skipToWeek,
+      variants: s.vary?.map(v => fmt.fmtPred(v.when)),
+      negotiation: s.confrontation && {
+        start: s.axis?.start ?? 0,
+        modifiers: (s.axis?.startMods ?? []).map(m => `${m.reason} (${m.delta}) if ${fmt.fmtPred(m.when)}`),
+        rounds: s.confrontation.map(b => ({
+          speaker: fmt.name(b.speaker ?? s.speaker ?? 'The room'),
+          prose: b.prose, pull: b.pull ?? -1,
+          prompts: b.prompts.map(p => ({
+            label: p.label, swing: p.swing ?? 1, reply: p.reply,
+            requires: p.requires && fmt.fmtPred(p.requires),
+            effects: (p.effects ?? []).map(fmt.fmtEffect),
+          })),
+        })),
+      },
       dealt: s.when ? fmt.fmtPred(s.when) : undefined,
       choices: s.choices.map((c) => ({
         label: c.label,
@@ -93,7 +118,7 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
   }
 
   for (const e of def.endings) {
-    const n: Omit<MapNode, 'x' | 'y'> = {
+    const n: Omit<MapNode, 'x' | 'y' | 'w' | 'h'> = {
       id: pid(`end:${e.id}`),
       kind: 'ending',
       title: e.title,
@@ -344,7 +369,7 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
     id,
     title: def.title,
     tagline: def.tagline,
-    stats: { scenes: def.scenes.length, choices: choiceCount, endings: def.endings.length },
+    stats: { scenes: def.scenes.length, choices: choiceCount, replies: def.scenes.flatMap(s => s.confrontation ?? []).reduce((n, b) => n + b.prompts.length, 0), endings: def.endings.length },
     nodes,
     edges,
     width: laneW,
@@ -379,7 +404,7 @@ function publicAudio(rel: string, fallbackSeconds: number): { seconds: number; p
   )
   const seconds = Number(probe.stdout)
   return {
-    seconds: Number.isFinite(seconds) ? Math.round(seconds) : fallbackSeconds,
+    seconds: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : fallbackSeconds,
     path: `${rel}?v=${ver}`,
   }
 }
@@ -454,6 +479,7 @@ function artCards(): ArtCard[] {
     for (const s of ch.scenes) {
       const sub = s.kind === 'cutscene' ? 'CUTSCENE' : s.kind === 'bridge' ? 'BRIDGE' : 'SCENE'
       add(s.art, G, sub, `${s.title} · ${s.id}`, [charName(s.speaker)])
+      s.confrontation?.forEach((b, i) => add(b.art, G, 'NEGOTIATION', `${s.title} · round ${i + 1}`, [charName(b.speaker)]))
       s.screens?.forEach((p, i) => {
         add(p.art, G, 'FILM', `${s.title} · film screen ${i + 1}`, [charName(s.speaker)])
         p.vary?.forEach((v, j) => add(v.art, G, 'VARIANT', `${s.title} · film screen ${i + 1} · variant ${j + 1}`, [charName(s.speaker)]))
@@ -700,6 +726,16 @@ function scriptHtml(): string {
         block(`variant ${i + 1} · lead-in`, `${ch.id}/${s.id}.vary[${i}].leadIn`, v.leadIn)
         block(`variant ${i + 1} · prose`, `${ch.id}/${s.id}.vary[${i}].prose`, v.prose)
       })
+      s.confrontation?.forEach((b, i) => {
+        const path = `${ch.id}/${s.id}.round[${i}]`
+        block(`negotiation · round ${i + 1}`, path + '.prose', b.prose)
+        b.prompts.forEach((p, j) => {
+          const key = `${path}.prompt[${j}]`
+          block(`response ${j + 1}`, key + '.label', p.label)
+          block('reply', key + '.reply', p.reply)
+          block('memory', key + '.flash', p.flash)
+        })
+      })
       s.choices.forEach((c, i) => {
         out.push(
           `<div class="s-choice"><div class="sb-k">choice ${i + 1}${c.goto ? ` → ${hesc(c.goto)}` : ''}</div>` +
@@ -730,6 +766,7 @@ function renderHtml(chapters: MapChapter[]): string {
     art: artCards(),
     flags: ART_FLAGS,
     sim: SIM_REPORT,
+    audit,
     music: musicData(),
     repo: 'fatecx/fate',
     branch: 'main',
@@ -1033,8 +1070,8 @@ body[data-edit] .scriptpane .sb-t:not([data-path]),body[data-edit] .scriptpane .
   <div class="zoomer"><button class="tab" id="zout">−</button><button class="tab" id="zpct">100%</button><button class="tab" id="zin">+</button><button class="tab" id="zfit">FIT</button></div>
   <div class="legend">
     <span class="lg"><span class="sw"></span>a choice leads there</span>
-    <span class="lg"><span class="sw" style="border-top-style:dotted;border-top-color:var(--accent)"></span>a choice here ripens it (sets its flag)</span>
-    <span class="lg"><span class="dotk" style="border-style:dashed"></span>dashed + right-shifted = THE WORLD deals it in when its moment ripens</span>
+    <span class="lg"><span class="sw" style="border-top-style:dotted;border-top-color:var(--accent)"></span>possible dependency · check the full condition</span>
+    <span class="lg"><span class="dotk" style="border-style:dashed"></span>dashed = eligible when conditions match</span>
     <span class="lg"><span class="dotk" style="border-color:#9C3B2E"></span>$0 / STRESS 100 = forced ruin scene</span>
     <span class="lg">bottom shelf = side deals off the main road</span>
   </div>
@@ -1081,7 +1118,7 @@ function laneVisible(el){const lane=el.closest('.lane');return !currentTab||curr
 DATA.chapters.forEach(ch=>{
   tabs.insertAdjacentHTML('beforeend','<button class="tab" data-ch="'+ch.id+'">'+ch.title+'</button>');
   const lane=document.createElement('section');lane.className='lane';lane.dataset.ch=ch.id;
-  lane.innerHTML='<div class="lane-head"><span class="lane-title">'+ch.title+'</span><span class="lane-tag">'+ch.tagline+'</span><span class="lane-stats">'+ch.stats.scenes+' scenes · '+ch.stats.choices+' choices · '+ch.stats.endings+' endings</span></div>';
+  lane.innerHTML='<div class="lane-head"><span class="lane-title">'+ch.title+'</span><span class="lane-tag">'+ch.tagline+'</span><span class="lane-stats">'+ch.stats.scenes+' scenes · '+ch.stats.choices+' choices · '+ch.stats.replies+' replies · '+ch.stats.endings+' endings</span></div>';
   const canvas=document.createElement('div');canvas.className='canvas';
   canvas.style.width=ch.width+'px';canvas.style.height=ch.height+'px';
   const wrap=document.createElement('div');wrap.className='cwrap';
@@ -1091,8 +1128,8 @@ DATA.chapters.forEach(ch=>{
   wrap.appendChild(canvas);lane.appendChild(wrap);stage.appendChild(lane);
   ch.nodes.forEach(n=>{const el=document.createElement('div');el.className='node '+n.kind+(n.kind==='scene'&&n.dealt?' pool':'')+(n.endKind?' k-'+n.endKind:'');el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=n.w+'px';el.style.minHeight=n.h+'px';
     let inner='<div class="ntitle">'+n.title+'</div>';
-    if(n.kind==='scene'&&n.prose)inner+='<div class="ngist">'+n.prose.slice(0,150)+'…</div>';
-    const chips=[];if(n.kind==='ending'&&n.endKind)chips.push('<span class="chip spk">'+n.endKind.toUpperCase()+'</span>');if(n.ruin)chips.push('<span class="chip ruinc">'+n.ruin+' →</span>');if(n.speaker)chips.push('<span class="chip spk">'+n.speaker+'</span>');if(n.fuse)chips.push('<span class="chip">⏱ FUSE</span>');
+    if(n.kind==='scene'&&n.prose)inner+='<div class="ngist">'+eh(n.prose.slice(0,150))+'…</div>';
+    const chips=[];if(n.negotiation)chips.push('<span class="chip spk">NEGOTIATION</span>');if(n.kind==='ending'&&n.endKind)chips.push('<span class="chip spk">'+n.endKind.toUpperCase()+'</span>');if(n.ruin)chips.push('<span class="chip ruinc">'+n.ruin+' →</span>');if(n.speaker)chips.push('<span class="chip spk">'+n.speaker+'</span>');if(n.fuse)chips.push('<span class="chip">⏱ FUSE</span>');
     if(chips.length)inner+='<div class="chiprow">'+chips.join('')+'</div>';
     el.innerHTML=inner;canvas.appendChild(el);el._node=n;
     el.addEventListener('click',ev=>{ev.stopPropagation();
@@ -1110,19 +1147,42 @@ function openDrawer(n,ch){
   dk.textContent=(n.kind==='ending'?('ENDING · '+n.endKind):ch.title)+(n.speaker?(' · '+n.speaker):'');
   document.getElementById('dtitle').textContent=n.title;
   const body=document.getElementById('dbody');let html='';
-  if(n.dealt)html+='<div class="dwhen">THE WORLD deals this in · when '+n.dealt+'</div>';
-  if(n.ruin)html+='<div class="dwhen ruinc">FORCED · the moment '+(n.ruin==='$0'?'the treasury hits $0':'stress hits 100')+'</div>';
-  if(n.prose)html+='<div class="dspeaker">'+(n.speaker?n.speaker+' — ':'')+(n.kind==='ending'?'':'')+'</div><p class="dprose">'+n.prose+'</p>';
+  const key=n.kind==='ending'?ch.id+'/'+n.id.split(':').pop():n.id.split(':').pop();
+  const proof=(group,id)=>{
+    const seed=DATA.audit.witnesses[group][id];
+    return '<div class="creq">'+(seed?'Replay · npm run audit -- --seed='+seed:'No observed route')+'</div>';
+  };
+  html+='<div class="dspeaker">'+eh(n.id)+'</div>'+proof(n.kind==='ending'?'endings':'scenes',key);
+  if(n.dealt)html+='<div class="dwhen">THE WORLD deals this in · when '+eh(n.dealt)+'</div>';
+  if(n.ruin)html+='<div class="dwhen ruinc">EMERGENCY · '+(n.ruin==='$0'?'at weekly close with no cash':'stress reaches 100')+'</div>';
+  if(n.prose)html+='<div class="dspeaker">'+(n.speaker?n.speaker+' — ':'')+(n.kind==='ending'?'':'')+'</div><p class="dprose">' +eh(n.prose)+'</p>';
+  if(n.skipToWeek)html+='<div class="dwhen">Clock advances to company week '+n.skipToWeek+'</div>';
+  if(n.fuse)html+='<div class="dwhen">Deadline · '+n.fuse+' weeks</div>';
+  if(n.variants?.length)html+='<div class="dwhen">First matching variant<br>'+n.variants.map((v,i)=>(i+1)+'. '+eh(v)).join('<br>')+'</div>';
+  if(n.negotiation){
+    const d=n.negotiation;
+    html+='<div class="dwhen">NEGOTIATION · starts at '+d.start+' · clamp each move to −2 … +2<br>'+d.modifiers.map(eh).join('<br>')+'</div>';
+    d.rounds.forEach((b,i)=>{
+      html+='<div class="dspeaker">ROUND '+(i+1)+' · '+eh(b.speaker)+' · pull '+b.pull+'</div><p class="dprose">'+eh(b.prose)+'</p>';
+      b.prompts.forEach((p,j)=>{
+        html+='<div class="choice"><div class="clabel">'+eh(p.label)+' · swing '+(p.swing>0?'+':'')+p.swing+'</div>'+proof('prompts',[key,i,j].join('/'))
+          +(p.requires?'<div class="creq">requires '+eh(p.requires)+'</div>':'')
+          +'<div class="ceffects">'+p.effects.map(x=>'<span>'+eh(x)+'</span>').join('')+'</div>'
+          +'<div class="cresult">'+eh(p.reply)+'</div></div>';
+      });
+    });
+    html+='<div class="dspeaker">FINAL DECISION</div>';
+  }
   if(n.choices&&n.choices.length){html+='<div class="dchoices">';
-    n.choices.forEach(c=>{const jump=c.targets.length>0;const tid=jump?c.targets[0]:null;
+    n.choices.forEach((c,i)=>{const jump=c.targets.length>0;const tid=jump?c.targets[0]:null;
       const nameOf=t=>{const tn=DATA.chapters.flatMap(c=>c.nodes).find(nn=>nn.id===t);return tn?tn.title:t};
       html+='<div class="choice'+(jump?' jump':'')+'"'+(tid?' data-tid="'+tid+'"':'')+'>'
-        +'<div class="clabel">'+c.label+'</div>'
-        +(c.requires?'<div class="creq">requires '+c.requires+'</div>':'')
-        +(c.effects.length?'<div class="ceffects">'+c.effects.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')
-        +(c.result?'<div class="cresult">'+c.result+'</div>':'')
+        +'<div class="clabel">'+eh(c.label)+'</div>'+proof('choices',key+'/'+i)
+        +(c.requires?'<div class="creq">requires '+eh(c.requires)+'</div>':'')
+        +(c.effects.length?'<div class="ceffects">'+c.effects.map(x=>'<span>'+eh(x)+'</span>').join('')+'</div>':'')
+        +(c.result?'<div class="cresult">'+eh(c.result)+'</div>':'')
         +(jump?'<div class="ctargets">→ '+c.targets.map(nameOf).join(', ')+'</div>':'')
-        +(c.ripens&&c.ripens.length?'<div class="ctargets">⚑ ripens '+c.ripens.map(nameOf).join(', ')+'</div>':'')
+        +(c.ripens&&c.ripens.length?'<div class="ctargets">⚑ may enable '+c.ripens.map(nameOf).join(', ')+'</div>':'')
       +'</div>';});
     html+='</div>';}
   if(n.kind==='ending'){
@@ -1131,12 +1191,12 @@ function openDrawer(n,ch){
     const lit=bfs(n.id,radj);
     const steps=ch.nodes.filter(x=>x.kind==='scene'&&lit.has(x.id)).sort((a,b)=>a.y-b.y);
     if(steps.length){
-      html+='<div class="roads"><h4>ROADS TO HERE · '+steps.length+' BEATS</h4>';
+      html+='<div class="roads"><h4>POSSIBLE PREDECESSORS · '+steps.length+' BEATS</h4>';
       steps.forEach(s=>{
         const vias=(s.choices||[]).filter(c=>c.targets.concat(c.ripens||[]).some(t=>lit.has(t)));
         html+='<div class="rstep"><div class="rt">'+s.title+'</div>'
-          +vias.map(c=>'<div class="rvia">▸ '+c.label
-            +(c.requires?'<br><span class="rgate">'+c.requires+'</span>':'')+'</div>').join('')
+          +vias.map(c=>'<div class="rvia">▸ '+eh(c.label)
+            +(c.requires?'<br><span class="rgate">'+eh(c.requires)+'</span>':'')+'</div>').join('')
           +'</div>';
       });
       html+='</div>';}
@@ -1197,7 +1257,7 @@ document.getElementById('pages').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('dclose').addEventListener('click',()=>{drawer.classList.remove('open');clearFocus();});
 stage.addEventListener('click',e=>{if(e.target===stage||e.target.classList.contains('canvas')){drawer.classList.remove('open');clearFocus();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer.classList.remove('open');document.getElementById('pubdrop').classList.remove('open');document.getElementById('lightbox').classList.remove('open');clearFocus();}});
-q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||(n.title+' '+(n.prose||'')).toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('.node').forEach(el=>{const n=el._node;if(!n)return;const hit=!v||[n.id,n.title,n.prose,n.speaker,n.dealt,JSON.stringify(n.choices),JSON.stringify(n.negotiation)].join(' ').toLowerCase().includes(v);el.classList.toggle('q-dim',!hit);});
   if(document.getElementById('artpane').dataset.built)applyArtFilter();
   if(document.getElementById('musicpane').dataset.built)applyMusicFilter();});
 
@@ -1209,7 +1269,7 @@ q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.qu
 const AFLAGS=new Set(DATA.flags||[]);
 let artGrp='ALL',artSub='ALL';
 const ARTBASE=location.protocol==='file:'?'public/art/':'/art/';
-const eh=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function eh(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function flagDirty(){const base=new Set(DATA.flags||[]);let n=0;
   AFLAGS.forEach(x=>{if(!base.has(x))n++;});base.forEach(x=>{if(!AFLAGS.has(x))n++;});return n;}
 function refreshFlagUI(){
@@ -1400,7 +1460,10 @@ function buildSim(){
   const totalEx=Object.values(S.perPolicy).reduce((a,p)=>a+p.exceptions.length,0);
   const totalViol=Object.values(S.perPolicy).reduce((a,p)=>a+p.violations.length,0);
   const totalAbort=Object.values(S.perPolicy).reduce((a,p)=>a+p.aborted,0);
-  let html='<div class="sim-h">SIMULATOR · FLIGHT RECORD</div>'
+  let html='<div class="sim-h">CURRENT BUILD · BRANCH COVERAGE</div>'
+    +'<p class="sim-sub">'+DATA.audit.last.toLocaleString()+' complete biographies including targeted routes. Select a scene for replay commands. Counts show which branches were exercised. The sample does not estimate player odds.</p>'
+    +'<div class="sim-cards">'+Object.entries(DATA.audit.summary).map(([name,x])=>'<div class="sim-card '+(x.missed.length?'bad':'good')+'"><b>'+x.reached+'/'+x.total+'</b><span>'+eh(name)+'</span></div>').join('')+'</div>'
+    +'<div class="sim-h">ARCHIVE · BEFORE NEGOTIATIONS</div>'
     +'<p class="sim-sub">'+totalRuns.toLocaleString()+' complete biographies · '+S.policies.length+' pilot personalities · generated '+S.generated.slice(0,16).replace('T',' ')+' · '+(S.wallMs/1000).toFixed(0)+'s wall</p>'
     +'<div class="sim-cards">'
     +'<div class="sim-card"><b>'+totalRuns.toLocaleString()+'</b><span>biographies</span></div>'
@@ -1458,7 +1521,7 @@ function buildSim(){
   }else html+='<p class="sim-note">Every scene was reached. The graph breathes everywhere.</p>';
   if(S.coverage.neverTaken.length){
     html+='<p class="sim-sub" style="margin-top:14px">Choices never once taken (with observed gate pass rates):</p><table class="simtable"><tr><th>SCENE</th><th>CHOICE</th><th>GATED</th><th>GATE PASS</th></tr>'
-      +S.coverage.neverTaken.map(c=>'<tr><td>'+titleOf(c.key)+'</td><td>'+c.label+'</td><td>'+(c.gated?'yes':'no')+'</td><td class="num">'+(c.passRate==null?'—':(100*c.passRate).toFixed(1)+'%')+'</td></tr>').join('')+'</table>';
+      +S.coverage.neverTaken.map(c=>'<tr><td>'+titleOf(c.key)+'</td><td>'+eh(c.label)+'</td><td>'+(c.gated?'yes':'no')+'</td><td class="num">'+(c.passRate==null?'—':(100*c.passRate).toFixed(1)+'%')+'</td></tr>').join('')+'</table>';
   }
   if(S.coverage.hardGates.length){
     html+='<div class="sim-h">HARDEST GATES</div><p class="sim-sub">Requires-clauses that almost never open when tested. Intentional summits should live here; accidents should not.</p>'
