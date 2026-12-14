@@ -9,6 +9,7 @@
   ],
   "redirects": [
     { "source": "/leaderboard", "destination": "/ledger", "permanent": true },
-    { "source": "/map/:path*", "destination": "/studio", "permanent": true }
+    { "source": "/map", "destination": "/studio", "permanent": true },
+    { "source": "/map/", "destination": "/studio", "permanent": true }
   ]
 }

@@ -8,7 +8,7 @@ Open [Fate Studio](https://fate.cx/studio) with the existing passphrase, or open
 
 [Open the Studio preview](https://fate-4w7jfvffn-buxors.vercel.app/map) with the existing map passphrase. This snapshot of `e5b0e6f` runs on the Fate project's Vercel preview environment. It contains the encrypted panel and its media. Publishing and media saves are disabled. Drafts stay in the tab.
 
-The production build writes one encrypted page at `/studio`. Old `/map` bookmarks redirect there, including links to specific scenes. The local `map.html` source and passphrase stay the same. To reverse this move, restore the output path in `scripts/map/encrypt.mjs` and remove the matching redirect in `vercel.json` together.
+The production build writes one encrypted page at `/studio`. Both `/map` and `/map/` redirect there, including links to specific scenes. The local `map.html` source and passphrase stay the same. To reverse this move, restore the output path in `scripts/map/encrypt.mjs` and remove both redirects in `vercel.json` together.
 
 The review snapshot remains separate and contains no player or backend. To retire the preview, remove only deployment `dpl_yagf5TbW1VE5YAnPfiX6F67ouUKU` from the `fate` project.
 
