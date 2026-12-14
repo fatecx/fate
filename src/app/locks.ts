@@ -142,6 +142,9 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
       if (inner.k === 'flag' && inner.key.startsWith('neg_')) {
         return { register: 'closed', text: 'lost leverage during the negotiation' }
       }
+      if (inner.k === 'flag' && inner.key === 'control' && inner.v === 'shared') {
+        return { register: 'closed', text: 'your independent director vetoed a separate job deal' }
+      }
       if (inner.k === 'flag' && FLAG_CLOSED[inner.key]) {
         return { register: 'closed', text: FLAG_CLOSED[inner.key] }
       }

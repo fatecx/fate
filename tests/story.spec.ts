@@ -47,6 +47,31 @@ describe('Hyperchute', () => {
     expect(evalPred(when, st)).toBe(false)
   })
 
+  it('prices control at the table and lets the independent veto a personal job deal', () => {
+    const board = getScene(CONTENT, 'hyperchute', 'h_board')
+    const offer = getScene(CONTENT, 'hyperchute', 'h_offer')
+    for (const pct of [54.9, 55, 71.1]) for (const score of [-2, -1, 0, 1, 2]) {
+      const st = start('hyperchute')
+      st.company.capTable = [{ who: 'founder', pct }, { who: 'june', pct: 100 - pct }]
+      st.company.flags.neg_h_board = score
+      applyEffects(st, [{ e: 'rel', who: 'marcus', aff: 1 }])
+      const legal = board.choices.map(c => choiceLegal(st, c))
+      expect(legal).toEqual([score > 0, true, pct >= 55 && score < 0, score === 0])
+      for (const [i, allowed] of legal.entries()) {
+        if (!allowed) continue
+        const signed = structuredClone(st)
+        answer(signed, 'h_board', i)
+        expect(signed.company.flags.control).toBe(i === 1 ? 'shared' : 'founder')
+        expect(offer.choices.map(c => choiceLegal(signed, c))).toEqual([true, i !== 1, true])
+        if (i === 2) {
+          expect(signed.world.reputation).toBeLessThan(st.world.reputation)
+          expect(signed.company.stress).toBeGreaterThan(st.company.stress)
+          expect(signed.world.rels.june.affinity).toBeLessThan(0)
+        }
+      }
+    }
+  })
+
   it('distinguishes surrender, a fractional majority and the Series A rescue', () => {
     const st = start('hyperchute')
     const closed = reduce(CONTENT, st, { t: 'surrender' })

@@ -24,3 +24,9 @@ export const COURIERS_MIDDLE: Pred = flag('couriers_middle')
 
 /** Sofia took MERIDIAN's letter. Her code stayed; she did not. */
 export const SOFIA_GONE: Pred = flag('sofia_gone')
+
+/** The charter lets a founder with 55% insist on the deciding vote. */
+export const CAN_INSIST: Pred = { k: 'stake', who: 'founder', cmp: 'gte', v: 55 }
+export const JUNE_BACKS: Pred = { k: 'flag', scope: 'company', key: 'neg_h_board', cmp: 'gte', v: 1 }
+export const JUNE_OBJECTS: Pred = { k: 'flag', scope: 'company', key: 'neg_h_board', cmp: 'lte', v: -1 }
+export const SHARED_BOARD: Pred = flag('control', 'shared')

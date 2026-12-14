@@ -27,6 +27,17 @@ function leaves(p: Pred, negate = false): Pred[] {
 const name = (id: string): string => CONTENT.characters[id]?.name ?? id
 
 describe('lock copy coverage', () => {
+  it('explains the veto even if Marcus would hire the founder', () => {
+    const st = newGame(CONTENT, 3)
+    st.company.flags.control = 'shared'
+    st.world.rels.marcus = { met: true, affinity: 1, respect: 0, standing: 'neutral' }
+    const gate = getScene(CONTENT, 'hyperchute', 'h_offer').choices[1].requires!
+    expect(lockCopy(gate, st, name)).toEqual({
+      closed: ['your independent director vetoed a separate job deal'],
+      needs: [],
+    })
+  })
+
   it('credits the route that unlocked an option, even when a different route comes first', () => {
     const st = newGame(CONTENT, 1)
     const terms = getScene(CONTENT, 'teleport', 't_hale_terms').choices[0].requires

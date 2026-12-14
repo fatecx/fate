@@ -1,5 +1,5 @@
 import type { SceneDef } from '../schema'
-import { SOFIA_GONE } from './preds'
+import { SHARED_BOARD, SOFIA_GONE } from './preds'
 
 /** HYPERCHUTE — Act Three: RECKONING. The accident, the storm, the offer. */
 export const ACT_THREE: readonly SceneDef[] = [
@@ -231,6 +231,10 @@ export const ACT_THREE: readonly SceneDef[] = [
         leadIn:
           'On Sunday afternoon, Marcus climbs the stairs with a thick contract folder. Downstairs, Mrs. Delgado still has the loan agreement in her ledger. If you sell, she gets the first $20,000 of your proceeds.',
       },
+      {
+        when: SHARED_BOARD,
+        leadIn: 'When Marcus calls on Sunday, you put the captain on speaker. “You can hear him out,” she says. “If he starts talking about a job for you, that part of the conversation is over.”',
+      },
     ],
     when: {
       k: 'all',
@@ -252,7 +256,13 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
       {
         label: 'Join MERIDIAN yourself as an executive.',
-        requires: { k: 'rel', who: 'marcus', field: 'affinity', cmp: 'gte', v: 1 },
+        requires: {
+          k: 'all',
+          of: [
+            { k: 'not', p: SHARED_BOARD },
+            { k: 'rel', who: 'marcus', field: 'affinity', cmp: 'gte', v: 1 },
+          ],
+        },
         effects: [
           { e: 'flag', scope: 'company', key: 'offer_done', v: true },
           { e: 'end', ending: 'become_them' },

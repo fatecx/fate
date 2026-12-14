@@ -1,5 +1,5 @@
 import type { SceneDef } from '../schema'
-import { COURIERS_ALLY, COURIERS_ENEMY, COURIERS_MIDDLE } from './preds'
+import { CAN_INSIST, COURIERS_ALLY, COURIERS_ENEMY, COURIERS_MIDDLE, JUNE_BACKS, JUNE_OBJECTS } from './preds'
 
 /** HYPERCHUTE — Act Two: FIGHT. The clone war, the street, the money. */
 export const ACT_TWO: readonly SceneDef[] = [
@@ -612,7 +612,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'WHO HOLDS THE GAVEL',
     priority: true,
     leadIn:
-      'The lawyers have traded seven drafts of the board agreement. One line is still blank, and June has laid her pen across it.',
+      'After seven drafts the deciding vote is still up for grabs. With at least 55% of the shares you can insist on it. Below that, you’ll need June’s signature.',
     when: {
       k: 'all',
       of: [
@@ -622,7 +622,21 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'The lawyers bring you the final draft. A founder with at least 55% can keep the deciding vote. Otherwise the two sides must agree on an independent director.',
+      'June draws twelve boxes down the margin. “I can live with you breaking ties if we go through the books together every month. Otherwise, let’s pick an independent director.”',
+    vary: [
+      {
+        when: { k: 'all', of: [{ k: 'not', p: CAN_INSIST }, JUNE_OBJECTS] },
+        prose: 'June leaves the signature line blank. With your stake below 55%, you need to agree on an independent director to break ties.',
+      },
+      {
+        when: JUNE_BACKS,
+        prose: 'June slides the pen across the table. “I’ll back you for the deciding vote. Or we can still give it to someone we both trust.”',
+      },
+      {
+        when: JUNE_OBJECTS,
+        prose: 'June shuts her folder. “Pick an independent with me. Use your shares to push this through and I’ll put my objection in the minutes. Every investor will read it.”',
+      },
+    ],
     axis: {
       left: 'JUNE DOUBTS YOU',
       right: 'JUNE TRUSTS YOU',
@@ -715,18 +729,18 @@ export const ACT_TWO: readonly SceneDef[] = [
     ],
     choices: [
       {
-        label: 'Keep the deciding vote as founder.',
+        label: 'Keep the deciding vote with June’s backing.',
         foley: 'pen',
-        requires: { k: 'stake', who: 'founder', cmp: 'gte', v: 55 },
+        requires: JUNE_BACKS,
         effects: [
           { e: 'flag', scope: 'company', key: 'board_set', v: true },
           { e: 'flag', scope: 'company', key: 'control', v: 'founder' },
           { e: 'score', d: 1 },
         ],
-        result: 'You keep control of the board. June backs your decisions twice during the first year, and on the third major vote she votes against you.',
+        result: 'June initials the line beside your name and calls her partners from the hallway. Through the open door you hear her tell them why she trusts you with the vote.',
       },
       {
-        label: 'Split control evenly with one shared independent.',
+        label: 'Let an independent break ties and veto personal job deals.',
         foley: 'pen',
         effects: [
           { e: 'flag', scope: 'company', key: 'board_set', v: true },
@@ -734,7 +748,29 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
           { e: 'stress', d: 3 },
         ],
-        result: 'When you and June disagree, the independent director gets the deciding vote. You pick a retired ferry captain who keeps every meeting short and honest.',
+        result: 'You and June pick a retired ferry captain to break ties. She insists on one rule before she takes the seat. While the company is up for sale, you can’t negotiate a separate executive job with the buyer.',
+      },
+      {
+        label: 'Force the vote through over June’s objection.',
+        requires: { k: 'all', of: [CAN_INSIST, JUNE_OBJECTS] },
+        effects: [
+          { e: 'flag', scope: 'company', key: 'board_set', v: true },
+          { e: 'flag', scope: 'company', key: 'control', v: 'founder' },
+          { e: 'rel', who: 'june', aff: -2, resp: -1 },
+          { e: 'rep', d: -1 },
+          { e: 'stress', d: 7 },
+        ],
+        result: 'Your shares carry the motion. June emails the minutes to every investor before you reach the elevator. You spend the ride down watching their names light up your phone.',
+      },
+      {
+        label: 'Keep the deciding vote and accept monthly reviews.',
+        requires: { k: 'flag', scope: 'company', key: 'neg_h_board', cmp: 'eq', v: 0 },
+        effects: [
+          { e: 'flag', scope: 'company', key: 'board_set', v: true },
+          { e: 'flag', scope: 'company', key: 'control', v: 'founder' },
+          { e: 'stress', d: 3 },
+        ],
+        result: 'June signs beside your name. The first review runs past midnight while the two of you work out what each delivery costs on a rainy day.',
       },
     ],
   },

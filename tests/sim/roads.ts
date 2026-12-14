@@ -51,7 +51,7 @@ export const IPO_ROAD: RegExp[] = [
   /Give her 2% more equity as a co-founder/,
   /Do the national TV interviews/,
   /Accept \$2M for 20% equity/,
-  /Split control evenly/,
+  /Let an independent break ties/,
   /Ground the fleet/,
   /Give her everything on the record/,
   /Promise full honesty and public safety fixes/,
@@ -63,7 +63,8 @@ export const IPO_ROAD: RegExp[] = [
   /Accept the fair price and take Hyperchute public/,
 ]
 
-export const BECOME_THEM_ROAD: RegExp[] = [...IPO_ROAD.slice(0, -5), /Join MERIDIAN yourself as an executive/]
+// A shared board vetoes a personal deal with the buyer.
+export const BECOME_THEM_ROAD: RegExp[] = [/Keep the deciding vote with June/, ...IPO_ROAD.slice(0, -5), /Join MERIDIAN yourself as an executive/]
 export const WALKAWAY_ROAD: RegExp[] = [...IPO_ROAD.slice(0, -4), /Open-source all of Hyperchute’s technology/]
 
 // ---- TELEPORT witness roads -----------------------------------------------------
