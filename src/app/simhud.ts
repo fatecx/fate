@@ -19,16 +19,17 @@ export interface CalendarInfo {
 }
 
 export function calendarFor(epoch: number): CalendarInfo {
-  const base = new Date(2031, 2, 3) // Mar 3, 2031
-  const d = new Date(base.getTime() + epoch * 7 * 86400_000)
-  const monthIndex = d.getMonth()
-  const day = d.getDate()
-  const yearNum = d.getFullYear()
-  const daysInMonth = new Date(yearNum, monthIndex + 1, 0).getDate()
+  // UTC keeps the founder's calendar identical across time zones and daylight-saving changes.
+  const d = new Date(Date.UTC(2031, 2, 3 + epoch * 7))
+  const monthIndex = d.getUTCMonth()
+  const day = d.getUTCDate()
+  const yearNum = d.getUTCFullYear()
+  const daysInMonth = new Date(Date.UTC(yearNum, monthIndex + 1, 0)).getUTCDate()
   const monthQuarter = Math.min(4, Math.max(1, Math.ceil((day / daysInMonth) * 4)))
-  const jan1 = new Date(yearNum, 0, 1).getTime()
+  const jan1 = Date.UTC(yearNum, 0, 1)
+  const daysInYear = (Date.UTC(yearNum + 1, 0, 1) - jan1) / 86400_000
   const dayOfYear = Math.floor((d.getTime() - jan1) / 86400_000) + 1
-  const yearPct = Math.min(100, Math.max(2, Math.round((dayOfYear / 365) * 100)))
+  const yearPct = Math.min(100, Math.max(2, Math.round((dayOfYear / daysInYear) * 100)))
   const mon = MONTHS[monthIndex]
   return {
     monthYear: `${mon} ${yearNum}`,
@@ -40,10 +41,13 @@ export function calendarFor(epoch: number): CalendarInfo {
   }
 }
 
-function fmtMoney(n: number): string {
-  const abs = Math.abs(n)
-  const s = abs >= 1_000_000 ? `$${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M` : `$${Math.round(abs / 1000)}k`
-  return (n < 0 ? '−' : '') + s
+export function fmtMoney(n: number): string {
+  const amount = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  const value = amount >= 1_000_000_000 ? `${Number((amount / 1_000_000_000).toFixed(1))}B`
+    : amount >= 1_000_000 ? `${Number((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`
+    : amount >= 1_000 ? `${Math.round(amount / 1_000)}k` : String(Math.round(amount))
+  return `${sign}$${value}`
 }
 
 function shortHolderName(ch: CharacterDef | undefined, fallback: string): string {

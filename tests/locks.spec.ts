@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
 import { COMPANY_ORDER } from '../src/engine/types'
 import type { Pred } from '../src/engine/predicates'
-import { FLAG_PHRASES, phraseLeaf } from '../src/app/locks'
+import { getScene, newGame } from '../src/engine/reduce'
+import { FLAG_PHRASES, earnedBadge, lockCopy, phraseLeaf } from '../src/app/locks'
 
 function leaves(p: Pred, negate = false): Pred[] {
   switch (p.k) {
@@ -26,6 +27,24 @@ function leaves(p: Pred, negate = false): Pred[] {
 const name = (id: string): string => CONTENT.characters[id]?.name ?? id
 
 describe('lock copy coverage', () => {
+  it('credits the route that unlocked an option, even when a different route comes first', () => {
+    const st = newGame(CONTENT, 1)
+    const terms = getScene(CONTENT, 'teleport', 't_hale_terms').choices[0].requires
+    st.company.flags.neg_t_hale_terms = 2
+    expect(earnedBadge(terms, st, name)).toBe('NEGOTIATION WON')
+    st.company.flags.neg_t_hale_terms = 0
+    expect(earnedBadge(terms, st, name)).toBeNull()
+    st.company.flags.delay_named = true
+    expect(earnedBadge(terms, st, name)).toBe('NAMED DELAY')
+  })
+
+  it('shows alternative qualifying investments as either route', () => {
+    const st = newGame(CONTENT, 1)
+    const choices = getScene(CONTENT, 'teleport', 't_hotel_card').choices
+    const gate = choices.find((c) => c.requires?.k === 'any')!.requires!
+    expect(lockCopy(gate, st, name).needs).toEqual([`${FLAG_PHRASES.june_seat} or ${FLAG_PHRASES.june_angel}`])
+  })
+
   it('every requires-leaf in all content phrases cleanly in fiction', () => {
     for (const chId of COMPANY_ORDER) {
       for (const scene of CONTENT.chapters[chId].scenes) {

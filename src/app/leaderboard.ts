@@ -22,7 +22,7 @@ function endingChips(endings: string[]): string {
       const ending = ch?.endings.find((x) => x.id === endingId)
       if (!ch) return ''
       const kind = ending?.kind ?? ''
-      return `<span class="lb-chip ${kind === 'triumph' ? 'gold' : ''}" title="${esc(ending?.title ?? '')}">${esc(ch.title)}${kind === 'triumph' ? ' · IPO' : ''}</span>`
+      return `<span class="lb-chip ${kind === 'triumph' ? 'gold' : ''}" title="${esc(ending?.title ?? '')}">${esc(ch.title)}${kind === 'triumph' ? (company === 'skyline' ? ' · ASCENT' : ' · IPO') : ''}</span>`
     })
     .join('')
 }

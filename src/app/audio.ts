@@ -95,6 +95,8 @@ function loadBuffer(id: string): Promise<AudioBuffer | null> {
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
     .then((ab) => (ctx ? ctx.decodeAudioData(ab) : null))
     .catch(() => null) // missing bed = silence, play continues
+  // Keep recent cues. Decoded, the full soundtrack can occupy over a gigabyte.
+  if (buffers.size >= 12) buffers.delete(buffers.keys().next().value!)
   buffers.set(id, p)
   return p
 }
@@ -227,10 +229,16 @@ async function startMusicCycle(def: SoundDef, fadeIn: number): Promise<Lane | nu
 }
 
 let applying = false
+let refreshRequested = false
 /** Reconcile the decks with the wanted state. Serialized; latest wins. */
 async function reconcile(): Promise<void> {
-  if (applying || !ctx) return
+  if (!ctx) return
+  if (applying) {
+    refreshRequested = true
+    return
+  }
   applying = true
+  refreshRequested = false
   // The cut law: entering a picture score is abrupt; leaving one is quick;
   // everything else modulates at musical pace.
   const intoFilm = isFilmId(wantMood) && musicLane?.id !== wantMood
@@ -278,16 +286,8 @@ async function reconcile(): Promise<void> {
   } finally {
     applying = false
   }
-  // State may have moved while we awaited decode — settle it.
-  if (
-    wantMood !== (musicLane?.id ?? null) ||
-    wantTakeKey !== curTakeKey ||
-    wantAmbKey !== curAmbKey ||
-    wantAccent !== (accentLane?.id ?? null) ||
-    wantTension !== tensionOn
-  ) {
-    void reconcile()
-  }
+  // A missing track means silence. Only a newer request warrants another pass.
+  if (refreshRequested) void reconcile()
 }
 
 export interface StageState {
@@ -321,6 +321,7 @@ export function setStage(s: StageState): void {
 /** Hard cut for restarts: every lane stops fast, one-shot dedupe clears.
  *  The next setStage starts the stage from silence. */
 export function resetStage(): void {
+  if (applying) refreshRequested = true
   wantMood = null
   wantTakeKey = ''
   curTakeKey = ''
@@ -481,33 +482,12 @@ function playOnce(def: SoundDef | undefined): void {
   })
 }
 
-/** Warm the whole cabinet after ignition — small files, fire-and-forget. */
-function warm(): void {
-  for (const d of [
-    ...Object.values(AMBIENCE),
-    ...Object.values(MOODS),
-    TENSION,
-    ...Object.values(STINGERS),
-    ...Object.values(FOLEY),
-    ...Object.values(SCENE_BEDS),
-  ]) {
-    void loadBuffer(d.id)
-  }
-  // Alternate takes warm too — the first crossfade should never stutter.
-  for (const d of Object.values(MOODS)) {
-    for (let n = 2; n <= (d.takes ?? 1); n++) void loadBuffer(`${d.id}_${n}`)
-  }
-}
-
 /** Browsers gate audio behind a gesture; the first click starts the stage. */
 export function igniteOnFirstGesture(): void {
   const ignite = (): void => {
     const c = ensureCtx()
     if (!c) return
-    void c.resume().then(() => {
-      warm()
-      void reconcile()
-    })
+    void c.resume().then(reconcile).catch(() => { /* audio may be blocked */ })
   }
   window.addEventListener('pointerdown', ignite, { once: true, capture: true })
   window.addEventListener('keydown', ignite, { once: true, capture: true })

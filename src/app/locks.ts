@@ -101,6 +101,7 @@ export function earnedBadge(p: Pred | undefined, st: GameState, name: (id: strin
       case 'all':
       case 'any': {
         for (const child of node.of) {
+          if (node.k === 'any' && !evalPred(child, st)) continue
           const hit = pick(child)
           if (hit) return hit
         }
@@ -199,6 +200,15 @@ export interface LockCopy {
 
 /** Full lock copy for a failing `requires`. */
 export function lockCopy(requires: Pred, st: GameState, name: (id: string) => string): LockCopy {
+  if (requires.k === 'all') {
+    const unmet = requires.of.filter((p) => !evalPred(p, st)).map((p) => lockCopy(p, st, name))
+    return { closed: unmet.flatMap((c) => c.closed), needs: unmet.flatMap((c) => c.needs) }
+  }
+  if (requires.k === 'any' && !evalPred(requires, st)) {
+    const options = requires.of.map((p) => lockCopy(p, st, name))
+    const available = options.filter((c) => !c.closed.length).map((c) => c.needs.join(' and '))
+    if (available.length) return { closed: [], needs: [available.join(' or ')] }
+  }
   const closed: string[] = []
   const needs: string[] = []
   for (const leaf of failingLeaves(requires, st)) {

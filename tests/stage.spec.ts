@@ -11,7 +11,8 @@ import {
   splitQuoteAwareSentences,
   traitUnlocked,
 } from '../src/app/stage'
-import { simHudHtml } from '../src/app/simhud'
+import { applyEffects } from '../src/engine/effects'
+import { calendarFor, fmtMoney, simHudHtml } from '../src/app/simhud'
 
 describe('dramatic full-bleed stage', () => {
   it('splits sentences without tearing spoken quotes apart', () => {
@@ -57,6 +58,30 @@ describe('dramatic full-bleed stage', () => {
     const toasts = buildMemoryToasts(sc.choices[0].effects, CONTENT.characters, 'HYPERCHUTE')
     expect(toasts.some((t) => t.headline.includes('1%') && t.headline.includes('HYPERCHUTE'))).toBe(true)
     expect(toasts.some((t) => t.headline.includes('Mrs. Delgado') && t.headline.includes('remember'))).toBe(true)
+  })
+
+  it('shows the investor’s actual stake after a repeat grant and dilution', () => {
+    const st = newGame(CONTENT, 42)
+    const grant = [{ e: 'stake', who: 'june', d: 20 }] as const
+    applyEffects(st, grant)
+    applyEffects(st, grant)
+    const toasts = buildMemoryToasts(grant, CONTENT.characters, 'HYPERCHUTE', st)
+    expect(toasts[0].headline).toContain('36%')
+    expect(simHudHtml(st, CONTENT.characters, String)).toContain('36%')
+  })
+
+  it('keeps the incorporation date and week boundaries stable across years', () => {
+    expect(calendarFor(0).fullDate).toBe('MAR 3, 2031')
+    expect(calendarFor(43).fullDate).toBe('DEC 29, 2031')
+    expect(calendarFor(44).fullDate).toBe('JAN 5, 2032')
+    expect(calendarFor(52).fullDate).toBe('MAR 1, 2032')
+  })
+
+  it('distinguishes small overdrafts from zero and abbreviates billion-dollar balances', () => {
+    expect(fmtMoney(-125)).toBe('−$125')
+    expect(fmtMoney(0)).toBe('$0')
+    expect(fmtMoney(1_200_000)).toBe('$1.2M')
+    expect(fmtMoney(2_100_000_000)).toBe('$2.1B')
   })
 
   it('preserves authored hiddenTrait dossiers across the cast', () => {

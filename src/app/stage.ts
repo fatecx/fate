@@ -287,6 +287,7 @@ export function buildMemoryToasts(
   effects: readonly Effect[],
   characters: Record<string, CharacterDef>,
   companyName: string,
+  after?: GameState,
 ): MemoryToast[] {
   const toasts: MemoryToast[] = []
   const relDelta = new Map<string, number>()
@@ -297,9 +298,10 @@ export function buildMemoryToasts(
     } else if (fx.e === 'stake' && fx.d > 0) {
       const ch = characters[fx.who]
       const whoName = shortCharName(ch, fx.who)
+      const stake = after?.company.capTable.find((s) => s.who === fx.who)?.pct ?? fx.d
       toasts.push({
         who: ch ? fx.who : undefined,
-        headline: `${whoName} now holds ${fx.d}% of ${companyName}.`,
+        headline: `${whoName} now holds ${Number(stake.toFixed(1))}% of ${companyName}.`,
         tone: 'warn',
       })
     }
