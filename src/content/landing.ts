@@ -1,3 +1,5 @@
+import { HYPERCHUTE } from './hyperchute'
+
 /**
  * The front door — marketing copy and art for fate.cx's landing scroll.
  * Content is data: the renderer in src/app/landing.ts reads this and nothing
@@ -117,7 +119,7 @@ export const PITCH: readonly LandingPanel[] = [
     kicker: 'THE GAME',
     art: 'world_roadshow',
     paras: [
-      'A sci-fi epic of desire, grit, and consequence, spanning two decades of cofounder fallouts, board politics, bad press, death, fortune, and billions in capital.',
+      'Build three companies in one lifetime. Choose your partners, fight for board seats, and decide how much control to give up to make payroll. Twenty-five years after you begin, look back at who stayed and what survived.',
     ],
   },
 ]
@@ -145,21 +147,16 @@ export const CHAPTERS: readonly ChapterCard[] = [
 ]
 
 /** The demo cliffhanger — the real opening scene, rendered read-only. */
+const openingScene = HYPERCHUTE.scenes.find(s => s.id === HYPERCHUTE.entry)!
 export const CLIFFHANGER = {
   kicker: 'THE FIRST SCENE',
-  sceneId: 'h_seedling',
+  sceneId: openingScene.id,
   demo: {
     speakerName: 'Mrs. Delgado',
     speakerRole: 'Landlady — Sudz & Spin',
-    leadIn:
-      'It is your first week working out of the room above the laundromat. At 8 a.m., while you solder a motor mount, you hear footsteps coming up the stairs. Your landlady wants to talk.',
-    prose:
-      'Mrs. Delgado owns the laundromat and the building, and everyone on this block respects her. She comes upstairs with your rent envelope and asks why your machines are running every day. “Don’t you have a job?” she asks. You explain your plan to build an overhead delivery line that lowers packages gently onto porches across the neighborhood, including the Flats. She looks at the hanging prototype for a minute. “My granddaughter waits forty minutes for a bus to bring her insulin,” she says. She pulls a second envelope from her apron with ten thousand dollars in cash inside and sets it on your workbench. “I was saving for a cruise, but I want to invest in your company instead.”',
-    choices: [
-      'Take $10k for 1% on a signed receipt',
-      'Take $10k as a loan and repay double',
-      'Turn down her $10k cruise savings',
-    ],
+    leadIn: openingScene.leadIn ?? '',
+    prose: openingScene.prose,
+    choices: openingScene.choices.map(c => c.label),
   },
 }
 
@@ -195,7 +192,7 @@ export const FEATURES: readonly LandingPanel[] = [
     head: 'NOTHING CAN BE UNDONE',
     art: null,
     paras: [
-      'One life. No reloads, no retries, no fresh starts. Every choice is final the moment you make it, and the finished biography stays on the record forever.',
+      'Your signature opens one biography. Return to your last decision and play forward. The choices you already made stay on the record.',
     ],
     sig: { label: 'FOUNDER OF RECORD', value: 'Nº 4F2A81C3 · PERMANENT' },
   },
@@ -206,7 +203,7 @@ export const RECORD: LandingPanel = {
   art: 'world_legend_clip',
   head: 'THE LEDGER',
   paras: [
-    'Every ending is stamped to a public ledger. See how many founders reached the bell, how many went bankrupt, and how the community split on the choices that hurt.',
+    'Compare endings on the public ledger. The decision percentages combine human players with the original simulated founders.',
   ],
 }
 
@@ -225,7 +222,7 @@ export const PRICE_CHIP = 'ONE LIFE · $20'
 /** The guarantee — plain words first, the fiction as the boundary. */
 export const GUARANTEE_LABEL = 'MONEY-BACK GUARANTEE'
 export const GUARANTEE =
-  'Play the opening at no risk. Until your first company’s papers are stamped — about the first fifteen minutes — withdraw and your $20 comes back in full. After that, the life is yours. Permanently.'
+  'You can withdraw for a full refund while your first company is open and its papers are unsigned. Filing the papers or closing the company makes your choices permanent.'
 
 export const CTA_LABEL = 'Incorporate →'
 
@@ -245,16 +242,16 @@ const EN_UI: LandingUiCopy = {
   world: 'THE WORLD',
   effects: { cash: 'cash', equity: 'equity', stress: 'stress', reputation: 'cred' },
   odds: {
-    kicker: 'LAUNCHED FOR MACHINES FIRST',
+    kicker: 'THE ORIGINAL PLAYTEST',
     headBefore: '',
-    headAfter: ' AI founders lived it before you.',
+    headAfter: ' simulated founder lives.',
     labels: [
-      'watched their first company die',
+      'went bankrupt at Hyperchute',
       'were removed by their own boards',
-      'rang the bell',
+      'took Hyperchute public',
       'took all three companies to the top',
     ],
-    body: 'The machines set the bar — and left the summit unclaimed. The doors are now open to humans; every life goes on the same ledger, marked ✍ or ◉.',
+    body: 'These results come from an earlier version, before live negotiations. The ledger marks human founders with ✍ and simulated founders with ◉.',
   },
   ledgerLink: 'OPEN THE FOUNDERS’ LEDGER ↗',
   signatureJoin: ' of founders ',
@@ -262,7 +259,7 @@ const EN_UI: LandingUiCopy = {
   meta: {
     title: 'FATE, INC. — The Immutable Founder Saga',
     description:
-      'A narrative adventure crossed with a startup founder sim. Three companies, two decades, one life — permanent, on the record.',
+      'A narrative adventure crossed with a startup founder sim. Three companies. One life. Look back 25 years after your first decision.',
     ogDescription:
       'One life. Three companies. Every scar carries forward. A sci-fi founder epic where your decisions are immutable.',
     twitterDescription: 'One life. Three companies. Every scar carries forward.',
@@ -464,7 +461,7 @@ export const ZH_CN_LANDING: LandingCopy = {
     'hired the couriers as full-time employees': '让快递员全部成为正式员工',
     'grounded the fleet before the city ordered it': '在市政府开口前就让全部穿梭机停飞',
     'gave Nadia the full fault report on the record': '把完整故障报告交给纳迪娅，并允许公开引用',
-    'let Sofia publish the full report so she stayed': '让索菲娅公开一切——她留了下来',
+    'promised public safety fixes and kept Sofia on the team': '承诺公开安全整改措施，留住了索菲娅',
     'turned down Marcus Vale’s two hundred million buyout': '拒绝了马库斯·维尔的两亿美元',
     'priced the IPO fairly and rang the opening bell': '如实定价并敲响了上市钟',
   },

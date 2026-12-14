@@ -10,7 +10,7 @@
  *     and direct Incorporation CTA above the fold and at the close.
  */
 import { CONTENT } from '../content/world'
-import { getScene } from '../engine/reduce'
+import { getScene, newGame, reduce } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
 import { artUrl, cineUrl, pubUrl } from './assets'
 import {
@@ -30,8 +30,6 @@ function esc(s: string): string {
 
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
 const CHAPTER_META: readonly {
-  num: string
-  years: string
   place: string
   art: string
   slate: string
@@ -39,8 +37,6 @@ const CHAPTER_META: readonly {
   tags: readonly string[]
 }[] = [
   {
-    num: 'CHAPTER 01',
-    years: '2031 — 2036',
     place: 'THE FLATS',
     art: 'world_first_drop',
     slate: 'CHAPTER 01 · HYPERCHUTE',
@@ -49,18 +45,14 @@ const CHAPTER_META: readonly {
     tags: ['PERMITS OR ROGUE LAUNCH', 'BOARD CONTROL', 'GARAGE TO IPO'],
   },
   {
-    num: 'CHAPTER 02',
-    years: '2037 — 2043',
     place: 'LUNAR RELAY',
     art: 'cut_first_walk',
     slate: 'CHAPTER 02 · TELEPORT',
     stakes:
-      'One brilliant physicist, eight lunar relay satellites, and a 2.6-second signal gap you can either name honestly or hide behind magic. Meanwhile an AI fund called ALEPH is pricing every word you put on the record.',
+      'One brilliant physicist, a network of lunar relay satellites, and a 2.6-second signal gap you can either name honestly or hide behind magic. Meanwhile an AI fund called ALEPH is pricing every word you put on the record.',
     tags: ['THE 2.6s SIGNAL GAP', 'COFOUNDER SCHISM', 'ALEPH CAPITAL'],
   },
   {
-    num: 'CHAPTER 03',
-    years: '2044 — 2050',
     place: 'EQUATORIAL PLATFORM',
     art: 'cut_s_year_two_night',
     slate: 'CHAPTER 03 · SKYLINE',
@@ -116,7 +108,7 @@ function chaptersHtml(copy: LandingCopy): string {
       <section class="ld-sec ld-sec-chapter" id="ld-ch-${idx + 1}" data-ld-stop data-art="${esc(art)}" data-slate="${esc(m.slate)}">
         <div class="ld-chap-meta">
           <span class="ld-kicker">${esc(c.kicker)}</span>
-          <span class="ld-chap-yr">${esc(m.years)} · ${esc(m.place)}</span>
+          <span class="ld-chap-yr">${esc(m.place)}</span>
         </div>
         <h2 class="ld-chap-title">${esc(c.name)}</h2>
         <p class="ld-chap-lead">${esc(c.line)}</p>
@@ -133,13 +125,13 @@ function demoSectionHtml(copy: LandingCopy): string {
   return `
   <section class="ld-sec" id="ld-demo" data-ld-stop data-art="${esc(scene.speaker ?? 'marisol')}" data-portrait="1" data-slate="MRS. DELGADO · SCENE 1">
     <div class="ld-kicker">${esc(copy.cliffhanger.kicker)}</div>
-    <h2 class="ld-h2">DON’T YOU HAVE A JOB?</h2>
-    <p class="ld-body ld-demo-intro">Click any choice below to watch your Company Ledger, cap table, and credibility react immediately — the exact play surface of FATE, INC.</p>
+    <h2 class="ld-h2">${esc(scene.title)}</h2>
+    <p class="ld-body ld-demo-intro">Try each offer to see how your cash, ownership, and reputation change. This preview leaves your biography untouched.</p>
     <div class="ld-playbox" id="ldDemo">
       <div class="ld-demo-ledger">
         <div class="ld-dl-cell"><span>DATE</span><b>MAR 2031</b></div>
         <div class="ld-dl-cell" data-ld-bank><span>BANK</span><b>$120k</b></div>
-        <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$4k<i>/wk</i></b></div>
+        <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$${CONTENT.chapters.hyperchute.opening.burn.toLocaleString("en-US")}<i>/wk</i></b></div>
         <div class="ld-dl-cell" data-ld-stress><span>STRESS</span><b>15</b></div>
         <div class="ld-dl-cell" data-ld-cred><span>CRED</span><b>+0</b></div>
       </div>
@@ -180,7 +172,7 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
   const f = (x: number): string => x.toLocaleString(locale)
   const odds = copy.ui.odds
   return `
-  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="cut_s_empty_chair" data-slate="ALEPH · THE ODDS">
+  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="cut_s_empty_chair" data-slate="ALEPH · THE FIRST SIMULATIONS">
     <div class="ld-kicker">${esc(odds.kicker)}</div>
     <h2 class="ld-h2">${esc(odds.headBefore)}${f(ODDS.lives)}${esc(odds.headAfter)}</h2>
     <p class="ld-body">${esc(odds.body)}</p>
@@ -322,7 +314,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
         <nav class="ld-nav">
           <a href="#ld-ch-1">CHAPTERS</a>
           <a href="#ld-demo">TRY IT</a>
-          <a href="#ld-odds">ODDS</a>
+          <a href="#ld-odds">SIMULATIONS</a>
           ${LANDING_LOCALIZATION_ENABLED ? `<button class="ld-lang-btn" type="button" aria-label="${esc(copy.ui.toggleLabel)}" data-locale>${esc(copy.ui.toggle)}</button>` : ''}
           <button class="ld-nav-cta" type="button" data-enter>PLAY · $20 →</button>
         </nav>
@@ -339,9 +331,9 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
             <a class="ld-btn-ghost" href="#ld-demo">TRY SCENE 1 ↓</a>
           </div>
           <div class="ld-facts-strip">
-            <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2050</span></div>
+            <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
             <div class="ld-fact"><b>1 LIFE ONLY</b><span>NO RELOADS</span></div>
-            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString(locale) : '1,000,000'}</b><span>AI RUNS · ${ODDS.allThree} PERFECT</span></div>
+            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString(locale) : '1,000,000'}</b><span>EARLY SIMULATIONS · ${ODDS.allThree} PERFECT</span></div>
           </div>
         </section>
 
@@ -366,6 +358,8 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
 
   el.querySelectorAll<HTMLButtonElement>('[data-enter]').forEach((b) =>
     b.addEventListener('click', () => {
+      window.removeEventListener('resize', onScroll)
+      if (rafId) window.cancelAnimationFrame(rafId)
       applyDocumentLocale('en', EN_LANDING)
       onEnter()
     }),
@@ -551,17 +545,12 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
         const idx = Number(btn.dataset.demoChoice)
         const ch = firstScene.choices[idx]
         if (!ch) return
-        let bank = 120_000
-        let stress = 15
-        let cred = 0
-        let stake = 0
-        for (const fx of ch.effects) {
-          if (fx.e === 'treasury') bank += fx.d
-          else if (fx.e === 'stress') stress += fx.d
-          else if (fx.e === 'rep') cred += fx.d
-          else if (fx.e === 'stake') stake += fx.d
-        }
-        const own = 100 - stake
+        const opening = newGame(CONTENT, 1)
+        const { company, world } = reduce(CONTENT, opening, { t: 'choose', index: idx })
+        const { treasury: bank, stress } = company
+        const cred = world.reputation
+        const own = company.capTable.find(x => x.who === 'founder')!.pct
+        const stake = 100 - own
         const bankEl = demo.querySelector<HTMLElement>('[data-ld-bank]')
         const stressEl = demo.querySelector<HTMLElement>('[data-ld-stress]')
         const credEl = demo.querySelector<HTMLElement>('[data-ld-cred]')
@@ -570,7 +559,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
         const ownTag = demo.querySelector<HTMLElement>('[data-ld-own-tag]')
         if (bankEl) {
           bankEl.querySelector('b')!.textContent = `$${Math.round(bank / 1000)}k`
-          bankEl.classList.toggle('good', bank > 120_000)
+          bankEl.classList.toggle('good', bank > opening.company.treasury)
         }
         if (stressEl) stressEl.querySelector('b')!.textContent = String(stress)
         if (credEl) {
