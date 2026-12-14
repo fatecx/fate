@@ -12,6 +12,8 @@ Commit `49ca6c8` fixes the reducer, the simulation clients and the tests.
 
 ## Existing saves
 
+The [negotiation update](negotiations.md) also repairs pending cash emergencies from older clients. It uses the normal weekly close when the queue becomes empty. A decision already in the history stays there.
+
 `src/engine/save.ts` removes obsolete timers and repairs a recorded Teleport buyout while that cap table still exists. Commit `e79fe31` also restores cast and badge flags from recorded choices in order. Loading leaves past scores, economic outcomes and already-applied stress intact.
 
 Older saves recorded a negotiation bar without a round number. The engine preserves that bar and resumes at the deal. This can skip a remaining reply in an old mid-negotiation save. It prevents a second award for a reply that was already applied. New saves resume from the exact recorded response.

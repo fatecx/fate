@@ -14,6 +14,8 @@ The review snapshot remains separate and contains no player or backend. To retir
 
 ## Review a decision
 
+For a quick comparison, open [Who Holds the Gavel](https://fate.cx/studio#scene/hyperchute:h_board). Expand a final choice and select **Try this choice**. Compare June’s backing, monthly reviews and the override. Each preview loads a real position where the choice is legal. Review the [contract rules and simulation results](negotiations.md) alongside the [offer from Marcus](https://fate.cx/studio#scene/hyperchute:h_offer).
+
 1. Press **/** or **⌘K** (**Ctrl K** on Windows). Find `h_june_term` or search for a line of dialogue.
 2. In **June’s Offer**, open a round to see the replies and their requirements. **After both replies** shows how the scene closes before **Final choices**. For the Sandhill meeting, [open the Series A scene](https://fate.cx/studio#scene/hyperchute:h_series_a) and select **Try scene**.
 3. **Try reply** starts from a position where that reply is legal. Try a different answer, continue, undo or reset. Closing the preview drops the rehearsal. It never loads or writes a player save.

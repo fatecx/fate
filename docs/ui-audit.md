@@ -1,5 +1,7 @@
 # Play and resume audit
 
+The later [negotiation update](negotiations.md) changes the terms of five deals and the way their consequences appear. The counts and mechanical comparisons below describe earlier releases.
+
 ## Negotiation and reading pass · December 14, 2026
 
 The previous player at `6c2a143` read the scene’s prose on arrival, then replayed some or all of it after the questions. That let June quote a price before the Sandhill partner had heard a single answer. At the treaty, an earlier choice about the cable could make the whole introduction play twice.

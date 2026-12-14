@@ -2,7 +2,9 @@
 
 Audited on December 14, 2026. The starting checkout and previous production release were `1d207ec` in `fatecx/fate`. The existing Vercel project is `fate`.
 
-## Release decision
+The [negotiation update](negotiations.md) supersedes the gameplay counts and rollback target below. It changes five negotiations, their consequences and how earlier saves resume after funding. The account and payment checks still apply.
+
+## Original release decision
 
 Ship the audited [player](https://www.fate.cx/) and [Studio](https://fate.cx/studio) together through the existing [main workflow](../.github/workflows/ship.yml). The update retains the same domain, ownership and historical million-life sample. It requires no data migration. For an urgent rollback, restore the previous Vercel production deployment for `1d207ec` and follow up with the corresponding Git revert before the next push.
 

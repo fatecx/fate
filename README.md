@@ -2,7 +2,7 @@
 
 You start Hyperchute in a garage in 2031. The people you meet and the promises you make follow you to Teleport and Skyline. The final retrospective looks back 25 years after you started. The number of weeks you actually run each company depends on your decisions.
 
-See the [launch audit](docs/LAUNCH_AUDIT.md) for findings, verification, and rollback. The [design brief](DESIGN.md) contains early proposals, including a fourth company. The playable game has three.
+See [negotiations and saved games](docs/negotiations.md) for current terms, simulation results and rollback. The [launch audit](docs/LAUNCH_AUDIT.md) covers earlier fixes and outstanding release checks. The [design brief](DESIGN.md) contains early proposals, including a fourth company. The playable game has three.
 
 ## Fate Studio
 
