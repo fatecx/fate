@@ -1105,10 +1105,10 @@ Take $1.2M rescue for 26% equity.
 <!-- fate:hyperchute/h_series_a.choice[3].result -->
 June backs a smaller rescue wire on tough terms. Giving up twenty-six percent hurts your ownership, yet the company survives to fight MERIDIAN.
 
-## h_board · WHO HOLDS THE GAVEL [scene · gated]
+## h_board · WHO HOLDS THE GAVEL [scene · gated] — speaker: June Park
 
 <!-- fate:hyperchute/h_board.leadIn -->
-The lawyers have traded seven drafts of the board agreement. One line is still blank, and June has laid her pen across it.
+After seven drafts the deciding vote is still up for grabs. With at least 55% of the shares you can insist on it. Below that, you’ll need June’s signature.
 
 ### h_board · negotiation round 1 · June Park
 <!-- fate:hyperchute/h_board.round[0].prose -->
@@ -1190,21 +1190,47 @@ June put you on the clock.
 
 ### h_board · after both replies
 <!-- fate:hyperchute/h_board.prose -->
-The lawyers bring you the final draft. A founder with at least 55% can keep the deciding vote. Otherwise the two sides must agree on an independent director.
+June draws twelve boxes down the margin. “I can live with you breaking ties if we go through the books together every month. Otherwise, let’s pick an independent director.”
+
+### h_board · outcome variant 1
+<!-- fate:hyperchute/h_board.vary[0].prose -->
+June leaves the signature line blank. With your stake below 55%, you need to agree on an independent director to break ties.
+
+### h_board · outcome variant 2
+<!-- fate:hyperchute/h_board.vary[1].prose -->
+June slides the pen across the table. “I’ll back you for the deciding vote. Or we can still give it to someone we both trust.”
+
+### h_board · outcome variant 3
+<!-- fate:hyperchute/h_board.vary[2].prose -->
+June shuts her folder. “Pick an independent with me. Use your shares to push this through and I’ll put my objection in the minutes. Every investor will read it.”
 
 ### h_board · choice 1
 <!-- fate:hyperchute/h_board.choice[0].label -->
-Keep the deciding vote as founder.
+Keep the deciding vote with June’s backing.
 
 <!-- fate:hyperchute/h_board.choice[0].result -->
-You keep control of the board. June backs your decisions twice during the first year, and on the third major vote she votes against you.
+June initials the line beside your name and calls her partners from the hallway. Through the open door you hear her tell them why she trusts you with the vote.
 
 ### h_board · choice 2
 <!-- fate:hyperchute/h_board.choice[1].label -->
-Split control evenly with one shared independent.
+Let an independent break ties and veto personal job deals.
 
 <!-- fate:hyperchute/h_board.choice[1].result -->
-When you and June disagree, the independent director gets the deciding vote. You pick a retired ferry captain who keeps every meeting short and honest.
+You and June pick a retired ferry captain to break ties. She insists on one rule before she takes the seat. While the company is up for sale, you can’t negotiate a separate executive job with the buyer.
+
+### h_board · choice 3
+<!-- fate:hyperchute/h_board.choice[2].label -->
+Force the vote through over June’s objection.
+
+<!-- fate:hyperchute/h_board.choice[2].result -->
+Your shares carry the motion. June emails the minutes to every investor before you reach the elevator. You spend the ride down watching their names light up your phone.
+
+### h_board · choice 4
+<!-- fate:hyperchute/h_board.choice[3].label -->
+Keep the deciding vote and accept monthly reviews.
+
+<!-- fate:hyperchute/h_board.choice[3].result -->
+June signs beside your name. The first review runs past midnight while the two of you work out what each delivery costs on a rainy day.
 
 ## h_bridge_pre_act3 · EIGHTEEN MONTHS OF PRICE WAR [cutscene · gated]
 
@@ -1446,6 +1472,10 @@ Marcus Vale walks into your garage alone and hesitates for a second before speak
 <!-- fate:hyperchute/h_offer.vary[0].leadIn -->
 On Sunday afternoon, Marcus climbs the stairs with a thick contract folder. Downstairs, Mrs. Delgado still has the loan agreement in her ledger. If you sell, she gets the first $20,000 of your proceeds.
 
+### h_offer · variant 2 (plays when its condition is true)
+<!-- fate:hyperchute/h_offer.vary[1].leadIn -->
+Your independent director calls as Marcus climbs the garage stairs. She’ll hear his bid for the company. A separate job for you is off the table.
+
 ### h_offer · choice 1
 <!-- fate:hyperchute/h_offer.choice[0].label -->
 Sell Hyperchute to MERIDIAN for $200 million.
@@ -1621,7 +1651,7 @@ You buy rice, eggs, and tomatoes and eat a real meal. The workbench stays dark f
 Three envelopes arrive in the mail during the same week, each holding a new credit card you applied for months ago. Combined, the limits barely equal the price of a used car, though with under eight weeks of runway, that cash looks huge.
 
 <!-- fate:hyperchute/h_plastic.prose -->
-People with comfortable savings call credit card debt reckless, while founders facing payroll on Friday understand the trap. The deal is simple and harsh. You can pull twenty-five thousand dollars across all three cards at terrible interest rates, and it is the only money available today.
+Payroll is due on Friday. The banks will advance twenty-five thousand dollars across the three cards, and the interest comes to three hundred and fifty dollars a week. Each application has your name on it.
 
 ### h_plastic · choice 1
 <!-- fate:hyperchute/h_plastic.choice[0].label -->
@@ -1635,7 +1665,7 @@ Three card charges ruin your personal credit score and keep the company alive. H
 Cut up the cards and refuse the debt.
 
 <!-- fate:hyperchute/h_plastic.choice[1].result -->
-You cut all three cards in half with scissors and throw them in the trash. Your cash shortage stays just as bad, though at least you are not buried in personal credit card debt.
+You cut through each card with the kitchen scissors. You still have to find the money for payroll, but you can put the bank envelopes in the trash.
 
 ## h_b_coffee_shop · THE COFFEE SHOP [bridge · gated]
 
@@ -2339,7 +2369,7 @@ Hale trusted the operator’s experience.
 
 ### t_hale_terms · after both replies
 <!-- fate:teleport/t_hale_terms.prose -->
-Hale sets his tablet down between you. “I’ve got the full amount approved. What do you want me to put on the signature page?”
+Hale sets his tablet down between you. “I got the full amount approved. They still want their pick of the fifth director.”
 
 ### t_hale_terms · outcome variant 1
 <!-- fate:teleport/t_hale_terms.vary[0].prose -->
@@ -2507,7 +2537,7 @@ Turn on the blend across all robots
 <!-- fate:teleport/t_blend_debate.choice[2].result -->
 Marketing takes the 2.6-second timer off the website, and monthly revenue climbs just as the team promised. Omid packs up at five o’clock for the first time since launch and does it every day after.
 
-## t_indep_seat · THE FIFTH CHAIR [scene · gated]
+## t_indep_seat · THE FIFTH CHAIR [scene · gated] — speaker: Conrad Hale
 
 <!-- fate:teleport/t_indep_seat.leadIn -->
 Whoever fills the fifth seat can break a tie on your board. Priya Raghavan kept freight moving through two bankruptcies. ALEPH’s nominee is a former aerospace CFO who sided with investors in 94% of split votes.
@@ -2596,11 +2626,11 @@ The company secretary turns to the appointment clause you signed at Series A and
 
 ### t_indep_seat · outcome variant 1
 <!-- fate:teleport/t_indep_seat.vary[0].prose -->
-Hale moves his nominee’s folder aside. For the first time today, the secretary has room to open Priya’s file.
+Hale takes out his phone and divides the figure by two. “I can get you half the money with Priya if she’ll review the books with us every quarter. The full amount still goes with our CFO.”
 
 ### t_indep_seat · outcome variant 2
 <!-- fate:teleport/t_indep_seat.vary[1].prose -->
-Hale leaves his nominee’s file open in front of you. Someone has already typed the man’s name into the minutes.
+Hale leaves his nominee’s file open in front of you. “The money goes with him. If you want Priya, you’ll have to make your own case.”
 
 ### t_indep_seat · choice 1
 <!-- fate:teleport/t_indep_seat.choice[0].label -->
@@ -2611,17 +2641,24 @@ You invoke the board clause you won at Series A, and Priya joins with a thin pap
 
 ### t_indep_seat · choice 2
 <!-- fate:teleport/t_indep_seat.choice[1].label -->
-Fight Hale and force Priya onto the board
+Go over Hale’s head to seat Priya. Forfeit the bonus.
 
 <!-- fate:teleport/t_indep_seat.choice[1].result -->
 You ask Priya to make her case directly to the fund. Three weeks of letters and one angry phone call later, ALEPH agrees to nominate her and logs the fight in your permanent file.
 
 ### t_indep_seat · choice 3
 <!-- fate:teleport/t_indep_seat.choice[2].label -->
-Accept ALEPH’s candidate to keep the peace
+Accept ALEPH’s candidate and the $250,000.
 
 <!-- fate:teleport/t_indep_seat.choice[2].result -->
 The former CFO joins with a polite handshake, and ALEPH wires an extra $250,000 bonus for board alignment. Board meetings become smooth and half an hour shorter, and you have just handed investors a reliable tie-breaking vote.
+
+### t_indep_seat · choice 4
+<!-- fate:teleport/t_indep_seat.choice[3].label -->
+Seat Priya and accept quarterly reviews for $125,000.
+
+<!-- fate:teleport/t_indep_seat.choice[3].result -->
+Priya signs beside both your names and asks for the invoices behind the fuel budget. By the time the wire clears, you’ve spent four hours explaining one late shipment to her and Hale.
 
 ## t_aleph_asks · THE DATA ROOM [scene · gated] — speaker: Conrad Hale
 
@@ -3114,14 +3151,22 @@ Hale took your count seriously.
 “Continuity. What would I keep if I moved to chairman?”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[1].reply -->
-“Your equity, your office, and a seat at the table. Somebody else would run the company on Monday.”
+“I’d have to clear that with the fund. Are you ready to hand somebody else the keys on Monday?”
 
 <!-- fate:teleport/t_coup_move.round[1].prompt[1].flash -->
-Hale spelled out the handover.
+Hale heard a willingness to step down.
 
 ### t_coup_move · after both replies
 <!-- fate:teleport/t_coup_move.prose -->
 “I’ll be in that room at nine,” Hale says. “Tell me whether I’m walking in with a handover, a resignation, or a fight.”
+
+### t_coup_move · outcome variant 1
+<!-- fate:teleport/t_coup_move.vary[0].prose -->
+Hale crosses out the line about staying on as chairman. “I can still take your resignation tonight. Otherwise the board votes on your removal at nine.”
+
+### t_coup_move · outcome variant 2
+<!-- fate:teleport/t_coup_move.vary[1].prose -->
+“If you fight this, I can get ALEPH to read one last report before the vote,” Hale says. “If you’d rather hand over the job, you can stay on as chairman.”
 
 ### t_coup_move · choice 1 → t_coup_vote
 <!-- fate:teleport/t_coup_move.choice[0].label -->
@@ -4045,7 +4090,7 @@ Rashid knows what a delay would cost you.
 
 ### s_aurelia_b · after both replies
 <!-- fate:skyline/s_aurelia_b.prose -->
-Rashid leaves the draft open to page nine. “You’ve seen what I’d like to buy. How much of it are you willing to sell?”
+Rashid taps the line Mateo circled. “I have six hundred million ready to wire. The first call on the port is part of the price.”
 
 ### s_aurelia_b · outcome variant 1
 <!-- fate:skyline/s_aurelia_b.vary[0].prose -->
@@ -4529,22 +4574,22 @@ The terms appear on the glass. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PER
 
 ### s_aleph_anchor · outcome variant 1
 <!-- fate:skyline/s_aleph_anchor.vary[0].prose -->
-The green line on the glass settles. “I CAN DEFEND YOUR NUMBERS. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU SET THE REPORTING TERMS.”
+The glass splits into two columns. “TWO POINT ONE BILLION DOLLARS. ONE BOARD SEAT. FOURTEEN PERCENT WITH A LIVE FEED, OR TWELVE PERCENT IF YOUR TEAM WILL CERTIFY THE NUMBERS EVERY MONTH.”
 
 ### s_aleph_anchor · outcome variant 2
 <!-- fate:skyline/s_aleph_anchor.vary[1].prose -->
-The risk estimate on the glass ticks up. “I WILL KEEP MY OWN FORECAST. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. SPECIFY DATA ACCESS.”
+The risk estimate on the glass ticks up. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. I REQUIRE A LIVE FEED OF THE RAW OPERATIONS DATA.”
 
 ### s_aleph_anchor · choice 1 → s_b_fully_funded
 <!-- fate:skyline/s_aleph_anchor.choice[0].label -->
-Take $2.1B and share raw operations data.
+Take $2.1B for 14% and share raw operations data.
 
 <!-- fate:skyline/s_aleph_anchor.choice[0].result -->
 The $2.1 billion arrives in massive installments. You grant the fund live access to the raw data from FIRST RUNG. Four minutes later a message appears on the screen. FEED VERIFIED. The model can now follow every test from the first reading to the final sign-off.
 
 ### s_aleph_anchor · choice 2 → s_b_fully_funded
 <!-- fate:skyline/s_aleph_anchor.choice[1].label -->
-Take $2.1B and share standard reports only.
+Take $2.1B for 14% with standard reports only.
 
 <!-- fate:skyline/s_aleph_anchor.choice[1].result -->
 The round closes cleanly, and ALEPH accepts normal board reports without complaint. The model never argues with founders. It simply adjusts its internal risk score on your company using numbers no human will ever see.
@@ -4555,6 +4600,13 @@ Refuse ALEPH and finish without them.
 
 <!-- fate:skyline/s_aleph_anchor.choice[2].result -->
 You cut the weekly budget and delay the last stage of construction. The fund will have to follow the project from outside the boardroom. ALEPH sends a one-line reply that you print and frame: DECLINED CAPITAL IS ALSO SIGNAL. RESPECT REGISTERED. PRICING UPDATED.
+
+### s_aleph_anchor · choice 4 → s_b_fully_funded
+<!-- fate:skyline/s_aleph_anchor.choice[3].label -->
+Take $2.1B for 12% and certify the books monthly.
+
+<!-- fate:skyline/s_aleph_anchor.choice[3].result -->
+The money clears and ALEPH takes its seat. At the end of the first month the same crane appears on two invoices. You and Mateo spend Saturday on the phone with the shipyard before you can sign the report.
 
 ## s_b_fully_funded · THE LAST KILOMETER [bridge]
 
@@ -4836,6 +4888,20 @@ Stand on your safety and build record.
 <!-- fate:skyline/s_treaty_vote.choice[1].result -->
 You walk through everything your crews built—long months at sea, ten thousand inspections, and a cable that survived severe storms—and promise to keep upholding that standard. You sit down with nothing left to add. The delegates begin voting within the hour.
 
+### s_treaty_vote · choice 3 → s_vote_count
+<!-- fate:skyline/s_treaty_vote.choice[2].label -->
+Give smaller nations a veto on fares for their votes.
+
+<!-- fate:skyline/s_treaty_vote.choice[2].result -->
+You write a veto into the charter and hand the pen to the smallest delegation in the hall. Its ambassador signs first. The smaller nations agree to vote with you, and your successors will need their consent to raise a fare.
+
+### s_treaty_vote · choice 4 → s_vote_count
+<!-- fate:skyline/s_treaty_vote.choice[3].label -->
+Let the commission set passenger fares.
+
+<!-- fate:skyline/s_treaty_vote.choice[3].result -->
+You give the commission the power to set every passenger fare, even after a sale. Okonkwo asks for a signed copy of the charter. Mateo reaches over and crosses out a whole column of his forecast.
+
 ## s_vote_count · THE VOTE COUNT [scene · gated]
 
 <!-- fate:skyline/s_vote_count.leadIn -->
@@ -4843,6 +4909,10 @@ The giant voting board lights up nation by nation in green and red. Every allian
 
 <!-- fate:skyline/s_vote_count.prose -->
 Trade blocs follow the deals their leaders struck months ago. Delegations weigh private dinners and public hearings. Smaller nations review your safety record one last time before pressing their buttons. Behind the scenes, ALEPH’s financial models advise forty governments that hold its bonds, weighing your record as a founder. Ambassador Okonkwo waits by his gavel as the last few seats register their votes.
+
+### s_vote_count · variant 1 (plays when its condition is true)
+<!-- fate:skyline/s_vote_count.vary[0].prose -->
+The smaller nations vote together, just as their ambassador promised. Mateo draws one line on his pad for the entire group. You still need Okonkwo and one other bloc. On the wall, three rows of lights are still dark.
 
 ### s_vote_count · choice 1 → s_first_ride
 <!-- fate:skyline/s_vote_count.choice[0].label -->
