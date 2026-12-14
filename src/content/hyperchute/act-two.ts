@@ -855,7 +855,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'NEW INVESTORS, NEW RULES',
     prose:
-      'The wire from June’s group changes how the company operates right away. Your rough hiring notes turn into formal plans with real start dates. A calendar invite lands in your inbox titled BOARD MEETING, the first major meeting at Hyperchute that someone else scheduled. June’s messages get shorter and more direct, and outside eyes now watch every big call you make.',
+      'A calendar invitation arrives for your first board meeting. You click to move it an hour later and discover you’re a guest. June has already put three items on the agenda, starting with the cost of every route you run.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {

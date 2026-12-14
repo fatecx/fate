@@ -375,9 +375,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     art: 'world_coup_vote',
     title: 'THE NIGHT BEFORE THE VOTE',
     leadIn:
-      'The board vote starts at nine tomorrow morning. Your phone sits on the desk in front of you, and you have time for one last call.',
+      'You sit in the restaurant parking lot with your phone in your hand. There’s time for one last appeal before tomorrow’s vote.',
     prose:
-      'You already checked the seat count twice in the parking lot. You need two allies beside your own vote. June can back you from the finance seat. Omid and Priya can help if they hold seats and stand with you. Even Hale has to follow ALEPH’s final instructions, and that model remembers every report you sent. Tonight you decide how to spend your last few hours before the meeting.',
+      'You need two directors beside you. June can vote if she has the finance seat. Omid and Priya could each give you a vote if they’re still on your side of the table. Hale has to follow ALEPH’s instructions, and the model remembers every report you sent.',
     choices: [
       {
         label: 'Spend the evening with June before the vote.',
@@ -716,9 +716,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     art: 'world_commons',
     title: 'THE OPEN STANDARD',
     leadIn:
-      'A printed letter arrives at the hangar signed by four space agencies and eleven research stations. They want to make your cascade protocol the open standard for remote presence beyond Earth, and a familiar handwritten note is clipped to the back.',
+      'A thick envelope arrives at the hangar bearing the seals of four space agencies and eleven research stations. A folded slip of paper falls out as you open it.',
     prose:
-      'The agencies want the cascade protocol managed by an open standards body so every station and contractor can rely on it safely. Agreeing means giving away your core advantage, including the handover patents and timing math, so TELEPORT becomes just one builder among many. Any banker would tell you that you are giving away a fortune. The handwritten note clipped to the letter makes the opposite case, arguing that open rules mean the system gets built right everywhere. It is signed with the same number its author always uses: 2.61.',
+      'The signatories want an independent body to manage your cascade protocol as an open standard. Every station could use your handover patents and timing math for free. TELEPORT would be one builder among many. On the slip, someone has written that this is how you get the system built right everywhere. Where a name should be, you find three familiar digits. 2.61.',
     choices: [
       {
         label: 'Donate the cascade as an open standard.',

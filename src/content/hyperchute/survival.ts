@@ -109,9 +109,9 @@ export const SURVIVAL: readonly SceneDef[] = [
     when: { k: 'runway', cmp: 'lt', v: 1 },
     weight: 4,
     leadIn:
-      'The company cannot cover another week of bills. Your own wallet holds fifteen dollars, the garage electric meter needs coins, and you still have to eat.',
+      'The company has less than a week of cash left. You empty your pockets on the workbench and count out fifteen dollars of your own.',
     prose:
-      'You lay the fifteen dollars on the workbench and do the math. That cash buys either one week of electricity for the garage or one week of groceries for yourself. The shuttle needs power on the bench, and you need food. You stand there holding the money while trying to pick which one comes first.',
+      'Through the floor you can hear the change machine in the laundromat. Fifteen dollars in quarters will keep the garage meter running for a week. In your other pocket is a grocery list that comes to just under fifteen.',
     choices: [
       {
         label: 'Pay the electric meter and work hungry.',

@@ -46,9 +46,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     art: 'world_s_blockade',
     title: 'ELEVEN DAYS',
     leadIn:
-      'An official safety review notice lands on the ops desk an hour after the ships anchor. Every boat route to your platform crosses closed water, and your food supplies last eleven days.',
+      'The cook is waiting outside the operations room with a count of every meal left on board. Four hundred people can eat for eleven days.',
     prose:
-      'Aurelia calls it a paperwork check, and everyone knows it is a blockade. Supply vessels wait at the boundary buoys while clerks reject every form for one missing stamp. Aurelia’s port office sends polite apology letters every morning. On deck, four hundred workers inventory food, fuel, and medical kits. Mateo places his thick folder titled THE SQUEEZE on the ops table. Aurelia can drag out this review for months, while your kitchen only has eleven days of rations left.',
+      'Aurelia’s port office sends a polite apology every morning and returns another form with a missing stamp. Mateo opens his folder marked THE SQUEEZE. He’s gone through the review rules line by line. There’s no deadline for the inspectors to finish.',
     choices: [
       {
         label: 'Spend $60M to airlift supplies in.',
@@ -896,7 +896,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE SECOND STORM',
     speaker: 'anders',
     leadIn:
-      'A second huge storm forms along the same path as the one that damaged the cable, and forecasts warn it will hit even harder. Anders walks into your office holding the file for incident 4471—the tear you logged quietly—and shuts the door.',
+      'Weather radar shows a second storm tracking the first one’s path. Anders brings the file for incident 4471 into your office and closes the door.',
     prose:
       '“You chose a faster schedule over my safety margin,” Anders says in a flat, calm voice. “Then you hid the tear report in an internal log. Now a stronger storm is heading straight for the thin sections holding that patched tear at kilometer 921.” He lays the stress charts across your desk. “If we shut down operations right now, ground every climber, and spend a full season rebuilding the weak sections, the cable survives. Freight clients will be furious, and it will cost a fortune. If we keep running through this storm, I can no longer guarantee the line will hold. Make the call.”',
     choices: [

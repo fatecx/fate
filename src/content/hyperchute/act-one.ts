@@ -159,9 +159,9 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE SHIPPING CONTAINER',
     when: { k: 'not', p: { k: 'met', who: 'tomas' } },
     weight: 2,
-    leadIn: 'Everyone downtown gives you the same address for a startup lawyer, and it sounds like a joke until you arrive.',
+    leadIn: 'The address takes you to a narrow gap between two glass towers. There’s a brass doorbell at the end of the alley.',
     prose:
-      'The law office really is a metal shipping container squeezed between two glass towers downtown. A brass sign on the door reads REYES, ABOGADO. Inside, the room is air-conditioned and lined with law books from floor to ceiling. A lawyer in rolled shirtsleeves waves you into a chair across from his desk.',
+      'The law office is a metal shipping container with a sign on the door that reads REYES, ABOGADO. Inside, the air is cool and the walls are lined with law books. A man in rolled shirtsleeves waves you into a chair across from his desk.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_tomas_terms' }],
   },
   {
@@ -598,7 +598,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'TWELVE ROOFS, NO PERMIT',
     priority: true,
     leadIn:
-      'Signed customer waivers pile up next to your printer every night. After five early mornings, your test runs have turned into a real delivery service that operates before sunrise.',
+      'Five mornings in, the neighbors are leaving money in envelopes beside their signed waivers. Your test route has paying customers.',
     when: {
       k: 'all',
       of: [
@@ -607,7 +607,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       ],
     },
     prose:
-      'You run all your deliveries at dawn before city inspectors start their shifts. Neighbors and their friends sign waivers printed at the laundromat, and they pay real money for the service. Last night, however, a city van circled your block twice while tracking your airspace.',
+      'Yesterday the city van came back twice. This morning a man in the passenger seat is pointing a camera at the roof. Downstairs the food bank has a permit of its own and a stack of deliveries nobody can get to.',
     choices: [
       {
         label: 'Keep flying unlicensed before sunrise',
@@ -1065,7 +1065,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'STAMPED AND APPROVED',
     prose:
-      'The flight certificate arrives by email first, followed by a paper copy in the mail with an official raised seal. You are approved for one flight corridor two hundred feet above ground, and renewal depends on safe operations and clean logs. Your first legal delivery is scheduled for Tuesday morning at Mrs. Delgado’s house, right after she signed the porch-sleeve consent form.',
+      'You tape the flight certificate above the bench. In small print under the seal, the city requires a safety log for every flight before it will renew the permit. Mrs. Delgado brings back her signed consent form and books the first delivery for Tuesday morning.',
     choices: [{ label: 'Continue', effects: [], goto: 'h_first_drops_clean' }],
   },
   {
@@ -1086,7 +1086,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'BOOTSTRAPPING',
     prose:
-      'Staying independent means tracking every dollar you spend. You write your weekly budget on the whiteboard to see how many paid drops it takes to cover parts, power, and rent. Every week is a simple math test: customer revenue has to grow faster than your expenses. June’s business card stays face up on your workbench in case you ever need outside capital.',
+      'You write the cost of parts, power and rent on the whiteboard, then divide by the margin on a single delivery. Every paid drop gets a tally mark. At closing time you count how far you still have to go.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {
