@@ -28,6 +28,13 @@ describe('landing', () => {
     }
   })
 
+  it('has a mobile print for every landing image', () => {
+    for (const id of new Set(LANDING_ART)) {
+      const file = resolve(__dirname, `../public/artsm/${id}.webp`)
+      expect(existsSync(file), `missing phone image for ${id} — run scripts/art/landing-sm.ts`).toBe(true)
+    }
+  })
+
   it('the hero montage has enough frames to breathe', () => {
     expect(HERO_ART.length).toBeGreaterThanOrEqual(4)
   })

@@ -15,6 +15,7 @@ import { fetchDecisionSplit } from './cloud'
 import { artUrl, cineUrl, pubUrl } from './assets'
 import {
   EN_LANDING,
+  LANDING_BACKDROPS,
   LANDING_COPY,
   LANDING_LOCALIZATION_ENABLED,
   type LandingCopy,
@@ -31,14 +32,12 @@ function esc(s: string): string {
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
 const CHAPTER_META: readonly {
   place: string
-  art: string
   slate: string
   stakes: string
   tags: readonly string[]
 }[] = [
   {
     place: 'THE FLATS',
-    art: 'world_first_drop',
     slate: 'CHAPTER 01 · HYPERCHUTE',
     stakes:
       'Start above Mrs. Delgado’s laundromat with a hanging shuttle prototype and 100% of nothing. Outmaneuver city corridor regulators, angry couriers, and a ruthless rival while fighting to keep control of your own cap table.',
@@ -46,7 +45,6 @@ const CHAPTER_META: readonly {
   },
   {
     place: 'LUNAR RELAY',
-    art: 'cut_first_walk',
     slate: 'CHAPTER 02 · TELEPORT',
     stakes:
       'One brilliant physicist, a network of lunar relay satellites, and a 2.6-second signal gap you can either name honestly or hide behind magic. Meanwhile an AI fund called ALEPH is pricing every word you put on the record.',
@@ -54,7 +52,6 @@ const CHAPTER_META: readonly {
   },
   {
     place: 'EQUATORIAL PLATFORM',
-    art: 'cut_s_year_two_night',
     slate: 'CHAPTER 03 · SKYLINE',
     stakes:
       'Anchor a thirty-six-thousand-kilometer carbon tether to an open-sea rig. Survive an eleven-ship naval blockade, face the World Orbital Seizure vote, and decide who rides humanity’s first road to space.',
@@ -103,7 +100,7 @@ function chaptersHtml(copy: LandingCopy): string {
   return copy.chapters
     .map((c, idx) => {
       const m = CHAPTER_META[idx] ?? CHAPTER_META[0]
-      const art = m.art || c.art || 'world_first_drop'
+      const art = c.art ?? LANDING_BACKDROPS.garage
       return `
       <section class="ld-sec ld-sec-chapter" id="ld-ch-${idx + 1}" data-ld-stop data-art="${esc(art)}" data-slate="${esc(m.slate)}">
         <div class="ld-chap-meta">
@@ -123,7 +120,7 @@ function demoSectionHtml(copy: LandingCopy): string {
   const scene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
   const demo = copy.cliffhanger.demo
   return `
-  <section class="ld-sec" id="ld-demo" data-ld-stop data-art="${esc(scene.speaker ?? 'marisol')}" data-portrait="1" data-slate="MRS. DELGADO · SCENE 1">
+  <section class="ld-sec" id="ld-demo" data-ld-stop data-art="${esc(LANDING_BACKDROPS.demo)}" data-portrait="1" data-slate="MRS. DELGADO · SCENE 1">
     <div class="ld-kicker">${esc(copy.cliffhanger.kicker)}</div>
     <h2 class="ld-h2">${esc(scene.title)}</h2>
     <p class="ld-body ld-demo-intro">Try each offer to see how your cash, ownership, and reputation change. This preview leaves your biography untouched.</p>
@@ -172,7 +169,7 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
   const f = (x: number): string => x.toLocaleString(locale)
   const odds = copy.ui.odds
   return `
-  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="cut_s_empty_chair" data-slate="ALEPH · THE FIRST SIMULATIONS">
+  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="${LANDING_BACKDROPS.odds}" data-slate="ALEPH · THE FIRST SIMULATIONS">
     <div class="ld-kicker">${esc(odds.kicker)}</div>
     <h2 class="ld-h2">${esc(odds.headBefore)}${f(ODDS.lives)}${esc(odds.headAfter)}</h2>
     <p class="ld-body">${esc(odds.body)}</p>
@@ -226,7 +223,7 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
 
 function recordSectionHtml(copy: LandingCopy): string {
   return `
-  <section class="ld-sec" id="ld-ledger" data-ld-stop data-art="cut_s_unmask" data-slate="THE PUBLIC LEDGER">
+  <section class="ld-sec" id="ld-ledger" data-ld-stop data-art="${LANDING_BACKDROPS.ledger}" data-slate="THE PUBLIC LEDGER">
     <div class="ld-kicker">${esc(copy.record.kicker)}</div>
     <h2 class="ld-h2">${esc(copy.record.head ?? '')}</h2>
     ${copy.record.paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -237,7 +234,7 @@ function recordSectionHtml(copy: LandingCopy): string {
 
 function finaleSectionHtml(copy: LandingCopy): string {
   return `
-  <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="cut_s_flag" data-slate="THE COVENANT · OUT NOW">
+  <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${LANDING_BACKDROPS.finale}" data-slate="THE COVENANT · OUT NOW">
     <div class="ld-kicker">${esc(copy.finale.kicker)}</div>
     <h2 class="ld-h2">${esc(copy.finale.head ?? '')}</h2>
     ${copy.finale.paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -322,7 +319,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
       </header>
 
       <div class="ld-folio-inner">
-        <section class="ld-sec ld-sec-hero" id="ld-hero" data-ld-stop data-art="world_four_minutes" data-slate="THE FLATS · 2031">
+        <section class="ld-sec ld-sec-hero" id="ld-hero" data-ld-stop data-art="${LANDING_BACKDROPS.hero}" data-slate="THE FLATS · 2031">
           <div class="ld-kicker">${esc(copy.hero.kicker)}</div>
           <h1 class="ld-title">${esc(copy.hero.title)}</h1>
           <p class="ld-hero-lead">${esc(copy.hero.sub)}</p>
@@ -337,7 +334,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
           </div>
         </section>
 
-        <section class="ld-sec" id="ld-world" data-ld-stop data-art="prologue_garage" data-slate="THE GARAGE · WEEK 1">
+        <section class="ld-sec" id="ld-world" data-ld-stop data-art="${LANDING_BACKDROPS.garage}" data-slate="THE GARAGE · WEEK 1">
           <div class="ld-kicker">${esc(copy.pitch[0].kicker)} · ${esc(copy.pitch[0].head ?? '2031')}</div>
           <h2 class="ld-h2">ONE HUNDRED PERCENT OF NOTHING.</h2>
           ${copy.pitch[0].paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -400,6 +397,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
     img.onerror = () => {
       if (SMALL && !badSmall.has(id)) {
         badSmall.add(id)
+        if (shownArt === id) imgLayers[imgFront].style.backgroundImage = `url('${artUrl(id)}')`
         warmed.delete(id)
         warm(id)
       }

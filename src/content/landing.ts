@@ -141,7 +141,7 @@ export const CHAPTERS: readonly ChapterCard[] = [
   {
     kicker: 'CHAPTER THREE',
     name: 'SKYLINE',
-    art: 'cut_s_year_two',
+    art: 'cut_s_year_two_night',
     line: 'A space elevator that combines everything you built in logistics and space systems. Nations, unions, and your own investors fight over who gets access first.',
   },
 ]
@@ -326,7 +326,7 @@ export const ZH_CN_LANDING: LandingCopy = {
     {
       kicker: '第三章',
       name: 'SKYLINE',
-      art: 'cut_s_year_two',
+      art: 'cut_s_year_two_night',
       line: '一座太空电梯，汇集你在物流与航天系统领域打造的一切。国家、工会和你自己的投资人，将为谁能优先使用它而争夺。',
     },
   ],
@@ -472,8 +472,18 @@ export const LANDING_COPY: Readonly<Record<LandingLocale, LandingCopy>> = {
   'zh-CN': ZH_CN_LANDING,
 }
 
-/** Every art id the landing references — the spec walks this list. */
+/** The scroll and the phone image generator share the same section artwork. */
+export const LANDING_BACKDROPS = {
+  hero: 'world_four_minutes',
+  garage: 'prologue_garage',
+  demo: openingScene.speaker ?? 'marisol',
+  odds: 'cut_s_empty_chair',
+  ledger: 'cut_s_unmask',
+  finale: 'cut_s_flag',
+}
+
 export const LANDING_ART: readonly string[] = [
+  ...Object.values(LANDING_BACKDROPS),
   ...HERO_ART,
   ...[...PITCH, ...FEATURES, RECORD, FINALE].map((p) => p.art),
   ...CHAPTERS.map((c) => c.art),

@@ -1,5 +1,11 @@
 # Play and resume audit
 
+## Mobile landing check · December 14, 2026
+
+The production check of `03c6ee2` found five missing phone images, including the opening artwork. The scroll and [image generator](../scripts/art/landing-sm.ts) now share the same backdrop IDs. We rendered the five missing WebP files from the existing art and fixed the visible layer so it switches to the original if a small image fails.
+
+Chromium decoded all nine landing backdrops at phone width. A simulated failure of the opening image displayed the full-size version. The [landing test](../tests/landing.spec.ts) checks both sizes. Rerun the generator after changing artwork. Revert this document's mobile fix commit to restore the previous images and loader together. Game rules and saves are unchanged.
+
 ## Changes
 
 - `src/app/main.ts` gives Classic and Drama the same negotiation controls, then restores the player’s preferred reader. The engine controls the sequence, leverage and legal choices. The latest reply, effects and transcript save together. Reloading keeps that reply on screen. Older saves with only a bar open at the offer to avoid granting a reply twice. A repriced offer displays in full.
