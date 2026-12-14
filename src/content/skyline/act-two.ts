@@ -18,7 +18,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Anders asks you to fly out to the platform in person. He only calls you out to sea when a memo is too small for the problem.',
     prose:
-      '“The board wants the cable done in three years,” Anders says by the derrick. “Safe engineering takes five.” He opens his tablet and shows you two schedules side by side. “I know how to finish in three years. You cut backup layers, run fewer tests, and rush the checklist. Engineers who build that way end up with accidents.” The fast plan saves $400 million and two years. The five-year plan keeps his full safety margin circled in red at the bottom, giving the cable extra strength for bad storms. “You agreed to let me set the safety margins when you hired me. Pick the plan, and I will build it as well as I can. Only the five-year plan is truly safe.”',
+      '“The board wants the cable done in three years,” Anders says by the derrick. “Safe engineering takes five.” He opens his tablet and shows you two schedules side by side. “I know how to finish in three years. You cut backup layers, run fewer tests, and rush the checklist. Engineers who build that way end up with accidents.” The fast plan frees up $100 million now and saves two years on paper. The five-year plan keeps his full safety margin circled in red at the bottom, giving the cable extra strength for bad storms. “My job is to set the safety margins. Pick the plan, and I will build it as well as I can. Only the five-year plan is truly safe.”',
     choices: [
       {
         label: 'Keep the five-year safety margin.',
@@ -67,7 +67,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'SIX HUNDRED MILLION',
     speaker: 'rashid',
     leadIn:
-      'Your Series B needs $600 million to finish construction. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
+      'You are raising $600 million for the next stage of construction. Only governments, sovereign wealth funds, and giants like ALEPH write checks that large, and Sheikh Rashid arrives first with Katarina Volkov.',
     prose:
       'Rashid handles the vision while Volkov lays out the paperwork in neat rows. “Six hundred million dollars,” Volkov says. “Fourteen percent equity, generous timelines, and one board seat for the Sheikh with no board control.” The terms look cleaner than any venture deal you have seen. Then Mateo points to a short paragraph at the bottom of page nine: Aurelia gets first option to host your anchor operations inside any special economic zone it administers. Mateo writes one word on his notepad and angles it toward you: TERRITORY?',
     vary: [
@@ -199,7 +199,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_sovereign',
         result:
-          'You remind Rashid of what he told you over tea about turning Aurelia from a wallet into a place, and you tell him you only want the money. Rashid laughs and crosses out the clause in ink himself. Volkov pauses over her notebook, surprised by the pushback, before recording the change.',
+          'You push the contract back across the table with page nine folded down. “You can own shares,” you say. “The port stays independent.” Rashid laughs and crosses out the clause in ink himself. Volkov pauses over her notebook, surprised by the pushback, before recording the change.',
       },
       {
         label: 'Sign the $600M deal as written.',
@@ -227,7 +227,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_sovereign',
         result:
-          'Regular venture funds pull together $350 million over four tough months of negotiations. You have less cash and a slower build, with no sovereign strings attached. Rashid stays warm when you decline and tells you his offer stays open. Volkov shuts her notebook without writing a single line.',
+          'June’s group of venture funds pulls together $350 million after weeks of negotiations. You have less cash and a slower build, with no sovereign strings attached. Rashid stays warm when you decline and tells you his offer stays open. Volkov shuts her notebook without writing a single line.',
       },
     ],
   },
@@ -252,7 +252,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Construction hits the stage where hard decisions pile up every day. Anders needs answers within hours, while you sit eleven time zones and a long helicopter flight away on shore.',
     prose:
-      'Mateo lays out the choice plainly. “The next three years decide if this elevator gets finished. If you stay at headquarters, every tough call waits half a day for your time zone. You can move out to FIRST RUNG and run the build from the deck.” He lowers his voice. “Be honest with yourself before you pick. This is a permanent move, and you will live out at sea for years. June’s weekly calls will fade out. Your mother is seventy-eight, and she cannot fly six hundred miles out to sea. Founders who move onto the job site rarely come home on schedule.”',
+      'Mateo lays out the choice plainly. “The next stage decides if this elevator gets finished. If you stay at headquarters, every tough call waits half a day for your time zone. You can move out to FIRST RUNG and run the build from the deck.” He lowers his voice. “Be honest with yourself before you pick. This is a permanent move, and you will live out at sea for years. June’s weekly calls will fade out. Your mother is seventy-eight, and she cannot fly six hundred miles out to sea. Founders who move onto the job site rarely come home on schedule.”',
     choices: [
       {
         label: 'Move onto FIRST RUNG full time.',
@@ -277,7 +277,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         ],
         goto: 's_b_shore_life',
         result:
-          'You build a high-end remote command room on shore and keep your family weekends. The build slows down by several months, and Anders ends up carrying daily calls you should have made. You hear the strain in his voice during late-night check-ins.',
+          'You build a high-end remote command room on shore and keep your family weekends. The build slows down, and Anders ends up carrying daily calls you should have made. You hear the strain in his voice during late-night check-ins.',
       },
     ],
   },
@@ -362,7 +362,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_pirates',
     title: 'THE CONVOY RAID',
     leadIn:
-      'Your supply convoy leaves Kiribela on the exact same route every twelve days. At 2 a.m. the operations room wakes you with an emergency call: armed boats are boarding your ships.',
+      'Your supply convoy takes the same route from its home port every twelve days. At 2 a.m. the operations room wakes you with an emergency call: armed boats are boarding your ships.',
     prose:
       'Three fast boats pull alongside your freighters with trained, armed crews. They steal the fresh strand spools, hurt nobody, and speed off local radar. Your insurers call it piracy, except normal pirates sell stolen cargo and your strand never appears on any black market. Mateo finishes his review in one page: a rival ran this raid to test your defenses, slow your build, and see how you respond. Within a week, three foreign navies offer armed escorts. Admiral Reyes-Cain writes first with a polite, firm offer of US naval protection. Free protection comes with real obligations.',
     choices: [
@@ -487,7 +487,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'cutscene',
     mood: 'aurelia',
     title: 'THE FLAG',
-    marker: '2045 · THE FLAG',
+    marker: 'THE FLAG',
     skipToWeek: 122,
     priority: true,
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 96 }, { k: 'seen', scene: 's_strand_snap' }] },
@@ -498,12 +498,12 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         art: 'cut_s_charter',
         prose:
-          'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought two years ago. In return, Aurelia forgives the debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
+          'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought earlier. In return, Aurelia forgives the debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
         vary: [
           {
             when: SITE_KIRIBELA,
             prose:
-              'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought two years ago. The sale includes your original lease, which a junior aide photographed during your signing ceremony. Aurelia forgives Kiribela’s debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
+              'It happens in three careful announcements.\n\nFirst, Aurelia buys the ocean waters around your anchor zone from Kiribela, the same country whose national debt it bought earlier. The sale includes your original lease, which a junior aide photographed during your signing ceremony. Aurelia forgives Kiribela’s debt and labels the waters a “special economic zone.”\n\nSecond, the new zone launches a charter, a court, a port authority, and a passport office. News outlets call it an experiment. Katarina Volkov, who wrote the charter, calls it a sovereign jurisdiction.',
           },
           {
             when: SITE_US,
@@ -541,7 +541,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
     ],
     prose:
-      'Aurelia declares itself the first venture-state, built as a startup on the ocean surrounding your platform. Your space elevator now sits inside the borders of the fund that spent two years buying the region.',
+      'Aurelia declares itself the first venture-state, built as a startup on the ocean surrounding your platform. The fund now controls the shipping lanes leading to your platform.',
     choices: [{ label: 'Continue', effects: [{ e: 'meet', who: 'aurelia' }, { e: 'stress', d: 6 }], goto: 's_citizenship' }],
   },
   {
@@ -605,7 +605,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_cold_waters',
     title: 'NEIGHBORS WITH RULES',
     prose:
-      'Operating inside Aurelia’s ocean border brings constant small delays. Supply boats wait an extra hour at inspection buoys. New invoices arrive billed in Aurelia’s custom currency. Twice, a routine customs check holds a strand delivery long enough to stall a work shift. Volkov’s emails stay polite while making one message clear: you operate here with Aurelia’s permission. Mateo keeps every notice inside a thick folder labeled THE SQUEEZE. World leaders watch closely and begin wondering how to exert their own control over you.',
+      'Crossing Aurelia’s new sea border brings constant small delays. Supply boats wait an extra hour at inspection buoys. New invoices arrive billed in Aurelia’s custom currency. Twice, a routine customs check holds a strand delivery long enough to stall a work shift. Volkov’s emails stay polite while making one message clear: you operate here with Aurelia’s permission. Mateo keeps every notice inside a thick folder labeled THE SQUEEZE. World leaders watch closely and begin wondering how to exert their own control over you.',
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_hulls' }],
   },
 ]
