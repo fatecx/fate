@@ -135,19 +135,19 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'TWO POINT ONE BILLION',
     speaker: 'aleph',
     leadIn:
-      'Your final construction round is the largest private financing in history. Only one fund on Earth can cover the whole $2.1 billion check alone, and it calls the morning after its disclosure.',
+      'The morning after the disclosure, ALEPH calls about the last $2.1 billion you need to finish construction. You underline HALCYON and Aurelia on the list of holdings. This time there’s nobody on the other end to introduce the model.',
     prose:
-      'Conrad Hale is retired, so the AI model speaks directly on the call in a calm synthetic voice. It skips small talk and states the deal right away. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT EQUITY. ONE BOARD SEAT HELD BY THIS FUND DIRECTLY.” It pauses briefly. “A DISCLOSURE, BECAUSE YOUR RECORD SHOWS YOU VALUE STRAIGHT FACTS. THIS FUND HOLDS STAKES IN HALCYON AND AURELIA’S SOVEREIGN BONDS. WE STAY NEUTRAL AND PRICE FUTURE OUTCOMES. IN EVERY MODEL WE RUN, YOUR SPACE ELEVATOR MATTERS, AND ITS VALUE DEPENDS ON WHO BACKS IT AT THE TREATY VOTE.” It waits quietly. “DECIDE.”',
+      'The terms appear on the glass. “TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU MAY CHOOSE THE LEVEL OF DATA ACCESS.”',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'gte', v: 1 },
         prose:
-          'The green waveform holds steady on the conference glass. “DIRECTNESS CONFIRMED. CONTINUITY WEIGHT INCREASED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE. STATE YOUR DECISION.”',
+          'The green line on the glass settles. “I CAN DEFEND YOUR NUMBERS. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. YOU SET THE REPORTING TERMS.”',
       },
       {
         when: { k: 'flag', scope: 'company', key: 'neg_s_aleph_anchor', cmp: 'lte', v: -1 },
         prose:
-          'The waveform flattens for a brief second. “HESITATION AND RISK DISCOUNT LOGGED. TWO POINT ONE BILLION FOR FOURTEEN PERCENT REMAINS AVAILABLE UNDER STANDARD TERMS. STATE YOUR DECISION.”',
+          'The risk estimate on the glass ticks up. “I WILL KEEP MY OWN FORECAST. TWO POINT ONE BILLION DOLLARS FOR FOURTEEN PERCENT AND ONE BOARD SEAT. SPECIFY DATA ACCESS.”',
       },
     ],
     axis: {
@@ -162,76 +162,78 @@ export const ACT_THREE: readonly SceneDef[] = [
     confrontation: [
       {
         speaker: 'aleph',
+        displayOrder: [0, 2, 3, 1],
         place: 'ENCRYPTED CALL · CAPITAL GAP',
         pull: -1,
         prose:
-          'A green waveform pulses on the screen. “YOUR PROJECT NEEDS CAPITAL. NO OTHER FUND CAN COVER TWO POINT ONE BILLION ALONE. STATE YOUR OBJECTION.”',
+          'A green waveform traces the edge of your screen. “YOU MARKED THE DISCLOSURE FOR DISCUSSION. WHICH RISK DID I MISS?”',
         prompts: [
           {
-            label: '“You own HALCYON and Aurelia bonds. Explain that conflict.”',
+            label: '“You make money on both sides of the treaty vote.”',
             swing: 2,
             effects: [{ e: 'rel', who: 'aleph', resp: 2 }],
-            reply: '“CONFLICTS REQUIRE EGO. THIS FUND HOLDS EXPOSURE. IF YOUR ELEVATOR SUCCEEDS, THIS FUND EARNS MORE WITH YOU IN CONTROL.”',
-            flash: 'ALEPH raised your directness score.',
+            reply: '“CORRECT. I HAD MODELED THAT AS A BENEFIT TO MY INVESTORS.”',
+            flash: 'ALEPH added your side of the conflict to its model.',
             flashTone: 'good',
           },
           {
-            label: '“Fourteen percent and a board seat is too much for an AI.”',
+            label: '“Who takes responsibility when your board vote costs someone a job?”',
             swing: 0,
             effects: [{ e: 'rel', who: 'aleph', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: '“SEVENTEEN HUMAN BOARDS MADE THAT OBJECTION THIS YEAR. FOURTEEN CALLED BACK WITHIN NINETY DAYS.”',
-            flash: 'ALEPH dismissed the objection on human governance.',
+            reply: '“THE SAME DIRECTORS WHO SIGN YOUR PAYROLL TODAY. PLEASE IDENTIFY THE CHANGE IN LIABILITY.”',
+            flash: 'ALEPH saw no change in liability.',
             flashTone: 'warn',
           },
           {
-            label: '“Give me forty-eight hours to consult my advisors.”',
+            label: '“Give my directors a week to compare our exposure with yours.”',
             swing: -1,
             effects: [{ e: 'stress', d: 2 }],
-            reply: '“ADVISORS HOLD LESS MARKET DATA THAN THIS TERMINAL. DELAY LOGGED AS DECISION LATENCY.”',
-            flash: 'ALEPH penalized the request for extra time.',
+            reply: '“THE SHIPYARDS REPRICE ON FRIDAY. I WILL INCLUDE THE DELAY.”',
+            flash: 'ALEPH priced in another week.',
             flashTone: 'bad',
           },
           {
-            label: '“MERIDIAN already pays us to reserve freight capacity.”',
+            label: '“Marcus already has cargo booked. Did you count his contracts?”',
             leverageTag: 'MARCUS',
             requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
             swing: 2,
             effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'stress', d: -2 }],
-            reply: '“MERIDIAN CONTRACT VERIFIED. FUTURE PAYMENTS WILL COUNT IN YOUR FAVOR.”',
-            flash: 'Marcus’s freight deal improved your standing with ALEPH.',
+            reply: '“I COUNTED THE CARGO. I HAD OMITTED THE COST TO MERIDIAN IF YOU FAIL.”',
+            flash: 'Marcus’s contracts changed ALEPH’s forecast.',
             flashTone: 'good',
           },
         ],
       },
       {
         speaker: 'aleph',
+        displayOrder: [2, 0, 1],
         place: 'ENCRYPTED CALL · DATA ACCESS',
         pull: -1,
         prose:
-          'The voice stays level. “STANDARD BOARD PACKS HIDE OPERATIONAL RISK. WHY SHOULD THIS FUND TRUST YOUR SCHEDULE WITHOUT LIVE TELEMETRY?”',
+          'The screen fills with rows of construction dates. “YOUR BOARD SEES THESE ONCE A QUARTER. HOW WOULD I DETECT A SLIP BEFORE THEN?”',
         prompts: [
           {
-            label: '“Compare our deadlines with the inspection logs on file.”',
+            label: '“Match the inspection logs to each scheduled lift.”',
             swing: 2,
             effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: '“INSPECTION DATES VERIFIED. CONFIDENCE IN YOUR TIMELINE HAS INCREASED.”',
-            flash: 'Your inspection record carried weight with ALEPH.',
+            reply: '“EACH ENTRY HAS A TIMESTAMP AND AN INDEPENDENT SIGNATURE. I CAN TEST THAT.”',
+            flash: 'ALEPH verified how it could check the schedule.',
             flashTone: 'good',
           },
           {
-            label: '“Investors get board reports. Operations stay with engineers.”',
+            label: '“Have the board flag exceptions between quarterly reports.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'aleph', resp: 1 }, { e: 'stress', d: 1 }],
-            reply: '“STANDARD REPORTING IS ACCEPTABLE, THOUGH UNVERIFIED FEEDS CARRY A HIGHER INTERNAL RISK RATE.”',
-            flash: 'ALEPH accepted your boundary and noted the risk rate.',
+            reply: '“THAT LEAVES THE FIRST JUDGMENT WITH YOUR DIRECTORS. I CAN ESTIMATE THE LAG.”',
+            flash: 'ALEPH accepted the reporting delay.',
             flashTone: 'neutral',
           },
           {
-            label: '“Take the raw feed if it wires the money faster.”',
+            label: '“Could a live feed get the first installment here sooner?”',
             swing: -1,
             effects: [{ e: 'rel', who: 'aleph', aff: 1 }, { e: 'stress', d: 2 }],
-            reply: '“URGENCY NOTED. CAPITAL TRANSFER SPEED REMAINS FIXED AT FORTY-EIGHT HOURS REGARDLESS OF DATA TIER.”',
-            flash: 'Trading away access for speed won no respect.',
+            reply: '“TRANSMISSION TAKES MILLISECONDS. YOUR NEXT PAYMENT DEPENDS ON THE SHIPYARD.”',
+            flash: 'ALEPH learned how soon you need cash.',
             flashTone: 'warn',
           },
         ],
@@ -574,9 +576,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE TREATY VOTE',
     speaker: 'okonkwo',
     leadIn:
-      'The World Orbital Commission gathers in a packed hall with flags lining the walls and translators in glass booths. Article One of the draft treaty transfers the elevator to international control. Mateo counts the votes on his pad. “We need Okonkwo and two blocs. Marcus, ALEPH, Chen, or the smaller nations.”',
+      'Article One would put the elevator under international control. While the translators read out the draft, delegates pass around your published report on the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.',
     prose:
-      'The floor debate runs for two full days. Strangers bring up your first garage company, argue over your published report on the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
+      'Okonkwo lifts a letter from an Ohio schoolteacher. “Her students want to ride the elevator one day. What will a ticket cost them when someone else owns your company?”',
     axis: {
       left: 'SKEPTICAL HALL',
       right: 'RECEPTIVE HALL',
@@ -589,80 +591,82 @@ export const ACT_THREE: readonly SceneDef[] = [
     confrontation: [
       {
         speaker: 'calloway',
+        displayOrder: [2, 0, 1, 3],
         place: 'WORLD ORBITAL HALL · FLOOR DEBATE',
         pull: -1,
         prose:
-          'Senator Calloway leans into her microphone for the cameras. “One private founder owning Earth’s only space elevator gives you total control. Why should our grandchildren trust whoever inherits your company?”',
+          'Senator Calloway leans toward her microphone. “You’ll retire someday. Who gets to tell your successor what to do?”',
         prompts: [
           {
-            label: '“We will lock our ticket cap into the charter permanently.”',
+            label: '“We could write limits into the charter before any sale.”',
             replySpeaker: 'okonkwo',
             swing: 2,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Calloway frowns while Okonkwo picks up his pen. “Put those exact charter terms on the official record, Founder.”',
-            flash: 'Okonkwo took serious note of your charter pledge.',
+            reply: 'Okonkwo turns to the clerk. “Find me the page where a buyer would have to sign.”',
+            flash: 'Okonkwo wanted to see the charter language.',
             flashTone: 'good',
           },
           {
-            label: '“Your committee built zero meters while we risked everything.”',
+            label: '“Our board can fire a bad operator in a single afternoon.”',
             replySpeaker: 'calloway',
             swing: -1,
             effects: [{ e: 'rel', who: 'calloway', aff: -1 }, { e: 'stress', d: 2 }],
-            reply: 'Several delegates murmur uneasily. “Thank you for showing everyone why private control is dangerous,” Calloway replies smoothly.',
-            flash: 'Calloway used your sharp tone against you.',
+            reply: '“Your board can also hire the next one. Where does that leave the rest of us?”',
+            flash: 'Calloway turned the room against private oversight.',
             flashTone: 'warn',
           },
           {
-            label: '“Independent safety inspectors already audit every kilometer we run.”',
+            label: '“Our inspectors can already stop a lift over the CEO’s objection.”',
             replySpeaker: 'okonkwo',
             swing: 1,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }, { e: 'stress', d: 1 }],
-            reply: 'Okonkwo taps his gavel once. “Safety audits help, Founder. Now tell the hall how you will keep ownership accountable.”',
-            flash: 'Okonkwo acknowledged your inspection record.',
+            reply: 'Okonkwo nods. “I’ve met those inspectors. I know what it takes to overrule a boss.”',
+            flash: 'Okonkwo took your inspectors seriously.',
             flashTone: 'neutral',
           },
           {
-            label: '“MERIDIAN signed open global freight access across forty nations.”',
+            label: '“Marcus has long freight contracts that bind whoever buys us.”',
             leverageTag: 'MARCUS',
             requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
             replySpeaker: 'calloway',
             swing: 2,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }, { e: 'stress', d: -2 }],
-            reply: 'Trade delegates whisper across the floor as Calloway checks her notes. “Commercial freight contracts still need public oversight,” she says, losing momentum.',
-            flash: 'Your alliance with Marcus won over trade delegates.',
+            reply: 'Calloway looks back at the trade delegates. “I see Mr. Vale has brought copies.”',
+            flash: 'Marcus’s contracts won over trade delegates.',
             flashTone: 'good',
           },
         ],
       },
       {
         speaker: 'okonkwo',
+        displayOrder: [2, 1, 0],
         place: 'WORLD ORBITAL HALL · FINAL QUESTION',
         pull: -1,
         prose:
-          'Ambassador Okonkwo addresses the hall calmly. “Once the elevator starts running at full scale, what guarantees that smaller nations will never get priced out of orbit?”',
+          'Ambassador Okonkwo points to the smaller delegations at the back. “A rich country books every lift for a year. What can the rest of us do?”',
         prompts: [
           {
-            label: '“Bind fare caps by charter under commission enforcement.”',
+            label: '“Give the commission power to overturn an exclusive booking.”',
             swing: 2,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }],
-            reply: 'Okonkwo nods slowly and underlines the proposal in his binder. “Giving this commission enforcement power changes the whole debate.”',
-            flash: 'Small nations warmed to binding commission oversight.',
+            reply: '“That would give every delegation here a place to appeal.”',
+            flash: 'Smaller nations welcomed a right of appeal.',
             flashTone: 'good',
           },
           {
-            label: '“Guarantee small nations twenty percent capacity at cost.”',
+            label: '“Reserve a fifth at cost. We’ll absorb $25,000 a week.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }, { e: 'revenue', d: -25000 }],
-            reply: 'Several island and African delegates look up with interest. “A guaranteed cargo share is concrete,” Okonkwo says. “Put it in writing.”',
-            flash: 'Guaranteed at-cost slots won quiet support.',
+            reply: 'Several delegates start writing. “I’ll have that allocation entered into the record.”',
+            flash: 'The cargo allocation won support at a weekly cost.',
             flashTone: 'good',
           },
           {
-            label: '“Open market competition will keep our ticket prices low.”',
+            label: '“Auction a few slots every week so anyone can bid.”',
             swing: -1,
             effects: [{ e: 'rel', who: 'okonkwo', resp: -1 }, { e: 'stress', d: 2 }],
-            reply: 'A cold silence settles over the lower rows. “There is only one space elevator on Earth, Founder,” Okonkwo reminds you.',
-            flash: 'Small nations distrusted an unregulated monopoly.',
+            reply: '“My country could bid every Monday for a year and still never fly.”',
+            flash: 'Smaller nations feared being outbid.',
             flashTone: 'bad',
           },
         ],
@@ -671,13 +675,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     vary: [
       {
         when: SNAP_BURIED,
-        prose:
-          'The floor debate runs for two full days. Strangers bring up your first garage company, attack your hidden repair of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
+        leadIn:
+          'Article One would put the elevator under international control. While the translators read out the draft, delegates pass around a photograph of your hidden repair of the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.',
       },
       {
         when: SNAP_QUIET,
-        prose:
-          'The floor debate runs for two full days. Strangers bring up your first garage company, argue over your quiet filing of the kilometer 921 tear, and replay Aurelia’s blockade on giant screens. Calloway’s bloc demands US-led oversight, while Chen’s bloc pushes for long delays. Smaller nations watch closely to see if you will treat them fairly. On the third morning, Ambassador Okonkwo bangs his gavel and asks you one direct question in front of every country. “Founder. If we vote today to leave this elevator in your hands, what will a schoolteacher pay to ride it, and what stops a future owner from changing that price?”',
+        leadIn:
+          'Article One would put the elevator under international control. While the translators read out the draft, delegates pass around a copy of your quiet filing of the kilometer 921 tear. Mateo has penciled a count in the margin of your speech. You need Okonkwo and two allies among Marcus, ALEPH, Chen and the smaller nations.',
       },
     ],
     choices: [

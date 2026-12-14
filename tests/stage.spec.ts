@@ -7,6 +7,7 @@ import {
   buildSceneBeats,
   characterScar,
   contractualPreview,
+  hasSpokenQuote,
   resolveTimeoutChoiceIndex,
   splitQuoteAwareSentences,
   traitUnlocked,
@@ -220,6 +221,46 @@ describe('dramatic full-bleed stage', () => {
     expect(choiceLegal(sa, aur.choices[0])).toBe(false) // Bombing the room locks cutting the territory clause!
   })
 
+  it('saves every negotiation closing for the decision, including variants set before the meeting', () => {
+    for (const ch of Object.values(CONTENT.chapters)) for (const scene of ch.scenes) {
+      if (!scene.confrontation) continue
+      for (const variant of [{}, ...(scene.vary ?? [])]) {
+        const s = { ...scene, ...variant }
+        const actor = s.speaker ? CONTENT.characters[s.speaker] : null
+        const text = buildSceneBeats(s, actor, null).map(b => b.text).join(' ')
+        expect(text, s.id).toBe(s.leadIn)
+        expect(text, s.id).not.toContain(s.prose)
+        if (s.id === 'h_series_a') expect(text).not.toMatch(/million|percent|[$%]/i)
+      }
+    }
+  })
+
+  it('spreads the strongest ordinary reply evenly across the three positions', () => {
+    const best = [0, 0, 0]
+    for (const ch of Object.values(CONTENT.chapters)) for (const s of ch.scenes) {
+      for (const b of s.confrontation ?? []) {
+        const scores = b.displayOrder.map(i => b.prompts[i]).filter(p => !p.requires).map(p => p.swing ?? 1)
+        best[scores.indexOf(Math.max(...scores))]++
+      }
+    }
+    expect(best).toEqual([6, 6, 6])
+  })
+
+  it('distinguishes narration, an unnamed speaker and speech by the cast', () => {
+    const get = (id: string) => Object.values(CONTENT.chapters).flatMap(ch => ch.scenes).find(s => s.id === id)!
+    const dialogue = (id: string) => {
+      const s = get(id)
+      return buildSceneBeats(s, CONTENT.characters[s.speaker!], null).filter(b => b.kind === 'dialogue')
+    }
+    expect(dialogue('h_nadia_call')).toEqual([])
+    expect(dialogue('t_aleph_asks').map(b => b.speakerId)).toEqual(['hale'])
+    expect(dialogue('s_voss_sisters').some(b => b.text.includes('Anders hears'))).toBe(false)
+    const partner = get('h_series_a').confrontation![0]
+    expect(partner.speakerLabel).toBe('Sandhill partner')
+    expect(partner.speaker).toBeUndefined()
+    expect(partner.prompts[3].replySpeaker).toBe('june')
+  })
+
   it('enforces 5-notch Negotiation Bar, concise copy, and real effects on all 9 Negotiations', () => {
     for (const chId of ['hyperchute', 'teleport', 'skyline'] as const) {
       for (const sc of CONTENT.chapters[chId].scenes) {
@@ -229,6 +270,8 @@ describe('dramatic full-bleed stage', () => {
         expect(sc.axis!.left.trim().length, `${chId}/${sc.id} axis.left`).toBeGreaterThan(0)
         expect(sc.axis!.right.trim().length, `${chId}/${sc.id} axis.right`).toBeGreaterThan(0)
         for (const [bi, b] of sc.confrontation.entries()) {
+          expect(hasSpokenQuote(b.prose), sc.id).toBe(true)
+          for (const p of b.prompts) expect(hasSpokenQuote(p.reply), sc.id).toBe(true)
           const proseWords = b.prose.trim().split(/\s+/).length
           expect(proseWords, `${chId}/${sc.id}.confront[${bi}] prose too long (${proseWords}w)`).toBeLessThanOrEqual(38)
           expect(b.pull ?? -1, `${chId}/${sc.id}.confront[${bi}] pull`).toBeLessThanOrEqual(0)

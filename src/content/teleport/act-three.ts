@@ -240,9 +240,9 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'LEADERSHIP VARIANCE',
     speaker: 'hale',
     leadIn:
-      'Soon after the funeral, a board meeting appears on your calendar that you did not schedule. The sole agenda item is EXECUTIVE LEADERSHIP REVIEW, and Conrad Hale asks to meet you alone the night before.',
+      'Hale meets you in the back of a restaurant. The memo he slides under your menu says you took 340% longer to answer messages while your father was sick. At four this morning, ALEPH recommended replacing you.',
     prose:
-      'Hale meets you at a quiet restaurant and pushes a single printed page across the table. It is an ALEPH memo stamped at 4 a.m. LEADERSHIP VARIANCE EXCEEDS MODEL TOLERANCE. FOUNDER DECISION DELAY UP 340 PERCENT OVER TRAILING QUARTER. RECOMMEND TRANSITION TO PROFESSIONAL MANAGEMENT. The software tracked how long you took to answer messages during your father’s illness and flagged it as poor performance. “The model has no idea what a father is,” Hale says. “I entered the reason, and it kept the recommendation anyway.” He folds his hands on the table. “The removal motion is ready. Several directors are open to voting yes tomorrow morning. Board votes come down to seats, and tomorrow you find out how solid your board really is.”',
+      '“I’ll be in that room at nine,” Hale says. “Tell me whether I’m walking in with a handover, a resignation, or a fight.”',
     axis: {
       left: 'UNDER PRESSURE',
       right: 'STANDING FIRM',
@@ -255,83 +255,85 @@ export const ACT_THREE: readonly SceneDef[] = [
     confrontation: [
       {
         speaker: 'hale',
+        displayOrder: [3, 2, 0, 1],
         place: 'RESTAURANT · NIGHT BEFORE VOTE',
         pull: -1,
         prose:
-          'Hale taps the ALEPH memo. “The fund wants to replace you as CEO tomorrow. Lose the vote, and removal hits the public record as cause. What is your plan?”',
+          '“I entered the reason twice,” Hale says. “The model has no idea what a father is. If the board votes you out tomorrow, it goes on record as removal for cause.”',
         prompts: [
           {
             label: '“My father died and your model timed it.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: 2 }],
             reply:
-              'Hale looks down for a second. “I know. At nine tomorrow the fund still votes by the numbers, so bring board seats.”',
-            flash: 'Hale paused and took your point seriously.',
+              'Hale sets down his fork. “Yes.” For a while the only sound is someone stacking plates in the kitchen.',
+            flash: 'Hale let the silence stand.',
             flashTone: 'warn',
           },
           {
-            label: '“Nobody takes my job without a board vote.”',
+            label: '“Put the memo in the minutes. Make every director sign.”',
             swing: 2,
             effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rep', d: 1 }],
             reply:
-              'Hale sits back with a faint nod. “Good. Make sure you know where every seat stands before nine in the morning.”',
-            flash: 'Hale respected your refusal to back down.',
+              '“Directors get careful when their names are going to follow them to their next board.”',
+            flash: 'Hale respected your demand for a record.',
             flashTone: 'good',
           },
           {
-            label: 'Fold the memo and say nothing.',
+            label: '“Give me a quarter to get those numbers back down.”',
             swing: -1,
             effects: [{ e: 'stress', d: 2 }],
             reply:
-              '“Staying quiet can help in a price negotiation,” Hale says. “It will not stop a printed removal motion tomorrow.”',
-            flash: 'Hale saw hesitation and pressed harder.',
+              '“I can ask.” He turns the page. “They’ll want somebody else in the chair while you do it.”',
+            flash: 'Hale saw an opening for an interim CEO.',
             flashTone: 'neutral',
           },
           {
-            label: '“Omid is on this board and backs me.”',
+            label: '“Omid will stand up tomorrow and say who covered those shifts.”',
             leverageTag: 'OMID',
             requires: FARROKH_LOYAL,
             swing: 2,
             effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
             reply:
-              'Hale nods once. “ALEPH rated Farrokh’s loyalty high in its forecast. That makes tomorrow’s count very close.”',
-            flash: 'Hale acknowledged Omid’s support.',
+              '“I know. He called me before you got here.” Hale slides the memo back into its envelope.',
+            flash: 'Omid had already spoken for you.',
             flashTone: 'good',
           },
         ],
       },
       {
         speaker: 'hale',
+        displayOrder: [0, 2, 1],
         place: 'RESTAURANT · SEAT COUNT',
         pull: -1,
         prose:
-          'Hale checks his tablet. “ALEPH expects to win tomorrow’s vote. Fight in front of the full room and reporters hear within an hour. Do you want a public fight?”',
+          '“The first reporter will call before we leave the building,” Hale says. “What do you want them to hear?”',
         prompts: [
           {
-            label: '“Put your name on the vote in public.”',
+            label: '“Your name, Conrad. Tell them who brought the motion.”',
             swing: 2,
             effects: [{ e: 'rel', who: 'hale', resp: 1 }, { e: 'rep', d: 1 }, { e: 'stress', d: 2 }],
             reply:
-              '“Fair enough,” Hale says. “If the fund wants you out, the directors will have to say it out loud to your face.”',
-            flash: 'You forced Hale to own the vote openly.',
+              'He looks at you for a long moment. “If I put it to a vote, I’ll take that call myself.”',
+            flash: 'Hale agreed to answer for the vote.',
             flashTone: 'good',
           },
           {
-            label: '“Tell me what the chairman deal looks like.”',
+            label: '“Continuity. What would I keep if I moved to chairman?”',
             swing: -1,
             effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: -2 }],
             reply:
-              '“You keep your equity, an office, and the executive chairman title,” Hale says. “A hired CEO runs daily operations starting Monday.”',
-            flash: 'Hale put the chairman offer on the table.',
+              '“Your equity, your office, and a seat at the table. Somebody else would run the company on Monday.”',
+            flash: 'Hale spelled out the handover.',
             flashTone: 'warn',
           },
           {
-            label: '“Your model is wrong about this board.”',
+            label: '“Let them count the votes before they write the headline.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'hale', resp: 1 }, { e: 'rep', d: 1 }],
             reply:
-              '“It has been wrong before,” Hale says quietly. “We will see at nine o’clock whether your allies actually show up.”',
-            flash: 'Hale took the seat count seriously.',
+              '“I counted them at lunch. If you know something I don’t, you’ve got until breakfast.”',
+            flash: 'Hale took your count seriously.',
             flashTone: 'good',
           },
         ],

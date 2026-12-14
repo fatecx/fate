@@ -95,6 +95,9 @@ describe('content integrity', () => {
           expect(s.timeoutChoice, `${id}/${s.id} timeoutChoice`).toBeLessThan(s.choices.length)
         }
         for (const [ci, cb] of (s.confrontation ?? []).entries()) {
+          const round = `${id}/${s.id}.confront[${ci}]`
+          expect([cb.speaker, cb.speakerLabel].filter(Boolean), round).toHaveLength(1)
+          expect([...cb.displayOrder].sort(), round).toEqual(cb.prompts.map((_, i) => i))
           if (cb.speaker) expect(CONTENT.characters[cb.speaker], `${id}/${s.id}.confront[${ci}] speaker`).toBeDefined()
           expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeGreaterThanOrEqual(2)
           expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeLessThanOrEqual(4)

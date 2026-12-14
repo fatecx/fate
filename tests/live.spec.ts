@@ -111,11 +111,11 @@ describe('resolveScene — films remember the route through prose only', () => {
     const st = newGame(CONTENT, 1)
     st.company.id = 'skyline'
     st.company.flags = { snap_buried: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/hidden repair of the kilometer 921 tear/)
+    expect(resolveScene(treaty, st).leadIn).toMatch(/hidden repair of the kilometer 921 tear/)
     st.company.flags = { snap_quiet: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/quiet filing of the kilometer 921 tear/)
+    expect(resolveScene(treaty, st).leadIn).toMatch(/quiet filing of the kilometer 921 tear/)
     st.company.flags = { s_transparent: true }
-    expect(resolveScene(treaty, st).prose).toMatch(/published report on the kilometer 921 tear/)
+    expect(resolveScene(treaty, st).leadIn).toMatch(/published report on the kilometer 921 tear/)
 
     const ride = getScene(CONTENT, 'skyline', 's_first_ride')
     st.company.flags = { cargo_first: true }

@@ -10,9 +10,11 @@ const game = buildSync({
     contents: `
       import './src/app/main'
       import { CONTENT } from './src/content/world'
+      import { resolveScene } from './src/engine/live'
       import { newGame, reduce, getScene, visiblePrompts, negotiationStep } from './src/engine/reduce'
       import { playAudit } from './scripts/sim/playAudit'
       import audit from './sim/audit.json'
+      window.room = st => resolveScene(getScene(CONTENT, st.company.id, st.company.queue[0]), st)
       window.pathFixtures = () => {
         const cases = new Map()
         const seeds = new Set(Object.values(audit.witnesses).flatMap(Object.values))
@@ -32,7 +34,8 @@ const game = buildSync({
             if (scene.kind !== 'cutscene') break
             next = reduce(CONTENT, next, {t:'choose', index:0})
           }
-          cases.set(key, {key,st,index,reply,next})
+          const order = reply ? scene.confrontation[step].displayOrder.filter(i => visiblePrompts(CONTENT, st).includes(i)) : null
+          cases.set(key, {key,st,index,reply,next,order})
           if (next.phase === 'epilogue') {
             const ending = CONTENT.chapters[chapter].endings.find(e => e.id === next.company.endingId)
             const id = chapter + '/' + ending.id
@@ -153,8 +156,36 @@ async function check(browser, mode, viewport) {
     await page.locator('#coToggle').click()
     assert.equal(await page.locator('#actDevSkip, #actDevRestart, #actStageMode').count(), 0)
     await page.keyboard.press('Escape')
-    for (let i = 0; i < 50 && !await page.locator('#csChoices .choice').count(); i++) await step(page)
+    const opening = await page.evaluate(st => window.room(st).leadIn, st)
+    const seen = { intro: [], close: [] }
+    let answered = 0
+    for (let i = 0; i < 50; i++) {
+      const card = await page.evaluate(() => ({
+        text: document.querySelector('#csBeatWrap .cs-text')?.textContent,
+        first: document.querySelector('.cs-confront-btn[data-key="1"]')?.dataset.ci,
+        reply: !!document.getElementById('csConfrontNext'),
+        decision: !!document.querySelector('#csChoices .choice'),
+      }))
+      if (card.first !== undefined) {
+        await page.keyboard.press('1')
+        const committed = await save(page)
+        assert.equal(committed.st.company.negotiation.prompts[answered++], Number(card.first))
+        const line = await page.locator('#csDeck').innerText()
+        await resume(page)
+        assert.equal(await page.locator('#csDeck').innerText(), line)
+        assert.deepEqual(await save(page), committed)
+        continue
+      }
+      if (!card.reply) seen[answered ? 'close' : 'intro'].push(card.text)
+      if (card.decision) break
+      await step(page)
+    }
     const before = await save(page)
+    const closing = await page.evaluate(st => window.room(st).prose, before.st)
+    assert.equal(seen.intro.join(' '), opening)
+    assert.equal(seen.close.join(' '), closing)
+    assert.equal(before.transcript[0].prose, opening)
+    assert(!before.transcript.some(b => b.prose === closing))
     assert.equal(before.st.company.negotiation.prompts.length, 2)
     await page.locator('#coToggle').click()
     await page.keyboard.press('1')
@@ -162,6 +193,7 @@ async function check(browser, mode, viewport) {
     await page.keyboard.press('Escape')
     await step(page)
     const after = await save(page)
+    assert.equal(after.transcript.filter(b => b.prose === closing).length, 1)
     assert.equal(after.st.company.negotiation, undefined)
     assert.equal(after.st.history.at(-1).scene, st.company.queue[0])
     if (st.company.queue[0] === 'h_june_term') {
@@ -197,7 +229,7 @@ async function checkPaths(page, mode) {
   const cases = JSON.parse(await page.evaluate(() => window.pathFixtures()))
   for (const test of cases) {
     await resume(page, { st: test.st, transcript: [] })
-    const actual = await page.evaluate(async ({ index, reply, ending, revision }) => {
+    const actual = await page.evaluate(async ({ index, reply, ending, revision, order }) => {
       const load = () => JSON.parse(localStorage.getItem('fate-save-u-itch')).st
       for (let i = 0; i < 75; i++) {
         if (document.querySelector('.crashcard')) break
@@ -211,12 +243,18 @@ async function checkPaths(page, mode) {
           continue
         }
         if (button.classList.contains('locked')) throw new Error('Legal action was locked')
+        if (reply && !next) {
+          const buttons = [...document.querySelectorAll('.cs-confront-btn')]
+          if (buttons.length !== order.length || buttons.some((b, slot) =>
+            Number(b.dataset.key) !== slot + 1 || Number(b.dataset.ci) !== order[slot] ||
+            b.matches('.cs-lev-btn') || b.querySelector('.cs-lev-tag'))) throw new Error('Reply order or visible bonus')
+        }
         button.click()
         document.querySelector('.ritual-veil [data-yes]')?.click()
         if (button.dataset.hold) await new Promise(resolve => setTimeout(resolve, 0))
       }
       throw new Error(document.body.innerText.slice(-350))
-    }, { index: test.index, reply: test.reply, ending: test.ending, revision: test.st.revision })
+    }, { index: test.index, reply: test.reply, ending: test.ending, revision: test.st.revision, order: test.order })
     assert.deepEqual(actual, test.ending ?? test.next, mode + ' ' + test.key)
   }
   console.log(mode, 'matched all', cases.length, 'choices, replies and endings')

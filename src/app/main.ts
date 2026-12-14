@@ -11,7 +11,7 @@ import { normalizeSave } from '../engine/save'
 import { resolveScene } from '../engine/live'
 import type { Effect } from '../engine/effects'
 import type { GameState } from '../engine/types'
-import type { ConfrontationBeat, SceneDef } from '../content/schema'
+import type { ConfrontationBeat, ConfrontationPrompt, SceneDef } from '../content/schema'
 import { COMPANY_ORDER as CHAPTERS, netBurn, runwayWeeks } from '../engine/types'
 import type { Session } from '@supabase/supabase-js'
 import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, pushFounder, pushDecisions, fetchDecisionSplit, supa } from './cloud'
@@ -45,6 +45,7 @@ import {
   characterScar,
   contractualPreview,
   formatBeatHtml,
+  hasSpokenQuote,
   traitUnlocked,
   type MemoryToast,
   type StageBeat,
@@ -1441,8 +1442,6 @@ let suppressClickUntil = 0
 let confrontStep = -1 // -1 = regular prose beats; 0..N-1 = active negotiation exchange
 let confrontPhase: 'prompt' | 'reply' = 'prompt'
 let confrontDoneScene = ''
-let confrontReplySpeaker: string | undefined
-let confrontReplyText = ''
 
 let axisScore = 0 // -2 .. +2
 let axisDelta = 0
@@ -1577,7 +1576,7 @@ function dramaChoicesInner(sceneId: string): string {
       const needsHold = isHighStakes && legal
       const holdAttr = needsHold ? ' data-hold="1"' : ''
       const holdUi = needsHold ? '<span class="cs-hold-fill" aria-hidden="true"></span>' : ''
-      const earned = legal ? earnedBadge(c.requires, st, fmt.name) : null
+      const earned = legal && !afterConfront ? earnedBadge(c.requires, st, fmt.name) : null
       return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}${earned ? ' cs-lev-btn' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${holdAttr}>
         ${holdUi}
         <span class="cs-num">${visIdx + 1}</span>
@@ -1800,7 +1799,7 @@ function applyStakesShell(scene: SceneDef | null): void {
   shell.classList.toggle('stakes-reckoning', scene?.stakes === 'reckoning')
 }
 
-function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt'): void {
+function showConfrontationBeat(step: number, reply?: ConfrontationPrompt): void {
   cancelHold()
   const scene = liveScene(dramaSceneId)
   const list = scene.confrontation ?? []
@@ -1810,7 +1809,7 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
     return
   }
   confrontStep = step
-  confrontPhase = phase
+  confrontPhase = reply ? 'reply' : 'prompt'
 
   const wrap = document.getElementById('csBeatWrap')
   const controls = document.getElementById('csControls')
@@ -1818,9 +1817,9 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
   const deck = document.getElementById('csDeck')
   if (!wrap || !controls || !choicesEl || !deck) return
 
-  const activeSpeakerId = phase === 'reply' ? (confrontReplySpeaker ?? beat.speaker ?? scene.speaker) : (beat.speaker ?? scene.speaker)
+  const activeSpeakerId = reply?.replySpeaker ?? beat.speaker
   const speaker = activeSpeakerId ? CONTENT.characters[activeSpeakerId] ?? null : null
-  const artId = phase === 'reply'
+  const artId = reply
     ? (activeSpeakerId ?? beat.art ?? scene.art ?? null)
     : (beat.art ?? activeSpeakerId ?? scene.art ?? null)
   const isPortrait = !!(activeSpeakerId && artId === activeSpeakerId)
@@ -1833,8 +1832,9 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
   }
   dramaAtmoMode = atmoModeFor(scene.ambience, isPortrait)
 
+  const bodyText = reply?.reply ?? beat.prose
   const speakerBadge =
-    speaker && activeSpeakerId
+    speaker && activeSpeakerId && hasSpokenQuote(bodyText)
       ? `<div class="cs-speaker-row">
           ${castFaceHtml(activeSpeakerId, 'cast-face cs-speaker-face')}
           <div class="cs-speaker-meta">
@@ -1843,12 +1843,9 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
             ${speaker.role ? `<span class="cs-speaker-role">${esc(speaker.role)}</span>` : ''}
           </div>
         </div>`
-      : `<div class="cs-beat-tag crisis-tag">NEGOTIATION · ${step + 1} / ${list.length}</div>`
-
-  const bodyText = phase === 'reply' ? confrontReplyText : beat.prose
+      : beat.speakerLabel ? `<div class="cs-beat-tag crisis-tag">${esc(beat.speakerLabel)}</div>` : ''
   wrap.innerHTML = `
     <div class="cs-card cs-kind-dialogue cs-is-dialogue cs-is-crisis cs-is-confrontation">
-      <div class="cs-landmark crisis"><span>${esc(scene.title)} · NEGOTIATION</span></div>
       ${speakerBadge}
       <p class="cs-text">${formatBeatHtml(bodyText, esc)}</p>
     </div>`
@@ -1860,7 +1857,7 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
     )
     .join('')
 
-  if (phase === 'prompt') {
+  if (!reply) {
     if (step !== negotiationStep(st, scene)) return
     const openingMods = (scene.axis?.startMods ?? [])
       .filter((m) => step === 0 && evalPred(m.when, st))
@@ -1868,21 +1865,21 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
     const pull = beat.pull ?? -1
     axisScore = negotiationBeforeAnswer(st, scene)
     axisDelta = pull
-    const spkShort = (speaker?.name ?? 'THE ROOM').split(' ')[0].toUpperCase()
+    const spkShort = (speaker?.name ?? beat.speakerLabel ?? 'THE ROOM').split(' ')[0].toUpperCase()
     const pullTag = pull < 0 ? `${pull} ${spkShort} PRESSES` : pull > 0 ? `+${pull} OPENING` : 'HOLDING LINE'
     axisNote = [...openingMods, pullTag].join(' · ')
     if (pull < 0) crisisPulse(axisScore <= -2)
 
-    const available = visiblePrompts(CONTENT, st).map((origIdx) => ({ p: beat.prompts[origIdx], origIdx }))
+    const legal = visiblePrompts(CONTENT, st)
+    const available = beat.displayOrder.filter(i => legal.includes(i))
 
     const gridCls = available.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
     const buttons = available
       .map(
-        ({ p, origIdx }, visIdx) => `<button class="cs-choice cs-confront-btn cs-crisis-choice${p.leverageTag ? ' cs-lev-btn' : ''}" data-ci="${origIdx}" data-key="${visIdx + 1}">
+        (origIdx, visIdx) => `<button class="cs-choice cs-confront-btn cs-crisis-choice" data-ci="${origIdx}" data-key="${visIdx + 1}">
           <span class="cs-num">${visIdx + 1}</span>
           <span class="cs-choice-body">
-            ${p.leverageTag ? `<span class="cs-lev-tag">★ ${esc(p.leverageTag)}</span>` : ''}
-            <span class="c-label">${esc(p.label)}</span>
+            <span class="c-label">${esc(beat.prompts[origIdx].label)}</span>
           </span>
         </button>`,
       )
@@ -1901,6 +1898,13 @@ function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt
     const stageEl = document.getElementById('csStage')
     if (stageEl) stageEl.classList.remove('can-advance')
   } else {
+    // The saved prompt identifies the same credit on a reload. Effects run only on pick.
+    axisDelta = reply.swing ?? 1
+    if (reply.leverageTag && axisDelta > 0) axisNote = `+${axisDelta} ${reply.leverageTag}`
+    else if (axisDelta >= 2) axisNote = `+${axisDelta} STRONG PUSH`
+    else if (axisDelta === 1) axisNote = '+1 HELD GROUND'
+    else if (axisDelta < 0) axisNote = `${axisDelta} LOST GROUND`
+    else axisNote = 'EVEN GROUND'
     choicesEl.innerHTML = axisBarHtml(scene, axisScore, axisDelta, axisNote, false)
     choicesEl.hidden = false
     deck.classList.add('deciding')
@@ -1931,30 +1935,16 @@ function pickConfrontationPrompt(promptIndex: number): void {
   st = reduce(CONTENT, st, { t: 'confront', step: confrontStep, prompt: promptIndex })
   const fxToasts = buildMemoryToasts(p.effects ?? [], CONTENT.characters, chapterTitle(st.company.id), st)
   axisScore = Number(st.company.flags[`neg_${scene.id}`])
-  axisDelta = swing
-  if (p.leverageTag && swing > 0) {
-    axisNote = `+${swing} ${p.leverageTag}`
-  } else if (swing >= 2) {
-    axisNote = `+${swing} STRONG PUSH`
-  } else if (swing === 1) {
-    axisNote = '+1 HELD GROUND'
-  } else if (swing < 0) {
-    axisNote = `${swing} LOST GROUND`
-  } else {
-    axisNote = 'EVEN GROUND'
-  }
   if (swing < 0) crisisPulse(axisScore <= -2)
 
   refreshRail()
   const shell = document.querySelector('.drama-shell')
   if (shell) shell.classList.toggle('tension-hot', tensionNow())
-  confrontReplySpeaker = p.replySpeaker ?? beat.speaker ?? scene.speaker
-  confrontReplyText = p.reply
   if (confrontStep === 0) {
-    transcript.push({ kind: 'scene', title: scene.title, leadIn: scene.leadIn, prose: scene.prose })
+    transcript.push({ kind: 'scene', title: scene.title, prose: scene.leadIn })
   }
   transcript.push(
-    { kind: 'scene', speakerName: beat.speaker ? CONTENT.characters[beat.speaker]?.name : 'THE ROOM', prose: beat.prose },
+    { kind: 'scene', speakerName: beat.speaker ? CONTENT.characters[beat.speaker]?.name : beat.speakerLabel, prose: beat.prose },
     { kind: 'you', text: p.label, pills },
     { kind: 'outcome', prose: p.reply },
   )
@@ -1962,23 +1952,20 @@ function pickConfrontationPrompt(promptIndex: number): void {
 
   const toasts: MemoryToast[] = []
   if (p.flash) {
-    toasts.push({ who: confrontReplySpeaker, headline: p.flash, tone: p.flashTone ?? 'warn' })
+    toasts.push({ who: p.replySpeaker ?? beat.speaker, headline: p.flash, tone: p.flashTone ?? 'warn' })
   }
   if (!toasts.length && fxToasts.length) toasts.push(...fxToasts)
   if (toasts.length || pills.length) pushDramaToasts(toasts, pills)
 
-  showConfrontationBeat(confrontStep, 'reply')
+  showConfrontationBeat(confrontStep, p)
 }
 
 function finishConfrontation(): void {
   confrontStep = -1
   confrontDoneScene = dramaSceneId
   const fresh = liveScene(dramaSceneId)
-  const initial = getScene(CONTENT, st.company.id, dramaSceneId)
   const speaker = fresh.speaker ? CONTENT.characters[fresh.speaker] : null
-  const beats = buildSceneBeats({ ...fresh, leadIn: undefined }, speaker, placeOf(dramaSceneId))
-  // Show the entire updated offer. Only repeat the last beat if the terms didn't change.
-  dramaBeats = fresh.prose === initial.prose ? beats.slice(-1) : beats
+  dramaBeats = buildSceneBeats({ ...fresh, leadIn: undefined, confrontation: undefined }, speaker, placeOf(dramaSceneId))
   showDramaBeat(0)
 }
 
@@ -1987,7 +1974,7 @@ function advanceConfrontation(): void {
   const scene = liveScene(dramaSceneId)
   const list = scene.confrontation ?? []
   if (confrontStep + 1 < list.length) {
-    showConfrontationBeat(confrontStep + 1, 'prompt')
+    showConfrontationBeat(confrontStep + 1)
   } else {
     finishConfrontation()
   }
@@ -2039,6 +2026,7 @@ function showDramaBeat(index: number): void {
   const hasPendingConfrontation = !!(scene.confrontation?.length && confrontDoneScene !== dramaSceneId)
   const showTitle =
     beat.kind !== 'outcome' &&
+    (!scene.confrontation?.length || hasPendingConfrontation) &&
     (scene.landmark || isCrisis || isReckoning) &&
     (dramaIndex === 0 || (dramaIndex === 1 && dramaBeats[0]?.kind === 'outcome'))
   const stakesBadge =
@@ -2177,11 +2165,8 @@ function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void 
       finishConfrontation() // older saves stored only the final bar
       return
     }
-    const p = beat.prompts[chosen]
-    confrontReplySpeaker = p.replySpeaker ?? beat.speaker ?? scene.speaker
-    confrontReplyText = p.reply
     applyStakesShell(scene)
-    showConfrontationBeat(answered - 1, 'reply')
+    showConfrontationBeat(answered - 1, beat.prompts[chosen])
     return
   }
   showDramaBeat(0)
@@ -2281,15 +2266,13 @@ function chooseDrama(index: number): void {
   applyStage()
   pushDramaToasts(toasts, pills)
 
-  if (!negotiated || scene.prose !== getScene(CONTENT, st.company.id, sceneId).prose) {
-    transcript.push({
-      kind: 'scene',
-      title: scene.title,
-      speakerName: scene.speaker ? CONTENT.characters[scene.speaker]?.name : 'THE WORLD',
-      prose: scene.prose,
-      leadIn: negotiated ? undefined : scene.leadIn,
-    })
-  }
+  transcript.push({
+    kind: 'scene',
+    title: negotiated ? undefined : scene.title,
+    speakerName: scene.speaker ? CONTENT.characters[scene.speaker]?.name : 'THE WORLD',
+    prose: scene.prose,
+    leadIn: negotiated ? undefined : scene.leadIn,
+  })
   transcript.push({ kind: 'you', text: choice.label, pills })
   if (choice.result) transcript.push({ kind: 'outcome', prose: choice.result })
 
@@ -2660,7 +2643,7 @@ app.addEventListener('click', (e) => {
     return
   }
   if (target.closest('#csEnterConfront')) {
-    showConfrontationBeat(0, 'prompt')
+    showConfrontationBeat(0)
     return
   }
   const choice = target.closest('.choice, #csContinue') as HTMLElement | null
@@ -2842,7 +2825,7 @@ app.addEventListener('click', (e) => {
         const enterConf = document.getElementById('csEnterConfront')
         if (enterConf) {
           markAdvanceHintSeen()
-          showConfrontationBeat(0, 'prompt')
+          showConfrontationBeat(0)
           return
         }
         // Click anywhere advances single-choice bridges too, just like Space.
@@ -2933,7 +2916,7 @@ window.addEventListener('keydown', (e) => {
         showDramaBeat(dramaIndex + 1)
       } else if (document.getElementById('csEnterConfront')) {
         e.preventDefault()
-        showConfrontationBeat(0, 'prompt')
+        showConfrontationBeat(0)
       }
       return
     }
@@ -2992,7 +2975,7 @@ window.addEventListener('keydown', (e) => {
     }
     if (document.getElementById('csEnterConfront')) {
       markAdvanceHintSeen()
-      showConfrontationBeat(0, 'prompt')
+      showConfrontationBeat(0)
       return
     }
     const bridgeBtn = document.querySelector<HTMLElement>('#csContinue, #csChoices .cs-continue:not(.locked)')

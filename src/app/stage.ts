@@ -114,7 +114,7 @@ export function splitQuoteAwareSentences(raw: string): string[] {
   return out
 }
 
-function hasSpokenQuote(s: string): boolean {
+export function hasSpokenQuote(s: string): boolean {
   return /“[^”]{2,}”|"[^"]{2,}"/.test(s)
 }
 
@@ -249,6 +249,8 @@ export function buildSceneBeats(
     beats.push(...leadBeats)
   }
 
+  // Negotiation terms are resolved once both replies have landed.
+  if (scene.confrontation?.length) return beats
   const proseBeats = chunkProse(scene.prose, isBridge ? 'bridge' : 'narration', speaker, artId, isPortrait, place)
   if (!scene.leadIn && carry?.weekStamp && !carry.outcome && proseBeats[0]) {
     proseBeats[0].weekStamp = carry.weekStamp

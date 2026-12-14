@@ -23,7 +23,7 @@ export interface InflectionAxis {
 }
 
 export interface ConfrontationPrompt {
-  /** Short, direct spoken retort shown on the button (<= 9 words). */
+  /** Spoken reply shown on the button (up to 13 words). */
   label: string
   /** Speaker answering back (defaults to the beat's speaker). */
   replySpeaker?: string
@@ -31,7 +31,7 @@ export interface ConfrontationPrompt {
   reply: string
   /** How far this retort swings the 5-notch Tug-of-War Axis (-2..+2; default +1). */
   swing?: number
-  /** Optional gold earned-leverage pill (e.g. 'TOMÁS', 'SOFIA', 'RECORD') when gated by `requires`. */
+  /** Credit shown after using an earned reply (e.g. 'TOMÁS', 'SOFIA', 'RECORD'). */
   leverageTag?: string
   /** Optional predicate gating an earned-leverage response. */
   requires?: Pred
@@ -45,6 +45,10 @@ export interface ConfrontationPrompt {
 export interface ConfrontationBeat {
   /** Who is speaking on this beat — cuts the left stage to their portrait/frame. */
   speaker?: string
+  /** Role of a speaker outside the cast, with no portrait. */
+  speakerLabel?: string
+  /** Stable screen order. The indices in prompts are permanent save and replay IDs. */
+  displayOrder: readonly number[]
   /** Optional scene art override for this beat. */
   art?: string
   /** Optional place/timestamp slate override (e.g. "RICHMOND ST · 5:20 P.M."). */
@@ -152,7 +156,7 @@ export interface SceneDef {
   timerSec?: number
   timeoutChoice?: number
   timeoutLine?: string
-  /** Multi-beat live verbal confrontation in the room before the decisive choices land. */
+  /** For negotiations, play leadIn, then the exchanges, then resolve prose for the final decision. */
   confrontation?: readonly ConfrontationBeat[]
   /**
    * Conditional overlays, evaluated against live state when the scene renders.
