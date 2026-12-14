@@ -190,8 +190,9 @@ export const ACT_TWO: readonly SceneDef[] = [
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 600000000 },
-          { e: 'stake', who: 'rashid', d: 14 },
+          { e: 'meet', who: 'rashid' },
           { e: 'meet', who: 'volkov' },
+          { e: 'stake', who: 'rashid', d: 14 },
           { e: 'burn', d: 200000 },
           { e: 'flag', scope: 'company', key: 'aurelia_b', v: true },
           { e: 'flag', scope: 'company', key: 'territory_struck', v: true },
@@ -206,8 +207,9 @@ export const ACT_TWO: readonly SceneDef[] = [
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 600000000 },
-          { e: 'stake', who: 'rashid', d: 14 },
+          { e: 'meet', who: 'rashid' },
           { e: 'meet', who: 'volkov' },
+          { e: 'stake', who: 'rashid', d: 14 },
           { e: 'burn', d: 200000 },
           { e: 'flag', scope: 'company', key: 'aurelia_b', v: true },
           { e: 'flag', scope: 'company', key: 'territory_clause', v: true },
@@ -220,6 +222,8 @@ export const ACT_TWO: readonly SceneDef[] = [
         label: 'Refuse Aurelia and raise $350M elsewhere.',
         effects: [
           { e: 'treasury', d: 350000000 },
+          { e: 'meet', who: 'rashid' },
+          { e: 'meet', who: 'volkov' },
           { e: 'stake', who: 'june', d: 10 },
           { e: 'burn', d: 150000 },
           { e: 'stress', d: 5 },
