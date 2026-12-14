@@ -10,18 +10,29 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { CINE_LOOPS } from '../src/app/assets'
 import { CONTENT } from '../src/content/world'
 
 const ART = join(__dirname, '..', 'public', 'art')
 const has = (id?: string): boolean => !!id && existsSync(join(ART, `${id}.webp`))
 
 describe('art coverage', () => {
+  it('each moving backdrop has a movie and a still image', () => {
+    for (const id of CINE_LOOPS) {
+      expect(has(id), id).toBe(true)
+      expect(existsSync(join(ART, '..', 'cine', id + '.mp4')), id).toBe(true)
+    }
+  })
+
   it('every referenced art id has a file', () => {
     const missing: string[] = []
     for (const ch of Object.values(CONTENT.chapters)) {
       for (const [i, p] of (ch.prologue ?? []).entries())
         if (p.art && !has(p.art)) missing.push(`${ch.id}/prologue[${i}]:${p.art}`)
       for (const s of ch.scenes) {
+        for (const [i,b] of (s.confrontation ?? []).entries()) {
+          if (b.art && !has(b.art)) missing.push(`${ch.id}/${s.id}.round[${i}]:${b.art}`)
+        }
         if (s.art && !has(s.art)) missing.push(`${ch.id}/${s.id}:${s.art}`)
         for (const [i, p] of (s.screens ?? []).entries()) {
           if (p.art && !has(p.art)) missing.push(`${ch.id}/${s.id}.screen[${i}]:${p.art}`)

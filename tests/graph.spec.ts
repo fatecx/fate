@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
 import type { ChapterDef, SceneDef } from '../src/content/schema'
+import type { Pred } from '../src/engine/predicates'
 import { COMPANY_ORDER } from '../src/engine/types'
 
 const ALL_SCENES: { chapter: string; scene: SceneDef }[] = COMPANY_ORDER.flatMap((id) =>
@@ -79,6 +80,8 @@ describe('content integrity', () => {
             expect(p.label.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] label`).toBeGreaterThan(0)
             expect(p.reply.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] reply`).toBeGreaterThan(0)
             for (const fx of p.effects ?? []) {
+              // Negotiations stay in the room. Only a final choice can change the queue or end the chapter.
+              expect(['end','enqueue','fuse'], s.id).not.toContain(fx.e)
               if (fx.e === 'rel' || fx.e === 'meet') {
                 expect(CONTENT.characters[fx.who], `${id}/${s.id}.confront[${ci}].p[${pi}] character ${fx.who}`).toBeDefined()
               }
@@ -86,6 +89,9 @@ describe('content integrity', () => {
           }
         }
         for (const c of s.choices) {
+          const endings = c.effects.filter(f => f.e === 'end')
+          expect(endings.length, s.id).toBeLessThanOrEqual(1)
+          if (endings.length) expect(c.goto, s.id).toBeUndefined()
           if (c.goto) expect(sceneIds.has(c.goto), `${id}/${s.id} -> ${c.goto}`).toBe(true)
           for (const target of effectSceneTargets(c.effects)) {
             expect(sceneIds.has(target), `${id}/${s.id} enqueue/fuse ${target}`).toBe(true)
@@ -103,13 +109,12 @@ describe('content integrity', () => {
     }
   })
 
-  it('every scene is reachable (entry/insolvency/goto/enqueue edges + deal-eligible roots)', () => {
+  it('every scene has a structural entry point (dynamic routes are replayed by npm run audit -- --verify)', () => {
     for (const id of COMPANY_ORDER) {
       const ch = CONTENT.chapters[id]
-      const byId = new Map(ch.scenes.map((s) => [s.id, s]))
       const reachable = new Set<string>([ch.entry, ch.insolvency, ch.burnout])
       // Scenes with a `when` can arrive via the dealer.
-      for (const s of ch.scenes) if (s.when || s.priority) reachable.add(s.id)
+      for (const s of ch.scenes) if (s.when) reachable.add(s.id)
 
       let grew = true
       while (grew) {
@@ -131,7 +136,44 @@ describe('content integrity', () => {
 
       const orphans = ch.scenes.filter((s) => !reachable.has(s.id)).map((s) => s.id)
       expect(orphans, `${id}: unreachable scenes`).toEqual([])
-      void byId
+    }
+  })
+
+  it('every predicate reads a defined character, scene or flag in the right chapter', () => {
+    const flags = new Set<string>()
+    for (const { chapter, scene } of ALL_SCENES) {
+      const prompts = scene.confrontation?.flatMap(b => b.prompts) ?? []
+      if (prompts.length) flags.add(chapter + ':neg_' + scene.id)
+      for (const c of [...prompts, ...scene.choices]) {
+        for (const fx of c.effects ?? []) {
+          if (fx.e === 'flag') flags.add((fx.scope === 'world' ? 'world' : chapter) + ':' + fx.key)
+        }
+      }
+    }
+    for (const id of COMPANY_ORDER) {
+      const ch = CONTENT.chapters[id]
+      const scenes = new Set(ch.scenes.map(s => s.id))
+      const check = (p?: Pred): void => {
+        if (!p) return
+        if (p.k === 'all' || p.k === 'any') return p.of.forEach(check)
+        if (p.k === 'not') return check(p.p)
+        if (p.k === 'seen') expect(scenes.has(p.scene), id + '/' + p.scene).toBe(true)
+        if ('who' in p && p.who !== 'founder') expect(CONTENT.characters[p.who], p.who).toBeDefined()
+        if (p.k === 'flag') {
+          if (p.scope === 'company' && ['burnout_open','insolvency_open'].includes(p.key)) return
+          const key = (p.scope === 'world' ? 'world' : id) + ':' + p.key
+          expect(flags.has(key), key).toBe(true)
+        }
+      }
+      ch.achievements?.forEach(a => check(a.when))
+      for (const s of ch.scenes) {
+        check(s.when)
+        s.choices.forEach(c => check(c.requires))
+        s.vary?.forEach(v => check(v.when))
+        s.screens?.forEach(b => b.vary?.forEach(v => check(v.when)))
+        s.confrontation?.forEach(b => b.prompts.forEach(p => check(p.requires)))
+        s.axis?.startMods?.forEach(m => check(m.when))
+      }
     }
   })
 
