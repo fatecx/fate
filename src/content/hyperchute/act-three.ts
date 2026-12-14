@@ -39,32 +39,40 @@ export const ACT_THREE: readonly SceneDef[] = [
       'You get the call at 4:53 and reach Richmond Street by 5:20, before the second news van. The parcel still lies on the pavement inside a chalk rectangle. The shuttle’s beacon is off. Then you realize you turned it off from your phone during the drive over.',
     prose:
       'The lawyers tell you to stay silent. The insurance company tells you to wait before paying. Your gut says the machine was yours. The corridors office has opened an emergency investigation. Chute’s couriers are quietly delivering flowers to Ms. Chen’s block. It is cynical, and it is working.',
+    axis: {
+      left: 'COVER-UP',
+      right: 'OWN THE FAULT',
+      start: 0,
+    },
     confrontation: [
       {
         speaker: 'tomas',
         place: 'RICHMOND ST · 5:21 P.M.',
-        timerSec: 12,
+        pull: -1,
         prose:
-          'Your phone buzzes hard in your hand while paramedics load the gurney twenty yards away. “Listen to me carefully,” Tomás says, his voice clipped and fast. “A reporter just parked behind you. Do not apologize on camera, do not name the firmware, and do not touch that shuttle until I am standing beside you.”',
+          'Your phone buzzes as paramedics lift the gurney. “A reporter just parked behind you,” Tomás snaps. “Say zero words about the software until I get there.”',
         prompts: [
           {
-            label: '“A woman is hurt because of my machine, Tomás.”',
-            reply:
-              '“Then keep the company alive long enough to pay her hospital bills,” he answers, not unkindly. “Say the wrong sentence into a live mic and the receivers take the rest.”',
+            label: '“A woman is hurt because of my shuttle, Tomás.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'tomas', resp: 1 }, { e: 'rep', d: 1 }, { e: 'stress', d: 2 }],
+            reply: '“Then keep this company alive so it can pay her hospital bills,” he says softly. “Say the wrong line on camera and receivers take the rest.”',
             flash: 'Tomás heard your conscience override his counsel.',
             flashTone: 'warn',
           },
           {
-            label: '“Draft the liability shield. Keep the cameras off me.”',
-            reply:
-              '“Already typing,” he says, and you hear a keyboard clatter in the background. “Stick to the contractor sleeve until we see what the city finds.”',
-            flash: 'Tomás went straight to defense mode.',
+            label: '“Draft the shield. Keep cameras off me.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'tomas', aff: 1 }, { e: 'rep', d: -1 }],
+            reply: '“Already typing,” he says over keyboard clicks. “Point at the contractor sleeve until we read the city report.”',
+            flash: 'Tomás moved straight into defense mode.',
             flashTone: 'neutral',
           },
           {
-            label: '[Say nothing — watch the ambulance pull away]',
-            reply:
-              'The line stays open while the siren fades down Richmond Street. “Don’t freeze on me now,” Tomás says quietly. “Because the city isn’t waiting.”',
+            label: 'Watch the ambulance pull away in silence.',
+            swing: -1,
+            effects: [{ e: 'stress', d: 3 }],
+            reply: 'The siren fades down Richmond Street. “Do not freeze now,” Tomás says quietly. “The city is already moving.”',
             flash: 'Your silence worried Tomás.',
             flashTone: 'bad',
           },
@@ -73,21 +81,23 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         speaker: 'sofia',
         place: 'GARAGE LINE · 5:28 P.M.',
-        timerSec: 12,
+        pull: -1,
         prose:
-          'Before you hang up, Sofia cuts into the call from the bench, breathing ragged over the hum of diagnostic logs. “I found the fault in the descent loop,” she whispers. “I told you last month that edge case needed two more weeks of drop tests, and we shipped anyway. Are we burying my log or putting our names on it?”',
+          'Sofia cuts in over the bench hum. “I found the fault in our landing loop. Are we burying my log or putting our names on it?”',
         prompts: [
           {
-            label: '“Send me the raw file. Every line goes out.”',
-            reply:
-              'She exhales once into the receiver, steadier now. “Uploading it to your tablet,” she says. “Whatever happens to us tomorrow, at least the truth leaves this building first.”',
-            flash: 'Sofia is watching whether you keep your word.',
+            label: '“Send the raw file. Every line goes out.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'sofia', resp: 2, aff: 1 }, { e: 'rep', d: 1 }],
+            reply: 'She breathes out once, steadier now. “Uploading it now. At least the truth leaves this building first.”',
+            flash: 'Sofia is holding you to that promise.',
             flashTone: 'good',
           },
           {
-            label: '“Lock the drive and don’t email a single line.”',
-            reply:
-              'Silence stretches across the speaker until you think the call dropped. “That was my code on that street,” she says softly, and the line clicks dead.',
+            label: '“Lock the drive. Email nothing.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'sofia', aff: -2, resp: -2 }, { e: 'stress', d: 3 }],
+            reply: 'The line stays quiet until you think she hung up. “That was my code on that street,” she whispers, and ends the call.',
             flash: 'Sofia will remember that order.',
             flashTone: 'bad',
           },
@@ -143,32 +153,44 @@ export const ACT_THREE: readonly SceneDef[] = [
     when: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true },
     prose:
       'Nadia’s email is two words. “Coffee. Now.” She has the early investigation draft, leaked by someone inside the corridors office. She has forty-eight hours before she publishes what she knows. “I’d rather have it from you,” she says. “I’ll run it either way.”',
+    axis: {
+      left: 'TARGET',
+      right: 'ON THE RECORD',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true }, delta: 1, reason: 'GROUNDED FLEET' },
+        { when: { k: 'flag', scope: 'company', key: 'blame_shift', cmp: 'eq', v: true }, delta: -1, reason: 'BLAMED SLEEVE' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'nadia',
         place: 'THE DINER · 48 HOURS TO PRINT',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'She slides a folded printout across the formica with one paragraph underlined in blue ink. “Look me in the eye before my editor calls,” Nadia says. “Did anyone in that garage know the descent controller could drop a parcel before Thursday?”',
+          'Nadia slides a leaked printout across the booth. “Look me in the eye. Did anyone in your garage know the landing loop could drop a box?”',
         prompts: [
           {
             label: '“We pushed the schedule hard. That call was mine.”',
-            reply:
-              'She does not smile, but her pen stops tapping the margin. “At least you didn’t insult both of us with a talking point,” she says. “Now tell me what goes on the record.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'nadia', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Her pen stops tapping. “At least you skipped the talking points. Tell me what goes on the record.”',
             flash: 'Nadia respected the direct answer.',
             flashTone: 'good',
           },
           {
-            label: '“You’re reading an unverified draft from a hostile leak.”',
-            reply:
-              '“I verified three timestamps before I ordered coffee,” Nadia replies coldly. “You have about ten seconds to decide if your name appears as a source or a target.”',
+            label: '“That is a hostile leak, not a final report.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'nadia', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“I checked three timestamps before I sat down,” Nadia says coldly. “Decide if you are a source or a target.”',
             flash: 'Nadia hardened her tone.',
             flashTone: 'bad',
           },
           {
-            label: '[Say nothing — stare at the underlined paragraph]',
-            reply:
-              'Nadia caps her pen with a sharp click. “No comment is still a quote,” she says, reaching for her bag. “Last chance before I write it myself.”',
+            label: 'Stare at the underlined paragraph.',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'nadia', aff: -1 }, { e: 'stress', d: 3 }],
+            reply: 'Nadia clicks her pen shut. “No comment is still a quote. Last chance before I write it myself.”',
             flash: 'Nadia took your silence as an answer.',
             flashTone: 'bad',
           },
@@ -332,34 +354,55 @@ export const ACT_THREE: readonly SceneDef[] = [
     },
     prose:
       'Marcus Vale comes to the garage on foot, carrying one folder. His face does something you have never seen before. He hesitates. “Acquisition. Two hundred million. Your team joins mine, and the tubes turn blue. Or keep bleeding through an investigation while my company pushes the city office against you. This is arithmetic.” He slides the folder across your own workbench. “Take the arithmetic.”',
+    axis: {
+      left: 'BUYOUT',
+      right: 'STAY FREE',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'transparent', cmp: 'eq', v: true }, delta: 1, reason: 'PUBLIC TRUST' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'marcus',
         place: 'THE GARAGE · SUNDAY NIGHT',
-        timerSec: 12,
+        pull: -1,
         prose:
-          'Marcus rests two fingers on the manila cover and looks up at the prototype rope still bolted to your ceiling beam. “Two hundred million pays Mrs. Delgado back a hundred times over and makes every engineer downstairs rich before Friday,” he says softly. “Tell me honestly what pride buys that this check cannot.”',
+          'Marcus rests two fingers on the folder. “Two hundred million makes your whole team rich by Friday. What does pride buy that this check cannot?”',
         prompts: [
           {
-            label: '“You cloned us and you still had to climb these stairs.”',
-            reply:
-              'A flash of real respect crosses his mouth before his composure locks back in. “Fair,” Marcus says. “And I still have ten billion more patience than your bank account does. Decide.”',
+            label: '“You cloned us and still climbed my stairs.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'marcus', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Real respect flashes across his face. “Fair. And I still hold ten billion more patience than your bank does. Decide.”',
             flash: 'Marcus felt the sting of that line.',
             flashTone: 'good',
           },
           {
-            label: '“What happens to the Flats corridors after the tubes turn blue?”',
-            reply:
-              'He holds your gaze without blinking. “Whatever clears our quarterly margin hurdle,” he answers plainly. “I didn’t walk up here to lie to you about who we are.”',
-            flash: 'Marcus gave you the unvarnished truth.',
+            label: '“What happens to the Flats once the tubes turn blue?”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
+            reply: '“Whatever clears our quarterly margin,” he answers without blinking. “I came here to buy you, not lie to you.”',
+            flash: 'Marcus gave you the plain truth.',
             flashTone: 'warn',
           },
           {
-            label: '[Say nothing — stare at the number on the cover]',
-            reply:
-              '“Smart,” Marcus murmurs, tapping the page once. “People who talk fast in this room usually regret the price they leave behind. Take your breath and sign, or send me down the stairs.”',
+            label: 'Stare at the number on the cover.',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'marcus', aff: 1 }, { e: 'stress', d: 2 }],
+            reply: '“Smart,” Marcus murmurs. “Fast talkers leave money on the table. Sign, or send me downstairs.”',
             flash: 'Marcus read your silence as calculation.',
             flashTone: 'neutral',
+          },
+          {
+            label: '“Nadia already has your lobbyist emails ready to print.”',
+            leverageTag: 'NADIA',
+            requires: { k: 'met', who: 'nadia' },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'marcus', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: 'His jaw tightens a millimeter. “You learned how to fight above your weight. Then make your call.”',
+            flash: 'Nadia’s leverage put Marcus on his heels.',
+            flashTone: 'good',
           },
         ],
       },

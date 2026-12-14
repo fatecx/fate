@@ -144,34 +144,55 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The final construction round is the largest private financing in history, and only one investor on Earth answers the full number without a consortium. The meeting request arrives the morning after the disclosure, addressed from the fund itself.',
     prose:
       'Conrad Hale retired two years ago. ALEPH did not replace him. The voice on the call is the model’s own — synthetic, calm, chosen to sound like no one in particular — and it opens without pleasantries because it has read every pleasantry you have ever spoken. “TWO POINT ONE BILLION DOLLARS. FOURTEEN PERCENT. ONE BOARD SEAT, HELD BY THIS FUND DIRECTLY.” A pause calibrated to human breathing. “A DISCLOSURE, OFFERED BECAUSE YOUR HISTORY SUGGESTS YOU PRICE HONESTY CORRECTLY. THIS FUND HOLDS POSITIONS IN HALCYON AND IN AURELIA’S SOVEREIGN BONDS. IT DOES NOT CHOOSE SIDES. IT PRICES FUTURES. IN EVERY FUTURE THIS FUND MODELS, THE CABLE MATTERS. HOW MUCH IT MATTERS DEPENDS ON WHO STANDS BESIDE IT AT THE TREATY TABLE.” Another breath-shaped pause. “DECIDE.”',
+    axis: {
+      left: 'MODEL PRICED',
+      right: 'YOUR TERMS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 's_transparent', cmp: 'eq', v: true }, delta: 1, reason: 'OPEN RECORD' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'aleph',
         place: 'ENCRYPTED AUDIO · LIVE TERMINAL',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'No video feeds, only a flat emerald waveform pulsing across the black conference glass. “HUMAN FOUNDERS TYPICALLY REQUEST FORTY-EIGHT HOURS TO CONSULT ADVISORS WHO HOLD LESS DATA THAN THIS TERMINAL,” ALEPH says evenly. “YOUR CAPITAL DEFICIT REACHES ZERO IN NINETEEN WEEKS. STATE YOUR OBJECTION, OR STATE YOUR TERMS.”',
+          'A flat green waveform pulses on the black glass. “YOUR CASH RUNS OUT IN NINETEEN WEEKS. STATE YOUR OBJECTION, OR STATE YOUR TERMS.”',
         prompts: [
           {
-            label: '“You own HALCYON and Aurelia bonds. Why shouldn’t I treat you as an enemy?”',
-            reply:
-              '“ENEMIES HAVE EGO,” the waveform replies without missing a millisecond. “THIS FUND HAS EXPOSURE. IF YOUR CABLE FALLS, THIS FUND LOSES LESS THAN YOU DO. IF YOUR CABLE HOLDS, THIS FUND WINS MORE WITH YOU IN THE CHAIR.”',
+            label: '“You own HALCYON and Aurelia bonds. Why trust you?”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 2 }],
+            reply: '“ENEMIES HAVE EGO. THIS FUND HAS EXPOSURE. IF THE CABLE HOLDS, THIS FUND WINS MORE WITH YOU IN THE CHAIR.”',
             flash: 'ALEPH logged your directness.',
             flashTone: 'good',
           },
           {
-            label: '“I don’t take a board seat from a voice with no pulse.”',
-            reply:
-              '“NOTED,” the model replies calmly. “SEVENTEEN HUMAN BOARDS HAVE SPOKEN THAT EXACT SENTENCE THIS YEAR. FOURTEEN RECALLED WITHIN NINETY DAYS. PROCEED TO YOUR DECISION.”',
+            label: '“I do not give a board seat to a machine.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'aleph', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“SEVENTEEN BOARDS SPOKE THAT SENTENCE THIS YEAR. FOURTEEN CALLED BACK WITHIN NINETY DAYS. PROCEED.”',
             flash: 'ALEPH updated your defiance weight.',
             flashTone: 'warn',
           },
           {
-            label: '[Say nothing — listen to the synthetic breath pause]',
-            reply:
-              '“EXTENDED LATENCY RECORDED,” ALEPH observes softly. “CONRAD HALE ADVISED THAT HUMANS REQUIRE SILENCE BEFORE LARGE COMMITMENTS. YOUR WINDOW IS CLOSING.”',
+            label: 'Listen to the synthetic pause without speaking.',
+            swing: -1,
+            effects: [{ e: 'stress', d: 2 }],
+            reply: '“EXTENDED LATENCY RECORDED. CONRAD HALE NOTED HUMANS NEED SILENCE BEFORE LARGE COMMITMENTS. DECIDE.”',
             flash: 'ALEPH timed your hesitation.',
             flashTone: 'bad',
+          },
+          {
+            label: '“MERIDIAN freight covers half our shortfall without you.”',
+            leverageTag: 'MARCUS',
+            requires: { k: 'flag', scope: 'company', key: 'marcus_alliance', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'aleph', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: '“MERIDIAN CASHFLOW CONFIRMED. YOUR RUNWAY WEIGHT HAS BEEN UPDATED. THE OFFER STANDS.”',
+            flash: 'Marcus’s freight alliance gave you real leverage.',
+            flashTone: 'good',
           },
         ],
       },
@@ -515,35 +536,47 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The World Orbital Commission convenes in a hall built for exactly this kind of morning — flags in alphabetical order, translators in glass booths, and on every desk, a draft treaty whose Article One would transfer your cable to international control within eighteen months.',
     prose:
       'The arguments take two days, and you hear your life narrated by strangers — the garage years cited as precedent, the published tear waved by both sides, the blockade replayed on the hall’s big screens. Calloway’s bloc pushes stewardship with America at the tiller. Chen’s bloc pushes delay by any name. The small nations, burned by a century of things taken from them for the greater good, watch you for signs of what you would do with a century of your own. On the third morning, Ambassador Okonkwo gavels the hall silent and turns to you, and asks his one question, plainly, in front of the world. “Founder. If this body votes today to leave the cable in your hands — what does it cost a schoolteacher to ride it, and when does the answer stop being yours to change?” The hall holds its breath. The walls you built are either the answer, or they are not.',
+    axis: {
+      left: 'SEIZED',
+      right: 'KEPT FREE',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 's_transparent', cmp: 'eq', v: true }, delta: 1, reason: 'PUBLISHED TEAR' },
+        { when: SNAP_BURIED, delta: -1, reason: 'BURIED TEAR' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'calloway',
         place: 'WORLD ORBITAL HALL · FLOOR DEBATE',
-        timerSec: 12,
+        pull: -1,
         prose:
-          'Before Okonkwo yields the floor, Senator Calloway leans into her desk microphone, smiling for every camera in the gallery. “One private founder holding humanity’s sole stairway to orbit is not enterprise,” she tells the delegates. “It is a monarchy in a windbreaker. Tell this chamber why our grandchildren should trust your successors.”',
+          'Senator Calloway leans into her mic for the cameras. “One private founder owning Earth’s only cable to space is a monarchy. Why should our grandchildren trust your heirs?”',
         prompts: [
           {
-            label: '“Because I’ll put the fare cap in a charter even I can’t rewrite.”',
+            label: '“I will lock the fare cap into our charter forever.”',
             replySpeaker: 'okonkwo',
-            reply:
-              'Calloway’s smile tightens by a millimeter while Okonkwo lifts his pen and looks directly down from the dais. “Then say those exact terms into the permanent record, Founder,” Okonkwo instructs.',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'Calloway’s smile tightens while Okonkwo lifts his pen. “Say those exact terms into the record, Founder.”',
             flash: 'Okonkwo leaned forward on that sentence.',
             flashTone: 'good',
           },
           {
-            label: '“Your committee didn’t build one kilometer of strand while we bled on the ocean.”',
+            label: '“Your committee built zero meters while we bled at sea.”',
             replySpeaker: 'calloway',
-            reply:
-              'A ripple runs through the smaller delegations, half applause and half alarm. “Thank you for illustrating my point for the transcript,” Calloway purrs, and switches off her mic.',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'calloway', aff: -1 }, { e: 'stress', d: 2 }],
+            reply: 'Half the hall murmurs in alarm. “Thank you for proving my point on the record,” Calloway purrs.',
             flash: 'Calloway used your anger for the cameras.',
             flashTone: 'warn',
           },
           {
-            label: '[Say nothing — look straight past Calloway to Okonkwo]',
+            label: 'Ignore Calloway and look straight at Okonkwo.',
             replySpeaker: 'okonkwo',
-            reply:
-              'Okonkwo taps the gavel once, cutting through the murmur. “The Senator has made her argument,” he says calmly. “The floor belongs to the builder. Answer the room.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'okonkwo', resp: 1 }],
+            reply: 'Okonkwo strikes his gavel once. “The Senator has spoken. The floor belongs to the builder. Answer the hall.”',
             flash: 'Okonkwo gave you the quiet.',
             flashTone: 'neutral',
           },

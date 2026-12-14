@@ -44,7 +44,6 @@ import {
   characterScar,
   contractualPreview,
   formatBeatHtml,
-  resolveTimeoutChoiceIndex,
   traitUnlocked,
   type MemoryToast,
   type StageBeat,
@@ -132,24 +131,6 @@ function stageMode(): 'drama' | 'classic' {
 function setStageMode(mode: 'drama' | 'classic'): void {
   try {
     localStorage.setItem(STAGE_MODE_KEY, mode)
-  } catch {
-    /* ignore */
-  }
-}
-
-// Timed crisis decisions (Telltale-style countdown): ON by default, toggleable in drawer.
-const TIMED_CRISES_KEY = 'fate-timed-crises'
-function timersEnabled(): boolean {
-  try {
-    return localStorage.getItem(TIMED_CRISES_KEY) !== 'off'
-  } catch {
-    return true
-  }
-}
-function setTimersEnabled(on: boolean): void {
-  try {
-    if (on) localStorage.removeItem(TIMED_CRISES_KEY)
-    else localStorage.setItem(TIMED_CRISES_KEY, 'off')
   } catch {
     /* ignore */
   }
@@ -1001,7 +982,6 @@ function accountHtml(): string {
       <span>Founder ID</span>${who}
       <span>Stage</span><b><button class="paction inline" id="actStageMode">${stageMode() === 'drama' ? 'DRAMA' : 'CLASSIC'}</button></b>
       <span>Sound</span><b><button class="paction inline" id="actSound">${soundEnabled() ? 'ON' : 'OFF'}</button></b>
-      <span>Inflection Timers</span><b><button class="paction inline" id="actTimers">${timersEnabled() ? 'ON' : 'OFF'}</button></b>
     </div>
     <div class="pactions">
       <button class="paction" id="actLogout">LOG OUT</button>
@@ -1346,27 +1326,26 @@ let dramaBgSlot: 0 | 1 = 0
 let dramaSwapN = 0
 let dramaLocked = false
 
-// ---- High-Stakes systems: live Telltale timer, Point-of-No-Return hold seal, confrontation rooms ----
+// ---- High-Stakes systems: 5-notch Tug-of-War Axis, Hold-to-Seal ink stamp, Inflection rooms ----
 const HOLD_MS = 1050
-let crisisRaf = 0
-let crisisExpired = false
 let activeHold: { btn: HTMLElement; idx: number; start: number; raf: number; key?: string } | null = null
 let suppressClickUntil = 0
 
 let confrontStep = -1 // -1 = regular prose beats; 0..N-1 = active Inflection exchange
-let confrontPhase: 'read' | 'prompt' | 'reply' = 'read'
+let confrontPhase: 'prompt' | 'reply' = 'prompt'
 let confrontDoneScene = ''
-let crisisArmedScene = ''
 let confrontReplySpeaker: string | undefined
 let confrontReplyText = ''
 let confrontBeatsUsed: { speakerName: string; prose: string; you: string; reply: string }[] = []
 
-function stopCrisisTimer(): void {
-  if (crisisRaf) {
-    cancelAnimationFrame(crisisRaf)
-    crisisRaf = 0
-  }
-  crisisExpired = false
+let axisScore = 0 // -2 .. +2
+let axisDelta = 0
+let axisNote = ''
+let axisStartNote = ''
+let axisActiveScene = ''
+
+function clampAxis(n: number): number {
+  return Math.max(-2, Math.min(2, n))
 }
 
 function cancelHold(): void {
@@ -1377,64 +1356,6 @@ function cancelHold(): void {
   if (fill) fill.style.width = '0%'
   activeHold = null
   holdToneStop(false)
-}
-
-function drawerOrTakeoverOpen(): boolean {
-  const co = document.getElementById('coPanel')
-  const log = document.getElementById('csLog')
-  if (co && !co.hidden) return true
-  if (log && !log.hidden) return true
-  return !!document.querySelector('.takeover')
-}
-
-function startCrisisTimer(seconds: number, onExpire: () => void): void {
-  stopCrisisTimer()
-  const bar = document.getElementById('csTimerBar')
-  const fill = document.getElementById('csTimerFill')
-  const secEl = document.getElementById('csTimerSec')
-  if (!bar || !fill || !secEl) return
-  if (!timersEnabled() || seconds <= 0) {
-    bar.classList.add('untimed')
-    fill.style.width = '100%'
-    secEl.textContent = 'UNTIMED'
-    return
-  }
-  bar.classList.remove('untimed', 'urgent')
-  let remainingMs = seconds * 1000
-  const totalMs = remainingMs
-  let lastNow = performance.now()
-  let lastPulseAt = 0
-  crisisPulse(false)
-
-  const tick = (now: number): void => {
-    if (!bar.isConnected || dramaLocked || crisisExpired) {
-      crisisRaf = 0
-      return
-    }
-    const dt = Math.min(250, Math.max(0, now - lastNow))
-    lastNow = now
-    if (!drawerOrTakeoverOpen() && !activeHold) {
-      remainingMs = Math.max(0, remainingMs - dt)
-      const frac = remainingMs / totalMs
-      const urgent = remainingMs <= 5000
-      fill.style.width = `${(frac * 100).toFixed(2)}%`
-      secEl.textContent = `${(remainingMs / 1000).toFixed(1)}s`
-      bar.classList.toggle('urgent', urgent)
-      const pulseGap = urgent ? 540 : 1050
-      if (now - lastPulseAt >= pulseGap && remainingMs > 0) {
-        lastPulseAt = now
-        crisisPulse(urgent)
-      }
-      if (remainingMs <= 0) {
-        crisisExpired = true
-        crisisRaf = 0
-        onExpire()
-        return
-      }
-    }
-    crisisRaf = requestAnimationFrame(tick)
-  }
-  crisisRaf = requestAnimationFrame(tick)
 }
 
 function beginHold(btn: HTMLElement, idx: number, key?: string): void {
@@ -1470,14 +1391,47 @@ function beginHold(btn: HTMLElement, idx: number, key?: string): void {
   activeHold = { btn, idx, start, raf: requestAnimationFrame(step), key }
 }
 
-function timerBarHtml(seconds: number, label = 'INFLECTION · LIVE'): string {
+function axisBarHtml(scene: SceneDef, score: number, delta: number, note: string, locked: boolean): string {
+  const ax = scene.axis ?? { left: 'LOST', right: 'HELD' }
+  const zone = score <= -2 ? 'n2' : score === -1 ? 'n1' : score === 0 ? 'z0' : score === 1 ? 'p1' : 'p2'
+  const deltaCls = delta < 0 ? 'neg' : delta > 0 ? 'pos' : 'neu'
+  const statusLabel = locked
+    ? score >= 1
+      ? 'TABLE SET · HOLD TO SEAL'
+      : score <= -1
+        ? 'BACK FOOT · HOLD TO SEAL'
+        : 'EVEN ROOM · HOLD TO SEAL'
+    : 'INFLECTION · LIVE'
+  const notches = [-2, -1, 0, 1, 2]
+    .map((n) => {
+      const on = n === score
+      const litNeg = score < 0 && n < 0 && n >= score
+      const litPos = score > 0 && n > 0 && n <= score
+      const cls = [
+        'cs-axis-notch',
+        n === 0 ? 'center' : '',
+        on ? 'on' : '',
+        litNeg ? 'lit-neg' : '',
+        litPos ? 'lit-pos' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+      const lbl = n > 0 ? `+${n}` : `${n}`
+      return `<span class="${cls}" data-n="${n}"><i class="cs-axis-pip"></i><em class="cs-axis-idx">${lbl}</em></span>`
+    })
+    .join('')
+
   return `
-    <div class="cs-timer-wrap" id="csTimerBar">
-      <div class="cs-timer-meta">
-        <span class="cs-timer-label"><i class="cs-timer-dot"></i>${esc(label)}</span>
-        <span class="cs-timer-sec" id="csTimerSec">${seconds.toFixed(1)}s</span>
+    <div class="cs-axis-wrap zone-${zone}${locked ? ' locked' : ''}" id="csAxisBar">
+      <div class="cs-axis-meta">
+        <span class="cs-axis-label"><i class="cs-axis-dot"></i>${esc(statusLabel)}</span>
+        ${note ? `<span class="cs-axis-delta ${deltaCls}">${esc(note)}</span>` : ''}
       </div>
-      <div class="cs-timer-track"><i class="cs-timer-fill" id="csTimerFill" style="width:100%"></i></div>
+      <div class="cs-axis-row">
+        <span class="cs-axis-pole left${score <= -1 ? ' hot' : ''}">${esc(ax.left)}</span>
+        <div class="cs-axis-notches" role="meter" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="${score}">${notches}</div>
+        <span class="cs-axis-pole right${score >= 1 ? ' hot' : ''}">${esc(ax.right)}</span>
+      </div>
     </div>`
 }
 
@@ -1493,35 +1447,44 @@ function dramaChoicesInner(sceneId: string): string {
 
   const isCrisis = scene.stakes === 'crisis'
   const isReckoning = scene.stakes === 'reckoning'
-  const hideChips = isCrisis || isReckoning
+  const isHighStakes = isCrisis || isReckoning
+  const hideChips = isHighStakes
+  const afterConfront = confrontDoneScene === sceneId
 
-  const gridCls = scene.choices.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
-  const cards = scene.choices
-    .map((c, i) => {
-      const legal = choiceLegal(st, c)
-      let req = ''
-      let dead = false
-      if (!legal) {
-        if (spendBlocked(st, c)) {
-          req = `<span class="req">needs money the account doesn’t have</span>`
-        } else if (c.requires) {
-          const copy = lockCopy(c.requires, st, fmt.name)
-          if (copy.closed.length) {
-            dead = true
-            req = `<span class="req closed">door closed — ${esc(copy.closed.join(' · '))}</span>`
-          } else {
-            req = `<span class="req">needs ${esc(copy.needs.join(' · '))}</span>`
-          }
+  const visibleEntries: { c: SceneDef['choices'][number]; origIdx: number; legal: boolean; dead: boolean; req: string }[] = []
+  scene.choices.forEach((c, i) => {
+    const legal = choiceLegal(st, c)
+    let req = ''
+    let dead = false
+    if (!legal) {
+      if (spendBlocked(st, c)) {
+        req = `<span class="req">needs money the account doesn’t have</span>`
+      } else if (c.requires) {
+        const copy = lockCopy(c.requires, st, fmt.name)
+        if (copy.closed.length) {
+          dead = true
+          req = `<span class="req closed">door closed — ${esc(copy.closed.join(' · '))}</span>`
+        } else {
+          req = `<span class="req">needs ${esc(copy.needs.join(' · '))}</span>`
         }
       }
-      const holdAttr = isReckoning && legal ? ' data-hold="1"' : ''
-      const holdUi =
-        isReckoning && legal
-          ? `<span class="cs-hold-fill" aria-hidden="true"></span><span class="cs-hold-hint">HOLD TO SEAL</span>`
-          : ''
-      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${isReckoning && legal ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}" data-i="${i}"${holdAttr}>
+    }
+    // After an Inflection closes earlier doors, hide those dead options so only live table options remain.
+    if (dead && afterConfront) return
+    visibleEntries.push({ c, origIdx: i, legal, dead, req })
+  })
+
+  const gridCls = visibleEntries.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
+  const cards = visibleEntries
+    .map(({ c, origIdx, legal, dead, req }, visIdx) => {
+      const needsHold = isHighStakes && legal
+      const holdAttr = needsHold ? ' data-hold="1"' : ''
+      const holdUi = needsHold
+        ? `<span class="cs-hold-fill" aria-hidden="true"></span><span class="cs-hold-hint">HOLD TO SEAL</span>`
+        : ''
+      return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${holdAttr}>
         ${holdUi}
-        <span class="cs-num">${i + 1}</span>
+        <span class="cs-num">${visIdx + 1}</span>
         <span class="cs-choice-body">
           <span class="c-label">${esc(c.label)}</span>
           ${fxChips(c.effects, hideChips)}
@@ -1531,11 +1494,12 @@ function dramaChoicesInner(sceneId: string): string {
     })
     .join('')
 
-  const headHtml = isCrisis
-    ? timerBarHtml(scene.timerSec ?? 15, 'INFLECTION · LIVE')
-    : isReckoning
-      ? `<div class="cs-choice-head reckoning"><span class="cs-prompt-tag reckoning">INFLECTION · POINT OF NO RETURN · HOLD TO SEAL</span></div>`
-      : `<div class="cs-choice-head"><span class="cs-prompt-tag">YOUR CALL</span></div>`
+  const headHtml =
+    afterConfront && scene.axis
+      ? axisBarHtml(scene, axisScore, axisDelta, axisNote, true)
+      : isHighStakes
+        ? `<div class="cs-choice-head reckoning"><span class="cs-prompt-tag reckoning">${isReckoning ? 'INFLECTION · POINT OF NO RETURN · HOLD TO SEAL' : 'INFLECTION · HOLD TO SEAL'}</span></div>`
+        : `<div class="cs-choice-head"><span class="cs-prompt-tag">YOUR CALL</span></div>`
 
   return `
     ${headHtml}
@@ -1732,16 +1696,13 @@ function applyStakesShell(scene: SceneDef | null): void {
   shell.classList.toggle('stakes-reckoning', scene?.stakes === 'reckoning')
 }
 
-function showConfrontationBeat(step: number, phase: 'read' | 'prompt' | 'reply' = 'read'): void {
-  stopCrisisTimer()
+function showConfrontationBeat(step: number, phase: 'prompt' | 'reply' = 'prompt'): void {
   cancelHold()
   const scene = liveScene(dramaSceneId)
   const list = scene.confrontation ?? []
   const beat: ConfrontationBeat | undefined = list[step]
   if (!beat) {
-    confrontStep = -1
-    confrontDoneScene = dramaSceneId
-    showDramaBeat(dramaBeats.length - 1)
+    finishConfrontation()
     return
   }
   confrontStep = step
@@ -1795,36 +1756,47 @@ function showConfrontationBeat(step: number, phase: 'read' | 'prompt' | 'reply' 
     )
     .join('')
 
-  if (phase === 'read') {
-    choicesEl.innerHTML = `<div class="cs-bridge-bar">
-      <button class="cs-continue cs-arm-btn" id="csConfrontArm"><span>Respond</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
-    </div>`
-    choicesEl.hidden = false
-    deck.classList.add('deciding')
-    controls.innerHTML = `
-      <div class="cs-bar">
-        <span class="cs-nav-spacer"></span>
-        <div class="cs-pips">${pips}</div>
-        <span class="cs-choose-cue">READ FIRST · SPACE TO RESPOND</span>
-      </div>`
-    const stageEl = document.getElementById('csStage')
-    if (stageEl) stageEl.classList.add('can-advance')
-    return
-  }
-
   if (phase === 'prompt') {
-    const gridCls = beat.prompts.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
-    const buttons = beat.prompts
+    if (step === 0 && axisActiveScene !== dramaSceneId) {
+      axisActiveScene = dramaSceneId
+      let base = scene.axis?.start ?? 0
+      const mods: string[] = []
+      for (const m of scene.axis?.startMods ?? []) {
+        if (evalPred(m.when, st)) {
+          base += m.delta
+          mods.push(`${m.delta > 0 ? '+' : ''}${m.delta} ${m.reason}`)
+        }
+      }
+      axisStartNote = mods.join(' · ')
+      axisScore = clampAxis(base)
+    }
+
+    const pull = beat.pull ?? -1
+    axisScore = clampAxis(axisScore + pull)
+    axisDelta = pull
+    const spkShort = (speaker?.name ?? 'THE ROOM').split(' ')[0].toUpperCase()
+    const pullTag = pull < 0 ? `${pull} ${spkShort} PRESSES` : pull > 0 ? `+${pull} OPENING` : 'HOLDING LINE'
+    axisNote = step === 0 && axisStartNote ? `${axisStartNote} · ${pullTag}` : pullTag
+    if (pull < 0) crisisPulse(axisScore <= -2)
+
+    const available = beat.prompts
+      .map((p, origIdx) => ({ p, origIdx }))
+      .filter(({ p }) => !p.requires || evalPred(p.requires, st))
+
+    const gridCls = available.length === 3 ? 'cs-grid cs-grid-3' : 'cs-grid cs-grid-2'
+    const buttons = available
       .map(
-        (p, i) => `<button class="cs-choice cs-confront-btn cs-crisis-choice" data-ci="${i}">
-          <span class="cs-num">${i + 1}</span>
-          <span class="cs-choice-body"><span class="c-label">${esc(p.label)}</span></span>
+        ({ p, origIdx }, visIdx) => `<button class="cs-choice cs-confront-btn cs-crisis-choice${p.leverageTag ? ' cs-lev-btn' : ''}" data-ci="${origIdx}" data-key="${visIdx + 1}">
+          <span class="cs-num">${visIdx + 1}</span>
+          <span class="cs-choice-body">
+            ${p.leverageTag ? `<span class="cs-lev-tag">★ ${esc(p.leverageTag)}</span>` : ''}
+            <span class="c-label">${esc(p.label)}</span>
+          </span>
         </button>`,
       )
       .join('')
-    const timerSec = beat.timerSec ?? 12
     choicesEl.innerHTML = `
-      ${timerBarHtml(timerSec, 'INFLECTION · ANSWER NOW')}
+      ${axisBarHtml(scene, axisScore, axisDelta, axisNote, false)}
       <div class="${gridCls}">${buttons}</div>`
     choicesEl.hidden = false
     deck.classList.add('deciding')
@@ -1832,21 +1804,16 @@ function showConfrontationBeat(step: number, phase: 'read' | 'prompt' | 'reply' 
       <div class="cs-bar">
         <span class="cs-nav-spacer"></span>
         <div class="cs-pips">${pips}</div>
-        <span class="cs-choose-cue">1–${beat.prompts.length} TO ANSWER</span>
+        <span class="cs-choose-cue">1–${available.length} TO ANSWER</span>
       </div>`
     const stageEl = document.getElementById('csStage')
     if (stageEl) stageEl.classList.remove('can-advance')
-    startCrisisTimer(timerSec, () => {
-      const fallbackIdx =
-        beat.timeoutIndex !== undefined && beat.prompts[beat.timeoutIndex]
-          ? beat.timeoutIndex
-          : beat.prompts.length - 1
-      pickConfrontationPrompt(fallbackIdx, true)
-    })
   } else {
-    choicesEl.innerHTML = `<div class="cs-bridge-bar">
-      <button class="cs-continue" id="csConfrontNext"><span>${step + 1 < list.length ? 'Next exchange' : 'Move to the table'}</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
-    </div>`
+    choicesEl.innerHTML = `
+      ${axisBarHtml(scene, axisScore, axisDelta, axisNote, false)}
+      <div class="cs-bridge-bar">
+        <button class="cs-continue" id="csConfrontNext"><span>${step + 1 < list.length ? 'Next exchange' : 'Move to the table'}</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
+      </div>`
     choicesEl.hidden = false
     deck.classList.add('deciding')
     controls.innerHTML = `
@@ -1860,14 +1827,31 @@ function showConfrontationBeat(step: number, phase: 'read' | 'prompt' | 'reply' 
   }
 }
 
-function pickConfrontationPrompt(promptIndex: number, timedOut = false): void {
+function pickConfrontationPrompt(promptIndex: number): void {
   if (confrontStep < 0 || confrontPhase !== 'prompt') return
-  stopCrisisTimer()
   const scene = liveScene(dramaSceneId)
   const beat = scene.confrontation?.[confrontStep]
   if (!beat) return
   const p = beat.prompts[promptIndex]
   if (!p) return
+  if (p.requires && !evalPred(p.requires, st)) return
+
+  // Swing the 5-notch Tug-of-War Axis immediately on response.
+  const swing = p.swing ?? 1
+  axisScore = clampAxis(axisScore + swing)
+  axisDelta = swing
+  if (p.leverageTag && swing > 0) {
+    axisNote = `+${swing} ${p.leverageTag}`
+  } else if (swing >= 2) {
+    axisNote = `+${swing} STRONG PUSH`
+  } else if (swing === 1) {
+    axisNote = '+1 HELD GROUND'
+  } else if (swing < 0) {
+    axisNote = `${swing} LOST GROUND`
+  } else {
+    axisNote = 'EVEN GROUND'
+  }
+  if (swing < 0) crisisPulse(axisScore <= -2)
 
   // Apply deterministic engine effects immediately so live answers reshape the table!
   let pills: { t: string; bad?: boolean }[] = []
@@ -1889,14 +1873,12 @@ function pickConfrontationPrompt(promptIndex: number, timedOut = false): void {
   confrontBeatsUsed.push({
     speakerName: spkName,
     prose: beat.prose,
-    you: timedOut ? '[You hesitated — silence answered for you]' : p.label,
+    you: p.label,
     reply: p.reply,
   })
 
   const toasts: MemoryToast[] = []
-  if (timedOut) {
-    toasts.push({ headline: 'You hesitated — the room moved.', tone: 'bad' })
-  } else if (p.flash) {
+  if (p.flash) {
     toasts.push({ who: confrontReplySpeaker, headline: p.flash, tone: p.flashTone ?? 'warn' })
   }
   if (!toasts.length && fxToasts.length) toasts.push(...fxToasts)
@@ -1905,22 +1887,35 @@ function pickConfrontationPrompt(promptIndex: number, timedOut = false): void {
   showConfrontationBeat(confrontStep, 'reply')
 }
 
+function finishConfrontation(): void {
+  confrontStep = -1
+  confrontDoneScene = dramaSceneId
+  // Re-resolve against LIVE state so `vary` prose reflects any flags the Inflection just set.
+  const fresh = liveScene(dramaSceneId)
+  const speaker = fresh.speaker ? CONTENT.characters[fresh.speaker] ?? null : null
+  const freshBeats = buildSceneBeats(fresh, speaker, placeOf(dramaSceneId), null)
+  const closing = freshBeats[freshBeats.length - 1]
+  if (closing) {
+    dramaBeats = [closing]
+    showDramaBeat(0)
+  } else {
+    showDramaBeat(dramaBeats.length - 1)
+  }
+}
+
 function advanceConfrontation(): void {
   if (confrontStep < 0 || confrontPhase !== 'reply') return
   const scene = liveScene(dramaSceneId)
   const list = scene.confrontation ?? []
   if (confrontStep + 1 < list.length) {
-    showConfrontationBeat(confrontStep + 1, 'read')
+    showConfrontationBeat(confrontStep + 1, 'prompt')
   } else {
-    confrontStep = -1
-    confrontDoneScene = dramaSceneId
-    showDramaBeat(dramaBeats.length - 1)
+    finishConfrontation()
   }
 }
 
 function showDramaBeat(index: number): void {
   if (!dramaBeats.length) return
-  stopCrisisTimer()
   cancelHold()
   confrontStep = -1
   dramaIndex = Math.max(0, Math.min(index, dramaBeats.length - 1))
@@ -1949,6 +1944,7 @@ function showDramaBeat(index: number): void {
     scene.id === 't_coup_vote' ||
     scene.id === 's_treaty_vote'
   const isReckoning = scene.stakes === 'reckoning'
+  const isHighStakes = scene.stakes === 'crisis' || scene.stakes === 'reckoning'
   const hasPendingConfrontation = !!(scene.confrontation?.length && confrontDoneScene !== dramaSceneId)
   const showTitle =
     beat.kind !== 'outcome' &&
@@ -1956,7 +1952,7 @@ function showDramaBeat(index: number): void {
     (dramaIndex === 0 || (dramaIndex === 1 && dramaBeats[0]?.kind === 'outcome'))
   const stakesBadge =
     scene.stakes === 'crisis'
-      ? ' · INFLECTION · LIVE'
+      ? ' · INFLECTION'
       : scene.stakes === 'reckoning'
         ? ' · INFLECTION · POINT OF NO RETURN'
         : ''
@@ -2013,25 +2009,27 @@ function showDramaBeat(index: number): void {
     dramaIndex > 0 ? `<button class="cs-nav-btn" id="csPrev" title="Previous beat (←)">◂</button>` : `<span class="cs-nav-spacer"></span>`
   const curScene = liveScene(dramaSceneId)
   const isBridge = curScene.kind === 'bridge' || curScene.choices.length === 1
-  const needsCrisisArm =
-    isLast &&
-    !hasPendingConfrontation &&
-    !isBridge &&
-    curScene.stakes === 'crisis' &&
-    timersEnabled() &&
-    crisisArmedScene !== dramaSceneId
 
+  if (isLast && !hasPendingConfrontation) {
+    choicesEl.innerHTML = dramaChoicesInner(dramaSceneId)
+    choicesEl.hidden = false
+    deck.classList.add('deciding')
+  } else {
+    choicesEl.hidden = true
+    choicesEl.innerHTML = ''
+    deck.classList.remove('deciding')
+  }
+
+  const visibleChoiceCount = isLast && !hasPendingConfrontation ? choicesEl.querySelectorAll('.choice').length : curScene.choices.length
   const nextBtn = !isLast
     ? `<button class="cs-next-btn" id="csNext">NEXT <span>▸</span><kbd class="kbd">space</kbd></button>`
     : hasPendingConfrontation
       ? `<button class="cs-next-btn crisis-enter" id="csEnterConfront">ENTER INFLECTION <span>▸</span><kbd class="kbd">space</kbd></button>`
-      : needsCrisisArm
-        ? `<span class="cs-choose-cue">READ FIRST · SPACE TO DECIDE</span>`
-        : isBridge
-          ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
-          : isReckoning
-            ? `<span class="cs-choose-cue reckoning-cue">HOLD 1–${curScene.choices.length} TO SEAL</span>`
-            : `<span class="cs-choose-cue">1–${curScene.choices.length} TO CHOOSE</span>`
+      : isBridge
+        ? `<span class="cs-choose-cue">CLICK ANYWHERE · SPACE</span>`
+        : isHighStakes
+          ? `<span class="cs-choose-cue reckoning-cue">HOLD 1–${visibleChoiceCount} TO SEAL</span>`
+          : `<span class="cs-choose-cue">1–${visibleChoiceCount} TO CHOOSE</span>`
   const advanceHint =
     !isLast && !advanceHintSeen
       ? `<div class="cs-advance-hint" id="csAdvanceHint">CLICK ANYWHERE TO ADVANCE · OR PRESS SPACE</div>`
@@ -2045,64 +2043,27 @@ function showDramaBeat(index: number): void {
     </div>
     ${advanceHint}`
 
-  if (isLast && !hasPendingConfrontation) {
-    if (needsCrisisArm) {
-      choicesEl.innerHTML = `<div class="cs-bridge-bar">
-        <button class="cs-continue cs-arm-btn" id="csArmCrisis"><span>Make your call</span><span class="cs-arrow">▸</span><kbd class="kbd">space</kbd></button>
-      </div>`
-      choicesEl.hidden = false
-      deck.classList.add('deciding')
-    } else {
-      choicesEl.innerHTML = dramaChoicesInner(dramaSceneId)
-      choicesEl.hidden = false
-      deck.classList.add('deciding')
-      if (curScene.stakes === 'crisis' && !isBridge) {
-        const legalIndices: number[] = []
-        curScene.choices.forEach((c, i) => {
-          if (choiceLegal(st, c)) legalIndices.push(i)
-        })
-        const timeoutIdx = resolveTimeoutChoiceIndex(curScene, legalIndices)
-        if (timeoutIdx !== null) {
-          startCrisisTimer(curScene.timerSec ?? 15, () => {
-            pushDramaToasts(
-              [
-                {
-                  headline: curScene.timeoutLine ?? 'You froze — the moment chose for you.',
-                  tone: 'bad',
-                },
-              ],
-              [],
-            )
-            chooseDrama(timeoutIdx)
-          })
-        }
-      }
-    }
-  } else {
-    choicesEl.hidden = true
-    choicesEl.innerHTML = ''
-    deck.classList.remove('deciding')
-  }
-
   const stageEl = document.getElementById('csStage')
   if (stageEl) {
     const canAdvance =
       !isLast ||
       hasPendingConfrontation ||
-      needsCrisisArm ||
       Boolean(choicesEl.querySelector('.cs-continue:not(.locked)'))
     stageEl.classList.toggle('can-advance', canAdvance)
   }
 }
 
 function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void {
-  stopCrisisTimer()
   cancelHold()
   confrontStep = -1
-  confrontPhase = 'read'
+  confrontPhase = 'prompt'
   confrontDoneScene = ''
-  crisisArmedScene = ''
   confrontBeatsUsed = []
+  axisScore = 0
+  axisDelta = 0
+  axisNote = ''
+  axisStartNote = ''
+  axisActiveScene = ''
   dramaSceneId = sceneId
   dramaLocked = false
   if (stageMode() !== 'drama') flashPlace(sceneId)
@@ -2230,7 +2191,6 @@ function renderDramaPlaying(): void {
 
 function chooseDrama(index: number): void {
   if (st.phase !== 'playing' || dramaLocked) return
-  stopCrisisTimer()
   cancelHold()
   dramaLocked = true
   const sceneId = st.company.queue[0]
@@ -2646,21 +2606,12 @@ app.addEventListener('click', (e) => {
     pickConfrontationPrompt(Number(confrontBtn.dataset.ci))
     return
   }
-  if (target.closest('#csConfrontArm')) {
-    if (confrontStep >= 0 && confrontPhase === 'read') showConfrontationBeat(confrontStep, 'prompt')
-    return
-  }
   if (target.closest('#csConfrontNext')) {
     advanceConfrontation()
     return
   }
   if (target.closest('#csEnterConfront')) {
-    showConfrontationBeat(0, 'read')
-    return
-  }
-  if (target.closest('#csArmCrisis')) {
-    crisisArmedScene = dramaSceneId
-    showDramaBeat(dramaIndex)
+    showConfrontationBeat(0, 'prompt')
     return
   }
   const choice = target.closest('.choice') as HTMLElement | null
@@ -2738,22 +2689,6 @@ app.addEventListener('click', (e) => {
     setSoundEnabled(next)
     const b = document.getElementById('actSound')
     if (b) b.textContent = next ? 'ON' : 'OFF'
-    return
-  }
-  if (target.closest('#actTimers')) {
-    const next = !timersEnabled()
-    setTimersEnabled(next)
-    const b = document.getElementById('actTimers')
-    if (b) b.textContent = next ? 'ON' : 'OFF'
-    if (!next) {
-      stopCrisisTimer()
-      const bar = document.getElementById('csTimerBar')
-      const fill = document.getElementById('csTimerFill')
-      const secEl = document.getElementById('csTimerSec')
-      if (bar) bar.classList.add('untimed')
-      if (fill) fill.style.width = '100%'
-      if (secEl) secEl.textContent = 'UNTIMED'
-    }
     return
   }
   if (target.closest('#actLogout')) {
@@ -2850,8 +2785,7 @@ app.addEventListener('click', (e) => {
   if (stageMode() === 'drama' && target.closest('.cs-split')) {
     if (!target.closest('.drama-rail, .ledger-hud, .cs-choices, .cs-controls, .cs-log, .inc-panel, button, a')) {
       if (confrontStep >= 0) {
-        if (confrontPhase === 'read') showConfrontationBeat(confrontStep, 'prompt')
-        else if (confrontPhase === 'reply') advanceConfrontation()
+        if (confrontPhase === 'reply') advanceConfrontation()
         return
       }
       if (dramaIndex < dramaBeats.length - 1) {
@@ -2861,14 +2795,7 @@ app.addEventListener('click', (e) => {
         const enterConf = document.getElementById('csEnterConfront')
         if (enterConf) {
           markAdvanceHintSeen()
-          showConfrontationBeat(0, 'read')
-          return
-        }
-        const armBtn = document.getElementById('csArmCrisis')
-        if (armBtn) {
-          markAdvanceHintSeen()
-          crisisArmedScene = dramaSceneId
-          showDramaBeat(dramaIndex)
+          showConfrontationBeat(0, 'prompt')
           return
         }
         // Click anywhere advances single-choice bridges too, just like Space.
@@ -2933,10 +2860,7 @@ window.addEventListener('keydown', (e) => {
     }
     if (e.key === 'ArrowRight') {
       if (confrontStep >= 0) {
-        if (confrontPhase === 'read') {
-          e.preventDefault()
-          showConfrontationBeat(confrontStep, 'prompt')
-        } else if (confrontPhase === 'reply') {
+        if (confrontPhase === 'reply') {
           e.preventDefault()
           advanceConfrontation()
         }
@@ -2948,31 +2872,26 @@ window.addEventListener('keydown', (e) => {
         showDramaBeat(dramaIndex + 1)
       } else if (document.getElementById('csEnterConfront')) {
         e.preventDefault()
-        showConfrontationBeat(0, 'read')
-      } else if (document.getElementById('csArmCrisis')) {
-        e.preventDefault()
-        crisisArmedScene = dramaSceneId
-        showDramaBeat(dramaIndex)
+        showConfrontationBeat(0, 'prompt')
       }
       return
     }
     if (/^[1-4]$/.test(e.key)) {
       if (confrontStep >= 0 && confrontPhase === 'prompt') {
-        const idx = Number(e.key) - 1
-        const btn = document.querySelector<HTMLElement>(`#csChoices .cs-confront-btn[data-ci="${idx}"]`)
+        const btn = document.querySelector<HTMLElement>(`#csChoices .cs-confront-btn[data-key="${e.key}"]`)
         if (btn) {
           e.preventDefault()
-          pickConfrontationPrompt(idx)
+          pickConfrontationPrompt(Number(btn.dataset.ci))
         }
         return
       }
       if (confrontStep < 0 && dramaIndex === dramaBeats.length - 1 && !document.getElementById('csEnterConfront')) {
-        const idx = Number(e.key) - 1
-        const btn = document.querySelector<HTMLElement>(`#csChoices .choice[data-i="${idx}"]:not(.locked)`)
+        const btn = document.querySelector<HTMLElement>(`#csChoices .choice[data-key="${e.key}"]:not(.locked)`)
         if (btn) {
           e.preventDefault()
+          const origIdx = Number(btn.dataset.i)
           if (btn.dataset.hold === '1') {
-            if (!e.repeat) beginHold(btn, idx, e.key)
+            if (!e.repeat) beginHold(btn, origIdx, e.key)
           } else if (!e.repeat) {
             btn.click()
           }
@@ -3003,8 +2922,7 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault() // story mode: space never scrolls
   if (stageMode() === 'drama') {
     if (confrontStep >= 0) {
-      if (confrontPhase === 'read') showConfrontationBeat(confrontStep, 'prompt')
-      else if (confrontPhase === 'reply') advanceConfrontation()
+      if (confrontPhase === 'reply') advanceConfrontation()
       return
     }
     if (dramaIndex < dramaBeats.length - 1) {
@@ -3014,13 +2932,7 @@ window.addEventListener('keydown', (e) => {
     }
     if (document.getElementById('csEnterConfront')) {
       markAdvanceHintSeen()
-      showConfrontationBeat(0, 'read')
-      return
-    }
-    if (document.getElementById('csArmCrisis')) {
-      markAdvanceHintSeen()
-      crisisArmedScene = dramaSceneId
-      showDramaBeat(dramaIndex)
+      showConfrontationBeat(0, 'prompt')
       return
     }
     const bridgeBtn = document.querySelector<HTMLElement>('#csChoices .cs-continue:not(.locked)')

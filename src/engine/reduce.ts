@@ -211,6 +211,9 @@ export function reduce(content: Content, state: GameState, action: Action): Game
         if (!beat || !prompt) {
           throw new Error(`bad confront ${action.step}:${action.prompt} for ${scene.id}`)
         }
+        if (prompt.requires && !evalPred(prompt.requires, st)) {
+          throw new Error(`confront prompt locked: ${scene.id}#${action.step}:${action.prompt}`)
+        }
         if (prompt.effects?.length) {
           applyEffects(st, prompt.effects)
         }

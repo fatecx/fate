@@ -241,34 +241,56 @@ export const ACT_THREE: readonly SceneDef[] = [
       'Three weeks after the funeral, a board meeting appears on your calendar that you did not call. The agenda item makes you read twice: EXECUTIVE LEADERSHIP REVIEW. Conrad Hale asks to see you the night before, alone.',
     prose:
       'He meets you at a quiet restaurant and leaves his food untouched. “I want you to hear it from a person,” he says, and slides over a single page — an ALEPH memo, timestamped 4 a.m. LEADERSHIP VARIANCE EXCEEDS MODEL TOLERANCE. FOUNDER DECISION DELAY UP 340 PERCENT OVER TRAILING QUARTER. RECOMMEND TRANSITION TO PROFESSIONAL MANAGEMENT. Decision delay. It measured your grief and called it inefficiency. “The model has no idea what a father is,” Hale says quietly. “I told it. It priced the information.” He folds his hands. “The motion is drafted. There are directors who will vote for it. Tomorrow, the room decides who runs this company. Board votes move by seats, one at a time. You spent three years building that board. Tomorrow you find out what you built.”',
+    axis: {
+      left: 'REMOVED',
+      right: 'HOLD THE CHAIR',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'indep_yours', cmp: 'eq', v: true }, delta: 1, reason: 'YOUR 5TH SEAT' },
+        { when: { k: 'flag', scope: 'company', key: 'farrokh_gone', cmp: 'eq', v: true }, delta: -1, reason: 'OMID GONE' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'hale',
         place: 'THE RESTAURANT · 9:40 P.M.',
-        timerSec: 12,
+        pull: -1,
         prose:
-          'You stare at the 4 a.m. timestamp while waiters move like ghosts behind the booths. “I didn’t have to show you this tonight,” Hale says in a low voice. “If you call a floor fight tomorrow and lose the count, the removal goes in the public record as cause. Tell me what you’re walking into that room to do.”',
+          'Hale lowers his voice over the 4 a.m. memo. “If you lose a floor vote tomorrow, removal hits the public record as cause. What is your plan?”',
         prompts: [
           {
-            label: '“My father died and your machine timed my response latency.”',
-            reply:
-              'Hale closes his eyes for a fraction of a second, genuinely pained. “Yes,” he says. “And tomorrow morning at nine, it will still cast its vote. Don’t bring anger to a seat count.”',
+            label: '“My father died and your machine timed my grief.”',
+            swing: 1,
+            effects: [{ e: 'rel', who: 'hale', aff: 1 }, { e: 'stress', d: 2 }],
+            reply: 'Hale winces for half a second. “Yes. And at nine tomorrow it still votes. Bring headcount, not anger.”',
             flash: 'Hale flinched — just once.',
             flashTone: 'warn',
           },
           {
-            label: '“If you think I’m handing over the keys without a roll call, you misread me.”',
-            reply:
-              'A quiet glint enters his gaze. “Good,” Hale answers, lowering his voice further. “Then make sure you know who actually sits in the chairs you handed out.”',
+            label: '“Nobody takes my keys without a roll call.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'A quiet spark enters his eyes. “Good. Then count every chair you handed out before nine.”',
             flash: 'Hale respected the backbone.',
             flashTone: 'good',
           },
           {
-            label: '[Say nothing — fold the memo in half]',
-            reply:
-              'Hale watches the crease sharpen under your thumb. “Silence works in negotiations,” he says gently. “It does not work when a motion is already printed. Make your call.”',
+            label: 'Fold the memo in half without a word.',
+            swing: -1,
+            effects: [{ e: 'stress', d: 2 }],
+            reply: '“Silence works in deals,” Hale says gently. “It fails when the motion is already printed. Make your call.”',
             flash: 'Hale waited for your move.',
             flashTone: 'neutral',
+          },
+          {
+            label: '“Omid sits on that board and holds my back.”',
+            leverageTag: 'OMID',
+            requires: { k: 'flag', scope: 'company', key: 'farrokh_stays', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: 'Hale nods once. “The model gave Farrokh’s loyalty high weight. Tomorrow will be close.”',
+            flash: 'Omid’s seat tilted the math back toward you.',
+            flashTone: 'good',
           },
         ],
       },

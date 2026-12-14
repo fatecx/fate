@@ -230,37 +230,55 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'flag', scope: 'company', key: 'pilot_booked', cmp: 'eq', v: true }, { k: 'not', p: { k: 'flag', scope: 'company', key: 'permit_done', cmp: 'eq', v: true } }] },
     prose:
       'The Office of Aerial Corridors denies your pilot application in 0.4 seconds. The rejection notice copies three departments you have never heard of and one that sounds invented, the Department of Sidewalk Integrity. At the bottom, cold machine language says YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
+    axis: {
+      left: 'FLAGGED',
+      right: 'CLEAN FILE',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS FILED' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'corr',
         place: 'CORRIDORS PORTAL · LIVE DOCKET',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'An automated hearing clerk opens a live compliance chat with a sixty-second response banner blinking across the top. “APPLICATION 44-B FLAGGED FOR UNVERIFIED DROP KINETICS. CONFIRM WHETHER YOUR PROTOTYPE HAS FLOWN ABOVE PUBLIC SIDEWALKS BEFORE THIS FILING.”',
+          'A live compliance chat blinks open. “DOCKET 44-B FLAGGED. DID YOUR PROTOTYPE FLY OVER PUBLIC SIDEWALKS BEFORE THIS FILING?”',
         prompts: [
           {
-            label: '“Zero public flights. Only tethered tests inside our garage.”',
+            label: '“Zero public flights. Only garage tether tests.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'corr', resp: 1 }],
-            reply:
-              '“LOGGED. COMPLIANCE STATUS: CLEAN. APPEAL WINDOW REMAINS ELIGIBLE FOR ROOM 4-B REVIEW.” The green check buys you a fair hearing.',
-            flash: 'The corridors authority logged a clean record.',
+            reply: '“LOGGED. COMPLIANCE STATUS CLEAN. ELIGIBLE FOR ROOM 4-B APPEAL.” The green bar buys you a fair hearing.',
+            flash: 'Clean compliance record logged.',
             flashTone: 'good',
           },
           {
-            label: '“Your portal asks for proof we can’t gather without flying.”',
+            label: '“How do we prove safety without flying once?”',
+            swing: 0,
             effects: [{ e: 'stress', d: 2 }],
-            reply:
-              '“OBJECTION NOTED AS PROCEDURAL FRICTION. RULE 19 REMAINS IN FORCE.” Arguing with an algorithm raises your pulse and moves nothing.',
-            flash: 'The permit AI flagged your tone as friction.',
+            reply: '“RULE 19 REMAINS IN FORCE. OBJECTION LOGGED AS FRICTION.” Arguing with a portal only raises your pulse.',
+            flash: 'The portal flagged your tone as friction.',
             flashTone: 'warn',
           },
           {
-            label: '[Close the chat without answering]',
+            label: 'Close the chat window.',
+            swing: -1,
             effects: [{ e: 'rel', who: 'corr', aff: -1 }, { e: 'stress', d: 2 }],
-            reply:
-              '“SESSION TERMINATED BY APPLICANT. UNRESPONSIVE FLAG ATTACHED TO DOCKET 44-B.” The red banner locks onto your file.',
-            flash: 'An unresponsive flag landed on your permit file.',
+            reply: '“APPLICANT DISCONNECTED. UNRESPONSIVE FLAG ATTACHED TO DOCKET 44-B.” Red ink locks onto your file.',
+            flash: 'An unresponsive flag hit your permit file.',
             flashTone: 'bad',
+          },
+          {
+            label: '“Cite Tomás Reyes’s tether memo on page four.”',
+            leverageTag: 'TOMÁS',
+            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'corr', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: '“COUNSEL MEMO VERIFIED. PRIORITY REVIEW GRANTED.” Tomás paid for himself in four seconds.',
+            flash: 'Tomás’s filing cleared the compliance bot.',
+            flashTone: 'good',
           },
         ],
       },
@@ -345,37 +363,42 @@ export const ACT_ONE: readonly SceneDef[] = [
     fuseEpochs: 3,
     prose:
       'Room 4-B of the Office of Aerial Corridors smells like toner and judgment. Your forty pages of test data hold up better than anyone expected. The commissioners ask two rounds of questions, then watch your live demo video. One of them says “huh” out loud. Eleven minutes later, they grant the pilot corridor.',
+    axis: {
+      left: 'DENIED',
+      right: 'APPROVED',
+      start: 0,
+    },
     confrontation: [
       {
         speaker: 'corr',
         art: 'world_hearing_4b',
         place: 'ROOM 4-B · LIVE TESTIMONY',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'Halfway through your packet, the chair stops your demo video on a frame where the shuttle sways in a crosswind. “One question before we vote, founder,” she says into her desk mic. “If a motor dies at two hundred feet above a school bus, what keeps forty pounds of steel from becoming a brick?”',
+          'The chair freezes your demo video in a crosswind. “If a motor dies above a school bus, what keeps forty pounds of steel from falling?”',
         prompts: [
           {
-            label: '“Dual dead-man brakes and a ballistic chute wired to cut power.”',
+            label: '“Dual brakes and a chute that fires on power loss.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'corr', resp: 1 }, { e: 'rep', d: 1 }],
-            reply:
-              'The chair flips to page nineteen, checks the circuit sketch, and nods once. “That’s an engineering answer,” she says, and motions the clerk to call the vote.',
+            reply: 'She checks page nineteen and nods once. “That is an engineering answer.” She signals the clerk to call the vote.',
             flash: 'Your safety answer won the chair over.',
             flashTone: 'good',
           },
           {
-            label: '“Our reliability models show motor failure is under one in a million.”',
+            label: '“Failure risk is under one in a million.”',
+            swing: -1,
             effects: [{ e: 'rel', who: 'corr', resp: -1 }, { e: 'stress', d: 3 }],
-            reply:
-              '“Every drone company that crashed in this city brought that exact slide,” she replies dryly. “We’ll grant a narrow pilot, and we’ll be watching every flight log.”',
+            reply: '“Every drone team that crashed here showed that slide,” she says flatly. “Narrow pilot only, and we watch every log.”',
             flash: 'The chair hated the textbook dodge.',
             flashTone: 'bad',
           },
           {
-            label: '[Freeze — flip nervously through your binder]',
+            label: 'Flip through your binder for the spec.',
+            swing: -1,
             effects: [{ e: 'stress', d: 4 }],
-            reply:
-              'Five painful seconds tick past before another commissioner mercifully points at your printed diagram on page nineteen. You survived the room on paper, not poise.',
-            flash: 'Your hesitation rattled the bench.',
+            reply: 'Five slow seconds pass before another commissioner points to page nineteen. The paper saved you when your voice stalled.',
+            flash: 'Your pause rattled the bench.',
             flashTone: 'warn',
           },
         ],
@@ -460,83 +483,114 @@ export const ACT_ONE: readonly SceneDef[] = [
     speaker: 'june',
     prose:
       'June turns her phone around. On the screen is a wiring diagram of your own shuttle, marked up in three colors. “I read everything. Here’s my number. One hundred fifty thousand for eight percent. I don’t lead rounds I can’t defend at dinner parties — and a railway in the sky? I can defend that.”',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'seed_room_lost', cmp: 'eq', v: true },
+        prose:
+          'June closes her notebook and sets her phone face down on the workbench. “My first offer is off the table,” she says evenly. “If you still want my money after that room, it is one hundred thousand for twelve percent. Take it or build on your own.”',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'seed_room_shaken', cmp: 'eq', v: true },
+        prose:
+          'June taps her phone once and slides it back toward you. “My original offer still stands: one hundred fifty thousand for eight percent, firm. I am not moving lower today. Or take one hundred thousand for twelve percent if you want cash wired fast with fewer milestones.”',
+      },
+    ],
+    axis: {
+      left: 'DEAL LOST',
+      right: 'DEAL CLOSED',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS INTRO' },
+        { when: { k: 'flag', scope: 'company', key: 'corridor', cmp: 'eq', v: 'rogue' }, delta: -1, reason: 'ROGUE FLIGHTS' },
+      ],
+    },
     confrontation: [
       {
         speaker: 'june',
-        place: 'THE GARAGE · ANGEL INTERROGATION',
-        timerSec: 11,
+        place: 'THE GARAGE · ROUND ONE',
+        pull: -1,
         prose:
-          'Before she writes a single figure, June zooms in on a red circle around your battery harness. “My engineer friend says your hover draw eats half your payload margin in headwinds,” she says, watching your eyes closely. “Tell me how fast this unit burns cash per drop — and don’t round up.”',
+          'June zooms in on your battery wiring. “My engineer says headwinds double your power draw. What does one drop cost you today — exact numbers.”',
         prompts: [
           {
-            label: '“Three dollars forty per drop today, under eighty cents at scale.”',
+            label: '“Three forty today. Under eighty cents at density.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'june', resp: 1 }],
-            reply:
-              'June’s eyebrows lift a fraction. “Actual math without a slide deck,” she says, smiling for the first time since she climbed the stairs. “Keep talking like that.”',
-            flash: 'June respected that you knew your unit math cold.',
+            reply: 'June smiles for the first time since she climbed the stairs. “Real math without a slide deck. Keep going.”',
+            flash: 'June respected that you knew your unit math.',
             flashTone: 'good',
           },
           {
-            label: '“Once we hit citywide density the battery cost basically disappears.”',
+            label: '“At city scale, battery cost barely matters.”',
+            swing: -1,
             effects: [
               { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
               { e: 'rel', who: 'june', resp: -1 },
               { e: 'stress', d: 2 },
             ],
-            reply:
-              '“Basically disappears,” June repeats, her warmth dropping ten degrees. “I’ve lost money on three founders who used that exact verb. My number isn’t moving down today.”',
+            reply: '“Barely matters,” June repeats coldly. “Three dead startups told me that exact line. Eight percent is as low as I go.”',
             flash: 'June caught the hand-wave — your leverage shrank.',
             flashTone: 'bad',
           },
           {
-            label: '[Stall — glance back toward your laptop screen]',
+            label: 'Glance back at your laptop for the sheet.',
+            swing: -1,
             effects: [
               { e: 'flag', scope: 'company', key: 'seed_room_shaken', v: true },
               { e: 'stress', d: 3 },
             ],
-            reply:
-              'June taps her phone screen dark. “If you need a spreadsheet to know your own burn per parcel, we’re earlier than you told me,” she says evenly.',
+            reply: 'June taps her phone dark. “If you need a laptop to know your cost per drop, we are earlier than you said.”',
             flash: 'Your pause made June doubt the numbers.',
             flashTone: 'bad',
+          },
+          {
+            label: '“Tomás already audited our logs. Three forty flat.”',
+            leverageTag: 'TOMÁS',
+            requires: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'june', resp: 2 }, { e: 'stress', d: -1 }],
+            reply: 'June grins. “Tomás never vouches for sloppy math. Now you have my full attention.”',
+            flash: 'Tomás’s backing steadied the room.',
+            flashTone: 'good',
           },
         ],
       },
       {
         speaker: 'june',
-        place: 'THE GARAGE · THE REAL QUESTION',
-        timerSec: 11,
+        place: 'THE GARAGE · ROUND TWO',
+        pull: -1,
         prose:
-          'She steps closer to the hanging prototype and lowers her voice so the laundromat below cannot hear. “MERIDIAN already flies drones over the rich zip codes. The day they notice you, they can spend my entire net worth on a price war before lunch. Why doesn’t my hundred and fifty thousand evaporate in six months?”',
+          'She lowers her voice. “MERIDIAN can burn my whole net worth on a price war before lunch. Why doesn’t my check vanish in six months?”',
         prompts: [
           {
-            label: '“Drones can’t hold station over dense blocks. Tubes own the Flats.”',
+            label: '“Drones are too loud for dense blocks. Tubes own the Flats.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'june', aff: 1 }],
-            reply:
-              '“A physical wedge they’d have to rebuild their whole fleet to copy,” June says quietly, unlocking her phone again. “Good. That’s the sentence I needed.”',
+            reply: '“A wedge they would have to rebuild their whole fleet to copy,” June says, unlocking her phone. “Good. That is the answer.”',
             flash: 'June bought the thesis.',
             flashTone: 'good',
           },
           {
-            label: '“If they come after us, we’ll just out-hustle them on brand.”',
+            label: '“We will beat them on brand and loyalty.”',
+            swing: -2,
             effects: [
               { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
               { e: 'rel', who: 'june', resp: -2 },
               { e: 'stress', d: 4 },
             ],
-            reply:
-              'June closes her notebook with a flat snap. “Brand doesn’t stop a ninety-billion-dollar balance sheet,” she says. “My original check is off the table. If you still want my money, it’s smaller and pricier.”',
-            flash: 'June pulled the original $150k offer off the table.',
+            reply: 'June snaps her notebook shut. “Brand never stopped a ninety-billion-dollar giant. My first check is off the table.”',
+            flash: 'June pulled the $150k offer off the table.',
             flashTone: 'bad',
           },
           {
-            label: '[Say nothing — let the dryer rumble fill the silence]',
+            label: 'Say nothing. Let the dryers rumble below.',
+            swing: -2,
             effects: [
               { e: 'flag', scope: 'company', key: 'seed_room_lost', v: true },
               { e: 'rel', who: 'june', aff: -1, resp: -1 },
               { e: 'stress', d: 4 },
             ],
-            reply:
-              'June watches the silence stretch until the answer is obvious. “You haven’t war-gamed MERIDIAN yet,” she says gently, sliding her notebook back into her coat. “I can’t write eight percent on hope.”',
+            reply: 'June slides her notebook into her coat. “You have not thought through MERIDIAN yet. I cannot price eight percent on hope.”',
             flash: 'Your silence broke June’s first offer.',
             flashTone: 'bad',
           },
@@ -735,35 +789,40 @@ export const ACT_ONE: readonly SceneDef[] = [
     fuseEpochs: 4,
     prose:
       'Sofia Brandt spent years writing emergency-stop software for wind turbines — code that keeps a giant spinning machine from hurting people. She reads your flight logs on the stairs, spots a wobble in your landing code, and fixes it before she says hello. Then she names her price without looking up: ninety-five hundred a month. She glances at your company papers. “Or three percent of the company. I read your cap table. It’s cute.”',
+    axis: {
+      left: 'WALKS OUT',
+      right: 'JOINS TEAM',
+      start: 0,
+    },
     confrontation: [
       {
         speaker: 'sofia',
         place: 'THE GARAGE · WORKBENCH TEST',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'Before you talk numbers, Sofia turns her laptop around and highlights one red loop in your controller. “If I sign on and tell you the fleet cannot fly on Tuesday because my stop-code isn’t ready, who wins that argument — me, or your investors?”',
+          'Sofia points at one red loop on her laptop. “If my stop-code says we ground the fleet Tuesday, who wins — me, or your investors?”',
         prompts: [
           {
-            label: '“You hold the kill switch. Nothing flies until you can stop it.”',
+            label: '“You hold the kill switch. Always.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'sofia', resp: 2 }],
-            reply:
-              'Her expression shifts from amused skepticism to genuine focus. “Say that again when money gets tight and I’ll build you a railway that never hurts a soul,” Sofia says.',
+            reply: 'Her smile drops into real focus. “Keep that promise when cash gets tight, and this railway will never hurt anyone.”',
             flash: 'Sofia took you at your word on safety.',
             flashTone: 'good',
           },
           {
-            label: '“We balance safety with runway. Nobody builds anything bankrupt.”',
+            label: '“We balance safety against runway.”',
+            swing: -1,
             effects: [{ e: 'rel', who: 'sofia', resp: -1 }, { e: 'stress', d: 2 }],
-            reply:
-              '“Balance is the word managers use right before a rotor shears,” she answers flatly. “At least you told me who you are before I unpacked my toolbox.”',
+            reply: '“Balance is what bosses say right before a blade snaps,” she says flatly. “At least you told me early.”',
             flash: 'Sofia heard the warning bell in that answer.',
             flashTone: 'warn',
           },
           {
-            label: '[Say nothing — look down at the red line of code]',
+            label: 'Look down at the red line of code.',
+            swing: -1,
             effects: [{ e: 'rel', who: 'sofia', aff: -1 }, { e: 'stress', d: 2 }],
-            reply:
-              '“I’ll take the silence as a maybe,” Sofia mutters, closing her laptop half an inch. “Now tell me how you’re paying me.”',
+            reply: '“Silence means maybe,” Sofia mutters, half-closing her laptop. “Now tell me how you plan to pay me.”',
             flash: 'Your hesitation cooled Sofia’s interest.',
             flashTone: 'bad',
           },
@@ -830,35 +889,40 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'all', of: [{ k: 'age', cmp: 'gte', v: 6 }, { k: 'not', p: { k: 'met', who: 'marcus' } }] },
     prose:
       'Marcus Vale sends the car away and takes the stairs himself. That is his whole pitch. VP of Logistics Networks, MERIDIAN. He looks at the shuttle the way a man looks at a rival’s child, measuring how tall it might grow. “We looked at delivery tubes back in ’27. Beautiful physics, terrible economics. Convince me yours makes money.”',
+    axis: {
+      left: 'DISMISSED',
+      right: 'TAKEN SERIOUSLY',
+      start: 0,
+    },
     confrontation: [
       {
         speaker: 'marcus',
         place: 'ABOVE SUDZ & SPIN · FIRST CONTACT',
-        timerSec: 11,
+        pull: -1,
         prose:
-          'Marcus runs one manicured thumb along the edge of your salvaged bank-tube chute, smiling without warmth. “My division spends more on coffee each quarter than you have in the bank,” he says lightly. “Before I write my memo back to headquarters, tell me straight: are you building a company, or a feature you want me to buy?”',
+          'Marcus taps your salvaged chute. “My team spends more on coffee than you hold in cash. Are you building a company, or a feature for me to buy?”',
         prompts: [
           {
-            label: '“I’m building the network your drones are too loud to touch.”',
+            label: '“The network your drones are too loud to fly.”',
+            swing: 2,
             effects: [{ e: 'rel', who: 'marcus', resp: 2 }],
-            reply:
-              'Something genuinely interested flickers behind his poise. “Good posture,” Marcus murmurs. “Let’s see if your balance sheet stands up as straight.”',
+            reply: 'Real interest flickers in his eyes. “Good posture. Let’s see if your cash stands up as straight.”',
             flash: 'Marcus respected the steel in that answer.',
             flashTone: 'good',
           },
           {
-            label: '“Every network has a price once the math gets big enough.”',
+            label: '“Every network has a price at the right scale.”',
+            swing: 0,
             effects: [{ e: 'rel', who: 'marcus', aff: 1 }],
-            reply:
-              'His smile turns sleek and satisfied. “Honest,” Marcus says. “I like founders who read the exit sign before the fire starts.”',
+            reply: 'His smile turns smooth. “Honest. I like founders who know where the exit door is early.”',
             flash: 'Marcus filed you under purchasable.',
             flashTone: 'warn',
           },
           {
-            label: '[Say nothing — meet his gaze and let him talk]',
+            label: 'Hold his gaze and let him keep talking.',
+            swing: 1,
             effects: [{ e: 'rel', who: 'marcus', resp: 1 }, { e: 'stress', d: 2 }],
-            reply:
-              'He holds the stare for three clean seconds, then chuckles softly. “Poker face above a laundromat. You might actually be fun to fight.”',
+            reply: 'He holds the stare three seconds, then chuckles. “Poker face above a laundromat. You might be fun to fight.”',
             flash: 'Marcus noted your composure.',
             flashTone: 'neutral',
           },

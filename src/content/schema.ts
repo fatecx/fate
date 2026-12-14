@@ -11,13 +11,30 @@ export type SceneKind = 'scene' | 'bridge' | 'cutscene'
 
 export type StakesLevel = 'crisis' | 'reckoning'
 
+export interface InflectionAxis {
+  /** Left pole label at -2 (e.g. 'DEAL LOST', 'REJECTED', 'SHE WALKS'). */
+  left: string
+  /** Right pole label at +2 (e.g. 'DEAL CLOSED', 'APPROVED', 'SHE STAYS'). */
+  right: string
+  /** Base starting notch before beat 1 (-1, 0, or +1; default 0). */
+  start?: number
+  /** Prior-life modifiers that tilt the room before anyone speaks. */
+  startMods?: readonly { when: Pred; delta: number; reason: string }[]
+}
+
 export interface ConfrontationPrompt {
-  /** Raw spoken retort shown on the button (Telltale style). */
+  /** Short, direct spoken retort shown on the button (<= 9 words). */
   label: string
   /** Speaker answering back (defaults to the beat's speaker). */
   replySpeaker?: string
   /** Immediate reaction line in the room — cuts straight into the next beat or final call. */
   reply: string
+  /** How far this retort swings the 5-notch Tug-of-War Axis (-2..+2; default +1). */
+  swing?: number
+  /** Optional gold earned-leverage pill (e.g. 'TOMÁS', 'SOFIA', 'RECORD') when gated by `requires`. */
+  leverageTag?: string
+  /** Optional predicate gating an earned-leverage response. */
+  requires?: Pred
   /** Optional deterministic engine effects applied immediately via the `confront` action. */
   effects?: readonly Effect[]
   /** Optional Telltale memory flash shown as the room reacts. */
@@ -32,13 +49,15 @@ export interface ConfrontationBeat {
   art?: string
   /** Optional place/timestamp slate override (e.g. "RICHMOND ST · 5:20 P.M."). */
   place?: string
-  /** Pressure line inside the room before the player responds. */
+  /** Short, punchy pressure line inside the room before the player responds. */
   prose: string
-  /** Optional real-time Telltale countdown (seconds) for this verbal exchange. */
+  /** How far the opponent's challenge pulls the 5-notch Axis against you (default -1). */
+  pull?: number
+  /** Legacy unused timer field kept optional for schema compatibility. */
   timerSec?: number
-  /** 2–3 spoken retorts; letting the clock expire triggers `timeoutIndex` (or last prompt). */
+  /** 2–4 spoken retorts (including any earned-leverage prompt gated by `requires`). */
   prompts: readonly ConfrontationPrompt[]
-  /** Prompt index triggered on silence/timeout (defaults to last prompt). */
+  /** Legacy unused timeout field kept optional for schema compatibility. */
   timeoutIndex?: number
 }
 
@@ -123,15 +142,15 @@ export interface SceneDef {
   fuseEpochs?: number
   /**
    * High-stakes staging mode:
-   * - 'crisis': live Telltale real-time countdown bar, heartbeat audio, and silence/timeout auto-commit.
-   * - 'reckoning': Point-of-No-Return hold-to-commit ink seal with rising tension audio.
+   * - 'crisis': live Tug-of-War Inflection with 5-notch axis + Hold-to-Seal finale (no countdown timer).
+   * - 'reckoning': silent Point-of-No-Return Hold-to-Seal ink stamp with rising tension audio.
    */
   stakes?: StakesLevel
-  /** Real-time countdown seconds on 'crisis' scenes (default 15). */
+  /** Two-sided 5-notch Tug-of-War Axis configuration for live Inflections. */
+  axis?: InflectionAxis
+  /** Legacy unused timer fields kept optional for schema compatibility. */
   timerSec?: number
-  /** Choice index auto-committed if the crisis clock expires (falls back to last legal choice). */
   timeoutChoice?: number
-  /** Authored line flashed when the player freezes and the clock expires. */
   timeoutLine?: string
   /** Multi-beat live verbal confrontation in the room before the decisive choices land. */
   confrontation?: readonly ConfrontationBeat[]

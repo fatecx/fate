@@ -69,13 +69,20 @@ describe('content integrity', () => {
         for (const [ci, cb] of (s.confrontation ?? []).entries()) {
           if (cb.speaker) expect(CONTENT.characters[cb.speaker], `${id}/${s.id}.confront[${ci}] speaker`).toBeDefined()
           expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeGreaterThanOrEqual(2)
-          expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeLessThanOrEqual(3)
+          expect(cb.prompts.length, `${id}/${s.id}.confront[${ci}] prompts`).toBeLessThanOrEqual(4)
+          const unconditional = cb.prompts.filter((p) => !p.requires).length
+          expect(unconditional, `${id}/${s.id}.confront[${ci}] unconditional prompts`).toBeGreaterThanOrEqual(2)
           for (const [pi, p] of cb.prompts.entries()) {
             if (p.replySpeaker) {
               expect(CONTENT.characters[p.replySpeaker], `${id}/${s.id}.confront[${ci}].p[${pi}] replySpeaker`).toBeDefined()
             }
             expect(p.label.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] label`).toBeGreaterThan(0)
             expect(p.reply.trim().length, `${id}/${s.id}.confront[${ci}].p[${pi}] reply`).toBeGreaterThan(0)
+            for (const fx of p.effects ?? []) {
+              if (fx.e === 'rel' || fx.e === 'meet') {
+                expect(CONTENT.characters[fx.who], `${id}/${s.id}.confront[${ci}].p[${pi}] character ${fx.who}`).toBeDefined()
+              }
+            }
           }
         }
         for (const c of s.choices) {

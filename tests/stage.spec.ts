@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
+import { resolveScene } from '../src/engine/live'
 import { choiceLegal, newGame, reduce } from '../src/engine/reduce'
 import {
   buildMemoryToasts,
@@ -144,5 +145,69 @@ describe('dramatic full-bleed stage', () => {
     expect(choiceLegal(st, sc.choices[1])).toBe(false)
     expect(choiceLegal(st, sc.choices[2])).toBe(true)
     expect(choiceLegal(st, sc.choices[3])).toBe(true)
+
+    // Re-resolving h_series_a against live state MUST swap in the repriced rescue offer (never stale $2M prose!)
+    const resolvedLost = resolveScene(sc, st)
+    expect(resolvedLost.prose).toContain('$1.2 million rescue at twenty-six percent')
+    expect(resolvedLost.prose).not.toContain('Two million. Twenty points.')
+  })
+
+  it('re-resolves h_june_term prose after a blown Inflection so repriced terms never contradict choices', () => {
+    const sc = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_june_term')!
+
+    // Branch A: Shaken on beat 1 -> firm $150k/8% remains, 6% counter locks, vary prose matches
+    let shaken = newGame(CONTENT, 7)
+    shaken.company.queue = ['h_june_term']
+    shaken = reduce(CONTENT, shaken, { t: 'confront', step: 0, prompt: 1 })
+    expect(shaken.company.flags['seed_room_shaken']).toBe(true)
+    const shakenResolved = resolveScene(sc, shaken)
+    expect(shakenResolved.prose).toContain('one hundred fifty thousand for eight percent, firm')
+    expect(sc.choices.filter((c) => choiceLegal(shaken, c)).length).toBeGreaterThanOrEqual(2)
+
+    // Branch B: Blown on beat 2 -> $150k/8% gone, only $100k/12% or turn down remain, vary prose matches
+    let lost = reduce(CONTENT, shaken, { t: 'confront', step: 1, prompt: 1 })
+    expect(lost.company.flags['seed_room_lost']).toBe(true)
+    const lostResolved = resolveScene(sc, lost)
+    expect(lostResolved.prose).toContain('one hundred thousand for twelve percent')
+    expect(lostResolved.prose).not.toContain('One hundred fifty thousand for eight percent')
+    expect(choiceLegal(lost, sc.choices[0])).toBe(false)
+    expect(choiceLegal(lost, sc.choices[1])).toBe(false)
+    expect(choiceLegal(lost, sc.choices[2])).toBe(true)
+    expect(choiceLegal(lost, sc.choices[3])).toBe(true)
+
+    // Earned-leverage prompt (index 3: TOMÁS) is gated by lawyer_ally
+    const noAlly = newGame(CONTENT, 7)
+    noAlly.company.queue = ['h_june_term']
+    expect(() => reduce(CONTENT, noAlly, { t: 'confront', step: 0, prompt: 3 })).toThrow(/locked/)
+    noAlly.company.flags['lawyer_ally'] = true
+    const withAlly = reduce(CONTENT, noAlly, { t: 'confront', step: 0, prompt: 3 })
+    expect(withAlly.world.rels.june?.respect).toBeGreaterThanOrEqual(2)
+  })
+
+  it('enforces 5-notch Tug-of-War axis, concise copy, and real effects on every Inflection across all 9 acts', () => {
+    const counts = { hyperchute: 0, teleport: 0, skyline: 0 }
+    for (const chId of ['hyperchute', 'teleport', 'skyline'] as const) {
+      for (const sc of CONTENT.chapters[chId].scenes) {
+        if (!sc.confrontation?.length) continue
+        counts[chId]++
+        expect(sc.axis, `${chId}/${sc.id} missing axis`).toBeDefined()
+        expect(sc.axis!.left.trim().length, `${chId}/${sc.id} axis.left`).toBeGreaterThan(0)
+        expect(sc.axis!.right.trim().length, `${chId}/${sc.id} axis.right`).toBeGreaterThan(0)
+        for (const [bi, b] of sc.confrontation.entries()) {
+          const proseWords = b.prose.trim().split(/\s+/).length
+          expect(proseWords, `${chId}/${sc.id}.confront[${bi}] prose too long (${proseWords}w)`).toBeLessThanOrEqual(38)
+          expect(b.pull ?? -1, `${chId}/${sc.id}.confront[${bi}] pull`).toBeLessThanOrEqual(0)
+          for (const [pi, p] of b.prompts.entries()) {
+            const labelWords = p.label.trim().split(/\s+/).length
+            expect(labelWords, `${chId}/${sc.id}.confront[${bi}].p[${pi}] label too long (${labelWords}w)`).toBeLessThanOrEqual(13)
+            expect(p.effects?.length ?? 0, `${chId}/${sc.id}.confront[${bi}].p[${pi}] missing deterministic effects`).toBeGreaterThan(0)
+            expect(Math.abs(p.swing ?? 1), `${chId}/${sc.id}.confront[${bi}].p[${pi}] swing range`).toBeLessThanOrEqual(2)
+          }
+        }
+      }
+    }
+    expect(counts.hyperchute).toBeGreaterThanOrEqual(11)
+    expect(counts.teleport).toBeGreaterThanOrEqual(6)
+    expect(counts.skyline).toBeGreaterThanOrEqual(5)
   })
 })

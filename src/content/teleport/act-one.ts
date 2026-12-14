@@ -58,12 +58,53 @@ export const ACT_ONE: readonly SceneDef[] = [
     mood: 'negotiate',
     ambience: 'hangar',
     landmark: true,
+    stakes: 'reckoning',
     title: 'THE SPLIT',
     speaker: 'farrokh',
     leadIn:
       'Before lawyers arrive, Omid wants the real deal in plain language: who owns what, who decides, and what each of you is worth.',
     prose:
       'At one table, Omid writes three splits on a legal pad. “Fifty-fifty means true partners. Sixty-forty means you lead the company and my life’s work lives inside it. Past that,” he taps the third number, “I become an employee with a nice title, and we should say that clearly.” He puts the pen between you. “I invented the relay chain. You know how to make a company survive the world. Circle the number that matches that. I’ll sign it. I’ll also remember it.”',
+    axis: {
+      left: 'BOSS & STAFF',
+      right: 'TRUE PARTNERS',
+      start: 0,
+    },
+    confrontation: [
+      {
+        speaker: 'farrokh',
+        place: 'THE HANGAR · LEGAL PAD',
+        pull: -1,
+        prose:
+          'Omid sets the pen down beside the numbers. “Two CEOs already asked me to license my relay math and step aside. Why is this room different?”',
+        prompts: [
+          {
+            label: '“Because your math is the company. I need you at the wheel.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'farrokh', aff: 1, resp: 1 }],
+            reply: 'Omid nods slowly, his shoulders relaxing an inch. “Good. Now let the paper match the sentence.”',
+            flash: 'Omid heard a partner, not a buyer.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Because someone still has to close rounds and take heat.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'farrokh', resp: 1 }, { e: 'stress', d: 1 }],
+            reply: '“True,” Omid says evenly. “And both halves break if the other quits. Circle your number.”',
+            flash: 'Omid respected the blunt math.',
+            flashTone: 'neutral',
+          },
+          {
+            label: '“Because nine years in a drawer pays zero dollars.”',
+            swing: -2,
+            effects: [{ e: 'rel', who: 'farrokh', aff: -1, resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'His eyes go still. “You sound like the other two CEOs now. Pick a line on the pad.”',
+            flash: 'That line cut deep with Omid.',
+            flashTone: 'bad',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Even partners. Fifty-fifty.',
@@ -488,6 +529,47 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Day one. The hall is built from other people’s money: full-size lander mockups, a sixty-foot LED Moon, and HALCYON’s pavilion with its own second floor. Then there is yours: one body, one chair, one live link to a rented test yard, and a counter with big red digits.',
     prose:
       'The demo is simple on purpose. A stranger sits in the chair. Far away, the robot body wakes under their hands. They reach. Two point six seconds later, on the screen, the hand reaches too. The delay is visible. Every remote-robot pitch has tried to hide that gap. The crowd is watching to see what you do with it.',
+    axis: {
+      left: 'CROWD LOSES FAITH',
+      right: 'CROWD SOLD',
+      start: 0,
+    },
+    confrontation: [
+      {
+        speaker: 'farrokh',
+        art: 'world_expo_demo',
+        place: 'EXPO FLOOR · LIVE MIC',
+        pull: -1,
+        prose:
+          'A HALCYON engineer shouts from the front row as the hand lags on screen. “Two point six seconds! Who pays for a robot that moves in slow motion?”',
+        prompts: [
+          {
+            label: '“That is the speed of light. Count it with me.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'farrokh', resp: 2 }, { e: 'rep', d: 1 }],
+            reply: 'The crowd laughs and starts counting aloud on the next reach. Omid looks at you like you just split the sky.',
+            flash: 'The crowd turned toward your booth.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Our smoothing layer hides the gap on real jobs.”',
+            swing: 0,
+            effects: [{ e: 'rel', who: 'farrokh', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: 'The heckler smirks and moves on, while Omid’s jaw tightens behind the console. “Pick how we run the booth,” he mutters.',
+            flash: 'Omid hated the sales gloss.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Step into the chair yourself and test it.”',
+            swing: 2,
+            effects: [{ e: 'rep', d: 1 }, { e: 'stress', d: 2 }],
+            reply: 'Phones come up across three rows. Nobody walks past a live dare on an expo floor.',
+            flash: 'The floor stopped to watch your chair.',
+            flashTone: 'good',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Name the delay. Make the room count it out loud.',
@@ -649,6 +731,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     mood: 'negotiate',
     ambience: 'boardroom',
     landmark: true,
+    stakes: 'reckoning',
     priority: true,
     when: { k: 'all', of: [{ k: 'seen', scene: 't_hotel_card' }, { k: 'age', cmp: 'gte', v: 24 }] },
     fuseEpochs: 4,
@@ -659,6 +742,52 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Vance’s $400,000 wire lands like rain on dry ground, and the Verge pilot is being turned into a contract. Then ALEPH’s term sheet arrives. Page one is the deal. Page two is a summary of your company, written by the model and sharper than your own board deck.',
     prose:
       'Conrad Hale takes the good chair in your borrowed conference room and lets the document do the talking. Two and a half million dollars, at a fair price — honestly fair, because ALEPH never haggles, it calculates. The part that matters hides in the fine print: one board seat for the fund, filled by Hale, plus the right to pick the fifth director when the board grows. Whoever names that fifth seat may someday control a tie vote. “The model cares about clean board math,” Hale says, watching you read. “Its words, not mine.” In a data center that never sleeps, a system that has read every document you ever signed is waiting for your answer.',
+    axis: {
+      left: 'MODEL CONTROLS',
+      right: 'FOUNDER HOLDS',
+      start: 0,
+      startMods: [
+        { when: { k: 'flag', scope: 'company', key: 'delay_named', cmp: 'eq', v: true }, delta: 1, reason: 'NAMED THE DELAY' },
+      ],
+    },
+    confrontation: [
+      {
+        speaker: 'hale',
+        art: 'world_hale_terms',
+        place: 'CONFERENCE ROOM · CLAUSE 8(C)',
+        pull: -1,
+        prose:
+          'Hale taps clause 8(c) on the term sheet. “ALEPH never alters its governance template. Tell me why a five-person startup gets the first exception.”',
+        prompts: [
+          {
+            label: '“Because your model cannot visit a lunar base when things break.”',
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'rel', who: 'aleph', resp: 1 }],
+            reply: 'Hale pauses with a faint smile. “Interesting sentence. The model will remember you said that.”',
+            flash: 'Hale respected the pushback.',
+            flashTone: 'good',
+          },
+          {
+            label: '“Give us the wire clean and we will double your return.”',
+            swing: -1,
+            effects: [{ e: 'rel', who: 'hale', resp: -1 }, { e: 'stress', d: 2 }],
+            reply: '“Every founder promises double,” Hale replies smoothly. “The model prices control, not optimism.”',
+            flash: 'Hale brushed off the sales pitch.',
+            flashTone: 'warn',
+          },
+          {
+            label: '“Salazar signed for me on a crate lid. He trusts my seat.”',
+            leverageTag: 'SALAZAR LOI',
+            requires: { k: 'flag', scope: 'company', key: 'verge_loi', cmp: 'eq', v: true },
+            swing: 2,
+            effects: [{ e: 'rel', who: 'hale', resp: 2 }, { e: 'stress', d: -2 }],
+            reply: 'Hale glances at the copied letter of intent in his binder. “Salazar never signs for funds. Point taken.”',
+            flash: 'Salazar’s signature gave you room to push.',
+            flashTone: 'good',
+          },
+        ],
+      },
+    ],
     choices: [
       {
         label: 'Take it — but the independent seat stays yours to name.',

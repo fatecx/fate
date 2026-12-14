@@ -2613,82 +2613,201 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   border-color: rgba(179, 38, 30, 0.55);
 }
 
-/* Telltale real-time countdown bar */
-.cs-timer-wrap {
+/* 5-Notch Tug-of-War Inflection Axis */
+.cs-axis-wrap {
   margin-bottom: 10px;
-  padding: 8px 11px 9px;
+  padding: 9px 12px 10px;
   background: #16181d;
   color: #f4efe2;
-  border: 1px solid rgba(179, 38, 30, 0.5);
+  border: 1px solid rgba(244, 239, 226, 0.18);
   border-radius: 3px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
-.cs-timer-wrap.urgent {
-  border-color: #d93829;
-  box-shadow: 0 0 0 1px rgba(217, 56, 41, 0.35);
-  animation: timerShake 0.45s ease-in-out infinite;
+.cs-axis-wrap.zone-n2 {
+  border-color: rgba(217, 56, 41, 0.72);
+  box-shadow: 0 0 0 1px rgba(217, 56, 41, 0.25);
 }
-.cs-timer-wrap.untimed {
-  border-color: rgba(244, 239, 226, 0.2);
+.cs-axis-wrap.zone-n1 {
+  border-color: rgba(224, 123, 40, 0.52);
 }
-.cs-timer-meta {
+.cs-axis-wrap.zone-p1 {
+  border-color: rgba(74, 168, 114, 0.5);
+}
+.cs-axis-wrap.zone-p2 {
+  border-color: rgba(58, 189, 120, 0.72);
+  box-shadow: 0 0 0 1px rgba(58, 189, 120, 0.22);
+}
+.cs-axis-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
-.cs-timer-label {
+.cs-axis-label {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #f4efe2;
+  color: rgba(244, 239, 226, 0.88);
 }
-.cs-timer-dot {
-  width: 7px;
-  height: 7px;
+.cs-axis-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #e04a3a;
-  box-shadow: 0 0 8px rgba(224, 74, 58, 0.8);
-  animation: pulse 0.9s ease-in-out infinite;
+  background: #e07b28;
 }
-.cs-timer-wrap.untimed .cs-timer-dot {
-  background: var(--accent);
+.cs-axis-wrap.zone-n2 .cs-axis-dot {
+  background: #e84838;
+  box-shadow: 0 0 7px rgba(232, 72, 56, 0.8);
+}
+.cs-axis-wrap.zone-p1 .cs-axis-dot,
+.cs-axis-wrap.zone-p2 .cs-axis-dot {
+  background: #48c27d;
+}
+.cs-axis-wrap.locked .cs-axis-dot {
+  opacity: 0.65;
   box-shadow: none;
-  animation: none;
 }
-.cs-timer-sec {
+.cs-axis-delta {
   font-family: 'IBM Plex Mono', monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  color: #f5b971;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(244, 239, 226, 0.08);
+  color: rgba(244, 239, 226, 0.85);
 }
-.cs-timer-wrap.urgent .cs-timer-sec {
-  color: #ff6b5c;
+.cs-axis-delta.neg {
+  background: rgba(217, 56, 41, 0.2);
+  color: #ff8a7a;
 }
-.cs-timer-track {
-  width: 100%;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 99px;
-  overflow: hidden;
+.cs-axis-delta.pos {
+  background: rgba(58, 189, 120, 0.18);
+  color: #7ee3aa;
 }
-.cs-timer-fill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #d93829 0%, #e07b28 100%);
-  transform-origin: left center;
-  transition: none;
+.cs-axis-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
 }
-.cs-timer-wrap.urgent .cs-timer-fill {
-  background: #ff4433;
+.cs-axis-pole {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(244, 239, 226, 0.45);
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
-@keyframes timerShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-1.2px); }
-  75% { transform: translateX(1.2px); }
+.cs-axis-pole.left.hot {
+  color: #ff7e6d;
+}
+.cs-axis-pole.right.hot {
+  color: #79e0a6;
+}
+.cs-axis-notches {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 2px 0;
+}
+.cs-axis-notches::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 9px;
+  height: 2px;
+  background: rgba(244, 239, 226, 0.16);
+  pointer-events: none;
+}
+.cs-axis-notch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  z-index: 1;
+}
+.cs-axis-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2b2f38;
+  border: 1.5px solid rgba(244, 239, 226, 0.28);
+  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.cs-axis-notch.center .cs-axis-pip {
+  border-color: rgba(244, 239, 226, 0.55);
+}
+.cs-axis-notch.lit-neg .cs-axis-pip {
+  background: rgba(224, 123, 40, 0.55);
+  border-color: #e07b28;
+}
+.cs-axis-notch.lit-pos .cs-axis-pip {
+  background: rgba(74, 168, 114, 0.55);
+  border-color: #4aa872;
+}
+.cs-axis-notch.on .cs-axis-pip {
+  transform: scale(1.42);
+  background: #f4efe2;
+  border-color: #f4efe2;
+  box-shadow: 0 0 10px rgba(244, 239, 226, 0.65);
+}
+.cs-axis-wrap.zone-n2 .cs-axis-notch.on .cs-axis-pip {
+  background: #ef4b3c;
+  border-color: #ff9c92;
+  box-shadow: 0 0 12px rgba(239, 75, 60, 0.85);
+}
+.cs-axis-wrap.zone-n1 .cs-axis-notch.on .cs-axis-pip {
+  background: #e88a32;
+  border-color: #ffd09c;
+  box-shadow: 0 0 10px rgba(232, 138, 50, 0.7);
+}
+.cs-axis-wrap.zone-p1 .cs-axis-notch.on .cs-axis-pip,
+.cs-axis-wrap.zone-p2 .cs-axis-notch.on .cs-axis-pip {
+  background: #48c27d;
+  border-color: #bdf5d4;
+  box-shadow: 0 0 10px rgba(72, 194, 125, 0.75);
+}
+.cs-axis-idx {
+  font-style: normal;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8.5px;
+  color: rgba(244, 239, 226, 0.32);
+  line-height: 1;
+}
+.cs-axis-notch.on .cs-axis-idx {
+  color: #f4efe2;
+  font-weight: 700;
+}
+
+/* Earned-leverage prompt pill (unlocked by prior allies / records) */
+.cs-choice.cs-lev-btn {
+  border-color: rgba(184, 122, 18, 0.62) !important;
+  background: #fbf5e4;
+}
+.cs-choice.cs-lev-btn:hover:not(.locked) {
+  border-color: #9e6208 !important;
+  background: #f7ecd1;
+}
+.cs-lev-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(184, 122, 18, 0.16);
+  color: #8a5406;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
 /* Point-of-No-Return hold-to-seal choices */
@@ -2706,6 +2825,8 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   overflow: hidden;
   border-color: rgba(22, 24, 29, 0.34);
   background: #f5f0e3;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 .cs-choice.cs-reckoning-choice:hover:not(.locked) {
   border-color: #16181d;
