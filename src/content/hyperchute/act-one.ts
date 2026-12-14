@@ -33,7 +33,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           'She signs the laundry receipt as her stock record and tapes a copy behind the front register for the neighborhood to see.',
       },
       {
-        label: 'Take $10k as a loan and repay double',
+        label: 'Borrow $10k. Repay $20k if you sell.',
         effects: [
           { e: 'meet', who: 'marisol' },
           { e: 'treasury', d: 10000 },
@@ -43,7 +43,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 'h_entry',
         result:
-          'She writes the loan terms into her paper ledger and shakes your hand. You owe her twenty thousand dollars once the business makes money.',
+          'She writes the terms into her paper ledger and shakes your hand. If you sell the company, the first $20,000 of your personal proceeds goes straight to her.',
       },
       {
         label: 'Turn down her $10k cruise savings',

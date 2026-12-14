@@ -332,8 +332,8 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
           </div>
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
-            <div class="ld-fact"><b>1 LIFE ONLY</b><span>NO RELOADS</span></div>
-            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString(locale) : '1,000,000'}</b><span>EARLY SIMULATIONS · ${ODDS.allThree} PERFECT</span></div>
+            <div class="ld-fact"><b>1 LIFE ONLY</b><span>CHOICES ARE FINAL</span></div>
+            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString(locale) : '1,000,000'}</b><span>EARLY SIMULATIONS</span></div>
           </div>
         </section>
 

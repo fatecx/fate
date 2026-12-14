@@ -225,6 +225,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     fuseEpochs: 3,
     leadIn:
       'A month into the crisis, buyers start circling your company. Most send emails or make quick phone calls, while one competitor walks up your garage stairs on a Sunday afternoon carrying a thick contract folder.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'delgado_loan', cmp: 'eq', v: true },
+        leadIn:
+          'On Sunday afternoon, Marcus climbs the stairs with a thick contract folder. Downstairs, Mrs. Delgado still has the loan agreement in her ledger. If you sell, she gets the first $20,000 of your proceeds.',
+      },
+    ],
     when: {
       k: 'all',
       of: [

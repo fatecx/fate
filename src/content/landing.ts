@@ -222,7 +222,7 @@ export const PRICE_CHIP = 'ONE LIFE · $20'
 /** The guarantee — plain words first, the fiction as the boundary. */
 export const GUARANTEE_LABEL = 'MONEY-BACK GUARANTEE'
 export const GUARANTEE =
-  'You can withdraw for a full refund while your first company is open and its papers are unsigned. Filing the papers or closing the company makes your choices permanent.'
+  'Withdraw from the company menu for a full refund before you answer Tomás about legal fees. Choosing any of his options or closing Hyperchute ends the refund window.'
 
 export const CTA_LABEL = 'Incorporate →'
 
