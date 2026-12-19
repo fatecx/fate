@@ -274,8 +274,6 @@ export function renderLanding(
     <aside class="ld-art-col">
       <div class="ld-bg-img a" aria-hidden="true"></div>
       <div class="ld-bg-img b" aria-hidden="true"></div>
-      <video class="ld-bg-vid a" autoplay loop muted playsinline style="opacity:0" aria-hidden="true"></video>
-      <video class="ld-bg-vid b" autoplay loop muted playsinline style="opacity:0" aria-hidden="true"></video>
       <div class="ld-art-veil" aria-hidden="true"></div>
       <div class="ld-art-slate" id="ldArtSlate" aria-hidden="true">THE FLATS · 2031</div>
       <nav class="ld-art-dots" id="ldArtDots" aria-label="Sections"></nav>
@@ -323,10 +321,13 @@ export function renderLanding(
     </div>`
   root.appendChild(el)
 
-  const scroller = el.querySelector<HTMLElement>('#ldScroll')
-  if (scroller && initialScrollTop > 0) scroller.scrollTop = initialScrollTop
+  const scroller = el.querySelector<HTMLElement>('#ldScroll')!
+  const mobile = matchMedia('(max-width: 900px)')
+  const scrollBox = () => mobile.matches ? el : scroller
+  if (initialScrollTop > 0) scrollBox().scrollTop = initialScrollTop
 
   const leave = (cb: () => void): void => {
+    layout.disconnect()
     window.removeEventListener('resize', onScroll)
     if (rafId) window.cancelAnimationFrame(rafId)
     cb()
@@ -348,18 +349,10 @@ export function renderLanding(
     })
   })
 
-  // ---- Dual-layer crossfading art + dual-layer crossfading cinemagraph videos ----
-  const imgLayers = [
-    el.querySelector('.ld-bg-img.a') as HTMLElement,
-    el.querySelector('.ld-bg-img.b') as HTMLElement,
-  ]
-  const vidLayers = [
-    el.querySelector('.ld-bg-vid.a') as HTMLVideoElement,
-    el.querySelector('.ld-bg-vid.b') as HTMLVideoElement,
-  ]
+  // Crossfade complete scenes so a late video can never cover a different print.
+  const imgLayers = [...el.querySelectorAll<HTMLElement>('.ld-bg-img')]
   const slateEl = el.querySelector<HTMLElement>('#ldArtSlate')
   let imgFront = 0
-  let vidFront = 0
   let shownArt = ''
 
   const SMALL = window.matchMedia('(max-width: 700px)').matches
@@ -383,73 +376,34 @@ export function renderLanding(
     warmed.set(id, img)
   }
 
-  function syncVideo(id: string, isPortrait: boolean): void {
-    const vsrc = !reduced && !SMALL ? cineUrl(id) : null
-    const curVid = vidLayers[vidFront]
-    const nextIdx = 1 - vidFront
-    const nextVid = vidLayers[nextIdx]
-
-    if (!vsrc) {
-      for (const v of vidLayers) {
-        v.style.opacity = '0'
-        v.pause()
-        v.dataset.cur = ''
-      }
-      return
-    }
-    if (curVid.dataset.cur === vsrc) {
-      // Cancel any in-flight video on the back slot so A→B→A never flips back to B.
-      nextVid.dataset.cur = ''
-      nextVid.oncanplay = null
-      nextVid.onerror = null
-      nextVid.style.opacity = '0'
-      nextVid.pause()
-      curVid.style.opacity = '1'
-      void curVid.play().catch(() => {})
-      return
-    }
-
-    nextVid.dataset.cur = vsrc
-    nextVid.style.opacity = '0'
-    nextVid.classList.toggle('portrait', isPortrait)
-    nextVid.src = vsrc
-    nextVid.oncanplay = () => {
-      if (nextVid.dataset.cur !== vsrc || !nextVid.isConnected) return
-      nextVid.style.opacity = '1'
-      curVid.style.opacity = '0'
-      void nextVid.play().catch(() => {})
-      const prev = curVid
-      window.setTimeout(() => {
-        if (prev !== vidLayers[vidFront]) prev.pause()
-      }, 650)
-      vidFront = nextIdx
-    }
-    nextVid.onerror = () => {
-      if (nextVid.dataset.cur !== vsrc) return
-      nextVid.dataset.cur = ''
-      nextVid.style.opacity = '0'
-      // Hide stale previous video so the new section's still image is visible.
-      curVid.style.opacity = '0'
-      curVid.pause()
-      curVid.dataset.cur = ''
-    }
-  }
-
   function showArt(id: string, isPortrait: boolean, slate: string): void {
     if (slateEl && slate) slateEl.textContent = slate
     if (!id || id === shownArt) return
     shownArt = id
     warm(id)
-    const next = 1 - imgFront
-    imgLayers[next].style.backgroundImage = `url('${srcOf(id)}')`
-    imgLayers[next].classList.toggle('portrait', isPortrait)
-    imgLayers[next].style.opacity = '1'
-    imgLayers[imgFront].style.opacity = '0'
-    imgFront = next
-    syncVideo(id, isPortrait)
+    const previous = imgLayers[imgFront]
+    previous.querySelector('video')?.pause()
+    imgFront = 1 - imgFront
+    const layer = imgLayers[imgFront]
+    layer.replaceChildren()
+    layer.style.backgroundImage = `url('${srcOf(id)}')`
+    layer.classList.toggle('portrait', isPortrait)
+    layer.style.opacity = '1'
+    previous.style.opacity = '0'
+
+    const src = !reduced && !SMALL ? cineUrl(id) : null
+    if (!src) return
+    const video = document.createElement('video')
+    video.className = 'ld-bg-vid'
+    video.muted = true
+    video.loop = true
+    video.playsInline = true
+    video.src = src
+    layer.append(video)
+    // Keep the print visible while buffering or when autoplay is unavailable.
+    void video.play().then(() => { video.style.opacity = '1' }).catch(() => {})
   }
 
-  // ---- Deterministic bidirectional scroll-position anchoring (ZERO jumps up or down!) ----
   const stops = [...el.querySelectorAll<HTMLElement>('[data-ld-stop]')]
   const dotsWrap = el.querySelector<HTMLElement>('#ldArtDots')
   const progBar = el.querySelector<HTMLElement>('#ldProgBar')
@@ -482,26 +436,23 @@ export function renderLanding(
   let activeIdx = -1
   let rafId = 0
 
-  const getScrollContainer = (): HTMLElement => {
-    // Desktop: .ld-scroll scrolls independently. Mobile (<=900px): .landing scrolls.
-    if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) return scroller
-    return el
-  }
-
+  const masthead = el.querySelector<HTMLElement>('.ld-masthead')!
   const syncScroll = (): void => {
     rafId = 0
     if (!el.isConnected) return
-    const box = getScrollContainer()
+    const box = scrollBox()
     const sTop = box.scrollTop
     const max = Math.max(1, box.scrollHeight - box.clientHeight)
     if (progBar) progBar.style.width = `${Math.min(100, Math.max(0, (sTop / max) * 100)).toFixed(2)}%`
 
     let nextIdx = 0
-    if (sTop >= max - 16) {
+    if (sTop >= max - 1) {
       nextIdx = stops.length - 1
-    } else if (sTop > 16) {
+    } else if (sTop > 1) {
       const rect = box.getBoundingClientRect()
-      const focusY = rect.top + rect.height * 0.42
+      // On phones the sticky artwork and header cover the top of the viewport.
+      const top = masthead.getBoundingClientRect().bottom
+      const focusY = top + (rect.bottom - top) * 0.42
       for (let i = 0; i < stops.length; i++) {
         if (stops[i].getBoundingClientRect().top <= focusY) nextIdx = i
         else break
@@ -523,7 +474,10 @@ export function renderLanding(
     if (!rafId) rafId = window.requestAnimationFrame(syncScroll)
   }
 
-  scroller?.addEventListener('scroll', onScroll, { passive: true })
+  // Fonts, ledger data and demo results can move boundaries without scrolling.
+  const layout = new ResizeObserver(onScroll)
+  for (const node of [masthead, ...stops]) layout.observe(node)
+  scroller.addEventListener('scroll', onScroll, { passive: true })
   el.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll, { passive: true })
   syncScroll()

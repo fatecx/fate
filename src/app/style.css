@@ -738,7 +738,7 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   background-size: cover;
   background-position: center;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.25s ease;
   will-change: opacity;
 }
 .ld-bg-img.portrait { background-position: center 16%; }
@@ -751,11 +751,13 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   object-position: center;
   opacity: 0;
   pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.25s ease;
   will-change: opacity;
 }
-.ld-bg-vid.portrait { object-position: center 16%; }
+.ld-bg-img.portrait .ld-bg-vid { object-position: center 16%; }
+@media (prefers-reduced-motion: reduce) {
+  .ld-bg-img { transition: none; }
+}
 .ld-art-veil {
   position: absolute;
   inset: 0;
@@ -1363,6 +1365,7 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
     display: block;
     overflow-y: auto;
     overflow-x: hidden;
+    scroll-padding-top: calc(36vh + 50px);
     -webkit-overflow-scrolling: touch;
   }
   .ld-art-col {
