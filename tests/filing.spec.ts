@@ -1,138 +1,186 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import refund from '../api/refund'
-import claim from '../api/whop'
-import { CONTENT } from '../src/content/world'
-import { newGame, reduce } from '../src/engine/reduce'
+import { createHmac } from 'node:crypto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import whop from '../api/whop'
+import webhook from '../api/whop-webhook'
+import claim, { normalizeAddress } from '../api/claim'
+import { WHOP_PLAN_ID } from '../src/shared/config'
 
 const db = vi.hoisted(() => ({
-  auth: { getUser: async () => ({ data: { user: { id: 'founder' } } }) },
-  from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
-  delete: vi.fn().mockReturnThis(), maybeSingle: vi.fn(), insert: vi.fn(),
+  auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'founder-1' } } })) },
+  from: vi.fn().mockReturnThis(),
+  select: vi.fn().mockReturnThis(),
+  update: vi.fn().mockReturnThis(),
+  eq: vi.fn().mockReturnThis(),
+  is: vi.fn().mockReturnThis(),
+  maybeSingle: vi.fn(),
+  insert: vi.fn(),
 }))
+
+const mockVerifyMessage = vi.hoisted(() => vi.fn(async () => true))
+const mockBip322Verify = vi.hoisted(() => vi.fn(() => true))
+
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => db }))
-const request = { method: 'POST', body: { jwt: 'test', receipt: 'receipt' } }
-const response = { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn() }
-const payment = { data: { tx: 'receipt', amount: 2000, chain: 'whop' } }
-const paid = { id: 'receipt', status: 'paid', substatus: 'succeeded', variant_id: 'plan_oXvp9t9S4YzeQ',
-  total: { amount: '20.00', currency: 'usd' } }
-const refunded = { ...paid, substatus: 'refunded' }
+vi.mock('viem', () => ({
+  createPublicClient: () => ({ verifyMessage: mockVerifyMessage }),
+  http: () => ({}),
+}))
+vi.mock('viem/chains', () => ({ base: { id: 8453 } }))
+vi.mock('bip322-js', () => ({ Verifier: { verifySignature: mockBip322Verify } }))
+
+function makeRes() {
+  return { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn(), end: vi.fn() }
+}
+
+const paid = {
+  id: 'receipt_1',
+  status: 'paid',
+  substatus: 'succeeded',
+  variant_id: WHOP_PLAN_ID,
+  total: { amount: '20.00', currency: 'usd' },
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
-  for (const key of ['WHOP_API_KEY','SUPABASE_URL','SUPABASE_SERVICE_ROLE']) vi.stubEnv(key,'test')
-  vi.stubGlobal('fetch',vi.fn())
-})
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
-
-it('cannot authorize withdrawal from a failed or malformed save read', async () => {
-  const state = newGame(CONTENT, 7)
-  for (const read of [
-    {error:{}}, {data:{state:{}}}, {data:{state:{...state, company:{flags:{}}}}},
-    {data:{state:{...state, history:null}}}, {data:{state:{...state, phase:'complete'}}},
-  ]) {
-    db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce(read)
-    await refund(request,response)
-    expect(response.status).toHaveBeenLastCalledWith(503)
+  db.auth.getUser.mockResolvedValue({ data: { user: { id: 'founder-1' } } })
+  for (const key of ['WHOP_API_KEY', 'WHOP_WEBHOOK_SECRET', 'FATE_AUTH_PEPPER', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE']) {
+    vi.stubEnv(key, key === 'WHOP_WEBHOOK_SECRET' ? 'whsec_dGVzdHNlY3JldGtleQ==' : 'test-secret')
   }
-  expect(fetch).not.toHaveBeenCalled()
-  expect(db.delete).not.toHaveBeenCalled()
+  vi.stubGlobal('fetch', vi.fn())
 })
 
-it('protects filed lives and closed chapters', async () => {
-  const start = newGame(CONTENT, 7)
-  const closed = reduce(CONTENT, start, {t:'surrender'})
-  const terms = newGame(CONTENT, 7)
-  terms.company.queue = ['h_tomas_terms']
-  const filed = [0, 1, 2].map(index => reduce(CONTENT, terms, {t:'choose', index}))
-  const missingFlags = structuredClone(filed[0])
-  missingFlags.company.flags = {}
-  missingFlags.company.seen = []
-  for (const state of [closed, reduce(CONTENT, closed, {t:'foundNext'}), ...filed, missingFlags]) {
-    db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:{state}})
-    await refund(request,response)
-    expect(response.status).toHaveBeenLastCalledWith(409)
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+describe('/api/whop', () => {
+  it('requires a matching plan and never replaces an existing receipt', async () => {
+    const req = { method: 'POST', headers: { origin: 'https://fate.cx' }, body: { jwt: 't', receipt: 'receipt_1' } }
+    const res = makeRes()
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, variant_id: 'other' }))
+    await whop(req, res)
+    expect(res.status).toHaveBeenLastCalledWith(402)
+
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(paid))
+    db.maybeSingle.mockResolvedValueOnce({ data: { user_id: 'founder-1' } })
+    await whop(req, res)
+    expect(res.status).toHaveBeenLastCalledWith(200)
+    expect(db.insert).not.toHaveBeenCalled()
+
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(paid))
+    db.maybeSingle.mockResolvedValueOnce({ data: { user_id: 'other-founder' } })
+    await whop(req, res)
+    expect(res.status).toHaveBeenLastCalledWith(409)
+  })
+
+  it('handles duplicate user_id idempotently', async () => {
+    const req = { method: 'POST', headers: { origin: 'https://fate.cx' }, body: { jwt: 't', receipt: 'receipt_1' } }
+    const res = makeRes()
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(paid))
+    db.maybeSingle.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: { tx: 'older_receipt' } })
+    await whop(req, res)
+    expect(res.status).toHaveBeenLastCalledWith(200)
+    expect(db.insert).not.toHaveBeenCalled()
+  })
+
+  it('records the verified filing in cents, including discounts and waivers', async () => {
+    const req = { method: 'POST', headers: { origin: 'https://fate.cx' }, body: { jwt: 't', receipt: 'receipt_1' } }
+    const res = makeRes()
+    for (const [body, amount] of [
+      [paid, 2000],
+      [{ ...paid, total: { amount: '9.75', currency: 'usd' } }, 975],
+      [{ ...paid, total: { amount: '0.00', currency: 'usd' } }, 0],
+      [{ id: 'receipt_1', status: 'paid', plan: { id: WHOP_PLAN_ID }, total: 10, currency: 'usd' }, 1000],
+    ] as const) {
+      vi.mocked(fetch).mockResolvedValueOnce(Response.json(body))
+      db.maybeSingle.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: null })
+      db.insert.mockResolvedValueOnce({})
+      await whop(req, res)
+      expect(res.status).toHaveBeenLastCalledWith(200)
+      expect(db.insert).toHaveBeenLastCalledWith(expect.objectContaining({ amount }))
+    }
+  })
+
+  it('cannot open a game with an outstanding, refunded, mismatched or unpriced receipt', async () => {
+    const req = { method: 'POST', headers: { origin: 'https://fate.cx' }, body: { jwt: 't', receipt: 'receipt_1' } }
+    const res = makeRes()
+    for (const fields of [
+      { status: 'pending' },
+      { substatus: 'refunded' },
+      { refunded_amount: { amount: '1.00' } },
+      { id: 'different' },
+      { total: null },
+      { total: { amount: '', currency: 'usd' } },
+      { total: { amount: '10', currency: 'eur' } },
+    ]) {
+      vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, ...fields }))
+      await whop(req, res)
+      expect(res.status.mock.lastCall?.[0]).toBeGreaterThanOrEqual(400)
+    }
+    expect(db.insert).not.toHaveBeenCalled()
+  })
+})
+
+describe('/api/whop-webhook', () => {
+  function sign(raw: string, id = 'msg_1', ts = String(Math.floor(Date.now() / 1000))) {
+    const key = new Uint8Array(Buffer.from('dGVzdHNlY3JldGtleQ==', 'base64'))
+    const sig = createHmac('sha256', key).update(`${id}.${ts}.${raw}`).digest('base64')
+    return { 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': `v1,${sig}` }
   }
-  expect(fetch).not.toHaveBeenCalled()
-})
 
-it('allows a verified withdrawal while the first company is still unstamped', async () => {
-  const state = newGame(CONTENT, 7)
-  db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:{state}})
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json(refunded))
-  await refund(request,response)
-  expect(response.status).toHaveBeenLastCalledWith(200)
-  expect(db.delete).toHaveBeenCalledTimes(4)
-})
+  it('rejects bad or expired signatures and records verified payment.succeeded events', async () => {
+    const uid = '11111111-1111-4111-8111-111111111111'
+    const raw = JSON.stringify({ type: 'payment.succeeded', data: { ...paid, metadata: { user_id: uid } } })
+    const res = makeRes()
 
-it('does not erase the record for an ambiguous processor error', async () => {
-  db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:null})
-  vi.mocked(fetch).mockImplementation(async () => new Response('already processing, cannot be refunded',{ status:400 }))
-  await refund(request,response)
-  expect(response.status).toHaveBeenLastCalledWith(502)
-  expect(db.delete).not.toHaveBeenCalled()
-})
+    await webhook({ method: 'POST', rawBody: raw, headers: { 'webhook-id': 'msg_1', 'webhook-timestamp': '100', 'webhook-signature': 'v1,bad' } }, res)
+    expect(res.status).toHaveBeenLastCalledWith(401)
 
-it('retains the receipt when cleanup fails and surfaces the failure', async () => {
-  db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({data:null})
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json(refunded))
-  db.delete.mockReturnValueOnce({ eq: async () => ({error:{}}) })
-  await refund(request,response)
-  expect(response.status).toHaveBeenLastCalledWith(503)
-  expect(db.delete).toHaveBeenCalledTimes(1)
-  expect(db.from).toHaveBeenLastCalledWith('decisions')
-})
+    await webhook({ method: 'POST', rawBody: raw, headers: sign(raw, 'msg_1', String(Math.floor(Date.now() / 1000) - 600)) }, res)
+    expect(res.status).toHaveBeenLastCalledWith(401)
 
-it('requires a matching plan and never replaces an existing receipt', async () => {
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, variant_id:'other' }))
-  await claim(request,response)
-  expect(response.status).toHaveBeenLastCalledWith(402)
-  vi.mocked(fetch).mockResolvedValueOnce(Response.json(paid))
-  db.maybeSingle.mockResolvedValueOnce({ data:{user_id:'founder'} })
-  await claim(request,response)
-  expect(response.status).toHaveBeenLastCalledWith(200)
-  expect(db.insert).not.toHaveBeenCalled()
-})
-
-it('records the verified filing in cents, including discounts and waivers', async () => {
-  for (const [body, amount] of [
-    [paid, 2000],
-    [{ ...paid, total: { amount:'9.75', currency:'usd' } }, 975],
-    [{ ...paid, total: { amount:'0.00', currency:'usd' } }, 0],
-    [{ id:'receipt', status:'paid', plan:{ id:paid.variant_id }, total:10, currency:'usd' }, 1000],
-  ] as const) {
-    vi.mocked(fetch).mockResolvedValueOnce(Response.json(body))
-    db.maybeSingle.mockResolvedValueOnce({ data:null })
+    db.maybeSingle.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: null })
     db.insert.mockResolvedValueOnce({})
-    await claim(request,response)
-    expect(fetch).toHaveBeenLastCalledWith('https://api.whop.com/api/v1/payments/receipt',expect.anything())
-    expect(response.status).toHaveBeenLastCalledWith(200)
-    expect(db.insert).toHaveBeenLastCalledWith(expect.objectContaining({ amount }))
-  }
+    await webhook({ method: 'POST', rawBody: raw, headers: sign(raw) }, res)
+    expect(res.status).toHaveBeenLastCalledWith(200)
+    expect(db.insert).toHaveBeenLastCalledWith(expect.objectContaining({ user_id: uid, amount: 2000 }))
+  })
 })
 
-it('cannot open a game with an outstanding, refunded, mismatched or unpriced receipt', async () => {
-  for (const fields of [
-    { status:'pending' }, { substatus:'refunded' }, { refunded_amount:{amount:'1.00'} },
-    { id:'different' }, { total:null }, { total:{amount:'',currency:'usd'} }, { total:{amount:'10',currency:'eur'} },
-  ]) {
-    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...paid, ...fields }))
-    await claim(request,response)
-    expect(response.status.mock.lastCall?.[0]).toBeGreaterThanOrEqual(400)
-  }
-  expect(db.insert).not.toHaveBeenCalled()
-})
+describe('/api/claim', () => {
+  it('normalizes Base and Bitcoin addresses and rejects junk', () => {
+    const evm = '0xAbCdEf0123456789aBcDeF0123456789AbCdEf01'
+    expect(normalizeAddress('base', ` ${evm} `)).toEqual({ chain: 'base', address: evm.toLowerCase() })
+    expect(normalizeAddress('base', '0x123')).toBeNull()
+    const taproot = 'bc1p' + 'q'.repeat(58)
+    expect(normalizeAddress('btc', taproot.toUpperCase())).toEqual({ chain: 'btc', address: taproot })
+    expect(normalizeAddress('btc', 'not-a-btc-address')).toBeNull()
+  })
 
-it('keeps the save until the exact receipt has a confirmed full refund, even on retry', async () => {
-  for (const [prior, status] of [
-    [{ ...paid, substatus:'partially_refunded' },502], [{ ...refunded, id:'other' },502], [refunded,200],
-  ] as const) {
-    db.maybeSingle.mockResolvedValueOnce(payment).mockResolvedValueOnce({ data:null })
-    vi.mocked(fetch).mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json(prior))
-    await refund(request,response)
-    expect(response.status).toHaveBeenLastCalledWith(status)
-    expect(db.delete).toHaveBeenCalledTimes(status === 200 ? 4 : 0)
-  }
-  for (const [, init] of vi.mocked(fetch).mock.calls.filter(([, i]) => i?.method === 'POST')) {
-    expect(init?.headers).toMatchObject({ 'Idempotency-Key':'filing-receipt' })
-  }
+  it('issues challenge, verifies signature, and rolls back allowlist on payment insert failure', async () => {
+    const address = '0xabcdef0123456789abcdef0123456789abcdef01'
+    const res = makeRes()
+
+    db.maybeSingle.mockResolvedValueOnce({ data: { collection: 'fate', claimed_by: null } })
+    await claim({ method: 'POST', headers: { origin: 'https://fate.cx' }, body: { action: 'challenge', chain: 'base', address, jwt: 't' } }, res)
+    expect(res.status).toHaveBeenLastCalledWith(200)
+    const { nonce } = res.json.mock.lastCall?.[0] as { nonce: string }
+    expect(nonce).toBeTruthy()
+
+    // Invalid signature rejected
+    mockVerifyMessage.mockResolvedValueOnce(false)
+    await claim({ method: 'POST', headers: { origin: 'https://fate.cx' }, body: { action: 'verify', chain: 'base', address, nonce, signature: '0x1234', jwt: 't' } }, res)
+    expect(res.status).toHaveBeenLastCalledWith(401)
+
+    // Valid signature + payment insert failure triggers rollback update
+    mockVerifyMessage.mockResolvedValueOnce(true)
+    db.maybeSingle
+      .mockResolvedValueOnce({ data: null }) // prior payment check
+      .mockResolvedValueOnce({ data: { collection: 'fate' } }) // atomic allowlist claim
+      .mockResolvedValueOnce({ data: null }) // concurrent existing check
+    db.insert.mockResolvedValueOnce({ error: { message: 'boom' } })
+    await claim({ method: 'POST', headers: { origin: 'https://fate.cx' }, body: { action: 'verify', chain: 'base', address, nonce, signature: '0x1234', jwt: 't' } }, res)
+    expect(res.status).toHaveBeenLastCalledWith(502)
+    expect(db.update).toHaveBeenLastCalledWith({ claimed_by: null, claimed_at: null })
+  })
 })

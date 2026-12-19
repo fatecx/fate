@@ -1,7 +1,9 @@
 node_modules/
 dist/
 dist-itch/
+fate-itch/
 fate-itch.zip
+map.html
 *.tsbuildinfo
 .DS_Store
 .env
@@ -10,7 +12,6 @@ src-tauri/target/
 src-tauri/gen/
 sim/shard-*.json
 sim/seed.sql
-api/_engine.js
 music/benchmark-renders/
 music/cutscene-renders/
 music/grok-pass/

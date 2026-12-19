@@ -2992,3 +2992,88 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
     animation: none !important;
   }
 }
+
+/* ---- Snapshot holder waiver panel ---------------------------------------- */
+.claim-toggle {
+  display: inline-block;
+  margin-top: 14px;
+}
+.claim-box {
+  margin: 14px auto 0;
+  max-width: 460px;
+  padding: 16px;
+  border: 1px solid var(--rule, rgba(22, 24, 29, 0.2));
+  background: var(--paper-2, rgba(22, 24, 29, 0.04));
+  text-align: left;
+  font-size: 13px;
+}
+.claim-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.claim-tab {
+  flex: 1;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--rule, rgba(22, 24, 29, 0.25));
+  color: inherit;
+  cursor: pointer;
+}
+.claim-tab.on {
+  background: var(--ink, #16181d);
+  color: var(--paper, #f4efe2);
+  border-color: var(--ink, #16181d);
+}
+.claim-note {
+  margin: 0 0 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.claim-connect {
+  width: 100%;
+  justify-content: center;
+}
+.claim-manual {
+  margin-top: 12px;
+}
+.claim-manual summary {
+  cursor: pointer;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.claim-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.claim-input,
+.claim-msg {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  background: var(--paper, #f4efe2);
+  color: var(--ink, #16181d);
+  border: 1px solid var(--rule, rgba(22, 24, 29, 0.28));
+}
+.claim-input {
+  flex: 1;
+}
+.claim-lbl {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+.claim-msg {
+  resize: vertical;
+  margin-bottom: 6px;
+}
+

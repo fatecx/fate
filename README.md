@@ -6,15 +6,26 @@ See [negotiations and saved games](docs/negotiations.md) for current terms, simu
 
 ## Fate Studio
 
-Open [Fate Studio](https://fate.cx/studio) or [map.html](map.html) locally. Start with **Game brief** or press **/** to find a scene, a line or a character. Use **Try this choice** to play from a recorded position. **View path** shows the decisions that brought the founder there. The [Studio guide](docs/STUDIO.md) covers editing, verification and rollback.
+Fate Studio (`map.html`) is **local-only** and ignored by git. Run `npm run map` and open `map.html` directly to inspect scenes, art, and playthrough paths. Start with **Game brief** or press **/** to find a scene, a line or a character. Use **Try this choice** to play from a recorded position. **View path** shows the decisions that brought the founder there.
 
-**Story map** shows links across scenes. In its side panel, **View playthrough** highlights the selected decision and gives its replay command. This route takes the first two companies public and carries passengers to orbit.
+**Story map** shows links across scenes. In its side panel, **View playthrough** highlights the selected decision and gives its replay command.
 
 ```sh
 npm run audit -- --seed=3
 ```
 
-The map contains spoilers and editing tools. The web build encrypts it when `FATE_MAP_PASS` is configured. Keep the plaintext file out of public hosting.
+Keep the generated `map.html` file out of public hosting (it contains spoilers).
+
+## Access & Holder Snapshot
+
+Players play the opening weeks free up to Tomás Reyes’s office (`h_tomas_terms`), then create a passkey and unlock the full three-company biography once for **$20** via Whop (`/api/whop` + `/api/whop-webhook`).
+
+Holders on the static Base `$FATE` and Bitcoin Ordinals `Bureaucrats` snapshot can claim **one free filing per address** via a read-only message signature (`/api/claim`). Import snapshot files with:
+
+```sh
+npm run allowlist:import -- --chain=base --collection=fate --file=snapshot.csv --min=1
+npm run allowlist:import -- --chain=btc --collection=bureaucrats --file=bureaucrats.csv
+```
 
 ## Verify a change
 
@@ -39,9 +50,9 @@ Use `npm run script` to export the current story into `script.md` and its matchi
 
 - `src/content` contains the typed chapters, cast, conditions, and effects.
 - `src/engine` runs deterministic decisions and save compatibility.
-- `src/app` contains the web and local readers, landing page, sound, and ledger.
-- `api` handles passkeys, payments, withdrawal, and editorial saves.
+- `src/app` contains the Drama-stage reader, landing page, sound, holder claim panel, and ledger.
+- `api` handles passkeys, Whop receipts/webhooks, and snapshot holder claims.
 - `tests/sim/roads.ts` records targeted routes to every ending.
 - `scripts/sim` runs larger playtests. The original million-life simulation predates negotiations. It remains a historical comparison.
 
-Pushes to main start the production workflow. Check [AGENTS.md](AGENTS.md) and the release checks in the audit first.
+Published by **Studio Buxor**. Pushes to main start the production workflow. Check [AGENTS.md](AGENTS.md) first.

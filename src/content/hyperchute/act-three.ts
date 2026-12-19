@@ -36,9 +36,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       'You get the call at 4:53 and reach Richmond Street by 5:20, just ahead of the second news van. The damaged package sits inside a police chalk box on the pavement, and you realize you turned off the shuttle’s tracking beacon from your phone on the drive over.',
     prose:
       'Your lawyers advise you to say nothing, and your insurer tells you to hold off on any payment. You know the faulty shuttle belonged to your company. The corridors office has launched an emergency investigation, while Chute’s couriers deliver flowers to Ms. Chen’s neighborhood. It is a calculated stunt, and it is winning over the block.',
+    vary: [
+      {
+        when: { k: 'not', p: { k: 'met', who: 'tomas' } },
+        prose:
+          'Your insurer tells you to say nothing and hold off on any payment. You know the faulty shuttle belonged to your company. The corridors office has launched an emergency investigation, while Chute’s couriers deliver flowers to Ms. Chen’s neighborhood. It is a calculated stunt, and it is winning over the block.',
+      },
+    ],
     choices: [
       {
-        label: 'Ground the fleet and release the fault report.',
+        label: 'Ground the fleet, pay $40,000, release the report.',
+        requires: { k: 'treasury', cmp: 'gte', v: 40000 },
         effects: [
           { e: 'revenue', d: -1500 },
           { e: 'treasury', d: -40000 },
@@ -46,10 +54,11 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 8 },
           { e: 'flag', scope: 'company', key: 'transparent', v: true },
         ],
-        result: 'You ground every shuttle immediately and publish the full technical fault report. Your lawyer warns it creates legal risk, while city officials praise you for acting responsibly.',
+        result: 'You ground every shuttle immediately and publish the full technical fault report. Your insurer warns it creates legal risk, while city officials praise you for acting responsibly.',
       },
       {
         label: 'Pay a $90,000 private settlement with an NDA.',
+        requires: { k: 'treasury', cmp: 'gte', v: 90000 },
         effects: [
           { e: 'treasury', d: -90000 },
           { e: 'stress', d: 5 },
@@ -148,6 +157,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         label: 'Tell her survival comes before everything else.',
         effects: [
+          { e: 'burn', d: -4000 },
           { e: 'rel', who: 'sofia', aff: -3 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_verdict', v: true },
@@ -182,7 +192,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     ],
     choices: [
       {
-        label: 'Testify yourself and present the version-ten fix.',
+        label: 'Testify yourself and answer the committee’s questions.',
         requires: { k: 'stress', cmp: 'lt', v: 85 },
         effects: [
           { e: 'stress', d: 7 },
@@ -190,7 +200,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
           { e: 'rel', who: 'corr', resp: 2 },
         ],
-        result: 'You testify for eleven minutes and give every commissioner a copy of your fault report. The board still votes 4–1 for a ninety-day suspension, though the dissenting commissioner praises your honesty on the record.',
+        result: 'You testify for eleven minutes and give every commissioner a copy of your technical review. The board still votes 4–1 for a ninety-day suspension, though the dissenting commissioner praises your honesty on the record.',
       },
       {
         label: 'Send Tomás to argue the legal rules.',
@@ -227,13 +237,17 @@ export const ACT_THREE: readonly SceneDef[] = [
       'A month into the crisis, buyers start circling your company. Most send emails or make quick phone calls, while one competitor walks up your garage stairs on a Sunday afternoon carrying a thick contract folder.',
     vary: [
       {
-        when: { k: 'flag', scope: 'company', key: 'delgado_loan', cmp: 'eq', v: true },
-        leadIn:
-          'On Sunday afternoon, Marcus climbs the stairs with a thick contract folder. Downstairs, Mrs. Delgado still has the loan agreement in her ledger. If you sell, she gets the first $20,000 of your proceeds.',
+        when: { k: 'all', of: [{ k: 'flag', scope: 'company', key: 'delgado_loan', cmp: 'eq', v: true }, SHARED_BOARD] },
+        leadIn: 'Your independent director calls as Marcus climbs the garage stairs: she’ll hear his bid, and a separate job for you is off the table. Downstairs, Mrs. Delgado still holds her loan agreement, so if you sell she gets the first $20,000.',
       },
       {
         when: SHARED_BOARD,
         leadIn: 'Your independent director calls as Marcus climbs the garage stairs. She’ll hear his bid for the company. A separate job for you is off the table.',
+      },
+      {
+        when: { k: 'flag', scope: 'company', key: 'delgado_loan', cmp: 'eq', v: true },
+        leadIn:
+          'On Sunday afternoon, Marcus climbs the stairs with a thick contract folder. Downstairs, Mrs. Delgado still has the loan agreement in her ledger. If you sell, she gets the first $20,000 of your proceeds.',
       },
     ],
     when: {

@@ -163,8 +163,9 @@ export const ACT_TWO: readonly SceneDef[] = [
       {
         label: 'Negotiate a fair deal with the couriers.',
         effects: [
-          { e: 'burn', d: 1800 },
+          { e: 'burn', d: 2600 },
           { e: 'rep', d: 1 },
+          { e: 'clearFlag', scope: 'company', key: 'couriers_enemy' },
           { e: 'flag', scope: 'company', key: 'couriers_ally', v: true },
           { e: 'stress', d: -4 },
         ],
@@ -334,7 +335,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       'Sofia sets the offer letter on your desk. MERIDIAN is offering a raise of $6,000 a week, a team of nine engineers, and a Principal title. “I want to stay,” she says, “and I read every line of this offer.” She wrote the landing code that keeps every shuttle safe, and now she has a real option to leave.',
     choices: [
       {
-        label: 'Give her 2% more equity as a co-founder.',
+        label: 'Give her 2% equity and $1,000 more a week.',
         goto: 'h_b_after_poach',
         effects: [
           { e: 'stake', who: 'sofia', d: 2 },
@@ -358,6 +359,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         label: 'Let her take the job with your blessing.',
         goto: 'h_b_after_poach',
         effects: [
+          { e: 'burn', d: -4000 },
           { e: 'rel', who: 'sofia', aff: -2 },
           { e: 'stress', d: 6 },
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
@@ -515,7 +517,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         place: 'SANDHILL ROOM · CASH CRUNCH',
         pull: -1,
         prose:
-          'The partner flips to your cash forecast. “Suppose the city calls an audit and we have eight weeks to get through it. I need costs down by Monday. What goes?”',
+          'The partner flips to your cash forecast. “Suppose the city audits you again and we have eight weeks to get through it. I need costs down by Monday. What goes?”',
         prompts: [
           {
             label: '“Pause the two routes losing money on every drop.”',
@@ -791,8 +793,8 @@ export const ACT_TWO: readonly SceneDef[] = [
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true } },
       ],
     },
-    title: 'EIGHTEEN MONTHS OF PRICE WAR',
-    marker: 'EIGHTEEN MONTHS LATER',
+    title: 'A YEAR OF PRICE WAR',
+    marker: 'A YEAR LATER',
     skipToWeek: 130,
     prose:
       'Three flight corridors shut down for audits and later reopened. The price war drained cash on both sides and made both companies famous across the city. Your landing software reached version nine. The grind continues week after week until everything changes on Richmond Street.',

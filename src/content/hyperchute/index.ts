@@ -64,7 +64,7 @@ const ENDINGS: readonly EndingDef[] = [
       title: 'THE NON-COMPETE',
       art: 'inter_h_acquired',
       prose:
-        'You spend four years vesting inside the company that bought you out. You have a nice office with your name on the door and no window. You watch MERIDIAN shelve your plans for the neighborhood and call it cost control. In the fourth winter, you walk past your old prototype locked in a lobby display case. Your non-compete expired in June. You call June Park that night, and she answers on the first ring. “There you are,” she says. “What took you so long?”',
+        'You spend four years vesting inside the company that bought you out. You have a nice office with your name on the door and no window. You watch MERIDIAN shelve your plans for the neighborhood and call it cost control. In the fourth winter, you walk past your old prototype locked in a lobby display case. Your non-compete expired in June. You pull out your notebook that night and make the first call toward what comes next.',
     },
   },
   {
@@ -98,7 +98,7 @@ const ENDINGS: readonly EndingDef[] = [
       title: 'THE VIEW FROM INSIDE',
       art: 'inter_h_become',
       prose:
-        'Five years pass with three promotions and your own division. You are very good at running a huge corporation, which bothers you more than you admit. In April, the company quietly shuts down the old Flats routes, and you sign the press release because it is your job. Late at night, you still open a private folder of projects you want to build on your own. Your non-compete ends on a Tuesday, and you show up at June’s door on Wednesday.',
+        'Five years pass with three promotions and your own division. You are very good at running a huge corporation, which bothers you more than you admit. In April, the company quietly shuts down the old Flats routes, and you sign the press release because it is your job. Late at night, you still open a private folder of projects you want to build on your own. Your non-compete ends on a Tuesday, and you start calling engineers on Wednesday.',
     },
   },
   {
@@ -233,12 +233,12 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'majority_founder',
     title: 'MAJORITY OWNER',
-    desc: 'You faced Marcus’s offer and finished chapter one still owning more than half the company.',
+    desc: 'You faced Marcus’s offer and finished chapter one still owning at least 65% of the company.',
     when: {
       k: 'all',
       of: [
         { k: 'flag', scope: 'company', key: 'offer_done', cmp: 'eq', v: true },
-        { k: 'stake', who: 'founder', cmp: 'gt', v: 50 },
+        { k: 'stake', who: 'founder', cmp: 'gte', v: 65 },
       ],
     },
   },

@@ -7,7 +7,7 @@
  * This embed plays locally (one life in the browser). Price the itch page at
  * $20 — that IS the filing fee. Whop is not charged again inside the game.
  */
-import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -34,11 +34,8 @@ if (build.status) process.exit(build.status ?? 1)
 
 for (const name of [
   'leaderboard.html',
-  'map',
-  'music-v2',
-  'music-candidates',
-  'music-benchmarks',
-  'music-directions',
+  'studio',
+  'artsm',
   '.well-known',
 ]) {
   rmSync(resolve(outDir, name), { recursive: true, force: true })
@@ -49,6 +46,12 @@ try {
   }
 } catch {
   /* assets dir always exists after a vite build */
+}
+
+const manifestPath = resolve(outDir, 'site.webmanifest')
+if (existsSync(manifestPath)) {
+  const m = readFileSync(manifestPath, 'utf8').replace(/"\/(icon-\d+\.png)"/g, '"./$1"')
+  writeFileSync(manifestPath, m)
 }
 
 if (!existsSync(resolve(outDir, 'index.html'))) {

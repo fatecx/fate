@@ -4,8 +4,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
+import { FILLERS } from '../src/content/fillers'
+import { LEDGER_CHAPTERS } from '../src/app/ledger-meta'
+import { evalPred, type Pred } from '../src/engine/predicates'
+import { newGame, reduce } from '../src/engine/reduce'
 import type { ChapterDef, SceneDef } from '../src/content/schema'
-import type { Pred } from '../src/engine/predicates'
 import { COMPANY_ORDER } from '../src/engine/types'
 
 const ALL_SCENES: { chapter: string; scene: SceneDef }[] = COMPANY_ORDER.flatMap((id) =>
@@ -90,10 +93,6 @@ describe('content integrity', () => {
 
       for (const s of ch.scenes) {
         if (s.speaker) expect(CONTENT.characters[s.speaker], `${id}/${s.id} speaker`).toBeDefined()
-        if (s.timeoutChoice !== undefined) {
-          expect(s.timeoutChoice, `${id}/${s.id} timeoutChoice`).toBeGreaterThanOrEqual(0)
-          expect(s.timeoutChoice, `${id}/${s.id} timeoutChoice`).toBeLessThan(s.choices.length)
-        }
         for (const [ci, cb] of (s.confrontation ?? []).entries()) {
           const round = `${id}/${s.id}.confront[${ci}]`
           expect([cb.speaker, cb.speakerLabel].filter(Boolean), round).toHaveLength(1)
@@ -252,5 +251,48 @@ describe('content integrity', () => {
         expect(a.desc.trim().length, `${id}/${a.id}: empty desc`).toBeGreaterThan(10)
       }
     }
+  })
+
+  it('keeps lightweight ledger metadata in exact sync with CONTENT', () => {
+    expect(Object.keys(LEDGER_CHAPTERS)).toEqual([...COMPANY_ORDER])
+    for (const id of COMPANY_ORDER) {
+      const ch = CONTENT.chapters[id]
+      const meta = LEDGER_CHAPTERS[id]
+      expect(meta.title).toBe(ch.title)
+      expect(Object.keys(meta.endings).sort()).toEqual(ch.endings.map((e) => e.id).sort())
+      for (const e of ch.endings) {
+        expect(meta.endings[e.id], `${id}/${e.id}`).toEqual({ title: e.title, kind: e.kind })
+      }
+    }
+  })
+
+  it('isolates chapter and departure-sensitive fillers', () => {
+    const canFire = (id: string, st: ReturnType<typeof newGame>) => {
+      const f = FILLERS.find((x) => x.id === id)
+      return !!f && (!f.when || evalPred(f.when, st))
+    }
+    const base = newGame(CONTENT, 1)
+    base.world.rels.marisol = { met: true, affinity: 2, respect: 2, standing: 'neutral' }
+    base.world.rels.priya = { met: true, affinity: 1, respect: 1, standing: 'neutral' }
+    base.world.rels.sofia = { met: true, affinity: 1, respect: 1, standing: 'neutral' }
+    let cursor = structuredClone(base)
+    for (const later of ['teleport', 'skyline'] as const) {
+      cursor = reduce(CONTENT, reduce(CONTENT, cursor, { t: 'surrender' }), { t: 'foundNext' })
+      expect(cursor.company.id).toBe(later)
+      for (const f of FILLERS) {
+        if (f.id !== 'f_flats_postcard' && /laundromat|delgado|flats|garage|shuttle/i.test(f.text)) {
+          expect(canFire(f.id, cursor), `${f.id} leaked into ${later}`).toBe(false)
+        }
+      }
+      expect(canFire('f_priya_check', cursor), `f_priya_check leaked into ${later}`).toBe(false)
+    }
+    const gone = structuredClone(base)
+    gone.company.flags.sofia_gone = true
+    gone.company.flags.blamed_cass = true
+    gone.company.flags.priya_waitlist = true
+    expect(canFire('f_sofia_rig', gone)).toBe(false)
+    expect(canFire('f_sofia_commits', gone)).toBe(false)
+    expect(canFire('f_operator_hands', gone)).toBe(false)
+    expect(canFire('f_priya_check', gone)).toBe(false)
   })
 })

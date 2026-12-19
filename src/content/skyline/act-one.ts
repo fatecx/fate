@@ -10,7 +10,6 @@ export const ACT_ONE: readonly SceneDef[] = [
   {
     id: 's_entry',
     ambience: 'warehouse',
-    foley: 'door',
     landmark: true,
     art: 'world_s_strand',
     title: 'THE STRAND THAT WOULD NOT BREAK',
@@ -51,6 +50,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'meet', who: 'anders' },
           { e: 'rel', who: 'anders', resp: 2 },
           { e: 'treasury', d: -2000000 },
+          { e: 'burn', d: 20000 },
           { e: 'stress', d: 2 },
           { e: 'flag', scope: 'company', key: 'verified_first', v: true },
         ],
@@ -212,7 +212,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_famous',
     title: 'THE WORD ELEVATOR',
     prose:
-      'Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park calls on Sunday and laughs for ten seconds before saying hello. “I hear you found a taller building for your delivery line.” Government offices around the world open files on your company. Nobody underestimates you anymore.',
+      'Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park reaches out on Sunday to congratulate you on the announcement. Government offices around the world open files on your company. Nobody underestimates you anymore.',
     choices: [{ label: 'Continue', effects: [], goto: 's_series_a' }],
   },
   {
@@ -230,7 +230,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Mateo spreads two offers and an invitation across the conference table. June Park will represent the investors in either deal. First is a clean syndicate of major venture funds offering $140 million on standard terms with one board seat. Second is a strategic round from aerospace giants offering $180 million plus engineering teams, along with heavy corporate oversight and political strings. Third is a thick cream card delivered by courier with no term sheet attached: SHEIKH RASHID AL-MANSOUR, AURELIA SOVEREIGN FUND, with four handwritten words: WHENEVER YOU ARE READY. Mateo points at the card. “They manage $900 billion and invest for decades. They want to meet you before your next round.”',
     choices: [
       {
-        label: 'Take $140M from the venture syndicate.',
+        label: 'Take $140M for 12% from the venture syndicate.',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 140000000 },
@@ -245,7 +245,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           'The syndicate closes in three weeks. June organized half the group from her kitchen and takes the lead board seat. You put the Aurelia card in your desk drawer, knowing Sheikh Rashid will reach out again.',
       },
       {
-        label: 'Take $140M and meet Sheikh Rashid.',
+        label: 'Take $140M for 12% and meet Sheikh Rashid.',
         effects: [
           { e: 'meet', who: 'rashid' },
           { e: 'rel', who: 'rashid', aff: 1 },
@@ -260,7 +260,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           'You close the $140 million syndicate round and accept Sheikh Rashid’s invitation for tea. When a $900 billion sovereign fund asks to talk, you want to hear their plans directly.',
       },
       {
-        label: 'Take $180M from the aerospace giants.',
+        label: 'Take $180M for 16% from the aerospace giants.',
         effects: [
           { e: 'treasury', d: 180000000 },
           { e: 'meet', who: 'june' },

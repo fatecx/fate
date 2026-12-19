@@ -8,7 +8,6 @@ import {
   characterScar,
   contractualPreview,
   hasSpokenQuote,
-  resolveTimeoutChoiceIndex,
   splitQuoteAwareSentences,
   traitUnlocked,
 } from '../src/app/stage'
@@ -108,13 +107,6 @@ describe('dramatic full-bleed stage', () => {
     expect(preview.rev).toBe(-1500)
     expect('stress' in preview).toBe(false)
     expect('rep' in preview).toBe(false)
-  })
-
-  it('resolves crisis timeout choice safely even when preferred index is locked', () => {
-    const sc = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_accident')!
-    expect(resolveTimeoutChoiceIndex(sc, [0, 1, 2])).toBe(2)
-    expect(resolveTimeoutChoiceIndex(sc, [0, 1])).toBe(1)
-    expect(resolveTimeoutChoiceIndex(sc, [])).toBeNull()
   })
 
   it('veils hiddenTrait until earned and stamps permanent biographical scars on Cast', () => {

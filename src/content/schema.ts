@@ -57,12 +57,8 @@ export interface ConfrontationBeat {
   prose: string
   /** How far the opponent's challenge pulls the 5-notch Axis against you (default -1). */
   pull?: number
-  /** Legacy unused timer field kept optional for schema compatibility. */
-  timerSec?: number
   /** 2–4 spoken retorts (including any earned-leverage prompt gated by `requires`). */
   prompts: readonly ConfrontationPrompt[]
-  /** Legacy unused timeout field kept optional for schema compatibility. */
-  timeoutIndex?: number
 }
 
 export interface PrologueBeat {
@@ -150,12 +146,8 @@ export interface SceneDef {
    * - 'reckoning': silent Point-of-No-Return Hold-to-Seal ink stamp with rising tension audio.
    */
   stakes?: StakesLevel
-  /** Two-sided 5-notch Tug-of-War Axis configuration for live Inflections. */
+  /** Two-sided 5-notch Tug-of-War Axis configuration for live Negotiations. */
   axis?: InflectionAxis
-  /** Legacy unused timer fields kept optional for schema compatibility. */
-  timerSec?: number
-  timeoutChoice?: number
-  timeoutLine?: string
   /** For negotiations, play leadIn, then the exchanges, then resolve prose for the final decision. */
   confrontation?: readonly ConfrontationBeat[]
   /**

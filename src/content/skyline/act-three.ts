@@ -6,7 +6,7 @@ import {
 
 /**
  * SKYLINE — Act Three: THE SEIZURE.
- * The blockade, the biggest check on Earth, the hearings, the sisters,
+ * The blockade, the biggest check on Earth, the hearings, the siblings,
  * the treaty table — and whoever rides the cable first.
  */
 export const ACT_THREE: readonly SceneDef[] = [
@@ -277,6 +277,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         label: 'Refuse ALEPH and finish without them.',
         effects: [
           { e: 'flag', scope: 'company', key: 'refused_aleph', v: true },
+          { e: 'rel', who: 'aleph', resp: 1 },
           { e: 'burn', d: -100000 },
           { e: 'stress', d: 6 },
           { e: 'score', d: 1 },
@@ -311,6 +312,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     title: 'THE LAST KILOMETER',
     prose:
       'Construction finishes at 3:47 a.m. platform time when the final strand bundle locks into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. All thirty-six thousand kilometers of cable stand finished and humming in the ocean breeze. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'refused_aleph', cmp: 'eq', v: true },
+        prose:
+          'Months behind schedule, after stretching your remaining cash and cutting every spare line, construction finishes at 3:47 a.m. platform time when the final strand bundle locks into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: -12 }], goto: 's_calloway_hearing' }],
   },
   {
@@ -399,7 +407,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You tell him about growing up in the Flats, getting deliveries to ignored streets, and the Ohio teacher who asked if regular families could ride. Chen listens carefully and nods once. “That is an honest answer,” he says. “My private report home will say you are showing us the path ahead.” At the conference, his bloc agrees to abstain instead of backing the seizure.',
+          'You tell him about growing up in the Flats, getting deliveries to ignored streets, and the Ohio teacher who asked if regular families could ride. Chen listens carefully and nods once. “That is an honest answer,” he says. “My private report home will say you are showing us the path ahead.” He promises his bloc will abstain instead of backing seizure.',
       },
       {
         label: 'Share your storm and repair data openly.',
@@ -420,7 +428,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'chen_stonewalled', v: true },
         ],
         result:
-          'You dodge his question with polite business talk, and Chen recognizes the brush-off immediately. He finishes dinner courteously and gives you one blunt line at the door. “I offered you the cheapest truce at the table for one honest answer.” His bloc votes straight for seizure without hesitation.',
+          'You dodge his question with polite business talk, and Chen recognizes the brush-off immediately. He finishes dinner courteously and gives you one blunt line at the door. “I offered you the cheapest truce at the table for one honest answer.” He warns his bloc will back seizure when the vote comes.',
       },
     ],
   },
@@ -499,7 +507,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You tell her straight that builders should own what they make long enough to finish it right, and then plan a fair handover because infrastructure outlives its founder. She fills three pages of notes. Her column runs under the headline HE KNOWS, and delegates from both sides quote it during the vote.',
+          'You tell her straight that builders should own what they make long enough to finish it right, and then plan a fair handover because infrastructure outlives its founder. She fills three pages of notes. Her column runs under the headline THE RECORD STANDS, and delegates from both sides quote it during the vote.',
       },
       {
         label: 'Defend your record as an honest owner.',
@@ -509,7 +517,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'nadia_case', v: true },
         ],
         result:
-          'You stand on your real track record—publishing the cable tear, insuring your couriers, and telling the truth even when it cost you money. Nadia listens and writes a fair comparison between you and government control under the headline THE OWNER WE KNOW BUILDS WELL.',
+          'You stand on the choices you put on the record across three companies, even when honesty cost you money. Nadia listens and writes a fair comparison between you and government control under the headline THE OWNER WE KNOW BUILDS WELL.',
       },
     ],
   },
@@ -964,10 +972,12 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 6 },
           { e: 'rel', who: 'anders', resp: 2 },
           { e: 'flag', scope: 'company', key: 'storm_rebuilt', v: true },
+          { e: 'clearFlag', scope: 'company', key: 'margin_cut' },
+          { e: 'flag', scope: 'company', key: 'margin_kept', v: true },
           { e: 'score', d: 1 },
         ],
         result:
-          'You halt all traffic for a full season while freight customers protest the delays. Crews replace every thin section through months of rough weather at massive cost. When the line reopens, it finally carries Anders’s full safety margin, bought late at triple the original price.',
+          'You halt all traffic for a full season while freight customers protest the delays. Crews replace every thin section through months of rough weather at heavy cost. When the line reopens, it finally carries Anders’s full safety margin.',
       },
       {
         label: 'Keep running and trust the repair clamps.',

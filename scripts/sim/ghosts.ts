@@ -100,10 +100,11 @@ const rows = ghosts.map((g, i) => {
   }
 })
 
+const sqlStr = (s: string): string => `'${s.replace(/'/g, "''")}'`
 const values = rows
   .map(
     (r) =>
-      `('${r.user_id}','${r.wallet.replace(/'/g, "''")}','${r.chain}','${r.cohort}','${r.model}',${r.score},${r.chapters},${r.weeks},'${JSON.stringify(r.endings)}'::jsonb, now())`,
+      `(${sqlStr(r.user_id)},${sqlStr(r.wallet)},${sqlStr(r.chain)},${sqlStr(r.cohort)},${sqlStr(r.model)},${r.score},${r.chapters},${r.weeks},${sqlStr(JSON.stringify(r.endings))}::jsonb, now())`,
   )
   .join(',\n')
 const sql = `begin;

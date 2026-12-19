@@ -68,11 +68,5 @@ export const CAN_KEEP_SEAT: Pred = any(
   { k: 'flag', scope: 'company', key: 'neg_t_hale_terms', cmp: 'gte', v: 2 },
 )
 
-/** The product tells the truth about distance — the blend never wore the brand alone. */
-export const HONEST_PRODUCT: Pred = not(flag('blend_full'))
-
-/** ALEPH money was taken; Conrad Hale sits on the board. Coup roads live here. */
-export const ALEPH_ROUND: Pred = flag('aleph_round')
-
 /** The clean-money road: you never took the model's check. No Hale, no coup. */
 export const NO_ALEPH: Pred = flag('no_aleph')

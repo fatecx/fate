@@ -9,6 +9,7 @@
 import type { Pred } from '../engine/predicates'
 import { evalPred } from '../engine/predicates'
 import type { GameState } from '../engine/types'
+import { fmtMoney } from './simhud'
 
 /** Fiction phrasing for boolean gate-flags required positively ("needs …"). */
 export const FLAG_PHRASES: Record<string, string> = {
@@ -36,7 +37,7 @@ export const FLAG_PHRASES: Record<string, string> = {
   humans_rated: 'the cable rated for human passengers',
   refused_garrison: 'the Admiral’s garrison offer turned down',
   marcus_alliance: 'Marcus Vale signed as an alliance partner',
-  chen_respected: 'honest terms shared with Director Chen',
+  chen_respected: 'honest terms shared with Ambassador Chen',
   treaty_won: 'the seizure vote defeated',
 }
 
@@ -59,6 +60,7 @@ const EARNED_FLAG_TAGS: Record<string, string> = {
   asked_rashid: 'ASKED RASHID',
   territory_struck: 'NO TERRITORY CLAUSE',
   s_transparent: 'PUBLISHED TEAR',
+  access_compact: 'FARE VETO',
   margin_kept: 'SAFETY MARGIN',
   humans_rated: 'HUMAN-RATED',
   refused_garrison: 'NO GARRISON',
@@ -146,6 +148,7 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
         return { register: 'closed', text: FLAG_CLOSED[inner.key] }
       }
       if (inner.k === 'flag' && inner.key.startsWith('neg_')) {
+        if (inner.cmp === 'lte' && inner.v === 0) return { register: 'closed', text: 'you needed to win the negotiation' }
         return { register: 'closed', text: 'lost leverage during the negotiation' }
       }
       if (inner.k === 'flag' && inner.key === 'control' && inner.v === 'shared') {
@@ -166,9 +169,10 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
     case 'flag':
       if (leaf.key.startsWith('neg_')) {
         if (leaf.cmp === 'eq' && leaf.v === 0) return { register: 'needs', text: 'an even result in the negotiation' }
+        if (leaf.cmp === 'gte' && leaf.v === 0) return { register: 'needs', text: 'at least an even result in the negotiation' }
         return {
           register: 'needs',
-          text: typeof leaf.v === 'number' && leaf.v >= 1 ? 'strong leverage in the negotiation' : 'the negotiation to fall through',
+          text: typeof leaf.v === 'number' && leaf.v >= 1 ? 'strong leverage in the negotiation' : 'a lost negotiation',
         }
       }
       return { register: 'needs', text: FLAG_PHRASES[leaf.key] ?? CLOSED_FALLBACK }
@@ -182,13 +186,15 @@ export function phraseLeaf(leaf: Pred, name: (id: string) => string): LeafCopy {
     case 'rep':
       return { register: 'needs', text: `cred of ${leaf.v >= 0 ? '+' : ''}${leaf.v}` }
     case 'treasury':
-      return { register: 'needs', text: `$${Math.round(leaf.v / 1000)}k in the bank` }
+      return { register: 'needs', text: `${fmtMoney(leaf.v)} in the bank` }
     case 'runway':
       return { register: 'needs', text: `${leaf.v} weeks of runway` }
     case 'age':
       return { register: 'needs', text: `a company ${leaf.v} weeks old` }
-    case 'stake':
-      return { register: 'needs', text: `${name(leaf.who)} holding ${leaf.v}%` }
+    case 'stake': {
+      const who = leaf.who === 'founder' ? 'you' : name(leaf.who)
+      return { register: 'needs', text: `${who} holding ${leaf.v}%` }
+    }
     case 'seen':
       return { register: 'needs', text: 'a scene this life hasn’t reached' }
     case 'corpse':

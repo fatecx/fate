@@ -26,13 +26,20 @@ export function playNegotiation(content: Content, st: GameState, policy: Policy,
   return st
 }
 
-const END_UTILITY: Record<string, number> = {
+export const END_UTILITY: Record<string, number> = {
   triumph: 50,
-  sale: 20,
-  noble: 10,
-  disgrace: 5,
+  sale: 18,
+  noble: 6,
+  disgrace: -12,
+  ousted: -15,
   transformation: 8,
   ruin: -100,
+}
+
+/** Normalize money deltas to each chapter's scale so Skyline isn't scored in Hyperchute dollars. */
+function moneyScale(st: GameState, content: Content): number {
+  const opening = content.chapters[st.company.id].opening.treasury
+  return Math.max(20_000, opening / 6)
 }
 
 /** Rough utility read straight off the choice's declared effects. */
@@ -46,17 +53,18 @@ function utility(
   const scene = chapter.scenes.find((s) => s.id === sceneId)
   if (!scene) return -Infinity
   const choice = prompts ? prompts[index] : scene.choices[index]
+  const scale = moneyScale(st, content)
   let u = prompts ? (prompts[index].swing ?? 1) * 2 : 0
   for (const fx of choice.effects ?? []) {
     switch (fx.e) {
       case 'treasury':
-        u += fx.d / 20000
+        u += Math.max(-8, Math.min(8, fx.d / scale))
         break
       case 'burn':
-        u -= fx.d / 20000
+        u -= Math.max(-6, Math.min(6, fx.d / (scale * 0.25)))
         break
       case 'revenue':
-        u += fx.d / 5000
+        u += Math.max(-6, Math.min(6, fx.d / (scale * 0.25)))
         break
       case 'stress':
         u -= fx.d / 8
@@ -105,8 +113,9 @@ const GREEDY_WEIGHTS = { score: 3, rep: 2, endKind: END_UTILITY }
 const ELITE_END_UTILITY: Record<string, number> = {
   triumph: 500,
   sale: -80,
-  noble: 30,
-  disgrace: -20,
+  noble: -200,
+  disgrace: -150,
+  ousted: -150,
   transformation: 40,
   ruin: -500,
 }

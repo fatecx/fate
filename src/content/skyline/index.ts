@@ -72,7 +72,7 @@ const ENDINGS: readonly EndingDef[] = [
       title: 'AFTER THE SHUTDOWN',
       art: 'inter_s_stump',
       prose:
-        'A year of legal meetings and quiet weeks passes. Anders takes a university job teaching engineering students how to build safely at huge scale. At the end of his first term, he invites you to speak. You pass the piece of strand down the rows and ask the students what they would make with it.',
+        'A year of legal meetings and quiet weeks passes. The engineers you worked with move on to universities and research labs to teach others how to build safely at huge scale. At the end of the first term, one invites you to speak. You pass the piece of strand down the rows and ask the students what they would make with it.',
     },
   },
   {
@@ -83,7 +83,7 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 3,
     skipYears: 4,
     prose:
-      'The military warships keep every promise Admiral Reyes-Cain made. No treaty touches your cable, no rival interferes, and no unauthorized boat comes near the platform. Operations run smoothly and profitably under armed guard. When the fourth-grade teacher from Ohio applies for a ticket, she waits eleven weeks and receives a polite rejection citing security clearances. She does not apply again.',
+      'The military warships keep every promise Admiral Reyes-Cain made. No treaty touches your cable, no rival interferes, and no unauthorized boat comes near the platform. Operations run smoothly and profitably under armed guard. When a fourth-grade teacher from Ohio writes to ask if regular people will ever ride, she waits eleven weeks and receives a polite form letter citing security clearances. She does not write again.',
     interlude: {
       kicker: 'INTERLUDE · FOUR YEARS',
       title: 'BEHIND THE FENCE',
@@ -134,13 +134,13 @@ const ENDINGS: readonly EndingDef[] = [
     scoreBonus: 6,
     skipYears: 4,
     prose:
-      'You keep control of the company and keep expanding. You survey a second elevator site and pick a name for the third while staying out at sea as the world gets used to daily climbs to orbit. Mateo steps up to run day-to-day operations and then takes the CEO title, while you stay focused on building what comes next.',
+      'You keep control of the company and keep expanding. You survey a second elevator site and pick a name for the third as the world gets used to daily climbs to orbit. Mateo steps up to run day-to-day operations and then takes the CEO title, while you stay focused on building what comes next.',
     interlude: {
       kicker: 'INTERLUDE · FOUR YEARS',
-      title: 'YEARS AT SEA',
+      title: 'YEARS OF EXPANSION',
       art: 'inter_s_builder',
       prose:
-        'Four years of rapid growth follow, with a second cable rising off the coast of Kiribela and filling that nation’s treasury with huge port fees. You hand the CEO job to Mateo during a loud cafeteria ceremony and take one simple role for yourself: leading the next big project. Your climbers now deliver habitats and machinery to ships bound for the Moon around the clock. Every month, returning workers ask the same question during exit interviews: why is there still no real town on the Moon? In the fourth year, you launch a formal lunar survey to build one.',
+        'Four years of rapid growth follow, with a second cable rising at a new equatorial anchor and drawing steady port fees. You hand the CEO job to Mateo during a loud cafeteria ceremony and take one simple role for yourself: leading the next big project. Your climbers now deliver habitats and machinery to ships bound for the Moon around the clock. Every month, returning workers ask the same question during exit interviews: why is there still no real town on the Moon? In the fourth year, you launch a formal lunar survey to build one.',
     },
   },
   {
@@ -291,6 +291,12 @@ export const SKYLINE: ChapterDef = {
   prologue: PROLOGUE,
   dateline: 'YEARS LATER\nTHE ANCHOR SEA',
   score: 'hold',
+  eras: [
+    { when: { k: 'seen', scene: 's_treaty_vote' }, mood: 'endgame' },
+    { when: { k: 'seen', scene: 's_blockade' }, mood: 'siege' },
+    { when: { k: 'seen', scene: 's_strand_snap' }, mood: 'aftermath' },
+    { when: { k: 'seen', scene: 's_cut_year_two' }, mood: 'war' },
+  ],
   scenes: [...ACT_ONE, ...ACT_TWO, ...ACT_THREE, ...SURVIVAL, ...LATE_STUBS],
   endings: ENDINGS,
   signatures: SIGNATURES,

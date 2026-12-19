@@ -18,6 +18,7 @@ export const SURVIVAL: readonly SceneDef[] = [
         { k: 'runway', cmp: 'lt', v: 8 },
         { k: 'met', who: 'farrokh' },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'farrokh_gone', cmp: 'eq', v: true } },
+        { k: 'not', p: { k: 'flag', scope: 'company', key: 'farrokh_broken', cmp: 'eq', v: true } },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'farrokh_lent', cmp: 'eq', v: true } },
       ],
     },

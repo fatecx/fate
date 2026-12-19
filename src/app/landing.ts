@@ -12,22 +12,10 @@
 import { CONTENT } from '../content/world'
 import { getScene, newGame, reduce } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
+import { esc } from './html'
 import { artUrl, cineUrl, pubUrl } from './assets'
-import {
-  EN_LANDING,
-  LANDING_BACKDROPS,
-  LANDING_COPY,
-  LANDING_LOCALIZATION_ENABLED,
-  type LandingCopy,
-  type LandingLocale,
-} from '../content/landing'
+import { EN_LANDING, LANDING_BACKDROPS, type LandingCopy } from '../content/landing'
 import SIM_COMMUNITY from '../../sim/community.json'
-
-const LANDING_LOCALE_KEY = 'fate:landing-locale'
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-}
 
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
 const CHAPTER_META: readonly {
@@ -87,7 +75,7 @@ function fxChips(effects: readonly { e: string; d?: number }[], copy: LandingCop
   }
   const chips: string[] = []
   const chip = (good: boolean, label: string): void => {
-    chips.push(`<span class="ld-fx ${good ? 'good' : 'bad'}">${label}</span>`)
+    chips.push(`<span class="ld-fx ${good ? 'good' : 'bad'}">${esc(label)}</span>`)
   }
   if (money) chip(money > 0, `${money > 0 ? '+' : '−'}$${Math.round(Math.abs(money) / 1000)}k`)
   if (stake) chip(stake < 0, `${stake > 0 ? '−' : '+'}${Math.abs(stake)}% ${copy.ui.effects.equity}`)
@@ -119,6 +107,7 @@ function chaptersHtml(copy: LandingCopy): string {
 function demoSectionHtml(copy: LandingCopy): string {
   const scene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
   const demo = copy.cliffhanger.demo
+  const opening = newGame(CONTENT, 1)
   return `
   <section class="ld-sec" id="ld-demo" data-ld-stop data-art="${esc(LANDING_BACKDROPS.demo)}" data-portrait="1" data-slate="MRS. DELGADO · SCENE 1">
     <div class="ld-kicker">${esc(copy.cliffhanger.kicker)}</div>
@@ -127,10 +116,10 @@ function demoSectionHtml(copy: LandingCopy): string {
     <div class="ld-playbox" id="ldDemo">
       <div class="ld-demo-ledger">
         <div class="ld-dl-cell"><span>DATE</span><b>MAR 2031</b></div>
-        <div class="ld-dl-cell" data-ld-bank><span>BANK</span><b>$120k</b></div>
-        <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$${CONTENT.chapters.hyperchute.opening.burn.toLocaleString("en-US")}<i>/wk</i></b></div>
-        <div class="ld-dl-cell" data-ld-stress><span>STRESS</span><b>15</b></div>
-        <div class="ld-dl-cell" data-ld-cred><span>CRED</span><b>+0</b></div>
+        <div class="ld-dl-cell" data-ld-bank><span>BANK</span><b>$${Math.round(opening.company.treasury / 1000)}k</b></div>
+        <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$${opening.company.weeklyBurn.toLocaleString('en-US')}<i>/wk</i></b></div>
+        <div class="ld-dl-cell" data-ld-stress><span>STRESS</span><b>${opening.company.stress}</b></div>
+        <div class="ld-dl-cell" data-ld-cred><span>CRED</span><b>${opening.world.reputation >= 0 ? '+' : ''}${opening.world.reputation}</b></div>
       </div>
       <div class="ld-demo-own">
         <span>OWNERSHIP</span>
@@ -165,11 +154,11 @@ function demoSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
-function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
-  const f = (x: number): string => x.toLocaleString(locale)
+function oddsAndFeaturesHtml(copy: LandingCopy): string {
+  const f = (x: number): string => x.toLocaleString('en-US')
   const odds = copy.ui.odds
   return `
-  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="${LANDING_BACKDROPS.odds}" data-slate="ALEPH · THE FIRST SIMULATIONS">
+  <section class="ld-sec" id="ld-odds" data-ld-stop data-art="${esc(LANDING_BACKDROPS.odds)}" data-slate="THE MACHINE RECORD">
     <div class="ld-kicker">${esc(odds.kicker)}</div>
     <h2 class="ld-h2">${esc(odds.headBefore)}${f(ODDS.lives)}${esc(odds.headAfter)}</h2>
     <p class="ld-body">${esc(odds.body)}</p>
@@ -189,14 +178,14 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
           (ft) => `
         <article class="ld-pillar">
           <div class="ld-pillar-top">
-            <span class="ld-pillar-glyph">${ft.glyph ?? '◆'}</span>
+            <span class="ld-pillar-glyph">${esc(ft.glyph ?? '◆')}</span>
             <span class="ld-pillar-kick">${esc(ft.kicker)}</span>
           </div>
           <h3>${esc(ft.head ?? '')}</h3>
           ${ft.paras.map((t) => `<p>${esc(t)}</p>`).join('')}
           ${
             ft.pills
-              ? `<div class="ld-pills">${ft.pills.map((p) => `<span class="ld-pill ${p.k}">${esc(p.t)}</span>`).join('')}</div>`
+              ? `<div class="ld-pills">${ft.pills.map((p) => `<span class="ld-pill ${esc(p.k)}">${esc(p.t)}</span>`).join('')}</div>`
               : ''
           }
           ${
@@ -204,7 +193,7 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
               ? `<div class="ld-castrow">${Object.entries(CONTENT.characters)
                   .map(
                     ([id, ch]) =>
-                      `<span class="ld-face" title="${esc(copy.characterNames[id] ?? ch.name)}"><i>${esc((copy.characterNames[id] ?? ch.name)[0] ?? '·')}</i><img src="${artUrl(id)}" alt="" loading="lazy" onerror="this.remove()"></span>`,
+                      `<span class="ld-face" title="${esc(ch.name)}"><i>${esc(ch.name[0] ?? '·')}</i><img src="${artUrl(id)}" alt="" loading="lazy" onerror="this.remove()"></span>`,
                   )
                   .join('')}</div>`
               : ''
@@ -223,7 +212,7 @@ function oddsAndFeaturesHtml(copy: LandingCopy, locale: LandingLocale): string {
 
 function recordSectionHtml(copy: LandingCopy): string {
   return `
-  <section class="ld-sec" id="ld-ledger" data-ld-stop data-art="${LANDING_BACKDROPS.ledger}" data-slate="THE PUBLIC LEDGER">
+  <section class="ld-sec" id="ld-ledger" data-ld-stop data-art="${esc(LANDING_BACKDROPS.ledger)}" data-slate="THE PUBLIC LEDGER">
     <div class="ld-kicker">${esc(copy.record.kicker)}</div>
     <h2 class="ld-h2">${esc(copy.record.head ?? '')}</h2>
     ${copy.record.paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -234,7 +223,7 @@ function recordSectionHtml(copy: LandingCopy): string {
 
 function finaleSectionHtml(copy: LandingCopy): string {
   return `
-  <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${LANDING_BACKDROPS.finale}" data-slate="THE COVENANT · OUT NOW">
+  <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="THE COVENANT · OUT NOW">
     <div class="ld-kicker">${esc(copy.finale.kicker)}</div>
     <h2 class="ld-h2">${esc(copy.finale.head ?? '')}</h2>
     ${copy.finale.paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -257,51 +246,26 @@ function finaleSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
-function readLandingLocale(): LandingLocale {
-  try {
-    return localStorage.getItem(LANDING_LOCALE_KEY) === 'zh-CN' ? 'zh-CN' : 'en'
-  } catch {
-    return 'en'
-  }
-}
-
-function writeLandingLocale(locale: LandingLocale): void {
-  try {
-    localStorage.setItem(LANDING_LOCALE_KEY, locale)
-  } catch {}
-}
-
-function setMeta(selector: string, content: string): void {
-  document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', content)
-}
-
-function applyDocumentLocale(locale: LandingLocale, copy: LandingCopy): void {
-  document.documentElement.lang = locale
-  document.title = copy.ui.meta.title
-  setMeta('meta[name="description"]', copy.ui.meta.description)
-  setMeta('meta[property="og:title"]', copy.ui.meta.title)
-  setMeta('meta[property="og:description"]', copy.ui.meta.ogDescription)
-  setMeta('meta[name="twitter:title"]', copy.ui.meta.title)
-  setMeta('meta[name="twitter:description"]', copy.ui.meta.twitterDescription)
-}
-
-export function renderLanding(root: HTMLElement, onEnter: () => void, initialScrollTop = 0): void {
-  const locale: LandingLocale = LANDING_LOCALIZATION_ENABLED ? readLandingLocale() : 'en'
-  const copy = LANDING_COPY[locale]
+export function renderLanding(
+  root: HTMLElement,
+  onStartFree: () => void,
+  onSignIn: () => void,
+  initialScrollTop = 0,
+): void {
+  const copy = EN_LANDING
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  applyDocumentLocale(locale, copy)
 
   const el = document.createElement('div')
   el.className = 'landing'
-  el.lang = locale
+  el.lang = 'en'
   el.innerHTML = `
-    <aside class="ld-art-col" aria-hidden="true">
-      <div class="ld-bg-img a"></div>
-      <div class="ld-bg-img b"></div>
-      <video class="ld-bg-vid a" autoplay loop muted playsinline style="opacity:0"></video>
-      <video class="ld-bg-vid b" autoplay loop muted playsinline style="opacity:0"></video>
-      <div class="ld-art-veil"></div>
-      <div class="ld-art-slate" id="ldArtSlate">THE FLATS · 2031</div>
+    <aside class="ld-art-col">
+      <div class="ld-bg-img a" aria-hidden="true"></div>
+      <div class="ld-bg-img b" aria-hidden="true"></div>
+      <video class="ld-bg-vid a" autoplay loop muted playsinline style="opacity:0" aria-hidden="true"></video>
+      <video class="ld-bg-vid b" autoplay loop muted playsinline style="opacity:0" aria-hidden="true"></video>
+      <div class="ld-art-veil" aria-hidden="true"></div>
+      <div class="ld-art-slate" id="ldArtSlate" aria-hidden="true">THE FLATS · 2031</div>
       <nav class="ld-art-dots" id="ldArtDots" aria-label="Sections"></nav>
     </aside>
 
@@ -312,29 +276,29 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
           <a href="#ld-ch-1">CHAPTERS</a>
           <a href="#ld-demo">TRY IT</a>
           <a href="#ld-odds">SIMULATIONS</a>
-          ${LANDING_LOCALIZATION_ENABLED ? `<button class="ld-lang-btn" type="button" aria-label="${esc(copy.ui.toggleLabel)}" data-locale>${esc(copy.ui.toggle)}</button>` : ''}
-          <button class="ld-nav-cta" type="button" data-enter>PLAY · $20 →</button>
+          <button class="ld-lang-btn" type="button" data-signin>SIGN IN</button>
+          <button class="ld-nav-cta" type="button" data-enter>PLAY FREE →</button>
         </nav>
         <div class="ld-progress"><i id="ldProgBar"></i></div>
       </header>
 
       <div class="ld-folio-inner">
-        <section class="ld-sec ld-sec-hero" id="ld-hero" data-ld-stop data-art="${LANDING_BACKDROPS.hero}" data-slate="THE FLATS · 2031">
+        <section class="ld-sec ld-sec-hero" id="ld-hero" data-ld-stop data-art="${esc(LANDING_BACKDROPS.hero)}" data-slate="THE FLATS · 2031">
           <div class="ld-kicker">${esc(copy.hero.kicker)}</div>
           <h1 class="ld-title">${esc(copy.hero.title)}</h1>
           <p class="ld-hero-lead">${esc(copy.hero.sub)}</p>
           <div class="ld-cta-row">
             <button class="ld-btn-primary" type="button" data-enter>${esc(copy.ctaLabel)}</button>
-            <a class="ld-btn-ghost" href="#ld-demo">TRY SCENE 1 ↓</a>
+            <button class="ld-btn-ghost" type="button" data-signin>SIGN IN WITH PASSKEY</button>
           </div>
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
             <div class="ld-fact"><b>1 LIFE ONLY</b><span>CHOICES ARE FINAL</span></div>
-            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString(locale) : '1,000,000'}</b><span>EARLY SIMULATIONS</span></div>
+            <div class="ld-fact"><b>${ODDS.lives ? ODDS.lives.toLocaleString('en-US') : '1,000,000'}</b><span>SIMULATED LIVES</span></div>
           </div>
         </section>
 
-        <section class="ld-sec" id="ld-world" data-ld-stop data-art="${LANDING_BACKDROPS.garage}" data-slate="THE GARAGE · WEEK 1">
+        <section class="ld-sec" id="ld-world" data-ld-stop data-art="${esc(LANDING_BACKDROPS.garage)}" data-slate="THE GARAGE · WEEK 1">
           <div class="ld-kicker">${esc(copy.pitch[0].kicker)} · ${esc(copy.pitch[0].head ?? '2031')}</div>
           <h2 class="ld-h2">ONE HUNDRED PERCENT OF NOTHING.</h2>
           ${copy.pitch[0].paras.map((t) => `<p class="ld-body">${esc(t)}</p>`).join('')}
@@ -343,7 +307,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
 
         ${chaptersHtml(copy)}
         ${demoSectionHtml(copy)}
-        ${oddsAndFeaturesHtml(copy, locale)}
+        ${oddsAndFeaturesHtml(copy)}
         ${recordSectionHtml(copy)}
         ${finaleSectionHtml(copy)}
       </div>
@@ -353,13 +317,16 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
   const scroller = el.querySelector<HTMLElement>('#ldScroll')
   if (scroller && initialScrollTop > 0) scroller.scrollTop = initialScrollTop
 
+  const leave = (cb: () => void): void => {
+    window.removeEventListener('resize', onScroll)
+    if (rafId) window.cancelAnimationFrame(rafId)
+    cb()
+  }
   el.querySelectorAll<HTMLButtonElement>('[data-enter]').forEach((b) =>
-    b.addEventListener('click', () => {
-      window.removeEventListener('resize', onScroll)
-      if (rafId) window.cancelAnimationFrame(rafId)
-      applyDocumentLocale('en', EN_LANDING)
-      onEnter()
-    }),
+    b.addEventListener('click', () => leave(onStartFree)),
+  )
+  el.querySelectorAll<HTMLButtonElement>('[data-signin]').forEach((b) =>
+    b.addEventListener('click', () => leave(onSignIn)),
   )
 
   // Smooth anchor scrolling inside .ld-scroll (or .landing on mobile)
@@ -422,6 +389,12 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
       return
     }
     if (curVid.dataset.cur === vsrc) {
+      // Cancel any in-flight video on the back slot so A→B→A never flips back to B.
+      nextVid.dataset.cur = ''
+      nextVid.oncanplay = null
+      nextVid.onerror = null
+      nextVid.style.opacity = '0'
+      nextVid.pause()
       curVid.style.opacity = '1'
       void curVid.play().catch(() => {})
       return
@@ -443,7 +416,13 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
       vidFront = nextIdx
     }
     nextVid.onerror = () => {
+      if (nextVid.dataset.cur !== vsrc) return
+      nextVid.dataset.cur = ''
       nextVid.style.opacity = '0'
+      // Hide stale previous video so the new section's still image is visible.
+      curVid.style.opacity = '0'
+      curVid.pause()
+      curVid.dataset.cur = ''
     }
   }
 
@@ -466,8 +445,14 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
   const dotsWrap = el.querySelector<HTMLElement>('#ldArtDots')
   const progBar = el.querySelector<HTMLElement>('#ldProgBar')
 
-  // Pre-warm all section prints gently on idle
-  stops.forEach((s) => warm(s.dataset.art ?? ''))
+  // Pre-warm remaining section prints when the browser is idle.
+  const idle = (window as unknown as { requestIdleCallback?: (fn: () => void) => void }).requestIdleCallback
+  const warmAll = (): void => {
+    if (!el.isConnected) return
+    stops.forEach((s) => warm(s.dataset.art ?? ''))
+  }
+  if (idle) idle(warmAll)
+  else window.setTimeout(warmAll, 1200)
 
   if (dotsWrap) {
     dotsWrap.innerHTML = stops
@@ -577,22 +562,12 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
     })
   }
 
-  if (LANDING_LOCALIZATION_ENABLED) {
-    el.querySelector<HTMLButtonElement>('[data-locale]')?.addEventListener('click', () => {
-      const next: LandingLocale = locale === 'en' ? 'zh-CN' : 'en'
-      const scrollTop = getScrollContainer().scrollTop
-      writeLandingLocale(next)
-      window.removeEventListener('resize', onScroll)
-      el.remove()
-      renderLanding(root, onEnter, scrollTop)
-    })
-  }
-
   // ---- Live community decision splits for THE LEDGER section ----
   void (async () => {
     const holder = el.querySelector('#ldChips')
     if (!holder) return
     const split = await fetchDecisionSplit('hyperchute')
+    if (!el.isConnected) return
     const sigs = CONTENT.chapters.hyperchute.signatures ?? []
     const rows: { pct: number; label: string }[] = []
     for (const sig of sigs) {
@@ -600,7 +575,7 @@ export function renderLanding(root: HTMLElement, onEnter: () => void, initialScr
       const total = counts.reduce((s, c) => s + c.n, 0)
       if (total < 5) continue
       const n = counts.find((c) => c.choice === sig.choice)?.n ?? 0
-      rows.push({ pct: Math.round((100 * n) / total), label: copy.signatures[sig.text] ?? sig.text })
+      rows.push({ pct: Math.round((100 * n) / total), label: sig.text })
     }
     holder.innerHTML = rows
       .slice(0, 3)

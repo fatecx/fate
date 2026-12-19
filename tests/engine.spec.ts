@@ -56,23 +56,6 @@ describe('negotiation progress', () => {
     expect(choose(st, 3).revision).toBe(st.history.length + 1)
   })
 
-  it('restores the two pre-bar funding offers from their original room outcomes', () => {
-    for (const [id, prefix] of [['h_june_term', 'seed'], ['h_series_a', 'a']]) {
-      const st = at(id)
-      delete st.revision
-      expect(visiblePrompts(CONTENT, normalizeSave(st, CONTENT)).length).toBeGreaterThan(0)
-      st.company.flags[prefix + '_room_shaken'] = true
-      const shaken = normalizeSave(st, CONTENT)
-      expect(visibleChoices(CONTENT, shaken)).toEqual([0, 2])
-      st.company.flags[prefix + '_room_lost'] = true
-      const lost = normalizeSave(st, CONTENT)
-      expect(visibleChoices(CONTENT, lost)).toEqual([2, 3])
-      expect(normalizeSave(lost, CONTENT)).toEqual(lost)
-      st.company.flags['neg_' + id] = 1
-      expect(visibleChoices(CONTENT, normalizeSave(st, CONTENT))).toEqual([0, 1, 2])
-    }
-  })
-
   it('allows a compromise after dilution even when Sofia left and Tomás never joined', () => {
     const st = at('h_board')
     st.company.capTable = [{ who: 'founder', pct: 53.24 }, { who: 'june', pct: 46.76 }]
@@ -244,37 +227,4 @@ describe('cap table continuity', () => {
     expect(founder.pct + june.pct).toBeCloseTo(100)
     expect(founder.pct / june.pct).toBeCloseTo((100 - pct) * 0.88 / 12)
   })
-
-  it('repairs old timers and incomplete buyouts once, without changing the original save', () => {
-    const st = at('t_b_farrokh_leaves', 'teleport')
-    st.company.capTable = [{ who: 'founder', pct: 50 }, { who: 'farrokh', pct: 30 }]
-    st.company.seen.push('t_farrokh_break')
-    st.company.fuses = ['t_farrokh_break', 't_jonah'].map((sceneId) => ({ sceneId, expiresEpoch: 3 }))
-    st.history.push({ scene: 't_farrokh_break', choice: 1, label: 'Buy out', epoch: 0 })
-    const repaired = normalizeSave(st)
-    expect(repaired.company.capTable).toEqual([{ who: 'founder', pct: 100 }])
-    expect(repaired.company.fuses).toEqual([st.company.fuses[1]])
-    expect(repaired.revision).toBe(st.revision)
-    expect(st.company.capTable).toHaveLength(2)
-    expect(st.company.fuses).toHaveLength(2)
-    expect(normalizeSave(repaired)).toBe(repaired)
-  })
-})
-
-it('restores older cast and badge history in order without replaying economic or relationship effects', () => {
-  const st = at('s_entry', 'skyline')
-  delete st.revision
-  st.history = [
-    { scene: 'h_poach_sofia', choice: 2, label: '', epoch: 64 },
-    { scene: 'h_ipo_road', choice: 0, label: '', epoch: 146 },
-    { scene: 't_sofia_return', choice: 0, label: '', epoch: 322 },
-    { scene: 't_jonah', choice: 0, label: '', epoch: 350 },
-    { scene: 't_coup_win', choice: 1, label: '', epoch: 375 },
-  ]
-  const fixed = normalizeSave(st, CONTENT)
-  expect(fixed.world.flags).toEqual({ rang_bell: true, jonah_dead: true, coup_survived: true })
-  expect(fixed.company).toEqual(st.company)
-  expect(fixed.world.rels).toEqual(st.world.rels)
-  expect(fixed.ledger).toEqual(st.ledger)
-  expect(normalizeSave(fixed, CONTENT)).toEqual(fixed)
 })

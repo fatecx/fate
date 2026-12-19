@@ -44,7 +44,6 @@ export interface TransitionCarry {
   prevSpeakerId?: string
   prevPlace?: string | null
   weekStamp?: string
-  weekFiller?: string
 }
 
 const ABBREV_END = /\b(?:Mr|Mrs|Ms|Dr|St|Sen|Cmdr|Inc|Jr|Sr|vs|No)\.$/i
@@ -268,7 +267,7 @@ export function formatBeatHtml(text: string, esc: (s: string) => string): string
   const safe = esc(text)
   return safe
     .replace(/“([^”]+)”/g, '<span class="cs-quote">“$1”</span>')
-    .replace(/&quot;([^&]{2,})&quot;/g, '<span class="cs-quote">“$1”</span>')
+    .replace(/&quot;((?:(?!&quot;).){2,})&quot;/g, '<span class="cs-quote">“$1”</span>')
 }
 
 function shortCharName(ch: CharacterDef | undefined, fallback: string): string {
@@ -340,19 +339,6 @@ export function buildMemoryToasts(
   }
 
   return toasts.slice(0, 3)
-}
-
-/**
- * Resolve which choice index auto-commits when a live Telltale crisis clock
- * burns to zero. Prefers authored `timeoutChoice` when legal; otherwise falls
- * back to the last legal choice so a timer can never deadlock or throw.
- */
-export function resolveTimeoutChoiceIndex(scene: SceneDef, legalIndices: readonly number[]): number | null {
-  if (!legalIndices.length) return null
-  if (scene.timeoutChoice !== undefined && legalIndices.includes(scene.timeoutChoice)) {
-    return scene.timeoutChoice
-  }
-  return legalIndices[legalIndices.length - 1]
 }
 
 /**

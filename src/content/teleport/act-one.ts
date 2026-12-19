@@ -245,7 +245,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_moon_won',
     title: 'THE COMPANY THE HOUR BUILT',
     prose:
-      'The decision holds, and the wall map is redrawn around the Moon. The company plan is simpler now: relay satellites in lunar orbit, robot bodies at the south pole, and a control chair on Earth. Every few days another company’s rocket launches down the coast while your rent and payroll bills keep arriving. Next, TELEPORT needs robot hardware tough enough to work in space. The best machinist you know runs his shop an hour north in Fresno.',
+      'The decision holds, and the wall map is redrawn around the Moon. The company plan is simpler now: relay satellites in lunar orbit, robot bodies at the south pole, and a control chair on Earth. Every few days another company’s rocket launches down the coast while your rent and payroll bills keep arriving. Next, TELEPORT needs robot hardware tough enough to work in space. The best machinist you know runs his shop an hour north in Titusville.',
     choices: [{ label: 'Continue', effects: [], goto: 't_ray_bodies' }],
   },
   {
@@ -332,7 +332,8 @@ export const ACT_ONE: readonly SceneDef[] = [
           'You print 2.61 on a plain poster and hang it by the front entrance. Half your visitors ask what it means. Omid never talks about the poster, though you catch him straightening the frame as he walks past.',
       },
       {
-        label: 'Throw a hangar dinner for the team tonight',
+        label: 'Throw a hangar dinner for the team tonight ($2,000)',
+        requires: { k: 'treasury', cmp: 'gte', v: 2000 },
         effects: [
           { e: 'stress', d: -4 },
           { e: 'flag', scope: 'company', key: 'cascade_proven', v: true },

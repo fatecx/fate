@@ -78,9 +78,9 @@ describe('Hyperchute', () => {
     expect(earned(closed, 'majority_founder')).toBe(false)
     expect(earned(closed, 'never_saved')).toBe(false)
     answer(st, 'h_offer', 2)
-    st.company.capTable[0].pct = 50
+    st.company.capTable[0].pct = 64.9
     expect(earned(st, 'majority_founder')).toBe(false)
-    st.company.capTable[0].pct = 50.5
+    st.company.capTable[0].pct = 65
     expect(earned(st, 'majority_founder')).toBe(true)
     expect(earned(st, 'never_saved')).toBe(true)
 

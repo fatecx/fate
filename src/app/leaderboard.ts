@@ -5,21 +5,17 @@
  */
 import './style.css'
 import { fetchLeaderboard, fetchFounderRow, founderRank, getSession, type FounderRow } from './cloud'
-import { CONTENT } from '../content/world'
-import type { CompanyId } from '../engine/types'
+import { esc } from './html'
+import { LEDGER_CHAPTERS } from './ledger-meta'
 
 const app = document.getElementById('app')!
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-}
 
 function endingChips(endings: string[]): string {
   return endings
     .map((e) => {
       const [company, endingId] = e.split(':')
-      const ch = CONTENT.chapters[company as CompanyId]
-      const ending = ch?.endings.find((x) => x.id === endingId)
+      const ch = LEDGER_CHAPTERS[company]
+      const ending = ch?.endings[endingId]
       if (!ch) return ''
       const kind = ending?.kind ?? ''
       return `<span class="lb-chip ${kind === 'triumph' ? 'gold' : ''}" title="${esc(ending?.title ?? '')}">${esc(ch.title)}${kind === 'triumph' ? (company === 'skyline' ? ' · ASCENT' : ' · IPO') : ''}</span>`

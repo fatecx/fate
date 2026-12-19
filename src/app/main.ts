@@ -14,11 +14,15 @@ import type { GameState } from '../engine/types'
 import type { ConfrontationBeat, ConfrontationPrompt, SceneDef } from '../content/schema'
 import { COMPANY_ORDER as CHAPTERS, netBurn, runwayWeeks } from '../engine/types'
 import type { Session } from '@supabase/supabase-js'
-import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, pushFounder, pushDecisions, fetchDecisionSplit, supa } from './cloud'
+import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, pushFounder, pushDecisions, fetchDecisionSplit } from './cloud'
 import { passkeySupported, passkeyRegister, passkeyLogin } from './passkey'
 import { feeCents, claimFeeReceipt, claimPendingFee, WHOP_PLAN_ID } from './fee'
 import { renderLanding } from './landing'
 import { earnedBadge, hasNegGate, lockCopy } from './locks'
+import { esc } from './html'
+import { ritualConfirm } from './ritual'
+import { mountClaimPanel } from './claim'
+import { GATE_SCENE } from '../shared/config'
 import {
   setStage,
   resetStage,
@@ -36,7 +40,6 @@ import {
 } from './audio'
 import { auditedScore } from '../engine/audit'
 import { MOODS } from '../content/sound'
-import { makeFmt } from '../../scripts/map/format'
 import { artUrl, cineUrl } from './assets'
 import { calendarFor, fmtMoney, simHudHtml } from './simhud'
 import {
@@ -95,10 +98,8 @@ let st: GameState
 function liveScene(sceneId: string): SceneDef {
   return resolveScene(getScene(CONTENT, st.company.id, sceneId), st)
 }
-let typing = false
 let session: Session | null = null
-// What the filing fee actually settled at, in cents — promo codes shrink it,
-// a 100%-off code zeroes it (and a $0 filing has nothing to withdraw).
+// What the filing fee actually settled at, in cents (0 for holder waiver / 100% promo).
 let paidCents: number | null = null
 
 // ---- local shell (Tauri desktop, itch.io HTML5) ------------------------------
@@ -114,45 +115,19 @@ const DEV_DEMO =
   new URLSearchParams(location.search).has('play')
 const LOCAL_LIFE = DESKTOP || ITCH || DEV_DEMO
 const LOCAL_UID = DESKTOP ? 'desktop' : ITCH ? 'itch' : 'dev'
+const TRIAL_UID = 'trial'
 
-// Stage mode: 'drama' (full-bleed Wolf-Among-Us stage) vs 'classic' (split paper reader)
-const STAGE_MODE_KEY = 'fate-stage-mode'
-function preferredStage(): 'drama' | 'classic' {
-  try {
-    const q = new URLSearchParams(location.search).get('mode')
-    if (q === 'classic' || q === 'drama') return q
-    const saved = localStorage.getItem(STAGE_MODE_KEY)
-    if (saved === 'classic' || saved === 'drama') return saved
-  } catch {
-    /* ignore */
-  }
-  return 'drama'
-}
-// Both readers use the same negotiation controls and the same engine actions.
-function inNegotiation(): boolean {
-  return st?.phase === 'playing' && !!liveScene(st.company.queue[0]).confrontation?.length
+/** The id this machine's biography is saved under. */
+function saveUid(): string {
+  return session ? session.user.id : LOCAL_LIFE ? LOCAL_UID : TRIAL_UID
 }
 
-function stageMode(): 'drama' | 'classic' {
-  return inNegotiation() ? 'drama' : preferredStage()
+function isEntitled(): boolean {
+  return LOCAL_LIFE || paidCents !== null
 }
 
-function setStageMode(mode: 'drama' | 'classic'): void {
-  try {
-    const url = new URL(location.href)
-    if (url.searchParams.has('mode')) {
-      url.searchParams.set('mode', mode)
-      history.replaceState(null, '', url)
-    }
-    localStorage.setItem(STAGE_MODE_KEY, mode)
-  } catch {
-    /* ignore */
-  }
-}
-
-/** The id this machine's biography is saved under (null = signed out on web). */
-function saveUid(): string | null {
-  return session ? session.user.id : LOCAL_LIFE ? LOCAL_UID : null
+function isGated(state = st): boolean {
+  return !isEntitled() && state?.phase === 'playing' && state.company.queue[0] === GATE_SCENE
 }
 
 // ---- persistence -----------------------------------------------------------
@@ -192,7 +167,6 @@ document.addEventListener('fate-save-error', (event) => warnSave((event as Custo
 
 function persist(sync = true): void {
   const uid = saveUid()
-  if (!uid) return
   const blob = { st, transcript } satisfies Save
   try {
     localStorage.setItem(saveKey(uid), JSON.stringify(blob))
@@ -200,7 +174,7 @@ function persist(sync = true): void {
   } catch {
     if (!session) warnSave('This device could not save your progress. Free up storage before closing the game.')
   }
-  if (session && sync) cloudPush(blob, uid)
+  if (session && paidCents !== null && sync) cloudPush(blob, uid)
 }
 
 // An unreadable biography must never be mistaken for an empty slot.
@@ -263,16 +237,6 @@ function load(uid: string): Save | null {
     return null
   }
   return raw === null ? null : validateSave(JSON.parse(raw) as Save)
-}
-
-function clearSave(): void {
-  const uid = saveUid()
-  if (!uid) return
-  try {
-    localStorage.removeItem(saveKey(uid))
-  } catch {
-    /* ignore */
-  }
 }
 
 // ---- helpers ---------------------------------------------------------------
@@ -671,10 +635,6 @@ function startAmbient(canvas: HTMLCanvasElement): void {
 
 // ---- render -----------------------------------------------------------------
 
-function esc(s: string): string {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-}
-
 /** The clock, as people say it: which year of the company, which week of that year. */
 function clockLabel(state = st): string {
   const w = state.epoch - state.company.foundedEpoch
@@ -701,8 +661,6 @@ const ROOM_PLACES: Record<string, string> = {
   street: 'THE STREET',
   warehouse: 'THE WAREHOUSE',
 }
-let lastPlace = ''
-let flipTimer = 0
 function placeOf(sceneId: string): string | null {
   const scene = liveScene(sceneId)
   if (scene.place) return scene.place.toUpperCase()
@@ -710,78 +668,13 @@ function placeOf(sceneId: string): string | null {
   if (amb === 'office') return `${chapterTitle(st.company.id).toUpperCase()} HQ`
   return ROOM_PLACES[amb] ?? null
 }
-function flashPlace(sceneId: string): void {
-  const place = placeOf(sceneId)
-  if (!place || place === lastPlace) return
-  lastPlace = place
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const swap = (text: string, on: boolean): void => {
-    const tag = document.querySelector('.weektag') as HTMLElement | null
-    if (!tag) return
-    if (reduced) {
-      tag.textContent = text
-      tag.classList.toggle('place', on)
-      return
-    }
-    tag.classList.add('wt-out')
-    window.setTimeout(() => {
-      const t = document.querySelector('.weektag') as HTMLElement | null
-      if (!t) return
-      t.textContent = text
-      t.classList.toggle('place', on)
-      t.classList.remove('wt-out')
-      t.classList.add('wt-in')
-      window.setTimeout(() => t.classList.remove('wt-in'), 260)
-    }, 210)
-  }
-  window.clearTimeout(flipTimer)
-  swap(place, true)
-  flipTimer = window.setTimeout(() => swap(clockLabel(), false), reduced ? 2400 : 4000)
-}
 
-function dramaRailHtml(): string {
+function railHtml(): string {
   return `
   <header class="rail drama-rail">
     <div class="wordmark"><span class="wm-pip" aria-hidden="true"></span>FATE, INC.</div>
     <div class="rail-right">
       <button class="logbtn" id="logToggle" title="Biography log (L)">LOG</button>
-      ${castClusterHtml()}
-      <button class="chap" id="coToggle" title="Company papers, account, settings"><span class="chap-label">${esc(chapterTitle(st.company.id))}, INC. ▾</span></button>
-    </div>
-  </header>`
-}
-
-function railHtml(): string {
-  if (stageMode() === 'drama') return dramaRailHtml()
-  const rw = runwayWeeks(st.company)
-  const danger = rw < 10
-  const arrears = st.company.treasury < 0
-  const stress = Math.round(st.company.stress)
-  const rep = st.world.reputation
-  const profitable = netBurn(st.company) < 0
-  const cells = Array.from({ length: 10 }, (_, k) => {
-    const filled = stress > k * 10
-    return `<i class="${filled ? (k >= 7 ? 'on hot' : 'on') : ''}"></i>`
-  }).join('')
-  const runwayBlock = arrears
-    ? `<div class="runway danger"><b>—</b><span>IN<br/>ARREARS</span></div>`
-    : Number.isFinite(rw)
-      ? `<div class="runway ${danger ? 'danger' : ''}"><b>${fmtRunway()}</b><span>RUNWAY<br/>WEEKS</span></div>`
-      : `<div class="runway"><b>${profitable ? '+' : '='}</b><span>${profitable ? 'PROFIT-<br/>ABLE' : 'BREAK-<br/>EVEN'}</span></div>`
-  return `
-  <header class="rail">
-    <div class="wordmark"><img class="wm-mark" src="/favicon.svg" alt="">FATE, INC.</div>
-    <div class="weektag">${clockLabel()}</div>
-    <div class="rail-meters">
-      ${runwayBlock}
-      <div class="stressbox">
-        <div class="mlabel"><span>STRESS</span><span>${stress}</span></div>
-        <div class="stresscells">${cells}</div>
-      </div>
-      <div class="repchip" title="Bank balance">${fmtMoney(st.company.treasury)}</div>
-      <div class="repchip" title="Credibility — opens and closes doors across your whole life">CRED ${rep >= 0 ? '+' : ''}${rep}</div>
-    </div>
-    <div class="rail-right">
       ${castClusterHtml()}
       <button class="chap" id="coToggle" title="Company papers, account, settings"><span class="chap-label">${esc(chapterTitle(st.company.id))}, INC. ▾</span></button>
     </div>
@@ -890,7 +783,7 @@ function refreshRail(): void {
   const sim = document.getElementById('simStrip')
   if (sim) sim.outerHTML = simHudHtml(st, CONTENT.characters, esc)
 
-  if (!before || stageMode() !== 'drama') return
+  if (!before) return
   if (now.epoch > before.epoch) {
     animateStationClock(before.epoch, now.epoch)
   }
@@ -980,7 +873,10 @@ function incDate(): string {
 
 function counselLine(): string {
   const f = st.company.flags
-  if (f['lawyer_ally']) return 'Tomás Reyes <span class="dim">— of counsel, 1%</span>'
+  if (f['lawyer_ally']) {
+    const pct = st.company.capTable.find((s) => s.who === 'tomas')?.pct ?? 0
+    return `Tomás Reyes <span class="dim">— of counsel${pct > 0 ? `, ${pct.toFixed(pct % 1 ? 1 : 0)}%` : ''}</span>`
+  }
   if (f['legal_solid']) return 'Tomás Reyes <span class="dim">— retained</span>'
   if (f['diy_legal']) return 'Pro se <span class="dim">— downloaded templates</span>'
   return 'None yet'
@@ -1003,7 +899,7 @@ function teamLine(): string {
     if ((flags.cass_chief || flags.cass_contract) && !flags.blamed_cass) hires.push('Cass Rivera')
   }
   if (id === 'skyline') {
-    if (seen.includes('s_b_lab') || (seen.includes('s_entry') && !flags.verified_first)) hires.push('Anders Voss')
+    if (seen.includes('s_entry')) hires.push('Anders Voss')
     if (seen.includes('s_mateo')) hires.push('Mateo Reyes')
   }
   if (flags.sofia_resolved && !flags.sofia_gone) {
@@ -1046,24 +942,9 @@ function DEV_TOOLS(): boolean {
   return import.meta.env.DEV && import.meta.env.VITE_DEV_TOOLS === '1'
 }
 
-/** THE FILING GUARANTEE window: first company, papers not yet stamped. */
-function preStamp(state = st): boolean {
-  if (!state || state.phase !== 'playing') return false
-  if (state.company.id !== 'hyperchute' || state.ledger.completed.length > 0) return false
-  if (state.company.seen.includes('h_tomas_terms') || state.history.some((h) => h.scene === 'h_tomas_terms')) return false
-  const f = state.company.flags
-  return !(f.legal_solid === true || f.lawyer_ally === true || f.diy_legal === true)
-}
-
-function canWithdraw(state = st): boolean {
-  return !!session && !LOCAL_LIFE && (paidCents ?? 0) > 0 && preStamp(state)
-}
-
 function decisionWarning(sceneId: string): string {
   const chapter = CONTENT.chapters[st.company.id]
   let message = ''
-  if (sceneId === 'h_tomas_terms' && canWithdraw())
-    message = 'Any answer to Tomás makes your filing fee nonrefundable. To withdraw first, open HYPERCHUTE, INC.'
   if (sceneId === chapter.burnout)
     message = 'If stress reaches 100 again after this decision, the company closes.'
   if (sceneId === chapter.insolvency)
@@ -1071,33 +952,25 @@ function decisionWarning(sceneId: string): string {
   return message ? `<div class="decision-warning">${message}</div>` : ''
 }
 
-/** '$20' / '$10' / '$8.40' — the fee as it actually settled (promo codes shrink it). */
-function fmtFee(cents: number): string {
-  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`
-}
-
 function accountHtml(): string {
-  const feeBack = fmtFee(paidCents ?? 2000)
   const who = session
     ? `<b class="addr">${esc(founderLabel(session))}</b>`
     : LOCAL_LIFE
       ? `<b class="addr">LOCAL FOUNDER</b>`
-      : `<b>—</b>`
+      : `<b class="addr">FREE PREVIEW</b>`
   return `
   <div class="inc-account">
     <div class="inc-grid">
       <span>Founder ID</span>${who}
-      <span>Stage</span><b>${inNegotiation() ? 'NEGOTIATION' : `<button class="paction inline" id="actStageMode">${stageMode() === 'drama' ? 'DRAMA' : 'CLASSIC'}</button>`}</b>
       <span>Sound</span><b><button class="paction inline" id="actSound">${soundEnabled() ? 'ON' : 'OFF'}</button></b>
     </div>
     <div class="pactions">
       ${session ? '<button class="paction" id="actLogout">LOG OUT</button>' : ''}
       ${st?.phase === 'playing' ? `<button class="paction danger" id="actSurrender">DECLARE BANKRUPTCY</button>` : ''}
-      ${canWithdraw() ? `<button class="paction danger" id="actWithdraw">WITHDRAW THE FILING — ${feeBack} BACK</button>` : ''}
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${canWithdraw() ? 'Withdraw before answering Tomás or closing Hyperchute.' : 'One signature, one life. The biography is permanent.'}</div>
+    <div class="inc-law">${isEntitled() ? 'One signature, one life. The biography is permanent.' : 'Opening weeks are free. Incorporate at Tomás’s office to keep going.'}</div>
   </div>`
 }
 
@@ -1120,7 +993,7 @@ function transcriptHtml(): string {
                 <span><b>${(b.cred ?? 0) >= 0 ? '+' : ''}${b.cred ?? '—'}</b> cred</span>
                 <span><b>${b.score ?? '—'}</b> founder score</span>
               </div>
-              ${LOCAL_LIFE ? '' : '<a class="memoir-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}`
+              ${LOCAL_LIFE || !session ? '' : '<a class="memoir-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}`
             : ''
           return `<section class="memoir past">
             <div class="beat-kicker">CHAPTER ${chNo} · ${esc(b.span ?? '')}</div>
@@ -1153,38 +1026,7 @@ function transcriptHtml(): string {
     .join('')
 }
 
-function cardHtml(): string {
-  const sceneId = st.company.queue[0]
-  if (!sceneId) return '<aside class="scene-card"></aside>'
-  const scene = liveScene(sceneId)
-  const speaker = scene.speaker ? CONTENT.characters[scene.speaker] : null
-  const name = speaker?.name ?? 'THE WORLD'
-  const role = speaker?.role ?? ''
-  const initial = name === 'THE WORLD' ? '∴' : name[0]
-  const artId = scene.art ?? scene.speaker ?? null
-  // A name belongs on the card only when the card is that character's face —
-  // a scene print stays anonymous even if someone is speaking over it.
-  const onPortrait = !scene.art && !!scene.speaker
-  const fuse = fuseInfo()
-  const fuseLine =
-    fuse && fuse.total > 0
-      ? `<div class="np-fuse">ANSWER WITHIN ${fuse.remaining} WEEK${fuse.remaining === 1 ? '' : 'S'}</div>`
-      : ''
-  const cap =
-    onPortrait || fuseLine
-      ? `<div class="card-cap">${onPortrait ? `<div class="cap-title">${esc(name)}</div>${role ? `<div class="cap-sub">${esc(role)}</div>` : ''}` : ''}${fuseLine}</div>`
-      : ''
-  return `
-  <aside class="scene-card">
-    <canvas class="card-canvas"></canvas>
-    <div class="portrait"><span class="sigil">${initial}</span>${
-      artId ? `<img class="portrait-img" src="${artUrl(artId)}" alt="" onerror="this.remove()">` : ''
-    }</div>
-    ${cap}
-  </aside>`
-}
-
-const fmt = makeFmt(CONTENT.characters)
+const charName = (id: string): string => CONTENT.characters[id]?.name ?? id
 
 // ---- effect chips — the declared cost/gain of a choice, worn on its sleeve ----
 
@@ -1212,53 +1054,6 @@ function continueIndex(scene: SceneDef): number {
   return scene.id === 's_vote_count' ? scene.choices.findIndex((c) => choiceLegal(st, c)) : -1
 }
 
-function choicesInner(sceneId: string): string {
-  const scene = liveScene(sceneId)
-  const continuation = continueIndex(scene)
-  return decisionWarning(sceneId) + scene.choices
-    .map((c, i) => {
-      if (continuation >= 0 && continuation !== i) return ''
-      const legal = choiceLegal(st, c)
-      let req = ''
-      let dead = false
-      if (!legal) {
-        if (spendBlocked(st, c)) {
-          req = `<span class="req">needs money the account doesn't have</span>`
-        } else if (c.requires) {
-          const copy = lockCopy(c.requires, st, fmt.name)
-          if (copy.closed.length) {
-            // A door your past sealed — visible forever, permanently shut.
-            dead = true
-            req = `<span class="req closed">door closed — ${esc(copy.closed.join(' · '))}</span>`
-          } else {
-            req = `<span class="req">needs ${esc(copy.needs.join(' · '))}</span>`
-          }
-        }
-      }
-      const kbd = continuation >= 0 ? '<kbd class="kbd">space</kbd>' : ''
-      return `<button class="choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}" data-i="${i}"${legal ? '' : ' aria-disabled="true"'}><span class="c-label">${esc(c.label)}</span>${fxChips(c.effects)}${kbd}${req}</button>`
-    })
-    .join('')
-}
-
-// ---- live-scene plumbing -----------------------------------------------------
-
-/** Chat-style reveal queue — prose lands one line at a time, in story order. */
-let revealQueue: HTMLElement[] = []
-let revealTimer = 0
-let pendingEl: HTMLElement | null = null
-
-function finishTyping(): void {
-  typing = false
-  window.clearTimeout(revealTimer)
-  for (const p of revealQueue) {
-    p.classList.add('on')
-    p.parentElement?.classList.add('on')
-  }
-  revealQueue = []
-  if (pendingEl) pendingEl.style.visibility = 'visible'
-}
-
 /** Sentence splitter — zero-width breaks after end punctuation, so no text is
  *  ever lost. Built at runtime so engines without lookbehind fall back to
  *  whole-paragraph reveals instead of crashing the bundle. */
@@ -1267,107 +1062,6 @@ try {
   SENT_BREAK = new RegExp('(?<=[.!?\\u2026]["\'\\u201d\\u2019)]?\\s)(?<!\\b(?:Mr|Mrs|Ms|Dr|St)\\.\\s)')
 } catch {
   SENT_BREAK = null
-}
-
-/** Split a block's text into hidden paragraph/line spans, ready to fade in. */
-function makeParas(el: HTMLElement, text: string): HTMLElement[] {
-  el.textContent = ''
-  const lines: HTMLElement[] = []
-  for (const t of text.split(/\n{2,}/)) {
-    const para = document.createElement('span')
-    para.className = 'fadepara'
-    for (const line of SENT_BREAK ? t.split(SENT_BREAK) : [t]) {
-      const s = document.createElement('span')
-      s.className = 'fadeline'
-      s.textContent = line
-      para.appendChild(s)
-      lines.push(s)
-    }
-    el.appendChild(para)
-  }
-  return lines
-}
-
-/** Replace the left card for the scene being mounted — the face matches the voice.
- *  Decode-before-swap: the old print holds until the new one can paint, so an
- *  empty frame never shows. Superseded swaps are dropped. */
-let cardSwapN = 0
-function refreshCard(): void {
-  if (!document.querySelector('.scene-card')) return
-  const holder = document.createElement('div')
-  holder.innerHTML = cardHtml()
-  const next = holder.querySelector('.scene-card') as HTMLElement
-  const img = next?.querySelector('.portrait-img') as HTMLImageElement | null
-  // Identical card — same print, same caption — keeps the mounted one, but
-  // only once its print has actually painted. A cold image that arrives late
-  // must go through the decode-wait swap so it fades in instead of popping.
-  const mounted = document.querySelector('.scene-card')
-  const mountedImg = mounted?.querySelector('.portrait-img') as HTMLImageElement | null
-  const same = !!mounted && !!next && mounted.innerHTML === next.innerHTML
-  if (same && (!mountedImg || mountedImg.complete)) return
-  const n = ++cardSwapN
-  const swap = (): void => {
-    if (n !== cardSwapN) return // a newer scene already claimed the card
-    const cur = document.querySelector('.scene-card')
-    if (!cur || !next) return
-    cur.replaceWith(next)
-    seatedCard = next
-    const canvas = next.querySelector('.card-canvas') as HTMLCanvasElement | null
-    if (canvas) startAmbient(canvas)
-  }
-  // decode() resolves in a microtask when the bitmap is already warm; on
-  // failure we swap anyway and the img's onerror reveals the sigil.
-  if (img?.decode) img.decode().then(swap, swap)
-  else swap()
-}
-
-/** Append the next scene skeleton and fade it in line by line.
- *  Headings live in the backend and the map only — in play, the story is one
- *  unbroken stream. */
-function mountScene(story: HTMLElement, sceneId: string, preSegs: { el: HTMLElement; text: string }[] = []): void {
-  refreshCard()
-  // Don't flip the top rail in drama mode — place + date live cleanly on the art slate.
-  if (stageMode() !== 'drama') flashPlace(sceneId)
-  const scene = liveScene(sceneId)
-  sceneSound(sceneId) // the scene's one diegetic action — the pour, the pen, the train
-  const tpl = document.createElement('template')
-  tpl.innerHTML = `<section class="beat">
-    ${scene.leadIn ? `<div class="leadin"></div>` : ''}
-    <p class="beat-prose"></p>
-  </section><div class="choices" style="visibility:hidden"></div>`
-  story.appendChild(tpl.content)
-
-  const beat = story.querySelector('.beat:last-of-type')!
-  const segs = [...preSegs]
-  const leadEl = beat.querySelector('.leadin') as HTMLElement | null
-  if (leadEl && scene.leadIn) segs.push({ el: leadEl, text: scene.leadIn })
-  segs.push({ el: beat.querySelector('.beat-prose') as HTMLElement, text: scene.prose })
-  pendingEl = story.querySelector('.choices:last-of-type')
-  if (pendingEl) pendingEl.innerHTML = choicesInner(sceneId)
-
-  if (continueIndex(scene) >= 0) pendingEl?.classList.add('bridge')
-  revealQueue = segs.flatMap((s) => makeParas(s.el, s.text))
-  typing = true
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    finishTyping()
-    story.scrollTop = story.scrollHeight
-    return
-  }
-  const step = (): void => {
-    if (!typing) return
-    const p = revealQueue.shift()
-    if (!p) {
-      finishTyping()
-      return
-    }
-    p.classList.add('on')
-    p.parentElement?.classList.add('on')
-    story.scrollTop = story.scrollHeight // pin while the stream lands
-    // Reading-paced: longer lines hold a beat longer.
-    const wait = Math.min(620, 220 + (p.textContent?.length ?? 0) * 4)
-    revealTimer = window.setTimeout(revealQueue.length ? step : finishTyping, wait)
-  }
-  step()
 }
 
 let renderedChapter = -1
@@ -1415,14 +1109,9 @@ function applyStage(film = false): void {
     takeKey: sceneId ?? 'play',
     ambience: null, // in play, rooms are one-shot scene events, not beds
     scene: null,
-    accent: null,
     tension: tensionNow(),
   })
 }
-
-// The seated card survives full shell rebuilds — the panel never sits blank
-// while the next print loads; it keeps the old one until the new one decodes.
-let seatedCard: HTMLElement | null = null
 
 // ---- dramatic full-bleed stage ("Wolf Among Us × Citizen Sleeper") -----------
 let dramaBeats: StageBeat[] = []
@@ -1478,7 +1167,7 @@ function beginHold(btn: HTMLElement, idx: number, key?: string): void {
       btn.classList.remove('cs-holding')
       holdToneStop(true)
       suppressClickUntil = performance.now() + 450
-      chooseDrama(idx)
+      choose(idx)
       return
     }
     activeHold.raf = requestAnimationFrame(step)
@@ -1556,7 +1245,7 @@ function dramaChoicesInner(sceneId: string): string {
       if (spendBlocked(st, c)) {
         req = `<span class="req">needs money the account doesn’t have</span>`
       } else if (c.requires) {
-        const copy = lockCopy(c.requires, st, fmt.name)
+        const copy = lockCopy(c.requires, st, charName)
         if (copy.closed.length) {
           dead = true
           req = `<span class="req closed">door closed — ${esc(copy.closed.join(' · '))}</span>`
@@ -1576,7 +1265,7 @@ function dramaChoicesInner(sceneId: string): string {
       const needsHold = isHighStakes && legal
       const holdAttr = needsHold ? ' data-hold="1"' : ''
       const holdUi = needsHold ? '<span class="cs-hold-fill" aria-hidden="true"></span>' : ''
-      const earned = legal && !afterConfront ? earnedBadge(c.requires, st, fmt.name) : null
+      const earned = legal && !afterConfront ? earnedBadge(c.requires, st, charName) : null
       return `<button class="cs-choice choice${legal ? '' : ' locked'}${dead ? ' dead' : ''}${needsHold ? ' cs-reckoning-choice' : ''}${isCrisis && legal ? ' cs-crisis-choice' : ''}${earned ? ' cs-lev-btn' : ''}" data-i="${origIdx}" data-key="${visIdx + 1}"${legal ? '' : ' aria-disabled="true"'}${holdAttr}>
         ${holdUi}
         <span class="cs-num">${visIdx + 1}</span>
@@ -1843,7 +1532,7 @@ function showConfrontationBeat(step: number, reply?: ConfrontationPrompt): void 
             ${speaker.role ? `<span class="cs-speaker-role">${esc(speaker.role)}</span>` : ''}
           </div>
         </div>`
-      : beat.speakerLabel ? `<div class="cs-beat-tag crisis-tag">${esc(beat.speakerLabel)}</div>` : ''
+      : !reply?.replySpeaker && beat.speakerLabel ? `<div class="cs-beat-tag crisis-tag">${esc(beat.speakerLabel)}</div>` : ''
   wrap.innerHTML = `
     <div class="cs-card cs-kind-dialogue cs-is-dialogue cs-is-crisis cs-is-confrontation">
       ${speakerBadge}
@@ -2144,7 +1833,6 @@ function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void 
   axisNote = ''
   dramaSceneId = sceneId
   dramaLocked = false
-  if (stageMode() !== 'drama') flashPlace(sceneId)
   sceneSound(sceneId)
 
   const scene = liveScene(sceneId)
@@ -2186,6 +1874,7 @@ function mountDramaScene(sceneId: string, carry?: TransitionCarry | null): void 
 }
 
 function renderDramaPlaying(carry?: TransitionCarry): void {
+  warmArt()
   const sceneId = st.company.queue[0]
   dramaArtCur = ''
   dramaSlateCur = ''
@@ -2236,8 +1925,12 @@ function renderDramaPlaying(carry?: TransitionCarry): void {
   }
 }
 
-function chooseDrama(index: number): void {
+function choose(index: number): void {
   if (st.phase !== 'playing' || dramaLocked) return
+  if (isGated()) {
+    renderFilingGate()
+    return
+  }
   cancelHold()
   dramaLocked = true
   const sceneId = st.company.queue[0]
@@ -2294,7 +1987,6 @@ function chooseDrama(index: number): void {
     prevSpeakerId: scene.speaker,
     prevPlace,
     weekStamp,
-    weekFiller,
   }
   const advance = (): void => {
     dramaLocked = false
@@ -2302,8 +1994,12 @@ function chooseDrama(index: number): void {
       renderEpilogue(carry)
       return
     }
+    if (isGated()) {
+      renderFilingGate()
+      return
+    }
     const nextId = st.company.queue[0]
-    if (stageMode() === 'classic' || liveScene(nextId).kind === 'cutscene') renderPlaying(carry)
+    if (liveScene(nextId).kind === 'cutscene') renderPlaying(carry)
     else mountDramaScene(nextId, carry)
   }
 
@@ -2360,49 +2056,17 @@ function showCutscene(scene: SceneDef, carry?: TransitionCarry): void {
 
 function renderPlaying(carry?: TransitionCarry): void {
   cancelHold()
-  finishTyping()
+  if (isGated()) {
+    renderFilingGate()
+    return
+  }
   const sceneId = st.company.queue[0]
   const scene = liveScene(sceneId)
   if (scene.kind === 'cutscene') {
     showCutscene(scene, carry)
     return
   }
-  if (stageMode() === 'drama') {
-    renderDramaPlaying(carry)
-    return
-  }
-  if (carry?.outcome) {
-    // Back to the classic reader after a negotiation.
-    showScreens(outgoingResult(carry), () => renderPlaying(), 'Continue →')
-    return
-  }
-  app.innerHTML = `
-    <div class="shell">
-      ${railHtml()}
-      <div class="inc-panel" id="coPanel" hidden></div>
-      <main class="stage">
-        ${cardHtml()}
-        <section class="story" id="story">${transcriptHtml()}</section>
-      </main>
-    </div>`
-  if (seatedCard?.isConnected) {
-    // re-seat the old print over the fresh shell's unloaded one
-    app.querySelector('.scene-card')?.replaceWith(seatedCard)
-  }
-  const story = document.getElementById('story')!
-  const canvas = app.querySelector('.card-canvas') as HTMLCanvasElement
-  if (canvas) startAmbient(canvas)
-
-  const chapterChanged = st.chapter !== renderedChapter
-  renderedChapter = st.chapter
-
-  applyStage()
-  mountScene(story, sceneId)
-  // Jump, never sweep — returning from a takeover should land on the newest
-  // beat instantly instead of scrolling the whole memoir past the reader.
-  story.style.scrollBehavior = 'auto'
-  story.scrollTop = chapterChanged && !st.company.seen.length ? 0 : story.scrollHeight
-  story.style.scrollBehavior = ''
+  renderDramaPlaying(carry)
 }
 
 /** Sequential full-screen beats (interludes, prologues) — a film sequence.
@@ -2491,21 +2155,25 @@ function showScreens(
   let vis: HTMLImageElement = bgs[0]
   let hid: HTMLImageElement = bgs[1]
   let driftToggle = 0
+  let artSwapN = 0
   const setArt = (id?: string): void => {
     const src = id ? artUrl(id) : ''
     if (!src || src === curArt || !vis.isConnected) return
     curArt = src
-    hid.classList.remove('drift-a', 'drift-b')
-    hid.src = src
-    hid.decode().then(
+    const n = ++artSwapN
+    const target = hid
+    const prev = vis
+    target.classList.remove('drift-a', 'drift-b')
+    target.src = src
+    target.decode().then(
       () => {
-        if (!hid.isConnected) return
+        if (n !== artSwapN || !target.isConnected) return
         const driftCls = driftToggle++ % 2 === 0 ? 'drift-a' : 'drift-b'
         if (!reduced) {
-          void hid.offsetWidth
-          hid.classList.add(driftCls)
+          void target.offsetWidth
+          target.classList.add(driftCls)
         }
-        hid.style.opacity = '1' // rises unseen beneath the seated print
+        target.style.opacity = '1' // rises unseen beneath the seated print
         if (cineVid) {
           const vsrc = !reduced ? cineUrl(id) : null
           if (!vsrc) {
@@ -2519,7 +2187,7 @@ function showScreens(
             cineVid.classList.remove('drift-a', 'drift-b')
             cineVid.src = vsrc
             cineVid.oncanplay = () => {
-              if (cineVid.dataset.cur !== vsrc || !cineVid.isConnected) return
+              if (n !== artSwapN || cineVid.dataset.cur !== vsrc || !cineVid.isConnected) return
               void cineVid.offsetWidth
               cineVid.classList.add(driftCls)
               cineVid.style.opacity = '1'
@@ -2527,18 +2195,17 @@ function showScreens(
             }
           }
         }
-        const out = vis
         window.setTimeout(
           () => {
-            if (!out.isConnected) return
-            out.style.opacity = '0' // the seated print lifts away
-            ;[vis, hid] = [hid, vis]
+            if (n !== artSwapN || !prev.isConnected) return
+            prev.style.opacity = '0' // the seated print lifts away
+            ;[vis, hid] = [target, prev]
           },
           reduced ? 0 : 460,
         )
       },
       () => {
-        hid.style.opacity = '0' // failed print: keep the seated frame, words carry it
+        if (n === artSwapN) target.style.opacity = '0' // failed print: keep the seated frame
       },
     )
   }
@@ -2654,8 +2321,8 @@ app.addEventListener('click', (e) => {
       if (e.detail === 0) {
         // Assistive controls can activate a button without sending hold events.
         const action = choice.querySelector('.c-label')?.textContent ?? 'Commit this decision'
-        void ritualConfirm({ kicker: 'POINT OF NO RETURN', title: 'Seal this choice?', body: action, yes: 'Seal it' })
-          .then((go) => { if (go && choice.isConnected) chooseDrama(Number(choice.dataset.i)) })
+        void ritualConfirm({ kicker: 'POINT OF NO RETURN', title: 'Seal this choice?', body: action, yes: 'Seal it' }, cancelHold)
+          .then((go) => { if (go && choice.isConnected) choose(Number(choice.dataset.i)) })
         return
       }
       // Gentle tactile reminder on quick tap: Point of No Return requires holding.
@@ -2691,13 +2358,6 @@ app.addEventListener('click', (e) => {
     openCastPanel(openCastEl.dataset.openCast)
     return
   }
-  if (target.closest('#actStageMode')) {
-    const next = stageMode() === 'drama' ? 'classic' : 'drama'
-    setStageMode(next)
-    document.getElementById('coPanel')?.setAttribute('hidden', '')
-    render()
-    return
-  }
   if (target.closest('#logToggle')) {
     document.getElementById('coPanel')?.setAttribute('hidden', '')
     toggleLog()
@@ -2731,56 +2391,17 @@ app.addEventListener('click', (e) => {
     void logout()
     return
   }
-  if (target.closest('#actWithdraw') && canWithdraw()) {
-    void (async () => {
-      const amt = fmtFee(paidCents ?? 2000)
-      const go = await ritualConfirm({
-        kicker: 'THE FILING GUARANTEE',
-        title: 'WITHDRAW THE FILING',
-        body: `The state returns your ${amt} in full, and this venture dissolves — the unincorporated weeks leave no record. You can incorporate again any time, from the beginning.`,
-        yes: `Withdraw — return my ${amt}`,
-        no: 'Keep the filing',
-        danger: true,
-      })
-      if (!go) return
-      const rit = ritualLog('THE REGISTRAR', 'WITHDRAWING THE FILING')
-      const s1 = rit.step('Reading the record…')
-      try {
-        const sess = supa ? (await supa.auth.getSession()).data.session : null
-        if (!sess || sess.user.id !== session?.user.id) throw new Error('sign in again to continue')
-        await flushCloud()
-        s1.ok('Biography synced.')
-        const s2 = rit.step('Returning the fee through the register…')
-        const r = await fetch(`${self.origin}/api/refund`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ jwt: sess.access_token }),
-        })
-        const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string }
-        if (!r.ok || !j.ok) throw new Error(j.error || `Unable to confirm withdrawal (${r.status})`)
-        s2.ok(`Refunded in full — the ${amt} goes back the way it came.`)
-        const s3 = rit.step('Dissolving the venture…')
-        clearSave()
-        s3.ok('Dissolved. The record holds no trace.')
-        await rit.finish('The withdrawal is complete.', 'Return to the door →')
-        location.href = '/'
-      } catch (ex) {
-        await rit.fail(`The withdrawal failed: ${ex instanceof Error ? ex.message : String(ex)}`)
-      }
-    })()
-    return
-  }
   if (target.closest('#actSurrender')) {
     if (st.phase === 'playing') {
       void (async () => {
         const go = await ritualConfirm({
           kicker: 'THE RECEIVERS',
           title: 'DECLARE BANKRUPTCY',
-          body: `Wind down ${chapterTitle(st.company.id)}, Inc.? The receivers take everything. The bankruptcy stays on your record and your biography continues.${canWithdraw() ? ' Closing the company makes your filing fee nonrefundable. You can still withdraw the filing instead.' : ''}`,
+          body: `Wind down ${chapterTitle(st.company.id)}, Inc.? The receivers take everything. The bankruptcy stays on your record and your biography continues.`,
           yes: 'Declare it',
           no: 'Keep fighting',
           danger: true,
-        })
+        }, cancelHold)
         if (!go || st.phase !== 'playing') return
         document.getElementById('coPanel')?.setAttribute('hidden', '')
         st = reduce(CONTENT, st, { t: 'surrender' })
@@ -2792,7 +2413,7 @@ app.addEventListener('click', (e) => {
     return
   }
   if (DEV_TOOLS() && target.closest('#actDevRestart')) {
-    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'RESTART THE LIFE', body: 'Overwrite this biography with a fresh life?', yes: 'Overwrite it', danger: true }).then((go) => {
+    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'RESTART THE LIFE', body: 'Overwrite this biography with a fresh life?', yes: 'Overwrite it', danger: true }, cancelHold).then((go) => {
       if (!go) return
       document.getElementById('coPanel')?.setAttribute('hidden', '')
       startNewLife()
@@ -2802,7 +2423,7 @@ app.addEventListener('click', (e) => {
   if (DEV_TOOLS() && target.closest('#actDevSkip') && st.phase === 'playing') {
     const endings = CONTENT.chapters[st.company.id].endings
     const best = endings.find((e) => e.kind === 'triumph') ?? endings[0]
-    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'SKIP CHAPTER', body: `Close ${st.company.id.toUpperCase()} with "${best.title}" and move on?`, yes: 'Close it', danger: true }).then((go) => {
+    void ritualConfirm({ kicker: 'DEV TOOLS', title: 'SKIP CHAPTER', body: `Close ${st.company.id.toUpperCase()} with "${best.title}" and move on?`, yes: 'Close it', danger: true }, cancelHold).then((go) => {
       if (!go || st.phase !== 'playing') return
       document.getElementById('coPanel')?.setAttribute('hidden', '')
       st = reduce(CONTENT, st, { t: 'devSkip', ending: best.id })
@@ -2812,7 +2433,7 @@ app.addEventListener('click', (e) => {
     })
     return
   }
-  if (stageMode() === 'drama' && target.closest('.cs-split')) {
+  if (target.closest('.cs-split')) {
     if (!target.closest('.drama-rail, .ledger-hud, .cs-choices, .cs-controls, .cs-log, .inc-panel, button, a')) {
       if (confrontStep >= 0) {
         if (confrontPhase === 'reply') advanceConfrontation()
@@ -2839,7 +2460,6 @@ app.addEventListener('click', (e) => {
     }
     return
   }
-  if (target.closest('.story')) finishTyping()
 })
 
 // Keyboard controls:
@@ -2884,7 +2504,7 @@ window.addEventListener('keydown', (e) => {
     }
     if (tk || e.key === 'Enter' || ae.matches('.choice, .cs-confront-btn')) return
   }
-  if (!tk && stageMode() === 'drama' && st?.phase === 'playing') {
+  if (!tk && st?.phase === 'playing') {
     if (e.key === 'l' || e.key === 'L') {
       e.preventDefault()
       toggleLog()
@@ -2956,42 +2576,31 @@ window.addEventListener('keydown', (e) => {
       return
     }
     const ctas = tk.querySelectorAll<HTMLElement>('.cta')
-    if (ctas.length === 1 && !tk.querySelector('#pkNew, #switchLife, #wlBegin')) {
+    if (ctas.length === 1 && !tk.querySelector('#pkNew, #switchLife, #wlBegin, #gateSign')) {
       e.preventDefault()
       ctas[0].click()
     }
     return
   }
   e.preventDefault() // story mode: space never scrolls
-  if (stageMode() === 'drama') {
-    if (confrontStep >= 0) {
-      if (confrontPhase === 'reply') advanceConfrontation()
-      return
-    }
-    if (dramaIndex < dramaBeats.length - 1) {
-      markAdvanceHintSeen()
-      showDramaBeat(dramaIndex + 1)
-      return
-    }
-    if (document.getElementById('csEnterConfront')) {
-      markAdvanceHintSeen()
-      showConfrontationBeat(0)
-      return
-    }
-    const bridgeBtn = document.querySelector<HTMLElement>('#csContinue, #csChoices .cs-continue:not(.locked)')
-    if (bridgeBtn) {
-      markAdvanceHintSeen()
-      bridgeBtn.click()
-    }
+  if (confrontStep >= 0) {
+    if (confrontPhase === 'reply') advanceConfrontation()
     return
   }
-  if (typing) {
-    finishTyping()
+  if (dramaIndex < dramaBeats.length - 1) {
+    markAdvanceHintSeen()
+    showDramaBeat(dramaIndex + 1)
     return
   }
-  if (pendingEl?.classList.contains('bridge')) {
-    const btn = pendingEl.querySelector<HTMLElement>('.choice:not(.locked):not(.picked)')
-    btn?.click()
+  if (document.getElementById('csEnterConfront')) {
+    markAdvanceHintSeen()
+    showConfrontationBeat(0)
+    return
+  }
+  const bridgeBtn = document.querySelector<HTMLElement>('#csContinue, #csChoices .cs-continue:not(.locked)')
+  if (bridgeBtn) {
+    markAdvanceHintSeen()
+    bridgeBtn.click()
   }
 })
 
@@ -3001,135 +2610,6 @@ function takeover(inner: string, cls = ''): void {
   el.innerHTML = `<div class="takeover-inner">${inner}</div>`
   app.appendChild(el)
 }
-
-// ---- the ritual: fate's own dialogs — no Safari chrome, no double-clicks ------
-// A blocking card over a dim veil. confirm-style resolves a boolean; the log
-// style walks steps like the registrar filing paperwork in front of you.
-
-interface RitualStep {
-  el: HTMLElement
-  ok: (msg?: string) => void
-  err: (msg: string) => void
-}
-
-function ritualOpen(kicker: string, title: string, bodyHtml: string): HTMLElement {
-  cancelHold()
-  document.querySelector('.ritual-veil')?.remove()
-  const veil = document.createElement('div')
-  veil.className = 'ritual-veil'
-  veil.innerHTML = `<div class="ritual" role="dialog" aria-modal="true">
-    <div class="rit-kicker">${esc(kicker)}</div>
-    <div class="rit-title">${esc(title)}</div>
-    <div class="rit-body">${bodyHtml}</div>
-  </div>`
-  document.body.appendChild(veil)
-  veil.querySelector<HTMLElement>('[data-no], [data-ok]')?.focus()
-  return veil
-}
-
-/** Fate-styled confirm. Escape or DECLINE resolves false. */
-function ritualConfirm(opts: { kicker: string; title: string; body: string; yes: string; no?: string; danger?: boolean }): Promise<boolean> {
-  return new Promise((resolve) => {
-    const veil = ritualOpen(
-      opts.kicker,
-      opts.title,
-      `<p class="rit-prose">${esc(opts.body)}</p>
-       <div class="rit-actions">
-         <button class="rit-btn ${opts.danger ? 'danger' : 'go'}" data-yes>${esc(opts.yes)}</button>
-         <button class="rit-btn" data-no>${esc(opts.no ?? 'Go back')}</button>
-       </div>`,
-    )
-    const done = (v: boolean): void => {
-      veil.remove()
-      document.removeEventListener('keydown', onKey)
-      resolve(v)
-    }
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        done(false)
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    veil.querySelector('[data-yes]')?.addEventListener('click', () => done(true), { once: true })
-    veil.querySelector('[data-no]')?.addEventListener('click', () => done(false), { once: true })
-  })
-}
-
-/** Fate-styled notice with one button. */
-function ritualNotice(kicker: string, title: string, body: string, btn = 'Understood'): Promise<void> {
-  return new Promise((resolve) => {
-    const veil = ritualOpen(kicker, title, `<p class="rit-prose">${esc(body)}</p><div class="rit-actions"><button class="rit-btn go" data-ok>${esc(btn)}</button></div>`)
-    veil.querySelector('[data-ok]')?.addEventListener(
-      'click',
-      () => {
-        veil.remove()
-        resolve()
-      },
-      { once: true },
-    )
-  })
-}
-
-/** The step log: a blocking card that narrates work as it happens. */
-function ritualLog(kicker: string, title: string): {
-  step: (label: string) => RitualStep
-  finish: (label: string, btn: string) => Promise<void>
-  fail: (msg: string, btn?: string) => Promise<void>
-} {
-  const veil = ritualOpen(kicker, title, `<div class="rit-log"></div><div class="rit-actions" style="display:none"><button class="rit-btn go" data-ok></button></div>`)
-  const log = veil.querySelector('.rit-log') as HTMLElement
-  const actions = veil.querySelector('.rit-actions') as HTMLElement
-  const okBtn = veil.querySelector('[data-ok]') as HTMLButtonElement
-  const close = (): Promise<void> =>
-    new Promise((resolve) => {
-      actions.style.display = ''
-      okBtn.addEventListener(
-        'click',
-        () => {
-          veil.remove()
-          resolve()
-        },
-        { once: true },
-      )
-    })
-  return {
-    step(label: string): RitualStep {
-      const el = document.createElement('div')
-      el.className = 'rit-step run'
-      el.textContent = label
-      log.appendChild(el)
-      return {
-        el,
-        ok(msg?: string) {
-          el.className = 'rit-step ok'
-          if (msg) el.textContent = msg
-        },
-        err(msg: string) {
-          el.className = 'rit-step err'
-          el.textContent = msg
-        },
-      }
-    },
-    finish(label: string, btn: string): Promise<void> {
-      const el = document.createElement('div')
-      el.className = 'rit-step done'
-      el.textContent = label
-      log.appendChild(el)
-      okBtn.textContent = btn
-      return close()
-    },
-    fail(msg: string, btn = 'Close'): Promise<void> {
-      const el = document.createElement('div')
-      el.className = 'rit-step err'
-      el.textContent = msg
-      log.appendChild(el)
-      okBtn.textContent = btn
-      return close()
-    },
-  }
-}
-
 
 function biographyStrip(): string {
   return (
@@ -3201,7 +2681,7 @@ function chapterClose(): ChapterClose {
 let pushedClose = ''
 let pushedClosePromise: Promise<void> = Promise.resolve()
 function pushChapterClose(): Promise<void> {
-  if (!session || LOCAL_LIFE) return Promise.resolve()
+  if (!session || LOCAL_LIFE || paidCents === null) return Promise.resolve()
   const c = chapterClose()
   // The machine ledger scores finished lives after the final interlude.
   const record = st.phase === 'epilogue' && st.chapter + 1 === CHAPTERS.length
@@ -3235,6 +2715,10 @@ function pushChapterClose(): Promise<void> {
 /** Move the biography into the next chapter (or the finale) — the old #next flow. */
 function proceedNext(): void {
   document.querySelector('.takeover')?.remove()
+  if (!isEntitled()) {
+    renderFilingGate()
+    return
+  }
   if (st.chapter + 1 >= CHAPTERS.length) {
     // The last company's interlude still plays — the years after, then the record closes.
     const inter = chapterClose().ending.interlude
@@ -3281,13 +2765,27 @@ function proceedNext(): void {
 
   const inter = c.ending.interlude
   const nextCh = CONTENT.chapters[st.company.id]
-  const pro = nextCh?.prologue ?? []
-  const screens: { kicker?: string; title?: string; prose: string; art?: string; bg?: string; score?: string }[] = []
-  if (inter) screens.push({ kicker: inter.kicker, title: inter.title, prose: inter.prose, art: inter.art, bg: inter.bg, score: 'film' })
-  for (const p of pro) screens.push({ kicker: p.kicker, title: p.title, prose: p.prose, art: p.art, bg: p.bg, score: nextCh?.score })
-  if (screens.length)
-    showScreens(screens, () => render(), 'Begin →', CONTENT.chapters[st.company.id]?.dateline)
-  else render()
+  const pro = (nextCh?.prologue ?? []).map((p) => ({
+    kicker: p.kicker,
+    title: p.title,
+    prose: p.prose,
+    art: p.art,
+    bg: p.bg,
+    score: nextCh?.score,
+  }))
+  const playPrologue = (): void => {
+    if (pro.length) showScreens(pro, () => render(), 'Begin →', nextCh?.dateline)
+    else render()
+  }
+  if (inter) {
+    showScreens(
+      [{ kicker: inter.kicker, title: inter.title, prose: inter.prose, art: inter.art, bg: inter.bg, score: 'film' }],
+      playPrologue,
+      pro.length ? 'Continue →' : 'Begin →',
+    )
+  } else {
+    playPrologue()
+  }
 }
 
 function achievementsHtml(c: ChapterClose): string {
@@ -3401,13 +2899,13 @@ function showChapterReport(): void {
     </div>
     ${achievementsHtml(c)}
     ${reportCastHtml()}
-    ${LOCAL_LIFE ? '' : communityShellHtml(c)}
+    ${LOCAL_LIFE || !isEntitled() ? '' : communityShellHtml(c)}
     <div class="tk-actions">${cta}
-      ${LOCAL_LIFE ? '' : '<a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}
+      ${LOCAL_LIFE || !isEntitled() ? '' : '<a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}
     </div>
   `)
   document.getElementById('next')?.addEventListener('click', proceedNext)
-  if (!LOCAL_LIFE) void fillCommunity(c)
+  if (!LOCAL_LIFE && isEntitled()) void fillCommunity(c)
 }
 
 let filmPlayedFor = ''
@@ -3445,7 +2943,6 @@ function showEpilogue(carry?: TransitionCarry): void {
 function renderEpilogue(carry?: TransitionCarry): void {
   // A closed company can have an empty queue or a queued film. Neither is playable.
   cancelHold()
-  finishTyping()
   app.innerHTML = ''
   showEpilogue(carry)
 }
@@ -3511,13 +3008,20 @@ function renderWelcome(saved: Save | null, entitled = false, syncOnResume = fals
   // The desktop app IS the game: no marketing — straight to the title.
   if (!saved && !session && !LOCAL_LIFE) {
     resetStage()
-    renderLanding(app, () => {
-      document.querySelector('.landing')?.remove()
-      renderConnect(
-        () => renderWelcome(null),
-        () => void enterAsFounder(),
-      )
-    })
+    renderLanding(
+      app,
+      () => {
+        document.querySelector('.landing')?.remove()
+        startNewLife()
+      },
+      () => {
+        document.querySelector('.landing')?.remove()
+        renderConnect(
+          () => renderWelcome(null),
+          () => void enterAsFounder(),
+        )
+      },
+    )
     return
   }
   // The title screen hums the film bed once the first gesture unlocks audio.
@@ -3531,18 +3035,27 @@ function renderWelcome(saved: Save | null, entitled = false, syncOnResume = fals
         ? `${chapter}, INC. has closed its chapter. Read the outcome.`
         : `The biography is open to the last page you wrote — ${chapter}, INC., ${clockLabel(saved.st).toLowerCase()}.`
     takeover(`
-      <div class="tk-kicker">A NARRATIVE FOUNDER SAGA</div>
+      <div class="tk-kicker">${isEntitled() ? 'A NARRATIVE FOUNDER SAGA' : 'FREE PREVIEW'}</div>
       <h1 class="tk-title">FATE, INC.</h1>
       <p class="tk-body">${page}</p>
-      <button class="cta" id="wlContinue">${phase === 'complete' ? 'View record' : 'Continue'} →</button>
-      <div class="tk-id">${canWithdraw(saved.st) ? 'You can still withdraw from the company menu before answering Tomás or closing Hyperchute.' : 'One signature, one life. This biography is permanent.'}</div>
+      <div class="tk-actions">
+        <button class="cta" id="wlContinue">${phase === 'complete' ? 'View record' : 'Continue'} →</button>
+        ${!session && !LOCAL_LIFE ? '<button class="tk-link" id="wlSignIn">Sign in with passkey</button>' : ''}
+      </div>
+      <div class="tk-id">${isEntitled() ? 'One signature, one life. This biography is permanent.' : 'Play free through the opening weeks. Incorporate at Tomás’s office to continue.'}</div>
       ${signedRowHtml()}`)
     document.getElementById('wlContinue')?.addEventListener('click', () => {
       st = saved.st
       transcript = saved.transcript
-      if (session) persist(syncOnResume)
+      if (session && paidCents !== null) persist(syncOnResume)
       renderedChapter = -1
       render()
+    })
+    document.getElementById('wlSignIn')?.addEventListener('click', () => {
+      renderConnect(
+        () => renderWelcome(saved),
+        () => void enterAsFounder(),
+      )
     })
     wireLogout()
     return
@@ -3575,27 +3088,118 @@ ${INTRO}</p>
   wireLogout()
 }
 
+/** The incorporation gate — shown when a free preview reaches Tomás's office. */
+function renderFilingGate(): void {
+  cancelHold()
+  document.querySelector('.takeover')?.remove()
+  app.innerHTML = ''
+  setStage({ mood: 'film', ambience: null, tension: false })
+  if (session) {
+    renderIncorporation()
+    return
+  }
+  takeover(`
+    <div class="tk-kicker">THE INCORPORATION</div>
+    <h1 class="tk-title">READY TO INCORPORATE?</h1>
+    <p class="tk-body">You’ve played the opening weeks free. Create a passkey and pay $20 once — or claim a free filing with a $FATE or Bureaucrats snapshot wallet — to keep your biography going. Your choices so far are saved on this device.</p>
+    <div class="tk-actions">
+      <button class="cta" id="gateSign">Create passkey / Sign in →</button>
+    </div>
+    <div class="tk-id">One signature, one life. Three companies. Nothing else to buy, ever.</div>
+  `)
+  document.getElementById('gateSign')?.addEventListener('click', () => {
+    renderConnect(
+      () => renderFilingGate(),
+      () => void enterAsFounder(),
+    )
+  })
+}
+
+function readTrialSave(): Save | null {
+  try {
+    return load(TRIAL_UID)
+  } catch {
+    try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
+    return null
+  }
+}
+
+function clearTrialSave(): void {
+  try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
+}
+
 /** The incorporation — a checkout, not a menu. The filing fee clears on
- *  Whop's embedded checkout (card, Apple Pay, Google Pay); the receipt is
- *  verified server-side (/api/whop) before the biography opens. */
+ *  Whop's embedded checkout (card, Apple Pay, Google Pay) or via a one-time
+ *  $FATE / Bureaucrats snapshot signature (/api/claim). */
 function renderIncorporation(): void {
+  document.querySelector('.takeover')?.remove()
   takeover(`
     <div class="tk-kicker">THE INCORPORATION</div>
     <h1 class="tk-title">THE FILING FEE</h1>
-    <p class="tk-body">Incorporate your company to play FATE. One payment opens the whole biography — three companies, one life. There is nothing else to buy, ever.</p>
+    <p class="tk-body">One payment opens the full biography — three companies, one life, nothing else to buy. Your opening weeks carry straight in.</p>
     <div class="inv">
       <div class="inv-row"><span>One life · three companies</span><b>$20.00</b></div>
-      <div class="inv-sub">Withdraw for a full refund until you answer Tomás about legal terms or close your first company, whichever comes first.</div>
+      <div class="inv-sub">One-time filing fee. Paid via Whop (card, Apple Pay, Google Pay).</div>
       <div class="whopbox" id="whopBox"><div class="whopwait">Opening the register…</div></div>
       <div class="werr" id="payErr"></div>
     </div>
+    <button type="button" class="tk-link claim-toggle" id="claimToggle">Hold $FATE or a Bureaucrat? Claim a free filing →</button>
+    <div id="claimHost" hidden></div>
     ${signedRowHtml()}
   `)
   wireLogout()
 
   const err = document.getElementById('payErr')
-  // Whop calls this the instant the card clears; the server checks the receipt.
   const uid = session?.user.id
+  const finishUnlock = async (): Promise<void> => {
+    if (!uid || session?.user.id !== uid) return
+    paidCents = await feeCents(uid)
+    if (paidCents === null) throw new Error('Could not verify your filing.')
+    const remote = await cloudLoad(uid)
+    if (session?.user.id !== uid) return
+    document.querySelector('.takeover')?.remove()
+    if (remote) {
+      renderWelcome(validateSave(remote as Save), true)
+      return
+    }
+    const localTrial = readTrialSave()
+    let localUid: Save | null = null
+    try { localUid = load(uid) } catch { localUid = null }
+    const carry = localUid ?? localTrial
+    if (carry) {
+      st = carry.st
+      transcript = carry.transcript
+      clearTrialSave()
+      persist(true)
+      renderedChapter = -1
+      render()
+    } else if (st?.company) {
+      clearTrialSave()
+      persist(true)
+      renderedChapter = -1
+      render()
+    } else {
+      startNewLife()
+    }
+  }
+
+  const toggle = document.getElementById('claimToggle')
+  const host = document.getElementById('claimHost')
+  let claimMounted = false
+  toggle?.addEventListener('click', () => {
+    if (!host || !uid) return
+    host.hidden = !host.hidden
+    if (!host.hidden && !claimMounted) {
+      claimMounted = true
+      mountClaimPanel(host, uid, () => {
+        void finishUnlock().catch((ex) => {
+          if (err) err.textContent = ex instanceof Error ? ex.message : String(ex)
+        })
+      })
+    }
+  })
+
+  // Whop calls this the instant the card clears; the server checks the receipt.
   let processing = false
   ;(window as unknown as Record<string, unknown>).fateFeePaid = async (_plan: string, receipt: string) => {
     if (processing || !uid || uid !== session?.user.id || !err?.isConnected) return
@@ -3603,23 +3207,19 @@ function renderIncorporation(): void {
     err.textContent = 'Filing…'
     try {
       await claimFeeReceipt(String(receipt ?? ''), uid)
-      paidCents = await feeCents(uid)
-      if (paidCents === null) throw new Error('Could not verify the payment.')
-      // A different tab may have started the biography while checkout was open.
-      const remote = await cloudLoad(uid)
-      if (!err.isConnected || session?.user.id !== uid) return
-      if (remote) renderWelcome(validateSave(remote as Save), true)
-      else startNewLife()
+      await finishUnlock()
     } catch (ex) {
+      processing = false
       err.textContent = `${ex instanceof Error ? ex.message : String(ex)} Reload to check your filing before paying again.`
     }
   }
   const box = document.getElementById('whopBox')
-  if (box) {
+  if (box && uid) {
     box.innerHTML = ''
     const mount = document.createElement('div')
     mount.setAttribute('data-whop-checkout-plan-id', WHOP_PLAN_ID)
     mount.setAttribute('data-whop-checkout-theme', 'dark')
+    mount.setAttribute('data-whop-checkout-metadata', JSON.stringify({ user_id: uid }))
     mount.setAttribute('data-whop-checkout-on-complete', 'fateFeePaid')
     box.appendChild(mount)
   }
@@ -3715,13 +3315,21 @@ async function enterAsFounder(): Promise<void> {
         paidCents = await feeCents(uid)
         if (paidCents === null) throw new Error('Payment confirmation is pending. Please retry.')
       }
-      const entitled = !!remote || paidCents !== null
-      // Withdrawal removes the paid record. An old device cache alone cannot reopen it.
-      const best = entitled ? pickSave(local, remote) as Save | null : null
-      renderWelcome(best, entitled, best !== remote || remote?.st !== loaded?.st)
+      const entitled = paidCents !== null
+      let best = entitled ? (pickSave(local, remote) as Save | null) : null
+      let adoptedTrial = false
+      if (entitled && !best) {
+        const trial = readTrialSave()
+        if (trial) {
+          best = trial
+          adoptedTrial = true
+          clearTrialSave()
+        }
+      }
+      renderWelcome(best, entitled, adoptedTrial || best !== remote || remote?.st !== loaded?.st)
       return
     }
-    const saved = LOCAL_LIFE ? load(LOCAL_UID) : null
+    const saved = LOCAL_LIFE ? load(LOCAL_UID) : readTrialSave()
     if (DEV_DEMO) {
       if (saved) {
         st = saved.st
@@ -3747,6 +3355,7 @@ async function enterAsFounder(): Promise<void> {
 }
 
 function startNewLife(skipPrologue = false): void {
+  warmArt()
   resetStage() // a new life starts from silence — no room carries over
   filmPlayedFor = ''
   pushedClose = ''
@@ -3779,117 +3388,6 @@ function render(): void {
       renderComplete()
       break
   }
-}
-
-// ---- actions ----------------------------------------------------------------
-
-function choose(index: number): void {
-  if (stageMode() === 'drama') {
-    chooseDrama(index)
-    return
-  }
-  if (st.phase !== 'playing' || typing) return
-  const story = document.getElementById('story')!
-  const sceneId = st.company.queue[0]
-  const beforeEpoch = st.epoch
-  const scene = liveScene(sceneId)
-  const choice = scene.choices[index]
-  if (!choice || !choiceLegal(st, choice) || scene.confrontation?.length) return
-  if (choice.foley) foley(choice.foley as Parameters<typeof foley>[0])
-
-  // Grey the picked button in place; remove its siblings.
-  const container = pendingEl
-  if (container) {
-    container.style.visibility = 'visible'
-    container.querySelectorAll('.choice').forEach((b) => {
-      if ((b as HTMLElement).dataset.i === String(index)) {
-        b.classList.add('picked')
-        b.setAttribute('disabled', '')
-      } else b.remove()
-    })
-  }
-  // Everything on screen joins history — beats, bridges, outcomes, week marks.
-  for (const el of Array.from(story.children)) el.classList.add('past')
-
-  st = reduce(CONTENT, st, { t: 'choose', index })
-
-  refreshRail()
-  applyStage()
-
-  // record the beat for persistence
-  transcript.push({
-    kind: 'scene',
-    title: scene.title,
-    speakerName: scene.speaker ? CONTENT.characters[scene.speaker]?.name : 'THE WORLD',
-    prose: scene.prose,
-    leadIn: scene.leadIn,
-  })
-  transcript.push({ kind: 'you', text: choice.label, pills: effectPills(choice.effects) })
-
-  // What the choice did lands as quiet pills under the greyed button — the
-  // header moves too, but cause and effect belong in the stream.
-  let pillsEl: HTMLElement | null = null
-  {
-    const pills = transcript[transcript.length - 1].pills
-    if (pills?.length) {
-      const tpl = document.createElement('template')
-      tpl.innerHTML = pillsHtml(pills, true)
-      pillsEl = tpl.content.firstElementChild as HTMLElement
-      container?.after(pillsEl)
-    }
-  }
-
-  // Outcome prose continues the story below the greyed decision — same stream,
-  // same voice; it types with everything that follows.
-  let lastNew: HTMLElement | null = null
-  const preSegs: { el: HTMLElement; text: string }[] = []
-  if (choice.result) {
-    transcript.push({ kind: 'outcome', prose: choice.result })
-    const tpl = document.createElement('template')
-    tpl.innerHTML = `<div class="outcome"></div>`
-    const el = tpl.content.firstElementChild as HTMLElement
-    ;(pillsEl ?? container)?.after(el)
-    lastNew = el
-    if (st.phase === 'epilogue') el.textContent = choice.result
-    else preSegs.push({ el, text: choice.result })
-  }
-
-  if (st.phase === 'epilogue') {
-    persist()
-    renderEpilogue({ outcome: choice.result, prevArtId: scene.art ?? scene.speaker ?? null, prevIsPortrait: !scene.art && !!scene.speaker })
-    return
-  }
-
-  if (st.epoch > beforeEpoch) {
-    const filler = weekFillerText(st.epoch - beforeEpoch)
-    // Payroll cleared while the week turned — stamp what's left in the account.
-    const bank = st.company.treasury < 0 ? `OVERDRAWN ${fmtMoney(st.company.treasury)}` : `BANK ${fmtMoney(st.company.treasury)}`
-    transcript.push({ kind: 'week', text: clockLabel(), filler, bank })
-    const wk = document.createElement('template')
-    wk.innerHTML = `<div class="weekbeat"><div class="weekmark">— ${clockLabel()} · ${bank} —</div>${
-      filler ? `<div class="filler"></div>` : ''
-    }</div>`
-    const el = wk.content.firstElementChild as HTMLElement
-    ;(lastNew ?? pillsEl ?? container)?.after(el)
-    lastNew = el
-    // the filler streams ahead of the next beat instead of popping in
-    const fillerEl = el.querySelector('.filler') as HTMLElement | null
-    if (fillerEl && filler) preSegs.push({ el: fillerEl, text: filler })
-  }
-
-  persist()
-  const nextId = st.company.queue[0]
-  if (nextId) {
-    const next = liveScene(nextId)
-    if (next.kind === 'cutscene' || next.confrontation?.length) {
-      renderPlaying({ outcome: choice.result, prevArtId: scene.art ?? scene.speaker ?? null, prevIsPortrait: !scene.art && !!scene.speaker })
-      return
-    }
-    mountScene(story, nextId, preSegs)
-  } else {
-    for (const s of preSegs) s.el.textContent = s.text
-  }
-  lastNew?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 // ---- boot --------------------------------------------------------------------
@@ -3972,13 +3470,7 @@ function armCrashScreen(): void {
 
 async function boot(): Promise<void> {
   armCrashScreen()
-  warmArt()
   igniteOnFirstGesture()
-  try {
-    localStorage.removeItem('fate-theme') // the look is authored now; old prefs are void
-  } catch {
-    /* ignore */
-  }
   if (!LOCAL_LIFE) session = await getSession()
   await enterAsFounder()
 }

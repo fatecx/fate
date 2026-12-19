@@ -38,7 +38,6 @@ export const TELEPORT_SCENE_BEDS: Record<string, SoundDef> = {
   t_farrokh_dark: { id: 'scn_t_farrokh_dark', gain: 0.38, seconds: 4, prompt: E('Chalk scratches equations on a board late at night, stops mid-line, a long exhale.') },
   t_farrokh_break: { id: 'scn_t_farrokh_break', gain: 0.4, seconds: 4, prompt: E('A chair pushes back slowly on concrete, a badge and lanyard set down gently on a table.') },
   t_b_farrokh_leaves: { id: 'scn_t_b_farrokh_leaves', gain: 0.38, seconds: 4, prompt: E('A cardboard box is taped shut with two strips, footsteps recede across a hangar floor.') },
-  t_jonah: { id: 'scn_t_jonah', gain: 0.42, seconds: 4, prompt: E('A telemetry alarm chirps once and cuts out, followed by absolute radio silence and one shaken breath.') },
   t_telemetry: { id: 'scn_t_telemetry', gain: 0.38, seconds: 4, prompt: E('A recording rewinds with a soft whir and replays the same two seconds, twice, in a silent room.') },
   t_halcyon_squeeze: { id: 'scn_t_halcyon_squeeze', gain: 0.38, seconds: 3, prompt: E('A printer pushes out one machine-generated page at 3 a.m., alone in a dark office.') },
   // ---- ACT THREE ----

@@ -213,7 +213,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           'The $600 million wire lands in one transfer that briefly flags your bank’s fraud desk. Rashid celebrates with pomegranate juice. The territory clause on page nine goes straight into your signed closing binder, and Katarina Volkov starts a fresh notebook.',
       },
       {
-        label: 'Refuse Aurelia and raise $350M. Spend $40M of your cash.',
+        label: 'Refuse Aurelia and raise $350M for 10% equity.',
         effects: [
           { e: 'treasury', d: 350000000 },
           { e: 'meet', who: 'rashid' },
@@ -236,7 +236,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_ports',
     title: 'THE BUYING SPREE',
     prose:
-      'The shipyards send their first invoice and wait for your $390 million payment to start the build. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, every single asset sits within nine hundred kilometers of your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
+      'The shipyards send their first invoice and wait for your $390 million payment to start the build. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, those assets sit across the major shipping and data lanes feeding your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
     choices: [{ label: 'Pay the $390M construction bill', effects: [{ e: 'treasury', d: -390000000 }], goto: 's_uproot' }],
   },
   {

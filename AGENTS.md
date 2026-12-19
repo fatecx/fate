@@ -6,7 +6,7 @@ Rules for any agent (Claude or otherwise) working in this repo.
 
 - **Push straight to `main`.** No PRs, no "should I push?" — commit → push. Push to main = the record.
 - **Never start localhost dev servers** to "test" — the deliverable is code + docs in the repo.
-- **Hosting**: Render by default when the game ships, unless told otherwise.
+- **Hosting**: Vercel (`fate.cx`, team `buxors`).
 - **Naming**: new services/repos get single bare words (`fate`, `memo`). Never `fate-something`.
 - **Superset is source of truth**: this repo lives at `~/.superset/projects/fate`.
 - **Sandbox**: run new/untrusted tools through `vet` before host install.

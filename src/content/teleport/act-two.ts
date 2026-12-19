@@ -294,7 +294,7 @@ export const ACT_TWO: readonly SceneDef[] = [
             flashTone: 'good',
           },
           {
-            label: '“We already agreed how to fill this seat. Read the clause.”',
+            label: '“Check the contract we signed. Both sides live with it.”',
             swing: 1,
             effects: [{ e: 'rel', who: 'hale', resp: 1 }, { e: 'stress', d: 1 }],
             reply: '“All right.” Hale reaches for the signed copy. “Both sides live with what’s in there.”',
@@ -538,9 +538,6 @@ export const ACT_TWO: readonly SceneDef[] = [
     },
     art: 'world_nadia_frames',
     stakes: 'crisis',
-    timerSec: 14,
-    timeoutChoice: 1,
-    timeoutLine: 'You hesitated over your coffee, and your PR team sent out a canned statement.',
     title: 'FRAME BY FRAME',
     speaker: 'nadia',
     leadIn:
@@ -672,12 +669,11 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'farrokh_stays', v: true },
           { e: 'rel', who: 'farrokh', aff: 3, resp: 3 },
           { e: 'revenue', d: -8000 },
-          { e: 'rel', who: 'hale', aff: -2 },
           { e: 'stress', d: 4 },
           { e: 'score', d: 2 },
         ],
         result:
-          'Revenue drops right away, and Hale calls from ALEPH to question the decision. You put the 2.61 counter on the home page, and Omid gets back to work in the corner office.',
+          'Revenue drops right away, and your investors call to question the decision. You put the 2.61 counter on the home page, and Omid gets back to work in the corner office.',
       },
       {
         label: 'Option two: pay $400,000 to buy Omid out',
@@ -718,6 +714,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         effects: [
           { e: 'flag', scope: 'company', key: 'farrokh_mended', v: true },
           { e: 'flag', scope: 'company', key: 'blend_labeled', v: true },
+          { e: 'clearFlag', scope: 'company', key: 'blend_tourism' },
           { e: 'clearFlag', scope: 'company', key: 'blend_full' },
           { e: 'rel', who: 'farrokh', aff: 2, resp: 2 },
           { e: 'stress', d: 6 },
@@ -809,6 +806,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       },
       {
         label: 'Pay $350,000 to settle and seal the log',
+        requires: { k: 'treasury', cmp: 'gte', v: 350000 },
         effects: [
           { e: 'treasury', d: -350000 },
           { e: 'flag', scope: 'company', key: 'log_sealed', v: true },

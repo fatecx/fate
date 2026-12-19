@@ -30,7 +30,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
           'You sign the loan papers at midnight, pledging your hardware and patents as collateral. The lender wants the serial number of every machine in the hangar before the bank opens.',
       },
       {
-        label: 'Take June’s $900,000 down round for 8% equity',
+        label: 'Take June’s $900,000 rescue round for 8% equity',
         requires: {
           k: 'all',
           of: [
@@ -83,6 +83,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     choices: [
       {
         label: 'Pay $30,000 for three weeks of cover',
+        requires: { k: 'treasury', cmp: 'gte', v: 30000 },
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -30000 },

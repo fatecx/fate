@@ -64,9 +64,11 @@ const community = {
 writeFileSync(join(simDir, 'community.json'), JSON.stringify(community, null, 1))
 
 // Idempotent seed SQL: replaces the whole baseline in one transaction.
+const sqlStr = (s: string): string => `'${s.replace(/'/g, "''")}'`
 const values = rows
-  .map((r) => `('${r.company}','${r.scene.replace(/'/g, "''")}',${r.choice},${r.n})`)
+  .map((r) => `(${sqlStr(r.company)},${sqlStr(r.scene)},${r.choice},${r.n})`)
   .join(',\n')
+const insertSql = rows.length ? `insert into public.decision_baseline (company, scene, choice, n) values\n${values};` : ''
 const sql = `begin;
 create table if not exists public.decision_baseline (
   company text not null,
@@ -77,8 +79,7 @@ create table if not exists public.decision_baseline (
 );
 alter table public.decision_baseline enable row level security;
 truncate public.decision_baseline;
-insert into public.decision_baseline (company, scene, choice, n) values
-${values};
+${insertSql}
 create or replace function public.decision_split(p_company text)
  returns table(scene text, choice integer, n bigint)
  language sql stable security definer

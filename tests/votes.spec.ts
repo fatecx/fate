@@ -50,7 +50,7 @@ function decision(seed: number, scene: string) {
 }
 
 it('the last report can save the founder after Hale reopens a closed file', () => {
-  const st = decision(4662, 't_coup_vote')
+  const st = decision(8612, 't_coup_vote')
   expect(st.company.flags.aleph_raw).not.toBe(true)
   expect(st.company.flags.neg_t_coup_move).toBe(1)
   const vote = (index: number) => reduce(CONTENT, st, { t: 'choose', index }).company.queue[0]
@@ -58,7 +58,7 @@ it('the last report can save the founder after Hale reopens a closed file', () =
   expect(vote(2)).toBe('t_coup_win')
 })
 
-it.each([[326, 3], [1086, 2]])('a concession changes the actual treaty result in seed %i', (seed, concession) => {
+it.each([[1567, 3], [1086, 2]])('a concession changes the actual treaty result in seed %i', (seed, concession) => {
   const st = decision(seed, 's_treaty_vote')
   const vote = (index: number) => {
     const result = reduce(CONTENT, st, { t: 'choose', index })

@@ -1,15 +1,6 @@
 /**
- * The sound stage — three decks over WebAudio, all reads, no writes:
- *
- *   MUSIC     mood bed derived from BIG state only (act, endgame, film) +
- *             a tension stem layered in when meters go red. Slow crossfades.
- *   AMBIENCE  diegetic room tone keyed by the scene's `ambience` id. Fast
- *             crossfades — you walked through a door.
- *   STINGERS  one-shots (the bell, film hits, chapter close).
- *
- * Laws: the engine decides, this file only listens. Missing files are
- * silence — audio never blocks play. Autoplay ignition happens on the first
- * user gesture. One switch (SOUND ON/OFF) persists in localStorage.
+ * The sound stage — WebAudio decks, all reads, no writes.
+ * Missing files are silence — audio never blocks play.
  */
 import { AMBIENCE, MOODS, TENSION, STINGERS, FOLEY, SCENE_BEDS } from '../content/sound'
 import type { SoundDef } from '../content/sound'
@@ -19,14 +10,12 @@ const SOUND_KEY = 'fate-sound'
 const MUSIC_FADE = 2.5
 const AMB_FADE = 1.6
 const TENSION_FADE = 2.5
-/** Crossfade between takes of the same mood — the hum breathes, never loops. */
 const TAKE_XFADE = 3.5
-/** Films are CUTS, not modulations: into one, sound drops near-instantly and
- *  the film bed lands under the sting; out of one, the room returns quickly. */
 const CUT_OUT = 0.25
 const CUT_IN = 0.6
 const FILM_EXIT_OUT = 0.6
 const FILM_EXIT_IN = 1.2
+const AMB_GONE_BY = 13
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -36,23 +25,20 @@ interface Lane {
   src: AudioBufferSourceNode
   gain: GainNode
   id: string
+  file: string
 }
 
+let stageGen = 0
 let musicLane: Lane | null = null
 let ambLane: Lane | null = null
-let accentLane: Lane | null = null
 let tensionLane: Lane | null = null
 let tensionOn = false
 
 let wantMood: string | null = null
-/** Stable key for take pick — a scene id. Same key, same take, forever. */
 let wantTakeKey = ''
-let curTakeKey = ''
-/** Ambience candidates in priority order: scene bed, then room bed. */
 let wantAmbChain: SoundDef[] = []
 let wantAmbKey = ''
 let curAmbKey = ''
-let wantAccent: string | null = null
 let wantTension = false
 
 export function soundEnabled(): boolean {
@@ -71,8 +57,11 @@ export function setSoundEnabled(on: boolean): void {
     /* ignore */
   }
   if (!master || !ctx) return
-  master.gain.cancelScheduledValues(ctx.currentTime)
-  master.gain.linearRampToValueAtTime(on ? 1 : 0, ctx.currentTime + 0.4)
+  const now = ctx.currentTime
+  master.gain.cancelScheduledValues(now)
+  master.gain.setValueAtTime(master.gain.value, now)
+  master.gain.linearRampToValueAtTime(on ? 1 : 0, now + 0.4)
+  if (on) void reconcile()
 }
 
 function ensureCtx(): AudioContext | null {
@@ -89,58 +78,24 @@ function ensureCtx(): AudioContext | null {
 }
 
 function loadBuffer(id: string): Promise<AudioBuffer | null> {
-  let p = buffers.get(id)
-  if (p) return p
-  p = fetch(sfxUrl(id))
+  const cached = buffers.get(id)
+  if (cached) {
+    // True LRU: move hit to the most-recent slot.
+    buffers.delete(id)
+    buffers.set(id, cached)
+    return cached
+  }
+  const p = fetch(sfxUrl(id))
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
     .then((ab) => (ctx ? ctx.decodeAudioData(ab) : null))
-    .catch(() => null) // missing bed = silence, play continues
-  // Keep recent cues. Decoded, the full soundtrack can occupy over a gigabyte.
+    .catch(() => {
+      // Do not permanently poison the cache on a transient network failure.
+      if (buffers.get(id) === p) buffers.delete(id)
+      return null
+    })
   if (buffers.size >= 12) buffers.delete(buffers.keys().next().value!)
   buffers.set(id, p)
   return p
-}
-
-/** Rooms play ONCE per scene, briefly — an establishing breath: fade in, hold
- *  a few seconds, gone. The music carries the room after. If this still reads
- *  as busy, the next step is removal, not another knob. */
-const AMB_HOLD_ONCE = 6
-const AMB_GONE_BY = 13
-/** Accent lane level relative to its bed's own gain — seasoning, not a duet. */
-const ACCENT_MIX = 0.35
-
-/** Start a lane. Loop mode for music/tension; 'once' plays a single take with
- *  a scheduled tail fade. Returns null when the file is absent. */
-async function startLoop(def: SoundDef, fade: number, mode: 'loop' | 'once' = 'loop'): Promise<Lane | null> {
-  const c = ensureCtx()
-  if (!c || !master) return null
-  const buf = await loadBuffer(def.id)
-  if (!buf || !c) return null
-  const src = c.createBufferSource()
-  src.buffer = buf
-  const gain = c.createGain()
-  gain.gain.value = 0
-  src.connect(gain)
-  gain.connect(master)
-  const t0 = c.currentTime
-  const g = gain.gain
-  if (mode === 'loop') {
-    src.loop = true
-    // Skip encoder padding at the seam so mp3 loops don't click.
-    src.loopStart = Math.min(0.12, buf.duration / 8)
-    src.loopEnd = buf.duration - Math.min(0.12, buf.duration / 8)
-    // Random entry point: the same bed never opens on the same phrase twice.
-    const span = Math.max(0, src.loopEnd - src.loopStart - 0.5)
-    src.start(0, src.loopStart + Math.random() * span)
-    g.linearRampToValueAtTime(def.gain, t0 + fade)
-  } else {
-    src.start(0)
-    g.linearRampToValueAtTime(def.gain, t0 + fade)
-    g.linearRampToValueAtTime(def.gain, t0 + fade + AMB_HOLD_ONCE)
-    g.linearRampToValueAtTime(0, t0 + Math.min(buf.duration, AMB_GONE_BY))
-    src.stop(t0 + Math.min(buf.duration, AMB_GONE_BY) + 0.3)
-  }
-  return { src, gain, id: def.id }
 }
 
 function stopLane(lane: Lane | null, fade: number): void {
@@ -160,7 +115,38 @@ function stopLane(lane: Lane | null, fade: number): void {
   }, fade * 1000 + 120)
 }
 
-// ---- the music cycle: one assigned take, looped — never a shuffle ------------
+async function startLoop(def: SoundDef, fade: number, mode: 'loop' | 'once', gen: number): Promise<Lane | null> {
+  const c = ensureCtx()
+  if (!c || !master) return null
+  const buf = await loadBuffer(def.id)
+  if (!buf || !c || !master || gen !== stageGen) return null
+  const src = c.createBufferSource()
+  src.buffer = buf
+  const gain = c.createGain()
+  const g = gain.gain
+  const t0 = c.currentTime
+  g.setValueAtTime(0, t0)
+  src.connect(gain)
+  gain.connect(master)
+  if (mode === 'loop') {
+    src.loop = true
+    src.loopStart = Math.min(0.12, buf.duration / 8)
+    src.loopEnd = buf.duration - Math.min(0.12, buf.duration / 8)
+    const span = Math.max(0, src.loopEnd - src.loopStart - 0.5)
+    src.start(0, src.loopStart + Math.random() * span)
+    g.linearRampToValueAtTime(def.gain, t0 + fade)
+  } else {
+    const total = Math.max(0.2, Math.min(buf.duration, AMB_GONE_BY))
+    const inEnd = Math.min(fade, total * 0.35)
+    const holdEnd = Math.max(inEnd, total - Math.min(2.0, total * 0.35))
+    src.start(0)
+    g.linearRampToValueAtTime(def.gain, t0 + inEnd)
+    g.setValueAtTime(def.gain, t0 + holdEnd)
+    g.linearRampToValueAtTime(0, t0 + total)
+    src.stop(t0 + total + 0.25)
+  }
+  return { src, gain, id: def.id, file: def.id }
+}
 
 let takeTimer = 0
 
@@ -184,63 +170,60 @@ function isFilmId(id: string | null): boolean {
   return Object.values(MOODS).some((m) => m.id === id && m.film)
 }
 
-/** Play the assigned take of the mood. Recursion is guarded by lane identity:
- *  a mood change orphans the timer chain. */
-async function startMusicCycle(def: SoundDef, fadeIn: number): Promise<Lane | null> {
+async function startMusicCycle(def: SoundDef, file: string, fadeIn: number, gen: number): Promise<Lane | null> {
   const c = ensureCtx()
   if (!c || !master) return null
-  const total = def.takes ?? 1
-  const n = takeIndex(wantTakeKey || def.id, total)
-  let buf = await loadBuffer(takeFile(def, n))
-  if (!buf && n !== 1) {
-    buf = await loadBuffer(def.id)
-  }
-  if (!buf || !c) return null
+  let buf = await loadBuffer(file)
+  if (!buf && file !== def.id) buf = await loadBuffer(def.id)
+  if (!buf || !c || !master || gen !== stageGen) return null
   const src = c.createBufferSource()
   src.buffer = buf
   const gain = c.createGain()
-  gain.gain.value = 0
+  const t0 = c.currentTime
+  gain.gain.setValueAtTime(0, t0)
   src.connect(gain)
   gain.connect(master)
-  // Picture scores loop the trimmed meat in place. Play-scene drones still
-  // cycle takes via the timer below — the hum breathes, never a hard seam.
   if (def.film) {
     src.loop = true
     src.loopStart = Math.min(0.12, buf.duration / 8)
     src.loopEnd = buf.duration - Math.min(0.12, buf.duration / 8)
   }
   src.start(0)
-  gain.gain.linearRampToValueAtTime(def.gain, c.currentTime + fadeIn)
-  const lane: Lane = { src, gain, id: def.id }
+  gain.gain.linearRampToValueAtTime(def.gain, t0 + fadeIn)
+  const lane: Lane = { src, gain, id: def.id, file }
   if (def.film) return lane
+  let handedOff = false
   const handoff = (): void => {
-    if (musicLane !== lane || !ctx) return
-    void startMusicCycle(def, TAKE_XFADE).then((next) => {
-      if (next && musicLane === lane) {
+    if (handedOff || musicLane !== lane || !ctx || gen !== stageGen) return
+    handedOff = true
+    void startMusicCycle(def, file, TAKE_XFADE, gen).then((next) => {
+      if (!next) return
+      if (musicLane === lane && gen === stageGen) {
         stopLane(lane, TAKE_XFADE)
         musicLane = next
+      } else {
+        stopLane(next, 0.1)
       }
     })
   }
   window.clearTimeout(takeTimer)
   takeTimer = window.setTimeout(handoff, Math.max(4000, (buf.duration - TAKE_XFADE) * 1000))
-  src.onended = handoff // background-tab timers throttle; the source itself backstops
+  src.onended = handoff
   return lane
 }
 
 let applying = false
 let refreshRequested = false
-/** Reconcile the decks with the wanted state. Serialized; latest wins. */
+
 async function reconcile(): Promise<void> {
-  if (!ctx) return
+  if (!ctx || !soundEnabled()) return
   if (applying) {
     refreshRequested = true
     return
   }
   applying = true
   refreshRequested = false
-  // The cut law: entering a picture score is abrupt; leaving one is quick;
-  // everything else modulates at musical pace.
+  const gen = stageGen
   const intoFilm = isFilmId(wantMood) && musicLane?.id !== wantMood
   const outOfFilm = isFilmId(musicLane?.id ?? null) && !isFilmId(wantMood)
   const musicOut = intoFilm ? CUT_OUT : outOfFilm ? FILM_EXIT_OUT : MUSIC_FADE
@@ -248,61 +231,75 @@ async function reconcile(): Promise<void> {
   const ambOut = intoFilm ? CUT_OUT : AMB_FADE
   const ambIn = intoFilm ? CUT_IN : AMB_FADE
   try {
-    if (wantMood !== (musicLane?.id ?? null) || wantTakeKey !== curTakeKey) {
+    const def = wantMood ? Object.values(MOODS).find((m) => m.id === wantMood) : undefined
+    const targetFile = def ? takeFile(def, takeIndex(wantTakeKey || def.id, def.takes ?? 1)) : null
+    if (targetFile !== (musicLane?.file ?? null)) {
       window.clearTimeout(takeTimer)
-      const def = wantMood ? Object.values(MOODS).find((m) => m.id === wantMood) : undefined
       stopLane(musicLane, musicOut)
       musicLane = null
-      curTakeKey = wantTakeKey
-      if (def) musicLane = await startMusicCycle(def, musicIn)
-    }
-    if (wantAmbKey !== curAmbKey) {
-      curAmbKey = wantAmbKey
-      stopLane(ambLane, ambOut)
-      ambLane = null
-      // First candidate whose file exists wins — scene bed, then room, then silence.
-      for (const def of wantAmbChain) {
-        ambLane = await startLoop(def, ambIn, 'once')
-        if (ambLane) break
+      if (def && targetFile) {
+        const next = await startMusicCycle(def, targetFile, musicIn, gen)
+        if (next) {
+          if (gen === stageGen && wantMood === def.id) musicLane = next
+          else stopLane(next, 0.1)
+        }
       }
     }
-    if (wantAccent !== (accentLane?.id ?? null)) {
-      const def = wantAccent
-        ? Object.values(AMBIENCE).find((a) => a.id === wantAccent)
-        : undefined
-      stopLane(accentLane, ambOut)
-      accentLane = null
-      // Accents season under the room: same bed library, a third the level.
-      if (def) accentLane = await startLoop({ ...def, gain: def.gain * ACCENT_MIX }, ambIn + 1, 'once')
+    if (gen !== stageGen) return
+    if (wantAmbKey !== curAmbKey) {
+      const targetKey = wantAmbKey
+      const chain = wantAmbChain.slice()
+      stopLane(ambLane, ambOut)
+      ambLane = null
+      curAmbKey = ''
+      for (const candidate of chain) {
+        const next = await startLoop(candidate, ambIn, 'once', gen)
+        if (gen !== stageGen || wantAmbKey !== targetKey) {
+          if (next) stopLane(next, 0.1)
+          break
+        }
+        if (next) {
+          ambLane = next
+          curAmbKey = targetKey
+          break
+        }
+      }
+      if (!ambLane && gen === stageGen && wantAmbKey === targetKey) curAmbKey = targetKey
     }
+    if (gen !== stageGen) return
     if (wantTension !== tensionOn) {
-      tensionOn = wantTension
-      if (wantTension && !tensionLane) tensionLane = await startLoop(TENSION, TENSION_FADE)
-      else if (!wantTension && tensionLane) {
-        stopLane(tensionLane, intoFilm ? CUT_OUT : TENSION_FADE)
-        tensionLane = null
+      if (wantTension && !tensionLane) {
+        const next = await startLoop(TENSION, TENSION_FADE, 'loop', gen)
+        if (next) {
+          if (gen === stageGen && wantTension) {
+            tensionLane = next
+            tensionOn = true
+          } else {
+            stopLane(next, 0.1)
+          }
+        }
+      } else if (!wantTension) {
+        if (tensionLane) {
+          stopLane(tensionLane, intoFilm ? CUT_OUT : TENSION_FADE)
+          tensionLane = null
+        }
+        tensionOn = false
       }
     }
   } finally {
     applying = false
   }
-  // A missing track means silence. Only a newer request warrants another pass.
   if (refreshRequested) void reconcile()
 }
 
 export interface StageState {
   mood: keyof typeof MOODS | null
   ambience: string | null
-  /** Scene id — when a bespoke scn_<id> bed exists it outranks the room. */
   scene?: string | null
-  /** Stable key for the music take. Same key, same take. */
   takeKey?: string | null
-  /** Optional second room layered low — the scene's seasoning. */
-  accent?: string | null
   tension: boolean
 }
 
-/** The one entry point: render layer describes the moment, decks follow. */
 export function setStage(s: StageState): void {
   wantMood = s.mood ? MOODS[s.mood]?.id ?? null : null
   wantTakeKey = s.takeKey || s.scene || wantMood || ''
@@ -313,43 +310,35 @@ export function setStage(s: StageState): void {
   if (room) chain.push(room)
   wantAmbChain = chain
   wantAmbKey = chain.map((d) => d.id).join('|')
-  wantAccent = s.accent ? AMBIENCE[s.accent]?.id ?? null : null
   wantTension = s.tension
   if (ctx) void reconcile()
 }
 
-/** Hard cut for restarts: every lane stops fast, one-shot dedupe clears.
- *  The next setStage starts the stage from silence. */
 export function resetStage(): void {
+  stageGen++
   if (applying) refreshRequested = true
   wantMood = null
   wantTakeKey = ''
-  curTakeKey = ''
   wantAmbChain = []
   wantAmbKey = ''
   curAmbKey = ''
-  wantAccent = null
   wantTension = false
   window.clearTimeout(takeTimer)
   stopLane(musicLane, 0.2)
   stopLane(ambLane, 0.2)
-  stopLane(accentLane, 0.2)
   stopLane(tensionLane, 0.2)
   musicLane = null
   ambLane = null
-  accentLane = null
   tensionLane = null
   tensionOn = false
   stung.clear()
 }
 
-/** A scene's sound event: one diegetic action, 2–4s, fired on arrival. */
 export function sceneSound(sceneId: string): void {
   playOnce(SCENE_BEDS[sceneId])
 }
 
 const stung = new Set<string>()
-/** One-shot. `once` de-dupes per key so re-renders never double-ring the bell. */
 export function stinger(name: keyof typeof STINGERS, onceKey?: string): void {
   if (onceKey) {
     if (stung.has(onceKey)) return
@@ -359,7 +348,6 @@ export function stinger(name: keyof typeof STINGERS, onceKey?: string): void {
 }
 
 let lastFoley = 0
-/** Diegetic one-shot (stairs, pen, gavel). Throttled so re-mounts never stack. */
 export function foley(name: keyof typeof FOLEY): void {
   const now = Date.now()
   if (now - lastFoley < 400) return
@@ -367,8 +355,8 @@ export function foley(name: keyof typeof FOLEY): void {
   playOnce(FOLEY[name])
 }
 
-/** Sub-bass dual-thump heartbeat synthesized cleanly on the master bus for live crisis timers. */
 export function crisisPulse(urgent = false): void {
+  if (!soundEnabled()) return
   const c = ensureCtx()
   if (!c || !master || c.state !== 'running') return
   const now = c.currentTime
@@ -391,8 +379,8 @@ export function crisisPulse(urgent = false): void {
   beat(0.17, urgent ? 58 : 48, 30, level * 0.72)
 }
 
-/** Cold sub-bass air drop when entering a live crisis or point-of-no-return reckoning. */
 export function crisisDrop(): void {
+  if (!soundEnabled()) return
   const c = ensureCtx()
   if (!c || !master || c.state !== 'running') return
   const now = c.currentTime
@@ -412,9 +400,9 @@ export function crisisDrop(): void {
 
 let holdNodes: { osc: OscillatorNode; gain: GainNode } | null = null
 
-/** Rising tension hum while pressing & holding a Point-of-No-Return seal. */
 export function holdToneStart(durationMs = 1100): void {
   holdToneStop(false)
+  if (!soundEnabled()) return
   const c = ensureCtx()
   if (!c || !master || c.state !== 'running') return
   const now = c.currentTime
@@ -432,7 +420,6 @@ export function holdToneStart(durationMs = 1100): void {
   holdNodes = { osc, gain }
 }
 
-/** Release or lock-in the Point-of-No-Return hold tone (with tactile ink-stamp thud on commit). */
 export function holdToneStop(committed: boolean): void {
   const c = ctx
   if (holdNodes && c) {
@@ -450,7 +437,7 @@ export function holdToneStop(committed: boolean): void {
   } else {
     holdNodes = null
   }
-  if (committed && c && master && c.state === 'running') {
+  if (committed && soundEnabled() && c && master && c.state === 'running') {
     const now = c.currentTime
     const osc = c.createOscillator()
     const g = c.createGain()
@@ -468,10 +455,12 @@ export function holdToneStop(committed: boolean): void {
 }
 
 function playOnce(def: SoundDef | undefined): void {
-  const c = ensureCtx()
-  if (!def || !c || !master) return
+  if (!def || !soundEnabled()) return
+  const c = ctx
+  if (!c || !master || c.state !== 'running') return
+  const gen = stageGen
   void loadBuffer(def.id).then((buf) => {
-    if (!buf || !c || !master) return
+    if (!buf || !c || !master || gen !== stageGen || c.state !== 'running') return
     const src = c.createBufferSource()
     src.buffer = buf
     const gain = c.createGain()
@@ -482,13 +471,19 @@ function playOnce(def: SoundDef | undefined): void {
   })
 }
 
-/** Browsers gate audio behind a gesture; the first click starts the stage. */
 export function igniteOnFirstGesture(): void {
+  const detach = (): void => {
+    window.removeEventListener('pointerdown', ignite, true)
+    window.removeEventListener('keydown', ignite, true)
+  }
   const ignite = (): void => {
     const c = ensureCtx()
     if (!c) return
-    void c.resume().then(reconcile).catch(() => { /* audio may be blocked */ })
+    void c.resume().then(() => {
+      if (c.state === 'running') detach()
+      void reconcile()
+    }).catch(() => { /* wait for a gesture the browser accepts */ })
   }
-  window.addEventListener('pointerdown', ignite, { once: true, capture: true })
-  window.addEventListener('keydown', ignite, { once: true, capture: true })
+  window.addEventListener('pointerdown', ignite, true)
+  window.addEventListener('keydown', ignite, true)
 }

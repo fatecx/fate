@@ -60,6 +60,11 @@ const saintBot: Policy = (ctx, rng) =>
       if (f.e === 'rep') u += f.d * 3
       if (f.e === 'flag' && /transparent|honest|publish/.test(f.key)) u += 5
       if (f.e === 'stress') u -= f.d / 20
+      if (f.e === 'end') {
+        const end = ctx.content.chapters[ctx.st.company.id].endings.find((e) => e.id === f.ending)
+        if (end?.kind === 'triumph') u += 100
+        else if (end?.kind === 'ruin' || end?.kind === 'noble' || end?.kind === 'disgrace') u -= 60
+      }
     }
     return u
   })
@@ -68,14 +73,15 @@ const saintBot: Policy = (ctx, rng) =>
 const sharkBot: Policy = (ctx, rng) =>
   pick(ctx, rng, (i) => {
     let u = 0
+    const scale = Math.max(20_000, ctx.content.chapters[ctx.st.company.id].opening.treasury / 6)
     for (const f of fx(ctx, i)) {
-      if (f.e === 'treasury') u += f.d / 10000
-      if (f.e === 'revenue') u += f.d / 2000
-      if (f.e === 'burn') u -= f.d / 10000
+      if (f.e === 'treasury') u += Math.max(-8, Math.min(8, f.d / (scale * 0.5)))
+      if (f.e === 'revenue') u += Math.max(-6, Math.min(6, f.d / (scale * 0.15)))
+      if (f.e === 'burn') u -= Math.max(-6, Math.min(6, f.d / (scale * 0.2)))
       if (f.e === 'stake') u -= Math.max(0, f.d) * 1.5
       if (f.e === 'end') {
         const end = ctx.content.chapters[ctx.st.company.id].endings.find((e) => e.id === f.ending)
-        u += end?.kind === 'sale' ? 40 : end?.kind === 'ruin' ? -100 : 0
+        u += end?.kind === 'sale' ? 40 : end?.kind === 'ruin' ? -100 : end?.kind === 'noble' ? -50 : 0
       }
     }
     return u
@@ -85,12 +91,13 @@ const sharkBot: Policy = (ctx, rng) =>
 const cowardBot: Policy = (ctx, rng) =>
   pick(ctx, rng, (i) => {
     let u = 0
+    const scale = Math.max(20_000, ctx.content.chapters[ctx.st.company.id].opening.treasury / 6)
     for (const f of fx(ctx, i)) {
       if (f.e === 'stress') u -= f.d
-      if (f.e === 'treasury') u += f.d / 50000
+      if (f.e === 'treasury') u += Math.max(-4, Math.min(4, f.d / (scale * 2.5)))
       if (f.e === 'end') {
         const end = ctx.content.chapters[ctx.st.company.id].endings.find((e) => e.id === f.ending)
-        u += end?.kind === 'ruin' ? -50 : 10 // any exit beats more suffering
+        u += end?.kind === 'ruin' ? -50 : end?.kind === 'noble' ? -10 : 10
       }
     }
     return u
@@ -275,7 +282,7 @@ function main(): void {
             const scene = content.chapters[chId].scenes.find((s) => s.id === sceneId)
             if (!scene) {
               P.aborted++
-              P.violations.push({ seed, msg: `missing scene ${key}` })
+              if (P.violations.length < 20) P.violations.push({ seed, msg: `missing scene ${key}` })
               break
             }
             if (scene.confrontation) st = playNegotiation(content, st, policy, rng)
@@ -309,7 +316,7 @@ function main(): void {
             const legal = visibleChoices(content, st)
             if (legal.length === 0) {
               P.aborted++
-              P.violations.push({ seed, msg: `no legal choices on ${key} @${st.epoch}` })
+              if (P.violations.length < 20) P.violations.push({ seed, msg: `no legal choices on ${key} @${st.epoch}` })
               break
             }
             const index = policy({ content, st, legal }, rng)

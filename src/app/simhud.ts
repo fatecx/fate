@@ -44,8 +44,8 @@ export function calendarFor(epoch: number): CalendarInfo {
 export function fmtMoney(n: number): string {
   const amount = Math.abs(n)
   const sign = n < 0 ? '−' : ''
-  const value = amount >= 1_000_000_000 ? `${Number((amount / 1_000_000_000).toFixed(1))}B`
-    : amount >= 1_000_000 ? `${Number((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`
+  const value = amount >= 999_500_000 ? `${Number((amount / 1_000_000_000).toFixed(1))}B`
+    : amount >= 999_500 ? `${Number((amount / 1_000_000).toFixed(amount >= 9_950_000 ? 0 : 1))}M`
     : amount >= 1_000 ? `${Math.round(amount / 1_000)}k` : String(Math.round(amount))
   return `${sign}$${value}`
 }
@@ -91,12 +91,12 @@ export function simHudHtml(
   const bankBadge = arrears
     ? `<span class="rw-pill hot">ARREARS</span>`
     : Number.isFinite(rw) && rw < 10
-      ? `<span class="rw-pill hot">${Math.max(1, Math.ceil(rw))}w</span>`
+      ? `<span class="rw-pill hot">${rw <= 0 ? '<1w' : `${Math.ceil(rw)}w`}</span>`
       : ''
 
   const stressCells = Array.from({ length: 10 }, (_, k) => {
     const filled = stress > k * 10
-    return `<i class="${filled ? (k >= 7 ? 'on hot' : 'on') : ''}"></i>`
+    return `<i class="${filled ? (stressHot && k >= 6 ? 'on hot' : 'on') : ''}"></i>`
   }).join('')
 
   const sorted = st.company.capTable.slice().sort((a, b) => {
@@ -118,10 +118,11 @@ export function simHudHtml(
       return { ...s, isYou, color, fullName, shortName, pctStr }
     })
 
+  const totalPct = Math.max(100, colored.reduce((sum, s) => sum + s.pct, 0))
   const segments = colored
     .map(
       (s) =>
-        `<i class="cap-seg${s.isYou ? ' you' : ''}" style="width:${s.pct}%;background:${s.color}" title="${esc(s.fullName)}: ${s.pctStr}%"></i>`,
+        `<i class="cap-seg${s.isYou ? ' you' : ''}" style="width:${(s.pct / totalPct) * 100}%;background:${s.color}" title="${esc(s.fullName)}: ${s.pctStr}%"></i>`,
     )
     .join('')
 

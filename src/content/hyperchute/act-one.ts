@@ -103,12 +103,12 @@ export const ACT_ONE: readonly SceneDef[] = [
     when: { k: 'not', p: { k: 'met', who: 'priya' } },
     weight: 2,
     leadIn:
-      'People in the Flats talk, and half the block has seen the receipt Mrs. Delgado taped behind her register. Combined with your public business filing, your workshop has drawn attention. On Monday, a veteran freight executive asks for twenty minutes.',
+      'People in the Flats talk, and half the block has seen the receipt Mrs. Delgado taped behind her register. Combined with your cold emails and public filing, Priya Raghavan agreed to stop by the workshop on Monday for twenty minutes.',
     vary: [
       {
         when: { k: 'not', p: { k: 'flag', scope: 'company', key: 'delgado_seed', cmp: 'eq', v: true } },
         leadIn:
-          'People in the Flats talk, and half the block has seen your prototype testing above Mrs. Delgado’s laundromat. Combined with your public business filing, your workshop has drawn attention. On Monday, a veteran freight executive asks for twenty minutes.',
+          'People in the Flats talk, and half the block has seen your prototype testing above Mrs. Delgado’s laundromat. Combined with your cold emails and public filing, Priya Raghavan agreed to stop by the workshop on Monday for twenty minutes.',
       },
     ],
     prose:
@@ -229,7 +229,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'The Office of Aerial Corridors has denied your flight permit. The automated notice copies three city agencies, including the Department of Sidewalk Integrity. At the bottom, the system states in capital letters: YOU MAY APPLY AGAIN ONCE YOU PROVE YOUR DROPS ARE SAFE.',
     choices: [
       {
-        label: 'Appeal the denial with flight test data',
+        label: 'Appeal the denial with flight test data for $6,000',
         effects: [
           { e: 'treasury', d: -6000 },
           { e: 'stress', d: 6 },
@@ -246,6 +246,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'stress', d: 8 },
           { e: 'rep', d: -1 },
           { e: 'flag', scope: 'company', key: 'corridor', v: 'rogue' },
+          { e: 'flag', scope: 'company', key: 'flew_rogue', v: true },
           { e: 'flag', scope: 'company', key: 'permit_done', v: true },
           { e: 'meet', who: 'corr' },
         ],
@@ -401,7 +402,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       start: 0,
       startMods: [
         { when: { k: 'flag', scope: 'company', key: 'lawyer_ally', cmp: 'eq', v: true }, delta: 1, reason: 'TOMÁS INTRO' },
-        { when: { k: 'flag', scope: 'company', key: 'corridor', cmp: 'eq', v: 'rogue' }, delta: -1, reason: 'ROGUE FLIGHTS' },
+        { when: { k: 'flag', scope: 'company', key: 'flew_rogue', cmp: 'eq', v: true }, delta: -1, reason: 'ROGUE FLIGHTS' },
       ],
     },
     confrontation: [
@@ -676,7 +677,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         result: 'By Friday, she cuts half the code out of your landing system and fixes the rough drops.',
       },
       {
-        label: 'Give Sofia 3% equity and $5,200 a week',
+        label: 'Give Sofia 3% equity and $5,200 a week half-time',
         effects: [
           { e: 'burn', d: 5200 },
           { e: 'meet', who: 'sofia' },
@@ -1123,7 +1124,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'STEADY LANDINGS',
     prose:
       'In her first week, Sofia rewrites the landing controller from scratch and labels her code updates with blunt notes like “fixed” and “do not touch.” The shuttle stops shaking in wind gusts. You take the clean logs to City Hall, where an inspector clears the route for regular service. She builds a foam crash-test rig in the corner with one rule: ask before touching her equipment. Late that night, a black sedan parks across the street for twenty minutes before driving away. People outside the neighborhood are starting to pay attention.',
-    choices: [{ label: 'Continue', effects: [] }],
+    choices: [{ label: 'Continue', effects: [{ e: 'flag', scope: 'company', key: 'corridor', v: 'granted' }] }],
   },
   {
     id: 'h_b_after_vale',

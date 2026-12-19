@@ -36,19 +36,8 @@ export async function signOut(): Promise<void> {
   current = undefined
 }
 
-function claims(session: Session): Record<string, unknown> {
-  const meta = session.user.user_metadata as Record<string, unknown>
-  return (meta?.custom_claims as Record<string, unknown>) ?? {}
-}
-
-/** Founder of record, e.g. "FOUNDER Nº 4F2A81C3". Wallet-era sessions keep
- *  their old address label so existing biographies still read as themselves. */
+/** Founder of record, e.g. "FOUNDER Nº 4F2A81C3". */
 export function founderLabel(session: Session): string {
-  const c = claims(session)
-  if (typeof c.address === 'string' && c.address) {
-    const a = c.address
-    return `${a.slice(0, 6)}…${a.slice(-4)}`
-  }
   return `FOUNDER Nº ${session.user.id.slice(0, 8).toUpperCase()}`
 }
 
@@ -175,39 +164,34 @@ export interface FounderRow {
   model?: string | null
 }
 
-/** Upsert this founder's ledger row. Idempotent; safe to call at every epilogue. */
+/** Upsert this founder's ledger row. Throws on server error so callers can retry. */
 export async function pushFounder(row: Omit<FounderRow, 'user_id' | 'wallet' | 'chain' | 'cohort' | 'model'>): Promise<void> {
   if (!supa) return
-  try {
-    const session = await getSession()
-    if (!session || session.user.id !== current?.uid) return
-    await supa.from('founders').upsert({
-      user_id: session.user.id,
-      wallet: founderLabel(session),
-      chain: 'passkey',
-      ...row,
-      updated_at: new Date().toISOString(),
-    })
-  } catch {
-    /* the ledger is a mirror, never a dependency */
-  }
+  const session = await getSession()
+  if (!session || session.user.id !== current?.uid) return
+  const { error } = await supa.from('founders').upsert({
+    user_id: session.user.id,
+    wallet: founderLabel(session),
+    chain: 'passkey',
+    cohort: 'human',
+    ...row,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) throw new Error('Could not update the Founders’ Ledger. Retry sync when online.')
 }
 
 /** Record decided scenes for community tallies. First write wins; reruns are ignored. */
 export async function pushDecisions(rows: { company: string; scene: string; choice: number }[]): Promise<void> {
   if (!supa || rows.length === 0) return
-  try {
-    const session = await getSession()
-    if (!session || session.user.id !== current?.uid) return
-    await supa
-      .from('decisions')
-      .upsert(
-        rows.map((r) => ({ user_id: session.user.id, ...r })),
-        { onConflict: 'user_id,company,scene', ignoreDuplicates: true },
-      )
-  } catch {
-    /* non-fatal */
-  }
+  const session = await getSession()
+  if (!session || session.user.id !== current?.uid) return
+  const { error } = await supa
+    .from('decisions')
+    .upsert(
+      rows.map((r) => ({ user_id: session.user.id, ...r })),
+      { onConflict: 'user_id,company,scene', ignoreDuplicates: true },
+    )
+  if (error) console.warn('pushDecisions failed:', error.message)
 }
 
 /** Aggregate decision counts for a chapter, keyed by scene id. */

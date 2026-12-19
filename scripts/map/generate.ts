@@ -394,7 +394,7 @@ function layoutChapter(id: string, def: ChapterDef): MapChapter {
 // ---- HTML shell -------------------------------------------------------------
 
 const esc = (s: string): string => s.replace(/</g, '\\u003c')
-const hesc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+const hesc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // Build-time literal index: every editable block is mapped to the one content
 // file that contains its exact TS literal. Blocks whose literal is not unique
@@ -672,14 +672,16 @@ function musicData() {
   })
 
   // The production builder lacks ffprobe. Use the measured cut, independent of the generation brief.
-  const v2 = v2Manifest.tracks.map(({ renderedSeconds, ...track }) => {
+  const v2 = v2Manifest.tracks.flatMap(({ renderedSeconds, ...track }) => {
     const rel = `music-v2/${track.id}.mp3`
-    return {
+    const full = join(process.cwd(), 'public', rel)
+    if (!existsSync(full)) return []
+    return [{
       ...track,
       seconds: renderedSeconds,
-      path: `${rel}?v=${statSync(join(process.cwd(), 'public', rel)).size}`,
+      path: `${rel}?v=${statSync(full).size}`,
       uses: track.moments,
-    }
+    }]
   })
 
   return {
@@ -1518,7 +1520,7 @@ function applyMusicFilter(){const v=q.value.trim().toLowerCase();let shown=0;
   document.querySelectorAll('.mcard').forEach(card=>{const setOk=card.dataset.set===musicSet,chOk=musicSet==='current'||musicChapter==='ALL'||card.dataset.chapter===musicChapter;
     const qOk=!v||card._musicSearch.includes(v),on=setOk&&chOk&&qOk;card.style.display=on?'':'none';if(on)shown++;});
   const intro=document.getElementById('mintro');if(intro)intro.textContent=musicSet==='v2'
-    ?'Picture scores for every film in the game. Analog-noir and machine-organ sci-fi — not church, not Codex’s rounds. Play loops. Your ears make the decision.'
+    ?'Picture scores for the films in the game. Analog-noir and machine-organ sci-fi.'
     :musicSet==='direction'
     ?'3 fresh 60-second composition directions curated from 12 internal renders: orchestral, analog, and hybrid. Every selection starts within two seconds and changes orchestration across the minute. Your ears make the decision; nothing here plays in the game.'
     :musicSet==='new'
@@ -1526,7 +1528,7 @@ function applyMusicFilter(){const v=q.value.trim().toLowerCase();let shown=0;
       :musicSet==='benchmark'
         ?'3 rejected company-theme benchmarks curated from 24 structured renders. Preserved for comparison; nothing here plays in the game.'
         :'The live baseline: play-scene drones, picture scores on films, and the tension stem. Same scene, same take. This is what the game uses today.';
-  const model=document.getElementById('mmodel');if(model)model.textContent=musicSet==='v2'?(shown+' SHOWN · ELEVEN '+DATA.music.v2Model.toUpperCase()):musicSet==='direction'?(shown+' SHOWN · '+DATA.music.directionRenders+' INTERNAL RENDERS · ELEVEN '+DATA.music.directionModel.toUpperCase()):musicSet==='benchmark'?(shown+' SHOWN · 24 RENDERS · ELEVEN '+DATA.music.benchmarkModel.toUpperCase()):musicSet==='new'?(shown+' SHOWN · ELEVEN '+DATA.music.model.toUpperCase()):(shown+' SHOWN · 61 LIVE TRACKS');
+  const model=document.getElementById('mmodel');if(model)model.textContent=musicSet==='v2'?(shown+' SHOWN · ELEVEN '+DATA.music.v2Model.toUpperCase()):musicSet==='direction'?(shown+' SHOWN · '+DATA.music.directionRenders+' INTERNAL RENDERS · ELEVEN '+DATA.music.directionModel.toUpperCase()):musicSet==='benchmark'?(shown+' SHOWN · 24 RENDERS · ELEVEN '+DATA.music.benchmarkModel.toUpperCase()):musicSet==='new'?(shown+' SHOWN · ELEVEN '+DATA.music.model.toUpperCase()):(shown+' SHOWN · LIVE TRACKS');
   document.getElementById('mfilters').style.display=musicSet==='current'?'none':'';refreshMusicReview();}
 function buildMusic(){const grid=document.getElementById('musicgrid'),filters=document.getElementById('mfilters');
   const chapters=['ALL'];DATA.music.v2.concat(DATA.music.directions,DATA.music.benchmarks,DATA.music.candidates).forEach(c=>{if(!chapters.includes(c.chapter))chapters.push(c.chapter);});

@@ -87,6 +87,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     choices: [
       {
         label: 'Fly home and stay with him for two weeks.',
+        requires: { k: 'treasury', cmp: 'gte', v: 4000 },
         effects: [
           { e: 'meet', who: 'father' },
           { e: 'flag', scope: 'company', key: 'went_home', v: true },
@@ -99,6 +100,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
       {
         label: 'Fly him to the Cape to try the chair.',
+        requires: { k: 'treasury', cmp: 'gte', v: 8000 },
         effects: [
           { e: 'meet', who: 'father' },
           { e: 'flag', scope: 'company', key: 'father_cape', v: true },
@@ -393,7 +395,7 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'You sit in the restaurant parking lot with your phone in your hand. There’s time for one last appeal before tomorrow’s vote.',
     prose:
-      'You need two directors beside you. June can vote if she has the finance seat. Omid and Priya could each give you a vote if they’re still on your side of the table. Hale has to follow ALEPH’s instructions, and the model remembers every report you sent.',
+      'You need two directors beside you. Every seat on the board is locked in from your earlier deals. Hale has to follow ALEPH’s instructions, and the model remembers every report you sent.',
     choices: [
       {
         label: 'Spend the evening with June before the vote.',
@@ -607,7 +609,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         effects: [
           { e: 'treasury', d: 600000 },
           { e: 'flag', scope: 'company', key: 'halcyon_truce', v: true },
-          { e: 'rel', who: 'halcyon', aff: 1 },
+          { e: 'rel', who: 'halcyon', aff: 1, standing: 'neutral' },
           { e: 'stress', d: 2 },
         ],
         result:
@@ -715,7 +717,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'rep', d: 1 },
         ],
         result:
-          'You cancel the IPO filing eleven days before the listing date, eating a massive bill in legal and banking fees that your CFO refuses to read aloud. The press release gives a vague explanation about market timing, while the people closest to you know the real reason. You refuse to take the company public on a lie.',
+          'You cancel the IPO filing eleven days before the listing date, eating a massive bill in legal and banking fees that your finance lead refuses to read aloud. The press release gives a vague explanation about market timing, while the people closest to you know the real reason. You refuse to take the company public on a lie.',
       },
     ],
   },
@@ -737,13 +739,13 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'A thick envelope arrives at the hangar bearing the seals of four space agencies and eleven research stations. A folded slip of paper falls out as you open it.',
     prose:
-      'The signatories want an independent body to manage your cascade protocol as an open standard. Every station could use your handover patents and timing math for free. TELEPORT would be one builder among many. On the slip, someone has written that this is how you get the system built right everywhere. Where a name should be, you find three familiar digits. 2.61.',
+      'The signatories want an independent body to manage your cascade protocol as an open standard. Every station could use your handover patents and timing math for free. TELEPORT would be one builder among many. On the slip, a short note says this is how you get the system built right everywhere. At the bottom, written in black ink, are three familiar digits: 2.61.',
     choices: [
       {
         label: 'Donate the cascade as an open standard.',
         effects: [{ e: 'end', ending: 'commons' }],
         result:
-          'You hold the signing ceremony right in the hangar. Representatives from four space agencies, eleven research stations, and the standards body sign the open protocol into public use. The author of the note shows up late carrying his own lawn chair and sits in the back to watch his math become public.',
+          'You hold the signing ceremony right in the hangar. Representatives from four space agencies, eleven research stations, and the standards body sign the open protocol into public use. Omid brings a folding chair into the back row and watches his math become public.',
       },
       {
         label: 'Keep the patents and license the system.',
@@ -769,12 +771,12 @@ export const ACT_THREE: readonly SceneDef[] = [
     leadIn:
       'TELEPORT is nearly three years old. At the next meeting, the board wants a decision about the future of the company.',
     prose:
-      'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan the finance office prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body can still take over the relay patents if your company kept the signal honest and published the full investigation. The board waits for your answer.',
+      'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan the finance office prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body has also sent a request for your relay patents. The board waits for your answer.',
     vary: [
       {
         when: { k: 'flag', scope: 'company', key: 'june_seat', cmp: 'eq', v: true },
         prose:
-          'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan June prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body can still take over the relay patents if your company kept the signal honest and published the full investigation. The board waits for your answer.',
+          'HALCYON has sent a fresh offer to buy the company. Beside it sits the wind-down plan June prepared at your request, showing how to pay every debt, return capital, and deorbit the satellites safely. The standards body has also sent a request for your relay patents. The board waits for your answer.',
       },
     ],
     choices: [

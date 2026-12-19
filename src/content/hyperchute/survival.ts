@@ -106,7 +106,13 @@ export const SURVIVAL: readonly SceneDef[] = [
     art: 'world_fifteen',
     title: 'FIFTEEN DOLLARS',
     landmark: true,
-    when: { k: 'runway', cmp: 'lt', v: 1 },
+    when: {
+      k: 'all',
+      of: [
+        { k: 'runway', cmp: 'lt', v: 1 },
+        { k: 'not', p: { k: 'flag', scope: 'company', key: 'act3_open', cmp: 'eq', v: true } },
+      ],
+    },
     weight: 4,
     leadIn:
       'The company has less than a week of cash left. You empty your pockets on the workbench and count out fifteen dollars of your own.',
@@ -250,7 +256,7 @@ export const SURVIVAL: readonly SceneDef[] = [
       ],
     },
     leadIn:
-      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is now three weeks late. In week one, his office said legal was reviewing it. In week two, they stopped replying. In week three, his assistant sent one stiff line promising a call.',
+      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is long overdue. At first, his office said legal was reviewing it. Later, they stopped replying. Today his assistant sent one stiff line promising a call.',
     prose:
       'Elliot finally calls on Tuesday from his personal cell phone. “I owe you the truth,” he says. He is leaving ATLAS for a bigger executive job at a rival company, and his new employer bans him from making personal startup investments. The entire deal is canceled. You have two new hires starting Monday morning, and the money you promised to pay them is gone.',
     choices: [
@@ -296,7 +302,7 @@ export const SURVIVAL: readonly SceneDef[] = [
       ],
     },
     leadIn:
-      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is three weeks late. After a week of legal excuses and a week of silence, a call comes in from a personal phone number outside ATLAS.',
+      'Elliot Vance’s two-hundred-and-fifty-thousand-dollar wire is long overdue. After weeks of legal excuses and silence, a call comes in from a personal phone number outside ATLAS.',
     prose:
       '“I owe you the truth,” Elliot says. He is leaving ATLAS for a rival company whose strict rules forbid his personal investments, including the deal he signed with you. He apologizes twice and sounds genuinely sorry. You hang up feeling disappointed, though at least you never put that money in the budget.',
     choices: [

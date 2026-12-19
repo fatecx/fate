@@ -14,6 +14,7 @@ export const SURVIVAL: readonly SceneDef[] = [
       of: [
         { k: 'runway', cmp: 'lt', v: 12 },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'guaranteed_steel', cmp: 'eq', v: true } },
+        { k: 'not', p: { k: 'seen', scene: 's_b_fully_funded' } },
         { k: 'age', cmp: 'gte', v: 30 },
       ],
     },
@@ -97,6 +98,7 @@ export const SURVIVAL: readonly SceneDef[] = [
       of: [
         { k: 'runway', cmp: 'lt', v: 8 },
         { k: 'met', who: 'volkov' },
+        { k: 'seen', scene: 's_cut_flag' },
         { k: 'not', p: { k: 'flag', scope: 'company', key: 'aurelia_advance', cmp: 'eq', v: true } },
       ],
     },
@@ -151,10 +153,10 @@ export const SURVIVAL: readonly SceneDef[] = [
     leadIn:
       'Money gets tight enough that the platform crews notice before reporters do. Supply runs combine, overtime stops, and rumors spread quickly among four hundred workers. The shift leads ask to meet with you in the main cafeteria so everyone can attend.',
     prose:
-      'The head welder, a woman named Osei who is no relation to the journalist, speaks for the group. “We can read a supply manifest, boss. You have less than six weeks of cash left.” She slides a stack of papers across the table with three hundred and eighty signatures. “Here is our business offer. Every crew member on FIRST RUNG takes a fifteen percent pay cut in exchange for company shares. We built this platform, and we want to own part of it.” Four hundred workers wait quietly for your answer.',
+      'The head welder, a woman named Osei who is no relation to the journalist, speaks for the group. “We can read a supply manifest, boss. You have less than six weeks of cash left.” She slides a stack of papers across the table with three hundred and eighty signatures. “Here is our business offer. Every crew member on FIRST RUNG takes a pay cut in exchange for two percent of the company. We built this platform, and we want to own part of it.” Four hundred workers wait quietly for your answer.',
     choices: [
       {
-        label: 'Accept the 15% pay cut and give crews equity.',
+        label: 'Accept the pay cut and give crews 2% equity.',
         foley: 'pen',
         effects: [
           { e: 'burn', d: -100000 },

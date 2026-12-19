@@ -79,6 +79,7 @@ export const LATE_STUBS: readonly SceneDef[] = [
     choices: [
       {
         label: 'Pay $6,000 for three weeks of cover',
+        requires: { k: 'treasury', cmp: 'gte', v: 6000 },
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -6000 },

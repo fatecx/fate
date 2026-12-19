@@ -1,7 +1,7 @@
 /**
  * The deterministic reducer. (content, state, action) -> state'.
  *
- * Purity: the input state is never mutated (structuredClone at entry); the RNG
+ * Purity: the input state is never mutated (deep-cloned at entry); the RNG
  * cursor is threaded through the clone and written back once. Content is
  * immutable data resolved by id.
  */
@@ -16,6 +16,7 @@ import {
   CompanyState,
   GameState,
   netBurn,
+  Rel,
 } from './types'
 
 const MAX_QUEUE = 4
@@ -33,7 +34,8 @@ export function getScene(content: Content, companyId: string, sceneId: string): 
 /** Arrears law: a company below zero cannot spend — the account can't cover it. */
 export function spendBlocked(st: GameState, choice: ChoiceDef): boolean {
   if (st.company.treasury >= 0) return false
-  return choice.effects.some((fx) => fx.e === 'treasury' && fx.d < 0)
+  const net = choice.effects.reduce((s, fx) => s + (fx.e === 'treasury' ? fx.d : 0), 0)
+  return net < 0
 }
 
 /** Full legality: authored requires plus the arrears law. */
@@ -233,8 +235,41 @@ export function advanceToDecision(content: Content, st: GameState, rng: Rng): vo
   if (st.phase === 'playing' && !st.company.queue.length) endChapter(st, content, 'bankrupt')
 }
 
+function cloneState(s: GameState): GameState {
+  if (!s?.company || !s?.world || !s?.ledger) return structuredClone(s)
+  const rels: Record<string, Rel> = {}
+  for (const k in s.world.rels) rels[k] = { ...s.world.rels[k] }
+  const c = s.company
+  const company: CompanyState = {
+    ...c,
+    capTable: c.capTable.map((x) => ({ ...x })),
+    flags: { ...c.flags },
+    fuses: c.fuses.map((x) => ({ ...x })),
+    queue: c.queue.slice(),
+    seen: c.seen.slice(),
+  }
+  if (c.negotiation) company.negotiation = { prompts: c.negotiation.prompts.slice() }
+  return {
+    ...s,
+    company,
+    world: {
+      ...s.world,
+      rels,
+      corpses: s.world.corpses.map((x) => ({ ...x })),
+      flags: { ...s.world.flags },
+    },
+    ledger: {
+      founderScore: s.ledger.founderScore,
+      completed: s.ledger.completed.map((x) =>
+        x.interrupted ? { ...x, interrupted: { scene: x.interrupted.scene, prompts: x.interrupted.prompts.slice() } } : { ...x },
+      ),
+    },
+    history: s.history.map((x) => (x.prompts ? { ...x, prompts: x.prompts.slice() } : { ...x })),
+  }
+}
+
 export function reduce(content: Content, state: GameState, action: Action): GameState {
-  const st: GameState = structuredClone(state)
+  const st: GameState = cloneState(state)
   const rng = new Rng(action.t === 'newGame' ? action.seed : st.seed)
   st.revision = action.t === 'newGame' ? 0 : (state.revision ?? state.history.length) + 1
   try {

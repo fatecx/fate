@@ -45,17 +45,18 @@ export const LATE_STUBS: readonly SceneDef[] = [
   {
     id: 's_burnout',
     ambience: 'night',
-    place: 'THE MEDICAL BAY',
+    place: 'THE CLINIC',
     art: 'world_s_burnout',
     landmark: true,
     title: 'BREAKING POINT',
     leadIn:
-      'You collapse on the helicopter deck between meetings after missing a step and losing your balance. You wake up in the platform medical bay with new diagnostic monitors beeping steadily beside your bed.',
+      'You collapse between meetings after missing a step and losing your balance. You wake up in the clinic with diagnostic monitors beeping steadily beside your bed.',
     prose:
-      'The platform doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Three companies have pushed your body past its limit. She shows you the numbers and reminds you that platform safety rules let her ground anyone unfit for duty, then asks if she needs to order you ashore.',
+      'The doctor spent years on oil rigs and navy ships, and she has seen your test results before. “Founders and ship captains always look the same on these charts,” she says calmly. Three companies have pushed your body past its limit. She shows you the numbers and reminds you that company safety rules let her ground anyone unfit for duty, then asks if she needs to order you off the schedule.',
     choices: [
       {
         label: 'Pay $1M for a month of relief crews',
+        requires: { k: 'treasury', cmp: 'gte', v: 1000000 },
         effects: [
           { e: 'stress', d: -45 },
           { e: 'treasury', d: -1000000 },
