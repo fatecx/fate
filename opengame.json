@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "FATE, INC. — Year One",
+  "tagline": "auto",
+  "description": "Build an aerial delivery company above a laundromat. Negotiate with investors, deal with city inspectors and keep your first company alive for a year.",
+  "genre": "simulation-management",
+  "kind": "game",
+  "build": {
+    "command": "npm run year-one",
+    "output": "dist-year-one"
+  },
+  "controls": "auto",
+  "players": {
+    "mode": "single"
+  }
+}

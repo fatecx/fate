@@ -35,3 +35,6 @@ trailer/package-lock.json
 sim/ghosts.sql
 
 sim/local-report.json
+
+/dist-year-one/
+.opengame/

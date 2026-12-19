@@ -113,8 +113,9 @@ const DEV_DEMO =
   import.meta.env.DEV &&
   typeof window !== 'undefined' &&
   new URLSearchParams(location.search).has('play')
-const LOCAL_LIFE = DESKTOP || ITCH || DEV_DEMO
-const LOCAL_UID = DESKTOP ? 'desktop' : ITCH ? 'itch' : 'dev'
+const YEAR_ONE = import.meta.env.MODE === 'year-one'
+const LOCAL_LIFE = YEAR_ONE || DESKTOP || ITCH || DEV_DEMO
+const LOCAL_UID = YEAR_ONE ? 'year-one' : DESKTOP ? 'desktop' : ITCH ? 'itch' : 'dev'
 const TRIAL_UID = 'trial'
 
 /** The id this machine's biography is saved under (unpaid web previews stay under TRIAL_UID). */
@@ -142,7 +143,7 @@ function warnSave(message: string, retryable = true): void {
     document.body.appendChild(banner)
   }
   banner.textContent = message
-  if (session && retryable) {
+  if (!LOCAL_LIFE && session && retryable) {
     const retry = document.createElement('button')
     retry.textContent = 'Retry sync'
     retry.onclick = async () => {
@@ -180,7 +181,7 @@ function persist(sync = true): boolean {
     if (uid === TRIAL_UID) unsavedTrial = blob
     if (uid === TRIAL_UID || !session) warnSave('This device could not save your progress. Free up storage before closing the game.', false)
   }
-  if (session && paidCents !== null && sync) cloudPush(blob, uid)
+  if (!LOCAL_LIFE && session && paidCents !== null && sync) cloudPush(blob, uid)
   return stored
 }
 
@@ -189,7 +190,7 @@ function validateSave(save: Save): Save {
   const state = save?.st
   const company = state?.company
   const chapter = CONTENT.chapters[company?.id]
-  const invalid = () => new Error('This biography needs recovery. Contact dev@fate.cx before continuing.')
+  const invalid = () => new Error(YEAR_ONE ? 'Unreadable local save.' : 'This biography needs recovery. Contact dev@fate.cx before continuing.')
   const validReplies = (beats: SceneDef['confrontation'], prompts: unknown) =>
     beats && Array.isArray(prompts) && prompts.length > 0 &&
     prompts.every((p, i) => Number.isInteger(p) && beats[i]?.prompts[p])
@@ -963,7 +964,7 @@ function decisionWarning(sceneId: string): string {
 }
 
 function accountHtml(): string {
-  const who = session
+  const who = !LOCAL_LIFE && session
     ? `<b class="addr">${esc(founderLabel(session))}</b>`
     : LOCAL_LIFE
       ? `<b class="addr">LOCAL FOUNDER</b>`
@@ -977,12 +978,12 @@ function accountHtml(): string {
     <div class="pactions">
       ${!LOCAL_LIFE ? '<button class="paction" id="actHome">HOME</button>' : ''}
       ${!LOCAL_LIFE && !session ? '<button class="paction" id="actConnect">CONNECT WALLET</button>' : ''}
-      ${session ? '<button class="paction" id="actLogout">SIGN OUT</button>' : ''}
+      ${!LOCAL_LIFE && session ? '<button class="paction" id="actLogout">SIGN OUT</button>' : ''}
       ${st?.phase === 'playing' ? `<button class="paction danger" id="actSurrender">DECLARE BANKRUPTCY</button>` : ''}
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Year One is free. Pay $20 USDC once on Base to keep playing.'}</div>
+    <div class="inc-law">${YEAR_ONE ? 'Year One saves here automatically. Finish a run to play again.' : isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Year One is free. Pay $20 USDC once on Base to keep playing.'}</div>
   </div>`
 }
 
@@ -1251,6 +1252,7 @@ function dramaChoicesInner(sceneId: string): string {
   const visibleEntries: { c: SceneDef['choices'][number]; origIdx: number; legal: boolean; dead: boolean; req: string }[] = []
   scene.choices.forEach((c, i) => {
     const legal = choiceLegal(st, c)
+    if (!legal && c.hideWhenLocked) return
     let req = ''
     let dead = false
     if (!legal) {
@@ -1939,7 +1941,7 @@ function renderDramaPlaying(carry?: TransitionCarry): void {
 
 function choose(index: number): void {
   if (st.phase !== 'playing' || dramaLocked) return
-  if (isGated()) {
+  if (!LOCAL_LIFE && isGated()) {
     renderFilingGate()
     return
   }
@@ -2008,7 +2010,7 @@ function choose(index: number): void {
       renderEpilogue(carry)
       return
     }
-    if (isGated()) {
+    if (!LOCAL_LIFE && isGated()) {
       renderFilingGate()
       return
     }
@@ -2070,7 +2072,7 @@ function showCutscene(scene: SceneDef, carry?: TransitionCarry): void {
 
 function renderPlaying(carry?: TransitionCarry): void {
   cancelHold()
-  if (isGated()) {
+  if (!LOCAL_LIFE && isGated()) {
     renderFilingGate()
     return
   }
@@ -2401,11 +2403,11 @@ app.addEventListener('click', (e) => {
     if (b) b.textContent = next ? 'ON' : 'OFF'
     return
   }
-  if (target.closest('#navHome') || target.closest('#actHome')) {
+  if (!LOCAL_LIFE && (target.closest('#navHome') || target.closest('#actHome'))) {
     goHome()
     return
   }
-  if (target.closest('#actConnect')) {
+  if (!LOCAL_LIFE && target.closest('#actConnect')) {
     document.getElementById('coPanel')?.setAttribute('hidden', '')
     renderConnect(
       () => render(),
@@ -2413,7 +2415,7 @@ app.addEventListener('click', (e) => {
     )
     return
   }
-  if (target.closest('#actLogout')) {
+  if (!LOCAL_LIFE && target.closest('#actLogout')) {
     void logout()
     return
   }
@@ -2423,7 +2425,7 @@ app.addEventListener('click', (e) => {
         const go = await ritualConfirm({
           kicker: 'THE RECEIVERS',
           title: 'DECLARE BANKRUPTCY',
-          body: `Wind down ${chapterTitle(st.company.id)}, Inc.? The receivers take everything. The bankruptcy stays on your record and your biography continues.`,
+          body: YEAR_ONE ? 'Close HYPERCHUTE and end this run? You can play again after reading the report.' : `Wind down ${chapterTitle(st.company.id)}, Inc.? The receivers take everything. The bankruptcy stays on your record and your biography continues.`,
           yes: 'Declare it',
           no: 'Keep fighting',
           danger: true,
@@ -2663,6 +2665,7 @@ const KIND_LABEL: Record<string, string> = {
 }
 
 function outcomeLabel(c: ChapterClose): string {
+  if (YEAR_ONE && c.weeks >= 51) return 'YEAR ONE COMPLETE'
   if (c.endingId === 'ascent') return 'FIRST PASSENGER ASCENT'
   if (c.endingId === 'eminent_domain') return 'PUBLIC OWNERSHIP'
   return KIND_LABEL[c.ending.kind] ?? c.ending.kind.toUpperCase()
@@ -2751,7 +2754,7 @@ function proceedNext(): void {
     const close = (): void => {
       st = reduce(CONTENT, st, { t: 'foundNext' })
       persist()
-      renderComplete()
+      if (!YEAR_ONE) renderComplete()
     }
     if (inter) showScreens([{ ...inter, score: 'film' }], close, 'Close the record →')
     else close()
@@ -2907,18 +2910,20 @@ function showChapterReport(): void {
   document.querySelector('.takeover')?.remove()
   const c = chapterClose()
   const isLast = st.chapter + 1 >= CHAPTERS.length
-  const cta = isLast
+  const cta = YEAR_ONE
+    ? '<button class="cta" id="next">Play again →</button>'
+    : isLast
     ? `<button class="cta" id="next">See how the life ends →</button>`
     : `<button class="cta" id="next">Wire the check — found ${esc(nextChapterName())} →</button>`
   const spanFrom = calendarFor(st.company.foundedEpoch).yearNum
   const spanTo = calendarFor(st.epoch).yearNum
   takeover(`
-    <div class="tk-kicker">THE RECORD · ${esc(chapterTitle(c.company))}, INC. · ${spanFrom}–${spanTo}</div>
+    <div class="tk-kicker">THE RECORD · ${esc(chapterTitle(c.company))}, INC. · ${spanFrom === spanTo ? spanFrom : spanFrom + '–' + spanTo}</div>
     <h1 class="tk-title rep-outcome">${esc(outcomeLabel(c))}</h1>
     <div class="rep-ending">“${esc(c.ending.title)}”</div>
     <div class="rep-grid">
-      <div class="rep-stat"><b>${c.weeks}</b><span>WEEKS<br/>LIVED</span></div>
-      <div class="rep-stat"><b>${c.stake}%</b><span>STAKE AT<br/>EXIT</span></div>
+      <div class="rep-stat"><b>${YEAR_ONE ? c.weeks + 1 : c.weeks}</b><span>WEEKS<br/>LIVED</span></div>
+      <div class="rep-stat"><b>${c.stake}%</b><span>${YEAR_ONE ? 'FOUNDER<br/>STAKE' : 'STAKE AT<br/>EXIT'}</span></div>
       <div class="rep-stat"><b>${fmtMoney(c.cash)}</b><span>COMPANY<br/>BALANCE</span></div>
       <div class="rep-stat"><b>${c.cred >= 0 ? '+' : ''}${c.cred}</b><span>CRED</span></div>
       <div class="rep-stat"><b>${c.score}</b><span>FOUNDER<br/>SCORE</span></div>
@@ -2930,7 +2935,7 @@ function showChapterReport(): void {
       ${LOCAL_LIFE || !isEntitled() ? '' : '<a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>'}
     </div>
   `)
-  document.getElementById('next')?.addEventListener('click', proceedNext)
+  document.getElementById('next')?.addEventListener('click', YEAR_ONE ? () => startNewLife() : proceedNext)
   if (!LOCAL_LIFE && isEntitled()) void fillCommunity(c)
 }
 
@@ -2938,7 +2943,7 @@ let filmPlayedFor = ''
 
 function showEpilogue(carry?: TransitionCarry): void {
   const c = chapterClose()
-  void pushChapterClose()
+  if (!LOCAL_LIFE) void pushChapterClose()
   applyStage(true) // the chapter is closing: film mode, the room goes quiet
   // World-scale exits earn a film before the card — the IPO takes the screen.
   const filmKey = `${c.company}:${c.endingId}`
@@ -2959,8 +2964,8 @@ function showEpilogue(carry?: TransitionCarry): void {
     ${c.ending.art ? `<img class="tk-art" src="${artUrl(c.ending.art)}" alt="" onerror="this.remove()">` : ''}
     <h1 class="tk-title">${esc(c.ending.title)}</h1>
     ${reason ? `<p class="tk-body">${reason}</p>` : ''}
-    <p class="tk-body">${esc(c.ending.prose)}</p>
-    ${biographyStrip()}
+    <p class="tk-body">${esc(c.ending.vary?.find(v => evalPred(v.when, st))?.prose ?? c.ending.prose)}</p>
+    ${YEAR_ONE ? '' : biographyStrip()}
     <button class="cta" id="record">See the record →</button>
   `)
   document.getElementById('record')?.addEventListener('click', showChapterReport)
@@ -3105,6 +3110,28 @@ function renderHome(): void {
 function renderLocalWelcome(saved: Save | null): void {
   app.innerHTML = ''
   setStage({ mood: 'film', ambience: null, tension: false })
+  if (YEAR_ONE) {
+    const resume = saved?.st.phase === 'playing'
+    takeover(`
+      <div class="tk-kicker">STUDIO BUXOR · YEAR ONE</div>
+      <img class="tk-art" src="${artUrl('world_garage')}" alt="" />
+      <h1 class="tk-title">FATE, INC.</h1>
+      <p class="tk-body">${saved
+        ? resume ? 'Your next decision is waiting. Pick up where you left off.' : 'Your run has ended. Read your report or start again.'
+        : 'Build an aerial delivery company above a laundromat. Get your first orders, negotiate with investors and keep HYPERCHUTE alive for a year.'}</p>
+      <button class="cta" id="wlBegin">${saved ? resume ? 'Continue' : 'See your ending' : 'Start Year One'} →</button>
+      ${saved && !resume ? '<button class="tk-link" id="wlReplay">Play again</button>' : ''}
+      <div class="tk-id">Tap to advance. Hold to seal major decisions. Progress saves on this device.</div>`)
+    document.getElementById('wlBegin')!.onclick = () => {
+      if (!saved) return startNewLife()
+      st = saved.st
+      transcript = saved.transcript
+      renderedChapter = -1
+      render()
+    }
+    document.getElementById('wlReplay')?.addEventListener('click', () => startNewLife())
+    return
+  }
   if (saved) {
     const { phase, company } = saved.st
     const chapter = esc(chapterTitle(company.id))
@@ -3560,7 +3587,7 @@ function render(): void {
       renderEpilogue()
       break
     case 'complete':
-      renderComplete()
+      if (!YEAR_ONE) renderComplete()
       break
   }
 }
@@ -3628,7 +3655,7 @@ function armCrashScreen(): void {
   // Our own auth flow reports its errors inline.
   const foreign = (msg: string, src: string): boolean =>
     src.includes('-extension://') ||
-    /metamask|phantom|coinbase|rabby|trust ?wallet|okx|backpack|solflare|keplr|binance|exodus/i.test(msg)
+    !YEAR_ONE && /metamask|phantom|coinbase|rabby|trust ?wallet|okx|backpack|solflare|keplr|binance|exodus/i.test(msg)
   window.addEventListener('error', (e) => {
     const msg = e.error instanceof Error ? e.error.message : e.message
     const src = `${e.filename ?? ''} ${(e.error instanceof Error && e.error.stack) || ''}`
@@ -3643,13 +3670,23 @@ function armCrashScreen(): void {
   })
 }
 
-document.addEventListener('fate-wallet-changed', () => {
+if (!LOCAL_LIFE) document.addEventListener('fate-wallet-changed', () => {
   if (session) warnSave('Active wallet changed in your extension. Sign out to switch founders.', false)
 })
 
 async function boot(): Promise<void> {
   armCrashScreen()
   igniteOnFirstGesture()
+  if (YEAR_ONE) {
+    let saved: Save | null = null
+    try {
+      saved = load(LOCAL_UID)
+    } catch {
+      warnSave('Could not load a local save. Starting a game will replace it.', false)
+    }
+    renderLocalWelcome(saved)
+    return
+  }
   if (!LOCAL_LIFE) {
     initWalletDiscovery()
     window.addEventListener('popstate', () => {

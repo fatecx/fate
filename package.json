@@ -19,7 +19,8 @@
     "allowlist:import": "esbuild scripts/allowlist/import.ts --bundle --platform=node --format=esm --outfile=/tmp/fate-allowlist-import.mjs && node /tmp/fate-allowlist-import.mjs",
     "build": "vite build",
     "deploy": "sh scripts/deploy.sh",
-    "itch": "node scripts/itch.mjs"
+    "itch": "node scripts/itch.mjs",
+    "year-one": "vite build --config year-one/vite.config.ts --mode year-one"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4",

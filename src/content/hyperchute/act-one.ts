@@ -1134,7 +1134,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'ON MERIDIAN’S RADAR',
     prose:
-      'You leave Marcus Vale’s card on the workbench for a day, then pin it to your corkboard as a reminder. MERIDIAN officially knows what you are building, and its logistics division spends more in one morning than your entire annual budget. Whether Marcus came to scout you, intimidate you, or explore a future buyout, the conclusion is the same: a major rival is watching, so you need to move faster.',
+      'After Marcus Vale leaves, you write his name on the corkboard. MERIDIAN officially knows what you are building, and its logistics division spends more in one morning than your entire annual budget. Whether Marcus came to scout you, intimidate you, or explore a future buyout, the conclusion is the same: a major rival is watching, so you need to move faster.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {

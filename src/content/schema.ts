@@ -163,6 +163,8 @@ export interface SceneDef {
 
 export interface ChoiceDef {
   label: string
+  /** Omit unavailable offers that only exist on a different story path. */
+  hideWhenLocked?: boolean
   requires?: Pred
   effects: readonly Effect[]
   /** Immediate outcome prose shown after choosing. */
@@ -180,6 +182,7 @@ export interface EndingDef {
   title: string
   kind: EndingKind
   prose: string
+  vary?: readonly { when: Pred; prose: string }[]
   /** World-card art id (public/art/{art}.webp) shown on the epilogue screen. */
   art?: string
   /** Full-screen film beats played the moment the chapter closes with this
