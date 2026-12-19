@@ -12,8 +12,8 @@
     }
   ],
   "rewrites": [
-    { "source": "/play", "destination": "/index.html" },
-    { "source": "/play/", "destination": "/index.html" },
+    { "source": "/play", "destination": "/" },
+    { "source": "/play/", "destination": "/" },
     { "source": "/ledger", "destination": "/leaderboard" }
   ],
   "redirects": [

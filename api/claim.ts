@@ -19,7 +19,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createPublicClient, http } from 'viem'
 import { base } from 'viem/chains'
-import { Verifier } from 'bip322-js'
+import { verifyBtcSignature } from './_bip322.js'
 import { DEFAULT_BASE_RPC } from './_config.js'
 import { applyCors } from './_cors.js'
 
@@ -87,7 +87,7 @@ async function verifyChainSignature(chain: ClaimChain, address: string, message:
       signature: signature as `0x${string}`,
     })
   }
-  return Boolean(Verifier.verifySignature(address, message, signature))
+  return verifyBtcSignature(address, message, signature)
 }
 
 async function redeemAllowlist(

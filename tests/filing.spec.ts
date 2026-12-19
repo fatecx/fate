@@ -58,7 +58,7 @@ vi.mock('viem', async (importOriginal) => {
   }
 })
 vi.mock('viem/chains', () => ({ base: { id: 8453 } }))
-vi.mock('bip322-js', () => ({ Verifier: { verifySignature: mockBip322Verify } }))
+vi.mock('../api/_bip322.js', () => ({ verifyBtcSignature: mockBip322Verify }))
 
 function makeRes() {
   return { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn(), end: vi.fn() }

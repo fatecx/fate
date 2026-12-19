@@ -3517,7 +3517,17 @@ async function enterPlay(): Promise<void> {
       return
     }
 
-    // Signed out on /play: resume free trial or start immediately.
+    // Signed out on /play: open wallet sheet if explicitly requested (?connect=1), otherwise play free immediately.
+    if (new URLSearchParams(location.search).has('connect')) {
+      renderConnect(
+        () => goHome(),
+        () => {
+          history.replaceState(null, '', '/play')
+          void enterPlay()
+        },
+      )
+      return
+    }
     const trial = readTrialSave()
     if (trial) {
       st = trial.st
