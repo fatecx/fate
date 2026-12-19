@@ -3368,12 +3368,17 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
 
   takeover(`
     <div class="wallet-sheet">
-      <div class="tk-kicker">SIGN THE PAPERS</div>
-      <h1 class="tk-title">CONNECT WALLET</h1>
-      <p class="tk-body">One signature binds your biography to your Base address. No email, no password, no gas.</p>
+      <div class="ws-head">
+        <div class="tk-kicker">SIGN THE PAPERS</div>
+        <h1 class="ws-title">CONNECT WALLET</h1>
+        <p class="ws-sub">One signature binds your biography to your Base address. No email, no password, no gas.</p>
+      </div>
       <div class="wallet-list" id="walletList"></div>
       <div class="werr" id="werr" role="alert"></div>
-      <button type="button" class="tk-link" id="wBack">← back</button>
+      <div class="ws-foot">
+        <button type="button" class="tk-link" id="wBack">← back to fate.cx</button>
+        <span class="ws-net"><i class="ws-dot" aria-hidden="true"></i>BASE</span>
+      </div>
     </div>
   `)
 

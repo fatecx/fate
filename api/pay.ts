@@ -22,8 +22,8 @@ import {
   DEFAULT_TREASURY,
   FILING_FEE_CENTS,
   FILING_FEE_USDC,
-} from '../src/shared/config'
-import { applyCors } from './_cors'
+} from './_config.js'
+import { applyCors } from './_cors.js'
 
 const TX_RE = /^0x[0-9a-fA-F]{64}$/
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/

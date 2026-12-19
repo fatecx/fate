@@ -16,8 +16,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { createPublicClient, getAddress, http } from 'viem'
 import { base } from 'viem/chains'
-import { BASE_CHAIN_ID, DEFAULT_BASE_RPC } from '../src/shared/config'
-import { allowedHosts, allowedOrigins, applyCors } from './_cors'
+import { BASE_CHAIN_ID, DEFAULT_BASE_RPC } from './_config.js'
+import { allowedHosts, allowedOrigins, applyCors } from './_cors.js'
 
 const STATEMENT = 'Sign the incorporation papers. One wallet, one life, three companies.'
 const NONCE_TTL_MS = 5 * 60_000

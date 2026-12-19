@@ -285,9 +285,6 @@ export function renderLanding(
       <header class="ld-masthead">
         <a href="#ld-hero" class="ld-brand"><i class="ld-brand-pip"></i>FATE, INC.</a>
         <nav class="ld-nav">
-          <a href="#ld-ch-1">CHAPTERS</a>
-          <a href="#ld-demo">TRY IT</a>
-          <a href="#ld-odds">SIMULATIONS</a>
           <button class="ld-nav-btn" type="button" data-signin>${navAuth}</button>
           <button class="ld-nav-cta" type="button" data-enter>${navCta}</button>
         </nav>

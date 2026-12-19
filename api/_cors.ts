@@ -1,5 +1,5 @@
 /** Shared CORS + origin/host allowlist for Vercel API routes. */
-import { ALLOWED_ORIGINS, DEV_ORIGINS } from '../src/shared/config'
+import { ALLOWED_ORIGINS, DEV_ORIGINS } from './_config.js'
 
 export function allowedOrigins(): string[] {
   return process.env.VERCEL_ENV === 'production'

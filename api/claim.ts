@@ -20,8 +20,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createPublicClient, http } from 'viem'
 import { base } from 'viem/chains'
 import { Verifier } from 'bip322-js'
-import { DEFAULT_BASE_RPC } from '../src/shared/config'
-import { applyCors } from './_cors'
+import { DEFAULT_BASE_RPC } from './_config.js'
+import { applyCors } from './_cors.js'
 
 export type ClaimChain = 'base' | 'btc'
 

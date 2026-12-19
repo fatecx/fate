@@ -407,15 +407,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .takeover {
   position: fixed; inset: 0; z-index: 50;
   background: #000; color: #ecede9;
-  display: flex; justify-content: center;
+  display: flex; flex-direction: column; align-items: center;
   /* The takeover itself scrolls — the wheel works from anywhere on the page,
-     not only over the text column. margin:auto centers a short panel. */
+     not only over the text column. margin:auto 0 centers short panels without
+     ever clipping the top on shorter viewports. */
   overflow-y: auto; scrollbar-width: none;
 }
 .takeover::-webkit-scrollbar { display: none; }
 .takeover-inner {
-  max-width: 70ch; padding: 40px; text-align: left; margin: auto;
-  animation: panelIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  width: min(100%, 70ch); padding: clamp(24px, 4vh, 44px) clamp(18px, 4vw, 40px);
+  text-align: left; margin: auto 0; flex-shrink: 0;
+  animation: panelIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .tk-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--accent); text-transform: uppercase; }
 /* Film cinematic: the print owns the whole screen; prose plays as timed
@@ -3007,33 +3009,54 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
 /* ---- Wallet connect, Base USDC invoice & holder waiver (dark takeover) ---- */
 .tk-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-.wallet-sheet { max-width: 440px; width: 100%; }
-.wallet-list { display: flex; flex-direction: column; gap: 10px; margin: 24px 0 12px; }
+.wallet-sheet {
+  max-width: 440px; width: 100%; margin: 0 auto;
+  padding: 28px 28px 22px; border-radius: 14px;
+  background: #0b0c10; border: 1px solid #22252d;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.ws-title {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(22px, 2.8vw, 27px); letter-spacing: 0.06em;
+  line-height: 1.15; margin: 10px 0 8px; color: #f6f6f2;
+}
+.ws-sub { font-size: 13.5px; line-height: 1.55; color: #9a9c94; margin: 0; }
+.wallet-list { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 10px; }
 .wallet-opt {
-  width: 100%; display: flex; align-items: center; gap: 14px;
-  padding: 14px 16px; border-radius: 10px;
-  background: #101216; border: 1px solid #262930;
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 9px;
+  background: #12141a; border: 1px solid #252831;
   color: #ecede9; text-align: left; cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
 }
-.wallet-opt:hover:not(:disabled) { background: #161920; border-color: #ecede9; }
-.wallet-opt.is-base:hover:not(:disabled) { border-color: #3b82f6; }
+.wallet-opt:hover:not(:disabled) { background: #181b23; border-color: rgba(236, 237, 233, 0.65); }
+.wallet-opt.is-base:hover:not(:disabled) { border-color: #3b82f6; background: #121724; }
 .wallet-opt:active:not(:disabled) { transform: translateY(1px); }
 .wallet-opt:disabled { opacity: 0.5; cursor: default; }
-.wallet-opt.busy { opacity: 1; border-color: var(--accent); background: #161412; }
-.wicon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; background: #1b1e24; }
-.wicon-glyph { display: grid; place-items: center; font-size: 16px; color: var(--accent); border: 1px solid #2e323b; }
+.wallet-opt.busy { opacity: 1; border-color: var(--accent); background: #191512; }
+.wicon { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; flex: none; background: #1b1e24; }
+.wicon-glyph { display: grid; place-items: center; font-size: 15px; color: var(--accent); border: 1px solid #2e323b; }
 .wallet-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.wname { font-size: 14.5px; font-weight: 600; color: #f6f6f2; line-height: 1.25; }
-.wtag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: #8b8d85; }
+.wname { font-size: 14px; font-weight: 600; color: #f6f6f2; line-height: 1.2; }
+.wtag { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: #8b8d85; }
 .wallet-opt.busy .wtag { color: var(--accent); }
-.warrow { font-family: var(--mono); font-size: 15px; color: #6c6f68; transition: transform 0.16s ease, color 0.16s ease; }
+.warrow { font-family: var(--mono); font-size: 14px; color: #6c6f68; transition: transform 0.16s ease, color 0.16s ease; }
 .wallet-opt:hover:not(:disabled) .warrow { color: #ecede9; transform: translateX(3px); }
 .wallet-div {
-  display: flex; align-items: center; gap: 12px; margin: 6px 0;
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; color: #6b6e67;
+  display: flex; align-items: center; gap: 10px; margin: 6px 0;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: #636660;
 }
-.wallet-div::before, .wallet-div::after { content: ''; flex: 1; height: 1px; background: #22252b; }
+.wallet-div::before, .wallet-div::after { content: ''; flex: 1; height: 1px; background: #1f2229; }
+.ws-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 12px; padding-top: 14px; border-top: 1px solid #1d2027;
+}
+.ws-foot #wBack { margin-top: 0; }
+.ws-net {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: #8b8d85;
+}
+.ws-dot { width: 6px; height: 6px; border-radius: 50%; background: #3b82f6; display: inline-block; }
 
 .waiver-stamp {
   margin-top: 22px; max-width: 460px; padding: 18px 20px; border-radius: 12px;
