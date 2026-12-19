@@ -84,15 +84,6 @@ export const HERO = {
   sub: 'A narrative adventure crossed with a startup founder sim, set in the near future. Every decision shapes whether your startups fail or go public, as you build a railway in the sky, telepresence robots on the Moon, and Earth’s first space elevator.',
 }
 
-export const OPEN_GAME = {
-  url: 'https://opengame.io/g/6tqpztpiu7',
-  status: 'Full game coming soon',
-  cta: 'Play Year One on OpenGame ↗',
-  note: 'Free on desktop · Six endings',
-  description: 'Start HYPERCHUTE in a garage above a laundromat. Negotiate your first deal and decide how much of your company to give up.',
-  saves: 'Year One saves your progress in your browser. You’ll start a new life in the full game.',
-}
-
 export const PITCH: readonly LandingPanel[] = [
   {
     kicker: 'THE WORLD',
@@ -177,7 +168,7 @@ export const FEATURES: readonly LandingPanel[] = [
     head: 'NOTHING CAN BE UNDONE',
     art: null,
     paras: [
-      'In the full game, you live one founder’s life across three companies. Every decision stays on your record.',
+      'You live one founder’s life across three companies. Every decision stays on your record.',
     ],
     sig: { label: 'FOUNDER OF RECORD', value: '2031 — 2056' },
   },
