@@ -79,7 +79,7 @@ export const OPEN_GAME = {
   url: 'https://opengame.io/g/6tqpztpiu7',
   status: 'Full game coming soon',
   cta: 'Play Year One on OpenGame ↗',
-  note: 'Free in your desktop browser · Six endings',
+  note: 'Free in browser',
   description: 'Start HYPERCHUTE in a garage above a laundromat. Negotiate your first deal and decide how much of your company to give up.',
   saves: 'Year One saves your progress in your browser. You’ll start a new life in the full game.',
 }
