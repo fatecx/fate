@@ -8,14 +8,14 @@ import { PASSKEY_FIRST } from '../shared/mode'
  *   - Right 50%: dark-ink sticky masthead + warm archival folio (#efeade)
  *     with high-contrast ink typography, spacious individual company chapters,
  *     live clickable Mrs. Delgado Scene 1 preview, 1,000,000-life odds,
- *     and direct Incorporation CTA above the fold and at the close.
+ *     and a Year One link or game controls at the top and bottom.
  */
 import { CONTENT } from '../content/world'
 import { getScene, newGame, reduce } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
 import { esc } from './html'
 import { artUrl, cineUrl, pubUrl } from './assets'
-import { EN_LANDING, LANDING_BACKDROPS, type LandingCopy } from '../content/landing'
+import { EN_LANDING, LANDING_BACKDROPS, OPEN_GAME, type LandingCopy } from '../content/landing'
 import SIM_COMMUNITY from '../../sim/community.json'
 
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
@@ -222,7 +222,23 @@ function recordSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
-function finaleSectionHtml(copy: LandingCopy, cta: string): string {
+function yearOneLink(): string {
+  return `<div class="ld-cta-row ld-year-one">
+    <a class="ld-btn-primary" href="${OPEN_GAME.url}" target="_blank" rel="noopener">${esc(OPEN_GAME.cta)}</a>
+    <span>${esc(OPEN_GAME.note)}</span>
+  </div>`
+}
+
+function finaleSectionHtml(copy: LandingCopy, cta?: string): string {
+  if (!cta) return `
+  <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="FATE, INC. · COMING SOON">
+    <div class="ld-kicker">THE STANDALONE EDITION</div>
+    <h2 class="ld-h2">YEAR ONE</h2>
+    <p class="ld-body">${esc(OPEN_GAME.description)}</p>
+    ${yearOneLink()}
+    <p class="ld-body">${esc(OPEN_GAME.saves)}</p>
+    <footer class="ld-foot">${esc(copy.ui.footer)}</footer>
+  </section>`
   return `
   <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="THE COVENANT · OUT NOW">
     <div class="ld-kicker">${esc(copy.finale.kicker)}</div>
@@ -248,19 +264,14 @@ function finaleSectionHtml(copy: LandingCopy, cta: string): string {
 }
 
 export interface LandingOptions {
-  initialScrollTop?: number
+  onStartFree: () => void
+  onSignIn: () => void
   hasProgress?: boolean
   signedLabel?: string
 }
 
-export function renderLanding(
-  root: HTMLElement,
-  onStartFree: () => void,
-  onSignIn: () => void,
-  opts: number | LandingOptions = {},
-): void {
-  const { initialScrollTop = 0, hasProgress = false, signedLabel } =
-    typeof opts === 'number' ? { initialScrollTop: opts } : opts
+export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
+  const { hasProgress, signedLabel } = game ?? {}
   const copy = EN_LANDING
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const navCta = hasProgress ? 'CONTINUE →' : 'YEAR 1 FREE →'
@@ -283,10 +294,10 @@ export function renderLanding(
     <div class="ld-scroll" id="ldScroll">
       <header class="ld-masthead">
         <a href="#ld-hero" class="ld-brand"><i class="ld-brand-pip"></i>FATE, INC.</a>
-        <nav class="ld-nav">
+        ${game ? `<nav class="ld-nav">
           <button class="ld-nav-btn" type="button" data-signin>${navAuth}</button>
           <button class="ld-nav-cta" type="button" data-enter>${navCta}</button>
-        </nav>
+        </nav>` : `<span class="ld-release">${esc(OPEN_GAME.status)}</span>`}
         <div class="ld-progress"><i id="ldProgBar"></i></div>
       </header>
 
@@ -295,10 +306,10 @@ export function renderLanding(
           <div class="ld-kicker">${esc(copy.hero.kicker)}</div>
           <h1 class="ld-title">${esc(copy.hero.title)}</h1>
           <p class="ld-hero-lead">${esc(copy.hero.sub)}</p>
-          <div class="ld-cta-row">
+          ${game ? `<div class="ld-cta-row">
             <button class="ld-btn-primary" type="button" data-enter>${esc(heroCta)}</button>
             <button class="ld-btn-ghost" type="button" data-signin>${heroAuth}</button>
-          </div>
+          </div>` : yearOneLink()}
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
             <div class="ld-fact"><b>1 LIFE ONLY</b><span>CHOICES ARE FINAL</span></div>
@@ -317,7 +328,7 @@ export function renderLanding(
         ${demoSectionHtml(copy)}
         ${oddsAndFeaturesHtml(copy)}
         ${recordSectionHtml(copy)}
-        ${finaleSectionHtml(copy, heroCta)}
+        ${finaleSectionHtml(copy, game ? heroCta : undefined)}
       </div>
     </div>`
   root.appendChild(el)
@@ -325,7 +336,6 @@ export function renderLanding(
   const scroller = el.querySelector<HTMLElement>('#ldScroll')!
   const mobile = matchMedia('(max-width: 900px)')
   const scrollBox = () => mobile.matches ? el : scroller
-  if (initialScrollTop > 0) scrollBox().scrollTop = initialScrollTop
 
   const leave = (cb: () => void): void => {
     layout.disconnect()
@@ -333,12 +343,10 @@ export function renderLanding(
     if (rafId) window.cancelAnimationFrame(rafId)
     cb()
   }
-  el.querySelectorAll<HTMLButtonElement>('[data-enter]').forEach((b) =>
-    b.addEventListener('click', () => leave(onStartFree)),
-  )
-  el.querySelectorAll<HTMLButtonElement>('[data-signin]').forEach((b) =>
-    b.addEventListener('click', () => leave(onSignIn)),
-  )
+  if (game) {
+    el.querySelectorAll('[data-enter]').forEach(b => b.addEventListener('click', () => leave(game.onStartFree)))
+    el.querySelectorAll('[data-signin]').forEach(b => b.addEventListener('click', () => leave(game.onSignIn)))
+  }
 
   // Smooth anchor scrolling inside .ld-scroll (or .landing on mobile)
   el.querySelectorAll<HTMLAnchorElement>('a[href^="#ld-"]').forEach((a) => {

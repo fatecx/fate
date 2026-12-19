@@ -3100,12 +3100,11 @@ function renderHome(): void {
   let hasProgress = !!session || !!unsavedTrial
   try { hasProgress ||= localStorage.getItem(saveKey(TRIAL_UID)) !== null } catch { /* checked on play */ }
   const signedLabel = session ? founderLabel(session) : undefined
-  renderLanding(
-    app,
-    () => goPlay(false),
-    () => goPlay(!session),
-    { hasProgress, signedLabel },
-  )
+  renderLanding(app, {
+    hasProgress, signedLabel,
+    onStartFree: () => goPlay(false),
+    onSignIn: () => goPlay(!session),
+  })
 }
 
 /** Local shell (Tauri / itch) title card. Web goes directly from / to /play. */
