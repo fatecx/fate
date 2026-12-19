@@ -42,7 +42,7 @@ export default defineConfig({
     outDir: '../dist-year-one', emptyOutDir: true, assetsInlineLimit: 0,
     // Keep web integrations outside the graph. An unexpected live import fails the build below.
     rollupOptions: {
-      external: /^\.\/(cloud|landing|claim|pay|wallet)$/,
+      external: /^\.\/(cloud|landing|claim|pay|wallet|passkey)$/,
       treeshake: { moduleSideEffects: 'no-external' },
     },
   },
@@ -57,10 +57,11 @@ export default defineConfig({
     },
     generateBundle(_, bundle) {
       for (const chunk of Object.values(bundle)) {
-        if (chunk.type === 'chunk' && chunk.imports.length) throw new Error('Unexpected import: ' + chunk.imports)
-        if (chunk.type === 'chunk' && /supabase|\/api\/|USDC|h_bridge_y2|coinbase|ethereum/i.test(chunk.code)) {
-          throw new Error('Unexpected web-only code in ' + chunk.fileName + ' ' + chunk.code.match(/.{0,18}(supabase|\/api\/|USDC|h_bridge_y2|coinbase|ethereum).{0,18}/i)?.[0])
-        }
+        if (chunk.type !== 'chunk') continue
+        const imports = [...chunk.imports, ...chunk.dynamicImports]
+        if (imports.length) throw new Error('Unexpected import: ' + imports)
+        const webOnly = chunk.code.match(/supabase|\/api\/|USDC|h_bridge_y2|coinbase|ethereum|whop|passkey/i)
+        if (webOnly) throw new Error('Unexpected web integration in ' + chunk.fileName + ': ' + webOnly[0])
       }
       this.emitFile({ type: 'asset', fileName: 'fonts.txt', source: readFileSync('year-one/fonts.txt') })
       for (const fileName of media) this.emitFile({ type: 'asset', fileName, source: readFileSync(resolve('public', fileName)) })

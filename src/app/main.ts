@@ -3,6 +3,8 @@
  * The engine decides; this file only renders true state and forwards choices.
  */
 import './style.css'
+import { PASSKEY_FIRST, RETURNING_PASSKEY } from '../shared/mode'
+import { openWhop, signPasskey } from './passkey'
 import { CONTENT } from '../content/world'
 import { FILLERS, BLUR_FILLERS } from '../content/fillers'
 import { newGame, reduce, getScene, choiceLegal, spendBlocked, negotiationStep, negotiationBeforeAnswer, visiblePrompts } from '../engine/reduce'
@@ -977,13 +979,13 @@ function accountHtml(): string {
     </div>
     <div class="pactions">
       ${!LOCAL_LIFE ? '<button class="paction" id="actHome">HOME</button>' : ''}
-      ${!LOCAL_LIFE && !session ? '<button class="paction" id="actConnect">CONNECT WALLET</button>' : ''}
+      ${!LOCAL_LIFE && !session ? `<button class="paction" id="actConnect">${PASSKEY_FIRST ? 'SIGN IN' : 'CONNECT WALLET'}</button>` : ''}
       ${!LOCAL_LIFE && session ? '<button class="paction" id="actLogout">SIGN OUT</button>' : ''}
       ${st?.phase === 'playing' ? `<button class="paction danger" id="actSurrender">DECLARE BANKRUPTCY</button>` : ''}
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${YEAR_ONE ? 'Year One saves here automatically. Finish a run to play again.' : isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Year One is free. Pay $20 USDC once on Base to keep playing.'}</div>
+    <div class="inc-law">${YEAR_ONE ? 'Year One saves here automatically. Finish a run to play again.' : isEntitled() ? 'One founder, one life. The biography is permanent.' : 'Year One is free. Pay $20 once to keep playing.'}</div>
   </div>`
 }
 
@@ -2990,7 +2992,7 @@ function renderComplete(): void {
   const activeWeeks = st.epoch - interludeWeeks
   const closing = LOCAL_LIFE
     ? '<p class="tk-body">This life is complete. Your record is saved on this device.</p>'
-    : `<p class="tk-body" style="margin-top:22px">This biography belongs to ${session ? esc(founderLabel(session)) : 'this wallet'}. To live another life, sign in with a different Base wallet.</p>
+    : `<p class="tk-body" style="margin-top:22px">This biography belongs to ${session ? esc(founderLabel(session)) : 'this founder'}. Your decisions are permanent.</p>
        <div class="tk-actions"><button class="cta" id="switchLife">Sign out →</button>
        <a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>
        <button class="tk-link" id="goHomeBtn">← fate.cx</button></div>`
@@ -3055,7 +3057,7 @@ function signedRowHtml(showHome = true): string {
   const parts: string[] = []
   if (session) {
     parts.push(`SIGNED · ${esc(founderLabel(session))}`)
-    parts.push(`<button type="button" class="tk-link" id="wlSwitch">switch wallet</button>`)
+    parts.push(`<button type="button" class="tk-link" id="wlSwitch">switch founder</button>`)
   }
   if (showHome && !LOCAL_LIFE) {
     parts.push(`<button type="button" class="tk-link" data-go-home>← fate.cx</button>`)
@@ -3176,12 +3178,14 @@ function renderFilingGate(): void {
   takeover(`
     <div class="tk-kicker">THE FILING FEE</div>
     <h1 class="tk-title">${st.phase === 'epilogue' ? 'START YOUR NEXT COMPANY?' : 'READY FOR YEAR TWO?'}</h1>
-    <p class="tk-body">Connect a wallet to keep playing. Pay $20 USDC once on Base or claim a free filing with a wallet on the $FATE or Bureaucrats snapshot. Your Year One choices carry over.</p>
+    <p class="tk-body">${PASSKEY_FIRST
+      ? 'Use a passkey to save your biography. Pay $20 once through Whop or claim a free filing as an eligible holder.'
+      : 'Connect a wallet to keep playing. Pay $20 USDC once on Base or claim a free filing with a wallet on the $FATE or Bureaucrats snapshot.'} Your Year One choices carry over.</p>
     <div class="tk-actions">
-      <button class="cta" id="gateSign">Connect wallet →</button>
+      <button class="cta" id="gateSign">${PASSKEY_FIRST ? 'Continue with a passkey' : 'Connect wallet'} →</button>
     </div>
     ${signedRowHtml(true)}
-    <div class="tk-id">One wallet, one life. Three companies. Nothing else to buy, ever.</div>
+    <div class="tk-id">One founder, one life. Three companies. Nothing else to buy, ever.</div>
   `)
   document.getElementById('gateSign')?.addEventListener('click', () => {
     renderConnect(
@@ -3207,6 +3211,7 @@ function renderInvoice(): void {
   document.querySelector('.takeover')?.remove()
   const uid = session?.user.id
   const addr = walletAddress(session)
+  const whop = !addr && (PASSKEY_FIRST || RETURNING_PASSKEY)
   const shortAddr = addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : ''
 
   takeover(`
@@ -3224,11 +3229,11 @@ function renderInvoice(): void {
       <div class="inv-head">
         <div>
           <div class="inv-label">One life · three companies</div>
-          <div class="inv-sub">One-time filing fee · Studio Buxor treasury</div>
+          <div class="inv-sub">${whop ? 'One-time filing fee · Whop checkout' : 'One-time filing fee · Studio Buxor treasury'}</div>
         </div>
         <div class="inv-price">
           <b>$20.00</b>
-          <span>USDC · BASE</span>
+          <span>${whop ? 'USD' : 'USDC · BASE'}</span>
         </div>
       </div>
 
@@ -3238,12 +3243,12 @@ function renderInvoice(): void {
         <button type="button" class="inv-copy" id="invCopy" title="Copy your Base address">Copy ${esc(shortAddr)}</button>
       </div>` : ''}
 
-      <button type="button" class="inv-cta" id="payBtn">Pay 20 USDC on Base →</button>
+      <button type="button" class="inv-cta" id="payBtn">${whop ? 'Pay $20 with Whop' : 'Pay 20 USDC on Base'} →</button>
       <div class="inv-stage" id="payStage" aria-live="polite"></div>
       <div class="werr" id="payErr" role="alert"></div>
     </div>
 
-    <button type="button" class="tk-link claim-toggle" id="claimToggle">Hold a Bureaucrat (BTC) or $FATE in another wallet? Claim free filing →</button>
+    <button type="button" class="tk-link claim-toggle" id="claimToggle">Hold a Bureaucrat (BTC) or $FATE? Claim free filing →</button>
     <div id="claimHost" hidden></div>
     ${signedRowHtml(true)}
   `)
@@ -3273,7 +3278,7 @@ function renderInvoice(): void {
   const host = document.getElementById('claimHost')!
   const waiverBtn = document.getElementById('selfClaimBtn') as HTMLButtonElement
   const setBusy = (busy: boolean): void => {
-    if (payBtn) payBtn.disabled = busy
+    if (payBtn) payBtn.disabled = busy || (whop && !PASSKEY_FIRST)
     waiverBtn.disabled = toggle.disabled = host.inert = busy
   }
 
@@ -3318,7 +3323,29 @@ function renderInvoice(): void {
     })
   }
 
-  payBtn?.addEventListener('click', async () => {
+  if (whop && !PASSKEY_FIRST && payBtn) {
+    payBtn.disabled = true
+    payBtn.textContent = 'Whop checkout is closed'
+    stageEl.textContent = 'Switch to a wallet to start a new paid biography. Existing purchases stay on the original passkey.'
+  } else if (whop && uid && payBtn) {
+    payBtn.addEventListener('click', async () => {
+      if (payBtn.disabled) return
+      setBusy(true)
+      errEl.textContent = ''
+      try {
+        const url = await openWhop(uid)
+        if (!payBtn.isConnected || session?.user.id !== uid) return
+        if (!url) return await finishUnlock()
+        // Keep a pending marker through redirects, reload and browser Back.
+        // The webhook alone writes the payment. Never infer payment from a URL.
+        localStorage.setItem('fate-checkout-' + uid, 'pending')
+        location.assign(url)
+      } catch (err) {
+        setBusy(false)
+        errEl.textContent = err instanceof Error ? err.message : 'Could not open checkout.'
+      }
+    })
+  } else payBtn?.addEventListener('click', async () => {
     if (payBtn.disabled || !uid || !addr) return
     setBusy(true)
     errEl.textContent = ''
@@ -3355,8 +3382,7 @@ function renderInvoice(): void {
 
 let stopWalletWatch: (() => void) | null = null
 
-/** FATE-native headless wallet connect sheet (EIP-6963 + lazy Base Account). */
-function renderConnect(onBack: () => void, onDone: () => void): void {
+function renderConnect(onBack: () => void, onDone: () => void, passkey = PASSKEY_FIRST): void {
   stopWalletWatch?.()
   stopWalletWatch = null
   document.querySelector('.takeover')?.remove()
@@ -3369,6 +3395,47 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
     cb()
   }
 
+  if (passkey) {
+    takeover(`
+      <div class="wallet-sheet">
+        <div class="tk-kicker">FOUNDER OF RECORD</div>
+        <h1 class="ws-title">YOUR PASSKEY</h1>
+        <p class="ws-sub">Use your device to save and reopen your biography. Choose your original passkey to recover a paid game.</p>
+        <div class="wallet-list">
+          ${PASSKEY_FIRST ? '<button class="wallet-opt" id="makeKey">Create a passkey →</button>' : ''}
+          <button class="wallet-opt" id="useKey">Sign in with a passkey →</button>
+        </div>
+        <div class="werr" id="werr" role="alert"></div>
+        <div class="ws-foot">
+          <button class="tk-link" id="wBack">← Back</button>
+          <button class="tk-link" id="useWallet">Resume with wallet</button>
+        </div>
+      </div>`)
+    const sheet = app.querySelector<HTMLElement>('.wallet-sheet')!
+    sheet.querySelector<HTMLButtonElement>('#wBack')!.onclick = () => close(onBack)
+    sheet.querySelector<HTMLButtonElement>('#useWallet')!.onclick = () => renderConnect(onBack, onDone, false)
+    for (const button of sheet.querySelectorAll<HTMLButtonElement>('.wallet-opt')) {
+      button.onclick = async () => {
+        if (busy) return
+        busy = true
+        sheet.inert = true
+        const message = sheet.querySelector<HTMLElement>('#werr')!
+        message.textContent = ''
+        try {
+          await signPasskey(button.id === 'makeKey')
+          session = await getSession()
+          if (!session) throw new Error('Sign in again to confirm your passkey.')
+          if (sheet.isConnected && isPlayRoute()) close(onDone)
+        } catch (err) {
+          message.textContent = err instanceof Error && err.name !== 'NotAllowedError' ? err.message : 'Sign-in canceled. Try again.'
+        } finally {
+          busy = false
+          sheet.inert = false
+        }
+      }
+    }
+    return
+  }
   takeover(`
     <div class="wallet-sheet">
       <div class="ws-head">
@@ -3377,6 +3444,7 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
         <p class="ws-sub">One signature binds your biography to your Base address. No email, no password, no gas.</p>
       </div>
       <div class="wallet-list" id="walletList"></div>
+      ${PASSKEY_FIRST || RETURNING_PASSKEY ? '<button type="button" class="tk-link" id="passkeySwitch">Use a passkey</button>' : ''}
       <div class="werr" id="werr" role="alert"></div>
       <div class="ws-foot">
         <button type="button" class="tk-link" id="wBack">← back to fate.cx</button>
@@ -3391,6 +3459,9 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
 
   backBtn?.addEventListener('click', () => close(onBack))
 
+  document.getElementById('passkeySwitch')?.addEventListener('click', () => {
+    if (!busy) renderConnect(onBack, onDone, true)
+  })
   const drawList = (): void => {
     if (busy || !listEl.isConnected) return
     const all = listWallets()
@@ -3489,7 +3560,35 @@ async function enterPlay(fromFilingGate = false, requireFiling = false): Promise
         warnSave('The device copy was unreadable. Restored the verified cloud copy.', false)
       }
       let amount = await feeCents(uid)
-      if (amount === null && (await claimPendingPayment(uid))) {
+      if (!current()) return
+      if ((PASSKEY_FIRST || RETURNING_PASSKEY) && !walletAddress(session)) {
+        const pendingKey = 'fate-checkout-' + uid
+        const returned = new URLSearchParams(location.search).get('filing') === 'return'
+        if (returned) history.replaceState(null, '', '/play')
+        let waiting = returned
+        try { waiting ||= !!localStorage.getItem(pendingKey) } catch { /* the return URL also triggers the check */ }
+        if (waiting && amount === null) {
+          document.querySelector('.takeover')?.remove()
+          takeover(`
+            <div class="tk-kicker">WHOP CHECKOUT</div>
+            <h1 class="tk-title">CHECK YOUR FILING</h1>
+            <p class="tk-body">Your choices are saved. If you paid, wait for confirmation and check again. Please do not pay twice.</p>
+            <button class="cta" id="checkFiling">Check payment →</button>
+            <button class="tk-link" id="cancelFiling">I canceled checkout without paying</button>
+            ${signedRowHtml(true)}`)
+          wireLogout()
+          document.getElementById('checkFiling')!.onclick = () => void enterPlay(true)
+          document.getElementById('cancelFiling')!.onclick = () => {
+            localStorage.removeItem(pendingKey)
+            void enterPlay(true)
+          }
+          return
+        }
+        if (amount !== null) {
+          try { localStorage.removeItem(pendingKey) } catch { /* payment already verified */ }
+        }
+      }
+      if (amount === null && walletAddress(session) && (await claimPendingPayment(uid))) {
         amount = await feeCents(uid)
         requireFiling = true
       }
@@ -3689,6 +3788,12 @@ async function boot(): Promise<void> {
   }
   if (!LOCAL_LIFE) {
     initWalletDiscovery()
+    if (PASSKEY_FIRST || RETURNING_PASSKEY) {
+      // Back from hosted checkout may restore the old, disabled form from bfcache.
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && isPlayRoute() && session && !walletAddress(session)) void enterPlay()
+      })
+    }
     window.addEventListener('popstate', () => {
       cancelHold()
       resetStage()

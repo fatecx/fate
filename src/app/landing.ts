@@ -1,3 +1,4 @@
+import { PASSKEY_FIRST } from '../shared/mode'
 /**
  * The landing scroll — fate.cx's front door for a founder the game has never
  * met. Mirrors FATE.app's iconic 50/50 split stage:
@@ -265,7 +266,7 @@ export function renderLanding(
   const navCta = hasProgress ? 'CONTINUE →' : 'YEAR 1 FREE →'
   const heroCta = hasProgress ? 'Continue life →' : copy.ctaLabel
   const navAuth = signedLabel ? esc(signedLabel) : 'CONNECT'
-  const heroAuth = signedLabel ? `SIGNED · ${esc(signedLabel)}` : 'CONNECT WALLET'
+  const heroAuth = signedLabel ? `SIGNED · ${esc(signedLabel)}` : PASSKEY_FIRST ? 'SIGN IN' : 'CONNECT WALLET'
 
   const el = document.createElement('div')
   el.className = 'landing'

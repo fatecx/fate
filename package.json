@@ -33,7 +33,10 @@
     "@base-org/account": "^2.6.0",
     "@noble/curves": "^2.5.1",
     "@noble/hashes": "^2.5.1",
+    "@simplewebauthn/browser": "13.3.0",
+    "@simplewebauthn/server": "13.3.3",
     "@supabase/supabase-js": "^2.112.4",
+    "@whop/sdk": "2.8.1",
     "viem": "^2.58.14"
   }
 }

@@ -2,7 +2,7 @@
  * Cloud save — one row per founder, the server remembers and does nothing else.
  * The engine stays client-authoritative; this module only stores/restores
  * serialized GameState for a signed-in founder. Identity comes from a verified
- * Base wallet (see wallet.ts); unpaid previews stay local.
+ * Base wallet or passkey; unpaid previews stay local.
  */
 import { createClient, type Session } from '@supabase/supabase-js'
 import type { GameState } from '../engine/types'
@@ -180,7 +180,7 @@ export async function pushFounder(row: Omit<FounderRow, 'user_id' | 'wallet' | '
   const { error } = await supa.from('founders').upsert({
     user_id: session.user.id,
     wallet: founderLabel(session),
-    chain: 'base',
+    chain: walletAddress(session) ? 'base' : 'passkey',
     cohort: 'human',
     ...row,
     updated_at: new Date().toISOString(),

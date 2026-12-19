@@ -31,6 +31,24 @@ npm run allowlist:import -- --chain=base --collection=fate --file=snapshot.csv -
 npm run allowlist:import -- --chain=btc --collection=bureaucrats --file=bureaucrats.csv
 ```
 
+## Website access modes
+
+The standalone [Year One edition](year-one/README.md) always runs locally, regardless of website settings.
+
+| `VITE_FATE_MODE` | Website sign-in | New purchases |
+| --- | --- | --- |
+| unset | Original wallet flow | Base USDC |
+| `passkey` | Passkey first, with wallet access for existing founders | Whop for passkeys, Base USDC for wallets |
+| `wallet` | Wallet first, with returning passkey sign-in | Base USDC |
+
+Passkeys and wallets identify separate founders. Sign back in the same way to recover an existing paid game. The trial is local until the filing is confirmed. No paid biographies are merged or reassigned.
+
+Before enabling Whop, apply [the additive database setup](scripts/passkeys.sql) and register the signed `payment.succeeded` webhook for the Fate account at `https://www.fate.cx/api/whop-webhook`. Use Whop API version `2026-12-16-2` and check the account, one-time USD plan and full $20 price in [the receipt validator](api/_whop.ts). Configure `WHOP_API_KEY` and `WHOP_WEBHOOK_SECRET` in the server environment only. Keep the existing Supabase credentials and `FATE_AUTH_PEPPER`. Set the same mode for the Vite build and server functions, then redeploy. The return URL never grants access. A signed notification creates the filing, including if the player closes the checkout tab.
+
+Rehearse checkout and delivery with test credentials before enabling real purchases. Check the storefront name, receipt, available payment methods, sign-in on a second device, interrupted checkout and recovery of an existing wallet save. In a rollback, set the mode to `wallet` and retain the webhook secret and passkey tables for outstanding checkouts and returning players. Refunds and disputes require manual review.
+
+With Playwright Core available and `CHROME_PATH` set, run `node scripts/check-passkey.mjs` and `node scripts/check-filing.mjs`. These use isolated browser contexts, a virtual authenticator, and simulated providers and storage. They do not make real purchases.
+
 ## Verify a change
 
 Use Node 22 and install dependencies with `npm ci` on a clean checkout.

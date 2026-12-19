@@ -48,6 +48,14 @@ async function play(width, height) {
       const choices = page.locator('.cs-choices:not([hidden]) .choice')
       assert.equal(await choices.count(), 2)
       await snap('choice')
+      if (width > 1000) {
+        for (const [w, h] of [[1920,1080], [2560,1440], [3440,1440], [1024,640], [width,height]]) {
+          await page.setViewportSize({ width: w, height: h })
+          await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+          const rect = await choices.last().boundingBox()
+          assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= w + 1 && rect.y + rect.height <= h + 1, JSON.stringify({w,h,rect}))
+        }
+      }
       await choices.last().click()
     } else if (hit === 'negotiation' && !resumed) {
       const saved = await state()

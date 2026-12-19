@@ -1,3 +1,4 @@
+import { PASSKEY_FIRST } from '../shared/mode'
 import { HYPERCHUTE } from './hyperchute'
 
 /**
@@ -167,9 +168,10 @@ export const FEATURES: readonly LandingPanel[] = [
     head: 'NOTHING CAN BE UNDONE',
     art: null,
     paras: [
+      PASSKEY_FIRST ? 'Your passkey opens one biography. Return to your last decision on any device with that passkey.' :
       'Your Base wallet opens one biography. Return to your last decision and play forward. The choices you already made stay on the record.',
     ],
-    sig: { label: 'FOUNDER OF RECORD', value: '0x95FD…5568 · PERMANENT' },
+    sig: { label: 'FOUNDER OF RECORD', value: PASSKEY_FIRST ? 'PASSKEY · PERMANENT' : '0x95FD…5568 · PERMANENT' },
   },
 ]
 
@@ -188,12 +190,13 @@ export const FINALE: LandingPanel = {
   head: 'OUT NOW',
   paras: [
     'Play Year One free in your browser. No wallet, sign-up or download needed.',
+    PASSKEY_FIRST ? 'Continue with a passkey and a one-time $20 payment through Whop. Your choices carry over.' :
     'To keep playing after Year One, connect a wallet and pay $20 USDC once on Base. Your choices carry over.',
   ],
 }
 
-export const PRICE_CHIP = 'YEAR ONE FREE · $20 USDC'
-export const GUARANTEE_LABEL = 'NO WALLET UP FRONT'
+export const PRICE_CHIP = PASSKEY_FIRST ? 'YEAR ONE FREE · $20 USD' : 'YEAR ONE FREE · $20 USDC'
+export const GUARANTEE_LABEL = PASSKEY_FIRST ? 'NO SIGN-UP UP FRONT' : 'NO WALLET UP FRONT'
 export const GUARANTEE =
   'Unlock the rest of the game before Year Two or your next company, whichever comes first. Wallets on the $FATE or Bureaucrats snapshot can claim one free filing. All on-chain payments are final.'
 
