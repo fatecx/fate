@@ -66,6 +66,7 @@ function makeRes() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockVerifyMessage.mockReset().mockResolvedValue(true)
   db.auth.getUser.mockResolvedValue({
     data: { user: { id: 'founder-1', app_metadata: { address: USER_ADDR } } },
   })
@@ -88,6 +89,13 @@ afterEach(() => {
 })
 
 describe('/api/auth', () => {
+  it('accepts a nonce with z in the base-36 expiry until it expires', () => {
+    const now = Date.parse('2026-12-19T07:37:10Z')
+    const nonce = issueNonce('pepper', USER_ADDR, now)
+    expect(verifyNonce('pepper', USER_ADDR, nonce, now)).toBe(true)
+    expect(verifyNonce('pepper', USER_ADDR, nonce, now + 300_001)).toBe(false)
+  })
+
   it('issues and validates alphanumeric HMAC nonces with expiry', () => {
     const now = 1_700_000_000_000
     const nonce = issueNonce('pepper', USER_ADDR, now)

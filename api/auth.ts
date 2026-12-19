@@ -36,10 +36,10 @@ export function issueNonce(pepper: string, addrLower: string, now = Date.now()):
 }
 
 export function verifyNonce(pepper: string, addrLower: string, nonce: string, now = Date.now()): boolean {
-  const parts = nonce.split('z')
-  if (parts.length !== 2) return false
-  const [expStr, sig] = parts
-  if (!expStr || !/^[0-9a-z]+$/.test(expStr) || !/^[0-9a-f]{32}$/.test(sig)) return false
+  // The base-36 expiry can itself contain z. Only the hex suffix cannot.
+  const parts = /^([0-9a-z]+)z([0-9a-f]{32})$/.exec(nonce)
+  if (!parts) return false
+  const [, expStr, sig] = parts
   const exp = parseInt(expStr, 36)
   if (!Number.isFinite(exp) || now > exp) return false
   const want = hmac(pepper, `siwe|${addrLower}|${expStr}`).slice(0, 32)
