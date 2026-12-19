@@ -21,7 +21,7 @@ export const ALLOWED_ORIGINS = ['https://fate.cx', 'https://www.fate.cx'] as con
 
 export const DEV_ORIGINS = ['http://localhost:5173', 'http://localhost:4173', 'http://localhost:5183'] as const
 
-/** The filing gate: players play free through the opening up to this scene. */
-export const GATE_SCENE = 'h_tomas_terms'
+/** Year One is free. Stop before the Year Two film advances the clock. */
+export const GATE_SCENE = 'h_bridge_y2'
 
 export const STUDIO_NAME = 'Studio Buxor'

@@ -22,7 +22,7 @@ Keep the generated `map.html` file out of public hosting (it contains spoilers).
 - `fate.cx/play` — always the live game (wordmark, `HOME` button, and browser Back return to `/`).
 - `fate.cx/ledger` — public Founders’ Ledger.
 
-Players play the opening weeks free up to Tomás Reyes’s office (`h_tomas_terms`), then sign in with a Base wallet (EIP-6963 injected wallets or **Base Account** passkey smart wallet, verified via SIWE at `/api/auth`) and unlock the full three-company biography once for **$20 USDC on Base** (`/api/pay`, sent to the Studio Buxor Base Safe; overrideable anytime via `FATE_TREASURY_ADDRESS` + `VITE_TREASURY_ADDRESS`).
+Year One is free, including for players who connect early. Before the Year Two film (`h_bridge_y2`), or before founding the next company after an early exit, players sign in with a Base wallet (EIP-6963 injected wallets or **Base Account** passkey smart wallet, verified via SIWE at `/api/auth`) and unlock the full three-company biography once for **$20 USDC on Base** (`/api/pay`, sent to the Studio Buxor Base Safe; overrideable anytime via `FATE_TREASURY_ADDRESS` + `VITE_TREASURY_ADDRESS`).
 
 Holders on the static Base `$FATE` and Bitcoin Ordinals `Bureaucrats` snapshot can claim **one free filing per address** (`/api/claim`). Connected `$FATE` wallets see an automatic 1-click waiver; Bitcoin `Bureaucrats` and cold-vault wallets sign a read-only BIP-322 / `personal_sign` message. Import snapshot files with:
 

@@ -170,9 +170,9 @@ function persist(sync = true): void {
   const blob = { st, transcript } satisfies Save
   try {
     localStorage.setItem(saveKey(uid), JSON.stringify(blob))
-    if (!session) document.getElementById('saveWarning')?.remove()
+    if (uid === TRIAL_UID || !session) document.getElementById('saveWarning')?.remove()
   } catch {
-    if (!session) warnSave('This device could not save your progress. Free up storage before closing the game.')
+    if (uid === TRIAL_UID || !session) warnSave('This device could not save your progress. Free up storage before closing the game.', false)
   }
   if (session && paidCents !== null && sync) cloudPush(blob, uid)
 }
@@ -975,7 +975,7 @@ function accountHtml(): string {
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Opening weeks are free. Connect a Base wallet at Tomás’s office to continue.'}</div>
+    <div class="inc-law">${isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Year One is free. Pay $20 USDC once on Base to keep playing.'}</div>
   </div>`
 }
 
@@ -3124,20 +3124,20 @@ function renderLocalWelcome(saved: Save | null): void {
   document.getElementById('wlBegin')?.addEventListener('click', () => startNewLife())
 }
 
-/** The incorporation gate — shown when a free preview reaches Tomás's office. */
+/** Stop before Year Two, or before founding the next company after an early exit. */
 function renderFilingGate(): void {
   cancelHold()
   document.querySelector('.takeover')?.remove()
   app.innerHTML = ''
   setStage({ mood: 'film', ambience: null, tension: false })
   if (session) {
-    renderIncorporation()
+    renderInvoice()
     return
   }
   takeover(`
-    <div class="tk-kicker">THE INCORPORATION</div>
-    <h1 class="tk-title">READY TO INCORPORATE?</h1>
-    <p class="tk-body">You’ve played the opening weeks free. Connect a Base wallet (or Base Account — no extension needed) and pay $20 USDC once, or claim a free filing with a $FATE or Bureaucrats snapshot wallet. Your choices so far are saved on this device.</p>
+    <div class="tk-kicker">THE FILING FEE</div>
+    <h1 class="tk-title">${st.phase === 'epilogue' ? 'START YOUR NEXT COMPANY?' : 'READY FOR YEAR TWO?'}</h1>
+    <p class="tk-body">Connect a wallet to keep playing. Pay $20 USDC once on Base or claim a free filing with a wallet on the $FATE or Bureaucrats snapshot. Your Year One choices carry over.</p>
     <div class="tk-actions">
       <button class="cta" id="gateSign">Connect wallet →</button>
     </div>
@@ -3147,7 +3147,7 @@ function renderFilingGate(): void {
   document.getElementById('gateSign')?.addEventListener('click', () => {
     renderConnect(
       () => renderFilingGate(),
-      () => void enterPlay(),
+      () => void enterPlay(true),
     )
   })
   wireLogout()
@@ -3166,18 +3166,18 @@ function clearTrialSave(): void {
   try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
 }
 
-/** The incorporation invoice — $20 USDC on Base verified server-side (/api/pay),
+/** The filing invoice — $20 USDC on Base verified server-side (/api/pay),
  *  1-click auto-waiver for snapshot $FATE wallets, or BTC/alt-wallet claim. */
-function renderIncorporation(): void {
+function renderInvoice(): void {
   document.querySelector('.takeover')?.remove()
   const uid = session?.user.id
   const addr = walletAddress(session)
   const shortAddr = addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : ''
 
   takeover(`
-    <div class="tk-kicker">THE INCORPORATION</div>
+    <div class="tk-kicker">YEAR ONE FREE</div>
     <h1 class="tk-title">THE FILING FEE</h1>
-    <p class="tk-body">One on-chain transfer opens the full biography — three companies, one life, nothing else to buy. Your opening weeks carry straight in.</p>
+    <p class="tk-body">Pay once to unlock the rest of your biography across all three companies. Your Year One choices carry over.</p>
 
     <div class="waiver-stamp" id="waiverStamp" hidden>
       <div class="waiver-kicker">★ SNAPSHOT VERIFIED · FILING WAIVED</div>
@@ -3449,7 +3449,7 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
 }
 
 /** Enter /play — loads cloud/local state, adopts trial saves on unlock, or starts fresh. */
-async function enterPlay(): Promise<void> {
+async function enterPlay(fromFilingGate = false): Promise<void> {
   try {
     if (LOCAL_LIFE) {
       const saved = load(LOCAL_UID)
@@ -3484,9 +3484,8 @@ async function enterPlay(): Promise<void> {
         paidCents = await feeCents(uid)
         if (paidCents === null) throw new Error('Payment confirmation is pending. Please retry.')
       }
-      const entitled = paidCents !== null
-      const trial = readTrialSave()
-      if (entitled) {
+      if (paidCents !== null) {
+        const trial = readTrialSave()
         let best = pickSave(local, remote) as Save | null
         let adoptedTrial = false
         if (!best && trial) {
@@ -3505,20 +3504,12 @@ async function enterPlay(): Promise<void> {
         startNewLife()
         return
       }
-      // Signed in, not yet paid: allow continuing a pre-gate free trial, otherwise show invoice.
-      if (trial && trial.st.phase === 'playing' && trial.st.company.queue[0] !== GATE_SCENE) {
-        st = trial.st
-        transcript = trial.transcript
-        renderedChapter = -1
-        render()
+      // After connecting from an early exit, keep the player at checkout.
+      if (fromFilingGate) {
+        renderInvoice()
         return
       }
-      renderIncorporation()
-      return
-    }
-
-    // Signed out on /play: open wallet sheet if explicitly requested (?connect=1), otherwise play free immediately.
-    if (new URLSearchParams(location.search).has('connect')) {
+    } else if (new URLSearchParams(location.search).has('connect')) {
       renderConnect(
         () => goHome(),
         () => {
@@ -3528,6 +3519,7 @@ async function enterPlay(): Promise<void> {
       )
       return
     }
+    // Signed-in and anonymous players share the same local Year One save.
     const trial = readTrialSave()
     if (trial) {
       st = trial.st

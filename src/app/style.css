@@ -1390,6 +1390,12 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   .ld-facts-strip { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 400px) {
+  .ld-masthead, .ld-nav { gap: 6px; }
+  .ld-masthead { padding-inline: 10px; }
+  .ld-nav-btn, .ld-nav-cta { padding-inline: 7px; letter-spacing: 0.06em; }
+}
+
 /* ---- the incorporation checkout — an invoice, one button ---- */
 .inv {
   margin-top: 30px; border: 1px solid #2a2d33; border-radius: 12px;

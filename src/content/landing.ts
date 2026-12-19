@@ -187,17 +187,17 @@ export const FINALE: LandingPanel = {
   art: 'world_signing',
   head: 'OUT NOW',
   paras: [
-    'Play the opening weeks free right in your browser — no wallet, no sign-up, no download.',
-    'When you reach Tomás to incorporate, sign with a Base wallet (or Base Account) and pay $20 USDC once to unlock the rest of your biography.',
+    'Play Year One free in your browser. No wallet, sign-up or download needed.',
+    'To keep playing after Year One, connect a wallet and pay $20 USDC once on Base. Your choices carry over.',
   ],
 }
 
-export const PRICE_CHIP = 'FREE TO START · $20 USDC'
+export const PRICE_CHIP = 'YEAR ONE FREE · $20 USDC'
 export const GUARANTEE_LABEL = 'NO WALLET UP FRONT'
 export const GUARANTEE =
-  'Play through the prologue and early garage weeks free. When you incorporate with Tomás, pay $20 USDC once on Base (or claim a free filing with a snapshot $FATE or Bureaucrats wallet). All filings on-chain are final.'
+  'Unlock the rest of the game before Year Two or your next company, whichever comes first. Wallets on the $FATE or Bureaucrats snapshot can claim one free filing. All on-chain payments are final.'
 
-export const CTA_LABEL = 'Play free →'
+export const CTA_LABEL = 'Play Year One free →'
 
 export const COVENANT = [
   'Fate gives you one life.',

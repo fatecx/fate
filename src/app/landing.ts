@@ -221,7 +221,7 @@ function recordSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
-function finaleSectionHtml(copy: LandingCopy): string {
+function finaleSectionHtml(copy: LandingCopy, cta: string): string {
   return `
   <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="THE COVENANT · OUT NOW">
     <div class="ld-kicker">${esc(copy.finale.kicker)}</div>
@@ -233,7 +233,7 @@ function finaleSectionHtml(copy: LandingCopy): string {
         <span>PERMANENT RECORD</span>
       </div>
       <div class="ld-cta-row">
-        <button class="ld-btn-primary" type="button" data-enter>${esc(copy.ctaLabel)}</button>
+        <button class="ld-btn-primary" type="button" data-enter>${esc(cta)}</button>
         <a class="ld-btn-ghost" href="/ledger" target="_blank" rel="noopener">${esc(copy.ui.ledgerLink)}</a>
       </div>
       <div class="ld-inv-guar">
@@ -262,7 +262,7 @@ export function renderLanding(
     typeof opts === 'number' ? { initialScrollTop: opts } : opts
   const copy = EN_LANDING
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const navCta = hasProgress ? 'CONTINUE →' : 'PLAY FREE →'
+  const navCta = hasProgress ? 'CONTINUE →' : 'YEAR 1 FREE →'
   const heroCta = hasProgress ? 'Continue life →' : copy.ctaLabel
   const navAuth = signedLabel ? esc(signedLabel) : 'CONNECT'
   const heroAuth = signedLabel ? `SIGNED · ${esc(signedLabel)}` : 'CONNECT WALLET'
@@ -318,7 +318,7 @@ export function renderLanding(
         ${demoSectionHtml(copy)}
         ${oddsAndFeaturesHtml(copy)}
         ${recordSectionHtml(copy)}
-        ${finaleSectionHtml(copy)}
+        ${finaleSectionHtml(copy, heroCta)}
       </div>
     </div>`
   root.appendChild(el)

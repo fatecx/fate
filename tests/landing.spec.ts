@@ -7,7 +7,8 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CONTENT } from '../src/content/world'
-import { getScene } from '../src/engine/reduce'
+import { getScene, newGame, reduce, visibleChoices, visiblePrompts } from '../src/engine/reduce'
+import { GATE_SCENE } from '../src/shared/config'
 import {
   CHAPTERS,
   CLIFFHANGER,
@@ -18,6 +19,23 @@ import {
 } from '../src/content/landing'
 
 describe('landing', () => {
+  it.each([0, 1, 2])('keeps entry route %i free through the last Year One choice', (route) => {
+    let st = newGame(CONTENT, 42)
+    for (let i = 0; i < 80 && st.phase === 'playing' && st.company.queue[0] !== GATE_SCENE; i++) {
+      const [prompt] = visiblePrompts(CONTENT, st)
+      const index = st.company.queue[0] === 'h_entry' ? route : visibleChoices(CONTENT, st)[0]
+      st = reduce(CONTENT, st, prompt === undefined
+        ? { t: 'choose', index }
+        : { t: 'confront', step: st.company.negotiation?.prompts.length ?? 0, prompt })
+    }
+    expect(st.history.find(h => h.scene === 'h_entry')?.choice).toBe(route)
+    expect(st.history.at(-1)?.scene).toBe('h_act1_close')
+    expect(st.company.queue[0]).toBe(GATE_SCENE)
+    expect(getScene(CONTENT, 'hyperchute', GATE_SCENE)).toMatchObject({ marker: 'YEAR TWO', skipToWeek: 52 })
+    expect(st.epoch).toBeLessThan(52)
+    expect(reduce(CONTENT, st, { t: 'choose', index: 0 }).epoch).toBe(52)
+  })
+
   it('every print the landing names is committed to public/art', () => {
     for (const id of LANDING_ART) {
       const file = resolve(__dirname, `../public/art/${id}.webp`)
