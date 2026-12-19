@@ -847,22 +847,31 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
 .ld-nav {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;
 }
 .ld-nav a { color: rgba(243, 239, 228, 0.72); text-decoration: none; white-space: nowrap; }
 .ld-nav a:hover { color: #fff; }
-.ld-lang-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(243, 239, 228, 0.35);
+.ld-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(243, 239, 228, 0.32);
+  background: transparent;
   color: #f3efe4;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
 }
+.ld-nav-btn:hover { border-color: #fff; color: #fff; }
 .ld-nav-cta {
   background: var(--accent);
   color: #fff;
@@ -873,6 +882,10 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   padding: 7px 13px;
   border-radius: 3px;
   white-space: nowrap;
+  cursor: pointer;
+}
+@media (max-width: 1220px) {
+  .ld-nav a { display: none; }
 }
 .ld-nav-cta:hover { filter: brightness(1.1); }
 .ld-progress {

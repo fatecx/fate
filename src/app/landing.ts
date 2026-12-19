@@ -288,7 +288,7 @@ export function renderLanding(
           <a href="#ld-ch-1">CHAPTERS</a>
           <a href="#ld-demo">TRY IT</a>
           <a href="#ld-odds">SIMULATIONS</a>
-          <button class="ld-lang-btn" type="button" data-signin>${navAuth}</button>
+          <button class="ld-nav-btn" type="button" data-signin>${navAuth}</button>
           <button class="ld-nav-cta" type="button" data-enter>${navCta}</button>
         </nav>
         <div class="ld-progress"><i id="ldProgBar"></i></div>
