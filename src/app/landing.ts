@@ -246,14 +246,26 @@ function finaleSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
+export interface LandingOptions {
+  initialScrollTop?: number
+  hasProgress?: boolean
+  signedLabel?: string
+}
+
 export function renderLanding(
   root: HTMLElement,
   onStartFree: () => void,
   onSignIn: () => void,
-  initialScrollTop = 0,
+  opts: number | LandingOptions = {},
 ): void {
+  const { initialScrollTop = 0, hasProgress = false, signedLabel } =
+    typeof opts === 'number' ? { initialScrollTop: opts } : opts
   const copy = EN_LANDING
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const navCta = hasProgress ? 'CONTINUE →' : 'PLAY FREE →'
+  const heroCta = hasProgress ? 'Continue life →' : copy.ctaLabel
+  const navAuth = signedLabel ? esc(signedLabel) : 'CONNECT'
+  const heroAuth = signedLabel ? `SIGNED · ${esc(signedLabel)}` : 'CONNECT WALLET'
 
   const el = document.createElement('div')
   el.className = 'landing'
@@ -276,8 +288,8 @@ export function renderLanding(
           <a href="#ld-ch-1">CHAPTERS</a>
           <a href="#ld-demo">TRY IT</a>
           <a href="#ld-odds">SIMULATIONS</a>
-          <button class="ld-lang-btn" type="button" data-signin>SIGN IN</button>
-          <button class="ld-nav-cta" type="button" data-enter>PLAY FREE →</button>
+          <button class="ld-lang-btn" type="button" data-signin>${navAuth}</button>
+          <button class="ld-nav-cta" type="button" data-enter>${navCta}</button>
         </nav>
         <div class="ld-progress"><i id="ldProgBar"></i></div>
       </header>
@@ -288,8 +300,8 @@ export function renderLanding(
           <h1 class="ld-title">${esc(copy.hero.title)}</h1>
           <p class="ld-hero-lead">${esc(copy.hero.sub)}</p>
           <div class="ld-cta-row">
-            <button class="ld-btn-primary" type="button" data-enter>${esc(copy.ctaLabel)}</button>
-            <button class="ld-btn-ghost" type="button" data-signin>SIGN IN WITH PASSKEY</button>
+            <button class="ld-btn-primary" type="button" data-enter>${esc(heroCta)}</button>
+            <button class="ld-btn-ghost" type="button" data-signin>${heroAuth}</button>
           </div>
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>

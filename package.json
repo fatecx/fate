@@ -29,8 +29,7 @@
     "vitest": "^2.1.9"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "^13.3.0",
-    "@simplewebauthn/server": "^13.3.3",
+    "@base-org/account": "^2.6.0",
     "@supabase/supabase-js": "^2.112.4",
     "bip322-js": "^4.0.1",
     "viem": "^2.58.14"

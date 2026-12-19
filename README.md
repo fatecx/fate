@@ -16,11 +16,15 @@ npm run audit -- --seed=3
 
 Keep the generated `map.html` file out of public hosting (it contains spoilers).
 
-## Access & Holder Snapshot
+## Access, Routing & Holder Snapshot
 
-Players play the opening weeks free up to Tomás Reyes’s office (`h_tomas_terms`), then create a passkey and unlock the full three-company biography once for **$20** via Whop (`/api/whop` + `/api/whop-webhook`).
+- `fate.cx/` — always the landing homepage (CTA switches to `Continue →` when a preview or wallet session exists).
+- `fate.cx/play` — always the live game (wordmark, `HOME` button, and browser Back return to `/`).
+- `fate.cx/ledger` — public Founders’ Ledger.
 
-Holders on the static Base `$FATE` and Bitcoin Ordinals `Bureaucrats` snapshot can claim **one free filing per address** via a read-only message signature (`/api/claim`). Import snapshot files with:
+Players play the opening weeks free up to Tomás Reyes’s office (`h_tomas_terms`), then sign in with a Base wallet (EIP-6963 injected wallets or **Base Account** passkey smart wallet, verified via SIWE at `/api/auth`) and unlock the full three-company biography once for **$20 USDC on Base** (`/api/pay`, sent to the Studio Buxor Base Safe; overrideable anytime via `FATE_TREASURY_ADDRESS` + `VITE_TREASURY_ADDRESS`).
+
+Holders on the static Base `$FATE` and Bitcoin Ordinals `Bureaucrats` snapshot can claim **one free filing per address** (`/api/claim`). Connected `$FATE` wallets see an automatic 1-click waiver; Bitcoin `Bureaucrats` and cold-vault wallets sign a read-only BIP-322 / `personal_sign` message. Import snapshot files with:
 
 ```sh
 npm run allowlist:import -- --chain=base --collection=fate --file=snapshot.csv --min=1
@@ -50,8 +54,8 @@ Use `npm run script` to export the current story into `script.md` and its matchi
 
 - `src/content` contains the typed chapters, cast, conditions, and effects.
 - `src/engine` runs deterministic decisions and save compatibility.
-- `src/app` contains the Drama-stage reader, landing page, sound, holder claim panel, and ledger.
-- `api` handles passkeys, Whop receipts/webhooks, and snapshot holder claims.
+- `src/app` contains the Drama-stage reader, landing page, sound, headless wallet/USDC checkout, holder claim panel, and ledger.
+- `api` handles SIWE wallet auth (`/api/auth`), Base USDC payment verification (`/api/pay`), and snapshot holder claims (`/api/claim`).
 - `tests/sim/roads.ts` records targeted routes to every ending.
 - `scripts/sim` runs larger playtests. The original million-life simulation predates negotiations. It remains a historical comparison.
 

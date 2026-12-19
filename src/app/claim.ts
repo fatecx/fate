@@ -99,16 +99,44 @@ async function connectAndSignBtc(uid: string, onStatus: (s: string) => void): Pr
   return res.collection ?? 'bureaucrats'
 }
 
-export function mountClaimPanel(container: HTMLElement, uid: string, onClaimed: (collection: string) => void): void {
-  let chain: ClaimChain = 'base'
+export interface SelfClaimStatus {
+  eligible: boolean
+  collection?: string
+  alreadyClaimed?: boolean
+  claimedElsewhere?: boolean
+}
+
+export async function checkSelfClaim(uid: string): Promise<SelfClaimStatus> {
+  try {
+    const jwt = await getJwt(uid)
+    const res = await callClaim({ action: 'status', jwt }) as SelfClaimStatus
+    return res
+  } catch {
+    return { eligible: false }
+  }
+}
+
+export async function claimSelf(uid: string): Promise<string> {
+  const jwt = await getJwt(uid)
+  const res = await callClaim({ action: 'self', jwt })
+  return res.collection ?? 'fate'
+}
+
+export function mountClaimPanel(
+  container: HTMLElement,
+  uid: string,
+  onClaimed: (collection: string) => void,
+  initialChain: ClaimChain = 'btc',
+): void {
+  let chain: ClaimChain = initialChain
   let pending: { address: string; nonce: string; message: string; collection: string } | null = null
 
   const draw = (): void => {
     container.innerHTML = `
       <div class="claim-box">
         <div class="claim-tabs" role="tablist">
-          <button type="button" class="claim-tab${chain === 'base' ? ' on' : ''}" data-chain="base">$FATE · Base</button>
           <button type="button" class="claim-tab${chain === 'btc' ? ' on' : ''}" data-chain="btc">Bureaucrats · BTC</button>
+          <button type="button" class="claim-tab${chain === 'base' ? ' on' : ''}" data-chain="base">$FATE · Base</button>
         </div>
         <p class="claim-note">
           ${chain === 'base'

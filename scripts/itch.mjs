@@ -5,7 +5,7 @@
  *
  * Uploads: itch.io → Edit game → Kind of project: HTML → Upload fate-itch.zip.
  * This embed plays locally (one life in the browser). Price the itch page at
- * $20 — that IS the filing fee. Whop is not charged again inside the game.
+ * $20 — that IS the filing fee. On-chain checkout is skipped inside the game.
  */
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

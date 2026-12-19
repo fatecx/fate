@@ -1,8 +1,8 @@
 /**
  * Cloud save — one row per founder, the server remembers and does nothing else.
  * The engine stays client-authoritative; this module only stores/restores
- * serialized GameState for a signed-in founder. Identity comes from a passkey
- * (see passkey.ts); guests are never written down.
+ * serialized GameState for a signed-in founder. Identity comes from a verified
+ * Base wallet (see wallet.ts); unpaid previews stay local.
  */
 import { createClient, type Session } from '@supabase/supabase-js'
 import type { GameState } from '../engine/types'
@@ -36,8 +36,16 @@ export async function signOut(): Promise<void> {
   current = undefined
 }
 
-/** Founder of record, e.g. "FOUNDER Nº 4F2A81C3". */
+/** Verified Base wallet address stamped in service-role-only app_metadata. */
+export function walletAddress(session: Session | null | undefined): string {
+  const raw = session?.user?.app_metadata?.address
+  return typeof raw === 'string' && /^0x[0-9a-fA-F]{40}$/.test(raw) ? raw.toLowerCase() : ''
+}
+
+/** Short founder label for rails, doors, and ledger rows (e.g. "0x95Fd…5568"). */
 export function founderLabel(session: Session): string {
+  const addr = walletAddress(session)
+  if (addr) return `${addr.slice(0, 6)}…${addr.slice(-4)}`
   return `FOUNDER Nº ${session.user.id.slice(0, 8).toUpperCase()}`
 }
 
@@ -172,7 +180,7 @@ export async function pushFounder(row: Omit<FounderRow, 'user_id' | 'wallet' | '
   const { error } = await supa.from('founders').upsert({
     user_id: session.user.id,
     wallet: founderLabel(session),
-    chain: 'passkey',
+    chain: 'base',
     cohort: 'human',
     ...row,
     updated_at: new Date().toISOString(),

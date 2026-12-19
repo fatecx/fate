@@ -14,15 +14,15 @@ import type { GameState } from '../engine/types'
 import type { ConfrontationBeat, ConfrontationPrompt, SceneDef } from '../content/schema'
 import { COMPANY_ORDER as CHAPTERS, netBurn, runwayWeeks } from '../engine/types'
 import type { Session } from '@supabase/supabase-js'
-import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, pushFounder, pushDecisions, fetchDecisionSplit } from './cloud'
-import { passkeySupported, passkeyRegister, passkeyLogin } from './passkey'
-import { feeCents, claimFeeReceipt, claimPendingFee, WHOP_PLAN_ID } from './fee'
+import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, walletAddress, pushFounder, pushDecisions, fetchDecisionSplit, supa } from './cloud'
+import { initWalletDiscovery, listWallets, onWalletsChanged, connectAndSign, resolveProviderFor, clearActiveWallet } from './wallet'
+import { feeCents, readUsdcBalance, fmtUsdc, payFilingFee, claimPendingPayment } from './pay'
 import { renderLanding } from './landing'
 import { earnedBadge, hasNegGate, lockCopy } from './locks'
 import { esc } from './html'
 import { ritualConfirm } from './ritual'
-import { mountClaimPanel } from './claim'
-import { GATE_SCENE } from '../shared/config'
+import { checkSelfClaim, claimSelf, mountClaimPanel } from './claim'
+import { FILING_FEE_USDC, GATE_SCENE } from '../shared/config'
 import {
   setStage,
   resetStage,
@@ -117,9 +117,9 @@ const LOCAL_LIFE = DESKTOP || ITCH || DEV_DEMO
 const LOCAL_UID = DESKTOP ? 'desktop' : ITCH ? 'itch' : 'dev'
 const TRIAL_UID = 'trial'
 
-/** The id this machine's biography is saved under. */
+/** The id this machine's biography is saved under (unpaid web previews stay under TRIAL_UID). */
 function saveUid(): string {
-  return session ? session.user.id : LOCAL_LIFE ? LOCAL_UID : TRIAL_UID
+  return LOCAL_LIFE ? LOCAL_UID : session && paidCents !== null ? session.user.id : TRIAL_UID
 }
 
 function isEntitled(): boolean {
@@ -670,9 +670,12 @@ function placeOf(sceneId: string): string | null {
 }
 
 function railHtml(): string {
+  const brand = LOCAL_LIFE
+    ? `<div class="wordmark"><span class="wm-pip" aria-hidden="true"></span>FATE, INC.</div>`
+    : `<button type="button" class="wordmark wordmark-btn" id="navHome" title="Back to fate.cx"><span class="wm-pip" aria-hidden="true"></span>FATE, INC.</button>`
   return `
   <header class="rail drama-rail">
-    <div class="wordmark"><span class="wm-pip" aria-hidden="true"></span>FATE, INC.</div>
+    ${brand}
     <div class="rail-right">
       <button class="logbtn" id="logToggle" title="Biography log (L)">LOG</button>
       ${castClusterHtml()}
@@ -961,16 +964,18 @@ function accountHtml(): string {
   return `
   <div class="inc-account">
     <div class="inc-grid">
-      <span>Founder ID</span>${who}
+      <span>Founder</span>${who}
       <span>Sound</span><b><button class="paction inline" id="actSound">${soundEnabled() ? 'ON' : 'OFF'}</button></b>
     </div>
     <div class="pactions">
-      ${session ? '<button class="paction" id="actLogout">LOG OUT</button>' : ''}
+      ${!LOCAL_LIFE ? '<button class="paction" id="actHome">HOME</button>' : ''}
+      ${!LOCAL_LIFE && !session ? '<button class="paction" id="actConnect">CONNECT WALLET</button>' : ''}
+      ${session ? '<button class="paction" id="actLogout">SIGN OUT</button>' : ''}
       ${st?.phase === 'playing' ? `<button class="paction danger" id="actSurrender">DECLARE BANKRUPTCY</button>` : ''}
       ${DEV_TOOLS() && st?.phase === 'playing' ? `<button class="paction danger" id="actDevSkip">SKIP CHAPTER (DEV)</button>` : ''}
       ${DEV_TOOLS() ? `<button class="paction danger" id="actDevRestart">RESTART (DEV)</button>` : ''}
     </div>
-    <div class="inc-law">${isEntitled() ? 'One signature, one life. The biography is permanent.' : 'Opening weeks are free. Incorporate at Tomás’s office to keep going.'}</div>
+    <div class="inc-law">${isEntitled() ? 'One wallet, one life. The biography is permanent.' : 'Opening weeks are free. Connect a Base wallet at Tomás’s office to continue.'}</div>
   </div>`
 }
 
@@ -2387,6 +2392,18 @@ app.addEventListener('click', (e) => {
     if (b) b.textContent = next ? 'ON' : 'OFF'
     return
   }
+  if (target.closest('#navHome') || target.closest('#actHome')) {
+    goHome()
+    return
+  }
+  if (target.closest('#actConnect')) {
+    document.getElementById('coPanel')?.setAttribute('hidden', '')
+    renderConnect(
+      () => render(),
+      () => void enterPlay(),
+    )
+    return
+  }
   if (target.closest('#actLogout')) {
     void logout()
     return
@@ -2576,7 +2593,7 @@ window.addEventListener('keydown', (e) => {
       return
     }
     const ctas = tk.querySelectorAll<HTMLElement>('.cta')
-    if (ctas.length === 1 && !tk.querySelector('#pkNew, #switchLife, #wlBegin, #gateSign')) {
+    if (ctas.length === 1 && !tk.querySelector('#switchLife, #wlBegin, #gateSign, #payBtn, #selfClaimBtn')) {
       e.preventDefault()
       ctas[0].click()
     }
@@ -2959,9 +2976,10 @@ function renderComplete(): void {
   const activeWeeks = st.epoch - interludeWeeks
   const closing = LOCAL_LIFE
     ? '<p class="tk-body">This life is complete. Your record is saved on this device.</p>'
-    : `<p class="tk-body" style="margin-top:22px">This biography belongs to ${session ? esc(founderLabel(session)) : 'this founder'}. To live another life, sign with a new passkey.</p>
+    : `<p class="tk-body" style="margin-top:22px">This biography belongs to ${session ? esc(founderLabel(session)) : 'this wallet'}. To live another life, sign in with a different Base wallet.</p>
        <div class="tk-actions"><button class="cta" id="switchLife">Sign out →</button>
-       <a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a></div>`
+       <a class="tk-link" href="/ledger" target="_blank" rel="noopener">FOUNDERS LEDGER ↗</a>
+       <button class="tk-link" id="goHomeBtn">← fate.cx</button></div>`
   takeover(`
     <div class="tk-kicker">THE BIOGRAPHY IS COMPLETE · ${year}</div>
     <h1 class="tk-title">THREE COMPANIES.<br/>ONE LIFE.</h1>
@@ -2972,59 +2990,108 @@ function renderComplete(): void {
   document.getElementById('switchLife')?.addEventListener('click', () => {
     void logout()
   })
+  wireHomeLinks()
 }
 
-// ---- welcome / connect ---------------------------------------------------------
+// ---- routing & account ---------------------------------------------------------
+// Web routes on one origin (shares localStorage, Supabase session & wallet perms):
+//   /        → always the landing homepage (never hijacked by a save)
+//   /play    → always the live game / wallet connect / incorporation gate
+//   /ledger  → Founders' Ledger (leaderboard.html)
+// Tauri desktop & itch builds (LOCAL_LIFE) bypass marketing and open straight into play.
 
 const INTRO = `2031. You are a first-time founder in a city that runs on rails of other people's machines. You have a garage above a laundromat, a shuttle prototype hanging from its ceiling, and one hundred percent of nothing.`
 
-function signedRowHtml(): string {
-  return session
-    ? `<div class="tk-id">SIGNED · ${esc(founderLabel(session))} · <button class="tk-link" id="wlOut">log out</button></div>`
-    : ''
+function isPlayRoute(): boolean {
+  if (LOCAL_LIFE) return true
+  const p = location.pathname.replace(/\/+$/, '') || '/'
+  return p === '/play'
 }
 
-async function logout(): Promise<void> {
+function goHome(): void {
+  if (LOCAL_LIFE) return
+  cancelHold()
+  resetStage()
+  document.querySelector('.takeover')?.remove()
+  if (location.pathname !== '/') history.pushState(null, '', '/')
+  renderHome()
+}
+
+function goPlay(openConnect = false): void {
+  if (!LOCAL_LIFE && !isPlayRoute()) history.pushState(null, '', '/play')
+  document.querySelector('.landing')?.remove()
+  document.querySelector('.takeover')?.remove()
+  if (openConnect && !session) {
+    renderConnect(
+      () => goHome(),
+      () => void enterPlay(),
+    )
+    return
+  }
+  void enterPlay()
+}
+
+function wireHomeLinks(): void {
+  document.querySelectorAll<HTMLElement>('#goHomeBtn, [data-go-home]').forEach((el) => {
+    el.addEventListener('click', () => goHome())
+  })
+}
+
+function signedRowHtml(showHome = true): string {
+  const parts: string[] = []
+  if (session) {
+    parts.push(`SIGNED · ${esc(founderLabel(session))}`)
+    parts.push(`<button type="button" class="tk-link" id="wlSwitch">switch wallet</button>`)
+  }
+  if (showHome && !LOCAL_LIFE) {
+    parts.push(`<button type="button" class="tk-link" data-go-home>← fate.cx</button>`)
+  }
+  return parts.length ? `<div class="tk-id tk-meta-row">${parts.join(' <span aria-hidden="true">·</span> ')}</div>` : ''
+}
+
+async function logout(toConnect = false): Promise<void> {
   try {
+    clearActiveWallet()
     await signOut()
-    location.reload()
+    session = null
+    paidCents = null
+    if (toConnect && !LOCAL_LIFE) {
+      if (!isPlayRoute()) history.pushState(null, '', '/play')
+      renderConnect(
+        () => goHome(),
+        () => void enterPlay(),
+      )
+      return
+    }
+    location.href = '/'
   } catch {
     warnSave('Sign-out failed. Check your connection and try again.')
   }
 }
 
 function wireLogout(): void {
-  document.getElementById('wlOut')?.addEventListener('click', () => {
-    void logout()
-  })
+  document.getElementById('wlOut')?.addEventListener('click', () => void logout(false))
+  document.getElementById('wlSwitch')?.addEventListener('click', () => void logout(true))
+  wireHomeLinks()
 }
 
-/** Welcome screen — every page load starts here. */
-function renderWelcome(saved: Save | null, entitled = false, syncOnResume = false): void {
+function renderHome(): void {
   app.innerHTML = ''
-  // A founder the game has never met gets the front door: the landing scroll.
-  // The landing is a website, not the live game — it stays silent.
-  // Anyone signed or mid-life skips marketing and goes straight to their page.
-  // The desktop app IS the game: no marketing — straight to the title.
-  if (!saved && !session && !LOCAL_LIFE) {
-    resetStage()
-    renderLanding(
-      app,
-      () => {
-        document.querySelector('.landing')?.remove()
-        startNewLife()
-      },
-      () => {
-        document.querySelector('.landing')?.remove()
-        renderConnect(
-          () => renderWelcome(null),
-          () => void enterAsFounder(),
-        )
-      },
-    )
-    return
-  }
-  // The title screen hums the film bed once the first gesture unlocks audio.
+  document.querySelector('.takeover')?.remove()
+  resetStage()
+  const hasProgress = !!session || !!readTrialSave()
+  const signedLabel = session ? founderLabel(session) : undefined
+  renderLanding(
+    app,
+    () => goPlay(false),
+    () => goPlay(!session),
+    { hasProgress, signedLabel },
+  )
+}
+
+/** Local shell (Tauri / itch) title card. Web goes directly from / to /play. */
+function renderLocalWelcome(saved: Save | null): void {
+  app.innerHTML = ''
   setStage({ mood: 'film', ambience: null, tension: false })
   if (saved) {
     const { phase, company } = saved.st
@@ -3035,57 +3102,26 @@ function renderWelcome(saved: Save | null, entitled = false, syncOnResume = fals
         ? `${chapter}, INC. has closed its chapter. Read the outcome.`
         : `The biography is open to the last page you wrote — ${chapter}, INC., ${clockLabel(saved.st).toLowerCase()}.`
     takeover(`
-      <div class="tk-kicker">${isEntitled() ? 'A NARRATIVE FOUNDER SAGA' : 'FREE PREVIEW'}</div>
+      <div class="tk-kicker">A NARRATIVE FOUNDER SAGA</div>
       <h1 class="tk-title">FATE, INC.</h1>
       <p class="tk-body">${page}</p>
-      <div class="tk-actions">
-        <button class="cta" id="wlContinue">${phase === 'complete' ? 'View record' : 'Continue'} →</button>
-        ${!session && !LOCAL_LIFE ? '<button class="tk-link" id="wlSignIn">Sign in with passkey</button>' : ''}
-      </div>
-      <div class="tk-id">${isEntitled() ? 'One signature, one life. This biography is permanent.' : 'Play free through the opening weeks. Incorporate at Tomás’s office to continue.'}</div>
-      ${signedRowHtml()}`)
+      <button class="cta" id="wlContinue">${phase === 'complete' ? 'View record' : 'Continue'} →</button>
+      <div class="tk-id">One life. This biography is permanent.</div>`)
     document.getElementById('wlContinue')?.addEventListener('click', () => {
       st = saved.st
       transcript = saved.transcript
-      if (session && paidCents !== null) persist(syncOnResume)
       renderedChapter = -1
       render()
     })
-    document.getElementById('wlSignIn')?.addEventListener('click', () => {
-      renderConnect(
-        () => renderWelcome(saved),
-        () => void enterAsFounder(),
-      )
-    })
-    wireLogout()
     return
   }
-  if (session && !entitled) {
-    renderIncorporation()
-    return
-  }
-  const actions =
-    session || LOCAL_LIFE
-      ? `<button class="cta" id="wlBegin">Incorporate →</button>
-      <div class="tk-id">${ITCH && !session ? 'The $20 filing fee was paid on itch. One life. What you sign here is permanent.' : LOCAL_LIFE && !session ? 'One life. What you sign here is permanent.' : 'One signature, one life. What you sign here is permanent.'}</div>`
-      : `<button class="cta" id="wlConnect">Sign the papers →</button>
-      <div class="tk-id">Your passkey is your signature. One life per signature — permanent, no resets.</div>`
   takeover(`
     <div class="tk-kicker">A NARRATIVE FOUNDER SAGA</div>
     <h1 class="tk-title">FATE, INC.</h1>
-    <p class="tk-body">One life. Three companies. Every scar carries forward.
-
-${INTRO}</p>
-    ${actions}
-    ${signedRowHtml()}`)
+    <p class="tk-body">One life. Three companies. Every scar carries forward.\n\n${INTRO}</p>
+    <button class="cta" id="wlBegin">Incorporate →</button>
+    <div class="tk-id">${ITCH ? 'The $20 filing fee was paid on itch. One life. What you sign here is permanent.' : 'One life. What you sign here is permanent.'}</div>`)
   document.getElementById('wlBegin')?.addEventListener('click', () => startNewLife())
-  document.getElementById('wlConnect')?.addEventListener('click', () => {
-    renderConnect(
-      () => renderWelcome(null),
-      () => void enterAsFounder(),
-    )
-  })
-  wireLogout()
 }
 
 /** The incorporation gate — shown when a free preview reaches Tomás's office. */
@@ -3101,18 +3137,20 @@ function renderFilingGate(): void {
   takeover(`
     <div class="tk-kicker">THE INCORPORATION</div>
     <h1 class="tk-title">READY TO INCORPORATE?</h1>
-    <p class="tk-body">You’ve played the opening weeks free. Create a passkey and pay $20 once — or claim a free filing with a $FATE or Bureaucrats snapshot wallet — to keep your biography going. Your choices so far are saved on this device.</p>
+    <p class="tk-body">You’ve played the opening weeks free. Connect a Base wallet (or Base Account — no extension needed) and pay $20 USDC once, or claim a free filing with a $FATE or Bureaucrats snapshot wallet. Your choices so far are saved on this device.</p>
     <div class="tk-actions">
-      <button class="cta" id="gateSign">Create passkey / Sign in →</button>
+      <button class="cta" id="gateSign">Connect wallet →</button>
     </div>
-    <div class="tk-id">One signature, one life. Three companies. Nothing else to buy, ever.</div>
+    ${signedRowHtml(true)}
+    <div class="tk-id">One wallet, one life. Three companies. Nothing else to buy, ever.</div>
   `)
   document.getElementById('gateSign')?.addEventListener('click', () => {
     renderConnect(
       () => renderFilingGate(),
-      () => void enterAsFounder(),
+      () => void enterPlay(),
     )
   })
+  wireLogout()
 }
 
 function readTrialSave(): Save | null {
@@ -3128,29 +3166,69 @@ function clearTrialSave(): void {
   try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
 }
 
-/** The incorporation — a checkout, not a menu. The filing fee clears on
- *  Whop's embedded checkout (card, Apple Pay, Google Pay) or via a one-time
- *  $FATE / Bureaucrats snapshot signature (/api/claim). */
+/** The incorporation invoice — $20 USDC on Base verified server-side (/api/pay),
+ *  1-click auto-waiver for snapshot $FATE wallets, or BTC/alt-wallet claim. */
 function renderIncorporation(): void {
   document.querySelector('.takeover')?.remove()
+  const uid = session?.user.id
+  const addr = walletAddress(session)
+  const shortAddr = addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : ''
+
   takeover(`
     <div class="tk-kicker">THE INCORPORATION</div>
     <h1 class="tk-title">THE FILING FEE</h1>
-    <p class="tk-body">One payment opens the full biography — three companies, one life, nothing else to buy. Your opening weeks carry straight in.</p>
-    <div class="inv">
-      <div class="inv-row"><span>One life · three companies</span><b>$20.00</b></div>
-      <div class="inv-sub">One-time filing fee. Paid via Whop (card, Apple Pay, Google Pay).</div>
-      <div class="whopbox" id="whopBox"><div class="whopwait">Opening the register…</div></div>
-      <div class="werr" id="payErr"></div>
+    <p class="tk-body">One on-chain transfer opens the full biography — three companies, one life, nothing else to buy. Your opening weeks carry straight in.</p>
+
+    <div class="waiver-stamp" id="waiverStamp" hidden>
+      <div class="waiver-kicker">★ SNAPSHOT VERIFIED · FILING WAIVED</div>
+      <div class="waiver-text">This wallet holds a <b>$FATE</b> snapshot allocation. One free filing — no transfer or second signature required.</div>
+      <button type="button" class="cta waiver-cta" id="selfClaimBtn">Claim free filing →</button>
     </div>
-    <button type="button" class="tk-link claim-toggle" id="claimToggle">Hold $FATE or a Bureaucrat? Claim a free filing →</button>
+
+    <div class="inv" id="invCard">
+      <div class="inv-head">
+        <div>
+          <div class="inv-label">One life · three companies</div>
+          <div class="inv-sub">One-time filing fee · Studio Buxor treasury</div>
+        </div>
+        <div class="inv-price">
+          <b>$20.00</b>
+          <span>USDC · BASE</span>
+        </div>
+      </div>
+
+      ${addr ? `
+      <div class="inv-wallet-row">
+        <span class="inv-bal" id="invBal">Checking Base USDC balance…</span>
+        <button type="button" class="inv-copy" id="invCopy" title="Copy your Base address">Copy ${esc(shortAddr)}</button>
+      </div>` : ''}
+
+      <button type="button" class="inv-cta" id="payBtn">Pay 20 USDC on Base →</button>
+      <div class="inv-stage" id="payStage" aria-live="polite"></div>
+      <div class="werr" id="payErr" role="alert"></div>
+    </div>
+
+    <button type="button" class="tk-link claim-toggle" id="claimToggle">Hold a Bureaucrat (BTC) or $FATE in another wallet? Claim free filing →</button>
     <div id="claimHost" hidden></div>
-    ${signedRowHtml()}
+    ${signedRowHtml(true)}
   `)
   wireLogout()
 
-  const err = document.getElementById('payErr')
-  const uid = session?.user.id
+  const errEl = document.getElementById('payErr')!
+  const stageEl = document.getElementById('payStage')!
+  const payBtn = document.getElementById('payBtn') as HTMLButtonElement | null
+  const balEl = document.getElementById('invBal')
+  const copyBtn = document.getElementById('invCopy') as HTMLButtonElement | null
+
+  copyBtn?.addEventListener('click', () => {
+    if (!addr) return
+    void navigator.clipboard?.writeText(addr).then(() => {
+      const orig = copyBtn.textContent
+      copyBtn.textContent = 'Copied ✓'
+      window.setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = orig }, 1600)
+    }).catch(() => {})
+  })
+
   const finishUnlock = async (): Promise<void> => {
     if (!uid || session?.user.id !== uid) return
     paidCents = await feeCents(uid)
@@ -3158,19 +3236,15 @@ function renderIncorporation(): void {
     const remote = await cloudLoad(uid)
     if (session?.user.id !== uid) return
     document.querySelector('.takeover')?.remove()
-    if (remote) {
-      renderWelcome(validateSave(remote as Save), true)
-      return
-    }
     const localTrial = readTrialSave()
     let localUid: Save | null = null
     try { localUid = load(uid) } catch { localUid = null }
-    const carry = localUid ?? localTrial
-    if (carry) {
-      st = carry.st
-      transcript = carry.transcript
+    const best = (pickSave(localUid, remote) as Save | null) ?? localTrial
+    if (best) {
+      st = best.st
+      transcript = best.transcript
       clearTrialSave()
-      persist(true)
+      persist(best !== remote)
       renderedChapter = -1
       render()
     } else if (st?.company) {
@@ -3183,6 +3257,77 @@ function renderIncorporation(): void {
     }
   }
 
+  // Silent snapshot check for the already-verified connected Base wallet.
+  if (uid && addr) {
+    void checkSelfClaim(uid).then((status) => {
+      if (!errEl.isConnected) return
+      if (status.eligible) {
+        const stamp = document.getElementById('waiverStamp')
+        if (stamp) stamp.hidden = false
+        const btn = document.getElementById('selfClaimBtn') as HTMLButtonElement | null
+        btn?.addEventListener('click', () => {
+          void (async () => {
+            btn.disabled = true
+            btn.textContent = 'Filing waiver…'
+            errEl.textContent = ''
+            try {
+              await claimSelf(uid)
+              await finishUnlock()
+            } catch (ex) {
+              btn.disabled = false
+              btn.textContent = 'Claim free filing →'
+              errEl.textContent = ex instanceof Error ? ex.message : String(ex)
+            }
+          })()
+        })
+      }
+    })
+
+    // Silent Base USDC balance read.
+    void readUsdcBalance(addr).then((bal) => {
+      if (!balEl || !balEl.isConnected) return
+      if (bal === null) {
+        balEl.textContent = 'Pay with native USDC on Base'
+        return
+      }
+      const short = bal < FILING_FEE_USDC
+      balEl.classList.toggle('low', short)
+      balEl.textContent = short
+        ? `Balance: ${fmtUsdc(bal)} USDC — send USDC on Base`
+        : `Balance: ${fmtUsdc(bal)} USDC · ready`
+    })
+  }
+
+  let busy = false
+  payBtn?.addEventListener('click', () => {
+    if (busy || !uid || !addr || !supa) return
+    void (async () => {
+      busy = true
+      payBtn.disabled = true
+      errEl.textContent = ''
+      stageEl.textContent = 'Connecting wallet…'
+      try {
+        const sess = (await supa.auth.getSession()).data.session
+        if (!sess || sess.user.id !== uid) throw new Error('Session expired. Sign in again.')
+        const provider = await resolveProviderFor()
+        if (!provider) throw new Error('No wallet provider found. Reconnect your wallet.')
+        await payFilingFee(provider, uid, addr, sess.access_token, (s) => {
+          if (stageEl.isConnected) stageEl.textContent = s
+          if (payBtn.isConnected) payBtn.textContent = s
+        })
+        await finishUnlock()
+      } catch (ex) {
+        busy = false
+        if (payBtn.isConnected) {
+          payBtn.disabled = false
+          payBtn.textContent = 'Pay 20 USDC on Base →'
+        }
+        if (stageEl.isConnected) stageEl.textContent = ''
+        if (errEl.isConnected) errEl.textContent = ex instanceof Error ? ex.message : String(ex)
+      }
+    })()
+  })
+
   const toggle = document.getElementById('claimToggle')
   const host = document.getElementById('claimHost')
   let claimMounted = false
@@ -3191,114 +3336,133 @@ function renderIncorporation(): void {
     host.hidden = !host.hidden
     if (!host.hidden && !claimMounted) {
       claimMounted = true
-      mountClaimPanel(host, uid, () => {
-        void finishUnlock().catch((ex) => {
-          if (err) err.textContent = ex instanceof Error ? ex.message : String(ex)
-        })
-      })
+      mountClaimPanel(
+        host,
+        uid,
+        () => {
+          void finishUnlock().catch((ex) => {
+            errEl.textContent = ex instanceof Error ? ex.message : String(ex)
+          })
+        },
+        'btc',
+      )
     }
   })
-
-  // Whop calls this the instant the card clears; the server checks the receipt.
-  let processing = false
-  ;(window as unknown as Record<string, unknown>).fateFeePaid = async (_plan: string, receipt: string) => {
-    if (processing || !uid || uid !== session?.user.id || !err?.isConnected) return
-    processing = true
-    err.textContent = 'Filing…'
-    try {
-      await claimFeeReceipt(String(receipt ?? ''), uid)
-      await finishUnlock()
-    } catch (ex) {
-      processing = false
-      err.textContent = `${ex instanceof Error ? ex.message : String(ex)} Reload to check your filing before paying again.`
-    }
-  }
-  const box = document.getElementById('whopBox')
-  if (box && uid) {
-    box.innerHTML = ''
-    const mount = document.createElement('div')
-    mount.setAttribute('data-whop-checkout-plan-id', WHOP_PLAN_ID)
-    mount.setAttribute('data-whop-checkout-theme', 'dark')
-    mount.setAttribute('data-whop-checkout-metadata', JSON.stringify({ user_id: uid }))
-    mount.setAttribute('data-whop-checkout-on-complete', 'fateFeePaid')
-    box.appendChild(mount)
-  }
-  if (!document.getElementById('whopLoader')) {
-    const s = document.createElement('script')
-    s.id = 'whopLoader'
-    s.async = true
-    s.defer = true
-    s.onerror = () => {
-      if (err) err.textContent = 'Checkout could not load. Check your connection and reload.'
-      s.remove()
-    }
-    s.src = 'https://js.whop.com/static/checkout/loader.js'
-    document.head.appendChild(s)
-  } else {
-    // The loader scans on load; a re-render needs a nudge to rescan.
-    const w = window as unknown as { whopCheckout?: { render?: () => void } }
-    w.whopCheckout?.render?.()
-  }
 }
 
-/** The signature — a passkey, not a password. Create one to incorporate;
- *  present it to re-enter the biography from any device in the keychain. */
+let stopWalletWatch: (() => void) | null = null
+
+/** FATE-native headless wallet connect sheet (EIP-6963 + lazy Base Account). */
 function renderConnect(onBack: () => void, onDone: () => void): void {
+  stopWalletWatch?.()
+  stopWalletWatch = null
   document.querySelector('.takeover')?.remove()
-  const supported = passkeySupported()
-  takeover(`
-    <div class="tk-kicker">SIGN THE PAPERS</div>
-    <h1 class="tk-title">THE FOUNDER OF RECORD</h1>
-    <p class="tk-body">Your passkey is your signature — a fingerprint, a face, a device key. No email, no password, nothing to leak. The biography binds to the signature.</p>
-    ${
-      supported
-        ? `<div class="tk-actions">
-      <button class="cta" id="pkNew">Create your signature →</button>
-      <button class="tk-link" id="pkHave">I already have one — sign in</button>
-    </div>`
-        : `<p class="tk-body">This browser doesn't support passkeys. Use a current Safari, Chrome, or Edge.</p>`
-    }
-    <div class="werr" id="werr"></div>
-    <button class="tk-link" id="wBack">← back</button>
-  `)
-  document.getElementById('wBack')?.addEventListener('click', () => {
+  let busy = false
+
+  const close = (cb: () => void): void => {
+    stopWalletWatch?.()
+    stopWalletWatch = null
     document.querySelector('.takeover')?.remove()
-    onBack()
-  })
-  const run = (btn: HTMLButtonElement, label: string, fn: () => Promise<void>): void => {
-    void (async () => {
-      const err = document.getElementById('werr')
-      const orig = btn.textContent
-      if (err) err.textContent = ''
-      const controls = document.querySelectorAll<HTMLButtonElement>('#pkNew, #pkHave, #wBack')
-      controls.forEach((control) => { control.disabled = true })
-      btn.textContent = label
-      try {
-        await fn()
-        session = await getSession()
-        if (!session) throw new Error('Could not verify your signature. Sign in again.')
-        document.querySelector('.takeover')?.remove()
-        onDone()
-      } catch (ex) {
-        controls.forEach((control) => { control.disabled = false })
-        btn.textContent = orig
-        const raw = ex instanceof Error ? ex.message : String(ex)
-        if (err)
-          err.textContent = /NotAllowedError|timed out|not allowed|AbortError/i.test(raw)
-            ? 'The signature was cancelled. Try again.'
-            : raw
-      }
-    })()
+    cb()
   }
-  const newBtn = document.getElementById('pkNew') as HTMLButtonElement | null
-  const haveBtn = document.getElementById('pkHave') as HTMLButtonElement | null
-  newBtn?.addEventListener('click', () => run(newBtn, 'SIGNING…', passkeyRegister))
-  haveBtn?.addEventListener('click', () => run(haveBtn, 'PRESENTING…', passkeyLogin))
+
+  takeover(`
+    <div class="wallet-sheet">
+      <div class="tk-kicker">SIGN THE PAPERS</div>
+      <h1 class="tk-title">CONNECT WALLET</h1>
+      <p class="tk-body">One signature binds your biography to your Base address. No email, no password, no gas.</p>
+      <div class="wallet-list" id="walletList"></div>
+      <div class="werr" id="werr" role="alert"></div>
+      <button type="button" class="tk-link" id="wBack">← back</button>
+    </div>
+  `)
+
+  const listEl = document.getElementById('walletList')!
+  const errEl = document.getElementById('werr')!
+  const backBtn = document.getElementById('wBack') as HTMLButtonElement | null
+
+  backBtn?.addEventListener('click', () => close(onBack))
+
+  const drawList = (): void => {
+    if (busy || !listEl.isConnected) return
+    const all = listWallets()
+    const injected = all.filter((w) => w.kind === 'injected')
+    const baseOpt = all.filter((w) => w.kind === 'base')
+
+    const renderRow = (w: ReturnType<typeof listWallets>[number]): string => `
+      <button type="button" class="wallet-opt${w.kind === 'base' ? ' is-base' : ''}" data-wid="${esc(w.id)}">
+        ${w.icon ? `<img class="wicon" src="${esc(w.icon)}" alt="">` : `<span class="wicon wicon-glyph" aria-hidden="true">◈</span>`}
+        <span class="wallet-meta">
+          <span class="wname">${esc(w.name)}</span>
+          <span class="wtag">${esc(w.tag)}</span>
+        </span>
+        <span class="warrow" aria-hidden="true">→</span>
+      </button>`
+
+    listEl.innerHTML = [
+      injected.map(renderRow).join(''),
+      injected.length ? `<div class="wallet-div"><span>OR CONTINUE WITHOUT AN EXTENSION</span></div>` : '',
+      baseOpt.map(renderRow).join(''),
+    ].join('')
+
+    listEl.querySelectorAll<HTMLButtonElement>('.wallet-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (busy) return
+        const chosen = all.find((w) => w.id === btn.dataset.wid)
+        if (!chosen) return
+        void (async () => {
+          busy = true
+          errEl.textContent = ''
+          listEl.querySelectorAll<HTMLButtonElement>('.wallet-opt').forEach((b) => { b.disabled = true })
+          if (backBtn) backBtn.disabled = true
+          btn.classList.add('busy')
+          const tagEl = btn.querySelector('.wtag')
+          const origTag = tagEl?.textContent ?? ''
+          try {
+            await connectAndSign(chosen, (msg) => {
+              if (tagEl && tagEl.isConnected) tagEl.textContent = msg.toUpperCase()
+            })
+            session = await getSession()
+            if (!session) throw new Error('Could not verify your session. Try again.')
+            close(onDone)
+          } catch (ex) {
+            busy = false
+            if (!listEl.isConnected) return
+            listEl.querySelectorAll<HTMLButtonElement>('.wallet-opt').forEach((b) => { b.disabled = false })
+            if (backBtn) backBtn.disabled = false
+            btn.classList.remove('busy')
+            if (tagEl) tagEl.textContent = origTag
+            errEl.textContent = ex instanceof Error ? ex.message : String(ex)
+          }
+        })()
+      })
+    })
+  }
+
+  drawList()
+  stopWalletWatch = onWalletsChanged(drawList)
 }
 
-/** After sign-in from the welcome flow: surface this signature's biography, if any. */
-async function enterAsFounder(): Promise<void> {
+/** Enter /play — loads cloud/local state, adopts trial saves on unlock, or starts fresh. */
+async function enterPlay(): Promise<void> {
   try {
+    if (LOCAL_LIFE) {
+      const saved = load(LOCAL_UID)
+      if (DEV_DEMO) {
+        if (saved) {
+          st = saved.st
+          transcript = saved.transcript
+          renderedChapter = -1
+          render()
+        } else {
+          startNewLife(new URLSearchParams(location.search).has('skip'))
+        }
+        return
+      }
+      renderLocalWelcome(saved)
+      return
+    }
+
     if (session) {
       const uid = session.user.id
       const loaded = (await cloudLoad(uid)) as Save | null
@@ -3308,50 +3472,72 @@ async function enterAsFounder(): Promise<void> {
         local = load(uid)
       } catch (error) {
         if (!remote) throw error
-        warnSave('The device copy was unreadable. Continue to restore the verified cloud copy.', false)
+        warnSave('The device copy was unreadable. Restored the verified cloud copy.', false)
       }
       paidCents = await feeCents(uid)
-      if (!remote && paidCents === null && (await claimPendingFee(uid))) {
+      if (!remote && paidCents === null && (await claimPendingPayment(uid))) {
         paidCents = await feeCents(uid)
         if (paidCents === null) throw new Error('Payment confirmation is pending. Please retry.')
       }
       const entitled = paidCents !== null
-      let best = entitled ? (pickSave(local, remote) as Save | null) : null
-      let adoptedTrial = false
-      if (entitled && !best) {
-        const trial = readTrialSave()
-        if (trial) {
+      const trial = readTrialSave()
+      if (entitled) {
+        let best = pickSave(local, remote) as Save | null
+        let adoptedTrial = false
+        if (!best && trial) {
           best = trial
           adoptedTrial = true
           clearTrialSave()
         }
+        if (best) {
+          st = best.st
+          transcript = best.transcript
+          persist(adoptedTrial || best !== remote || remote?.st !== loaded?.st)
+          renderedChapter = -1
+          render()
+          return
+        }
+        startNewLife()
+        return
       }
-      renderWelcome(best, entitled, adoptedTrial || best !== remote || remote?.st !== loaded?.st)
-      return
-    }
-    const saved = LOCAL_LIFE ? load(LOCAL_UID) : readTrialSave()
-    if (DEV_DEMO) {
-      if (saved) {
-        st = saved.st
-        transcript = saved.transcript
+      // Signed in, not yet paid: allow continuing a pre-gate free trial, otherwise show invoice.
+      if (trial && trial.st.phase === 'playing' && trial.st.company.queue[0] !== GATE_SCENE) {
+        st = trial.st
+        transcript = trial.transcript
         renderedChapter = -1
         render()
-      } else {
-        startNewLife(new URLSearchParams(location.search).has('skip'))
+        return
       }
+      renderIncorporation()
       return
     }
-    renderWelcome(saved, LOCAL_LIFE)
+
+    // Signed out on /play: resume free trial or start immediately.
+    const trial = readTrialSave()
+    if (trial) {
+      st = trial.st
+      transcript = trial.transcript
+      renderedChapter = -1
+      render()
+    } else {
+      startNewLife()
+    }
   } catch (err) {
     app.innerHTML = ''
     const detail = err instanceof Error && !(err instanceof SyntaxError) ? err.message : 'Please contact dev@fate.cx.'
     takeover(`
       <div class="tk-kicker">BIOGRAPHY UNAVAILABLE</div>
       <p class="tk-body">We couldn’t verify your record. Your progress has been left untouched. ${esc(detail)}</p>
-      <button class="cta" id="retryRecord">Try again</button>${signedRowHtml()}`)
+      <div class="tk-actions"><button class="cta" id="retryRecord">Try again</button></div>
+      ${signedRowHtml(true)}`)
     document.getElementById('retryRecord')?.addEventListener('click', () => location.reload())
     wireLogout()
   }
+}
+
+async function enterRoute(): Promise<void> {
+  if (isPlayRoute()) await enterPlay()
+  else renderHome()
 }
 
 function startNewLife(skipPrologue = false): void {
@@ -3468,11 +3654,26 @@ function armCrashScreen(): void {
   })
 }
 
+document.addEventListener('fate-wallet-changed', () => {
+  if (session) warnSave('Active wallet changed in your extension. Sign out to switch founders.', false)
+})
+
 async function boot(): Promise<void> {
   armCrashScreen()
   igniteOnFirstGesture()
-  if (!LOCAL_LIFE) session = await getSession()
-  await enterAsFounder()
+  if (!LOCAL_LIFE) {
+    initWalletDiscovery()
+    window.addEventListener('popstate', () => {
+      cancelHold()
+      resetStage()
+      stopWalletWatch?.()
+      stopWalletWatch = null
+      document.querySelector('.takeover')?.remove()
+      void enterRoute()
+    })
+    session = await getSession()
+  }
+  await enterRoute()
 }
 
 void boot()

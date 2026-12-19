@@ -2,17 +2,25 @@
  * /api/claim — one-time static snapshot waiver for $FATE (Base) and
  * Bureaucrats (Bitcoin Ordinals) holders.
  *
- * Read-only message signature; zero transactions, zero gas, zero smart
- * contracts. Passkey remains the founder's sole login.
- *
- * POST { action: 'challenge', address, chain, jwt }
- * POST { action: 'verify', address, chain, signature, nonce, jwt }
+ * Actions:
+ *   POST { action: 'status', jwt }
+ *     → checks if the signed-in user's verified `app_metadata.address` is on
+ *       the Base snapshot allowlist.
+ *   POST { action: 'self', jwt }
+ *     → 1-click claim using the signed-in user's already-verified Base wallet
+ *       (no second signature required).
+ *   POST { action: 'challenge', address, chain, jwt }
+ *     → issues a 5-min HMAC challenge for a BTC Ordinals wallet or a separate
+ *       (e.g. cold-vault) Base wallet.
+ *   POST { action: 'verify', address, chain, signature, nonce, jwt }
+ *     → verifies EIP-191/EIP-1271/ERC-6492 or BIP-322 signature and claims.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createPublicClient, http } from 'viem'
 import { base } from 'viem/chains'
 import { Verifier } from 'bip322-js'
+import { DEFAULT_BASE_RPC } from '../src/shared/config'
 import { applyCors } from './_cors'
 
 export type ClaimChain = 'base' | 'btc'
@@ -71,7 +79,7 @@ async function verifyChainSignature(chain: ClaimChain, address: string, message:
     if (!/^0x[0-9a-fA-F]+$/.test(signature)) return false
     const client = createPublicClient({
       chain: base,
-      transport: http(process.env.BASE_RPC_URL || 'https://mainnet.base.org'),
+      transport: http(process.env.BASE_RPC_URL || DEFAULT_BASE_RPC),
     })
     return client.verifyMessage({
       address: address as `0x${string}`,
@@ -80,6 +88,70 @@ async function verifyChainSignature(chain: ClaimChain, address: string, message:
     })
   }
   return Boolean(Verifier.verifySignature(address, message, signature))
+}
+
+async function redeemAllowlist(
+  admin: SupabaseClient,
+  uid: string,
+  chain: ClaimChain,
+  address: string,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const prior = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+  if (prior.error) return { status: 503, body: { error: 'Could not check your filing. Try again.' } }
+  if (prior.data) return { status: 409, body: { error: 'This wallet already has an active filing.' } }
+
+  const claimed = await admin
+    .from('allowlist')
+    .update({ claimed_by: uid, claimed_at: new Date().toISOString() })
+    .eq('address', address)
+    .eq('chain', chain)
+    .is('claimed_by', null)
+    .select('collection')
+    .maybeSingle()
+  if (claimed.error) return { status: 503, body: { error: 'Could not record the claim. Try again.' } }
+  if (!claimed.data) {
+    const again = await admin
+      .from('allowlist')
+      .select('collection,claimed_by')
+      .eq('address', address)
+      .eq('chain', chain)
+      .maybeSingle()
+    if (again.data?.claimed_by === uid) {
+      return { status: 200, body: { ok: true, collection: again.data.collection } }
+    }
+    return { status: 409, body: { error: 'This address is not eligible or was already claimed.' } }
+  }
+
+  const existing = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+  if (existing.data) {
+    await admin
+      .from('allowlist')
+      .update({ claimed_by: null, claimed_at: null })
+      .eq('address', address)
+      .eq('chain', chain)
+      .eq('claimed_by', uid)
+    return { status: 409, body: { error: 'This wallet already has an active filing.' } }
+  }
+
+  const ins = await admin.from('payments').insert({
+    user_id: uid,
+    wallet: address,
+    payer: chain,
+    chain: `snapshot-${chain}`,
+    tx: `allow:${chain}:${address}`,
+    asset: claimed.data.collection,
+    amount: 0,
+  })
+  if (ins.error) {
+    await admin
+      .from('allowlist')
+      .update({ claimed_by: null, claimed_at: null })
+      .eq('address', address)
+      .eq('chain', chain)
+      .eq('claimed_by', uid)
+    return { status: 502, body: { error: 'Could not activate your filing. Try again.' } }
+  }
+  return { status: 200, body: { ok: true, collection: claimed.data.collection } }
 }
 
 export default async function handler(req: any, res: any) {
@@ -92,18 +164,47 @@ export default async function handler(req: any, res: any) {
 
   const body = req.body ?? {}
   const jwt = typeof body.jwt === 'string' ? body.jwt : ''
-  if (!jwt) return res.status(401).json({ error: 'not signed in' })
+  if (!jwt) return res.status(401).json({ error: 'Not signed in.' })
 
-  const parsed = normalizeAddress(body.chain, body.address)
-  if (!parsed) return res.status(400).json({ error: 'Enter a valid Base (0x…) or Bitcoin (bc1p… / bc1q…) address.' })
-
-  const admin = createClient(url, service, { auth: { persistSession: false } })
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } })
 
   try {
     const who = await admin.auth.getUser(jwt)
-    const uid = who.data.user?.id
-    if (!uid) return res.status(401).json({ error: 'not signed in' })
+    const user = who.data.user
+    const uid = user?.id
+    if (!uid) return res.status(401).json({ error: 'Not signed in.' })
 
+    const ownWallet = typeof user.app_metadata?.address === 'string' ? user.app_metadata.address.toLowerCase() : ''
+
+    if (body.action === 'status') {
+      if (!EVM_RE.test(ownWallet)) return res.status(200).json({ eligible: false })
+      const row = await admin
+        .from('allowlist')
+        .select('collection,claimed_by')
+        .eq('address', ownWallet)
+        .eq('chain', 'base')
+        .maybeSingle()
+      if (row.error) return res.status(503).json({ error: 'Could not check the snapshot.' })
+      if (!row.data) return res.status(200).json({ eligible: false })
+      if (row.data.claimed_by) {
+        return res.status(200).json({
+          eligible: false,
+          alreadyClaimed: row.data.claimed_by === uid,
+          claimedElsewhere: row.data.claimed_by !== uid,
+          collection: row.data.collection,
+        })
+      }
+      return res.status(200).json({ eligible: true, collection: row.data.collection })
+    }
+
+    if (body.action === 'self') {
+      if (!EVM_RE.test(ownWallet)) return res.status(400).json({ error: 'Sign in with a Base wallet first.' })
+      const result = await redeemAllowlist(admin, uid, 'base', ownWallet)
+      return res.status(result.status).json(result.body)
+    }
+
+    const parsed = normalizeAddress(body.chain, body.address)
+    if (!parsed) return res.status(400).json({ error: 'Enter a valid Base (0x…) or Bitcoin (bc1p… / bc1q…) address.' })
     const { chain, address } = parsed
 
     if (body.action === 'challenge') {
@@ -143,64 +244,8 @@ export default async function handler(req: any, res: any) {
         valid = false
       }
       if (!valid) return res.status(401).json({ error: 'Signature did not match that address.' })
-
-      const prior = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
-      if (prior.data) {
-        return res.status(409).json({ error: 'This passkey already has an active filing.' })
-      }
-
-      const claimed = await admin
-        .from('allowlist')
-        .update({ claimed_by: uid, claimed_at: new Date().toISOString() })
-        .eq('address', address)
-        .eq('chain', chain)
-        .is('claimed_by', null)
-        .select('collection')
-        .maybeSingle()
-      if (claimed.error) return res.status(503).json({ error: 'Could not record the claim. Try again.' })
-      if (!claimed.data) {
-        const again = await admin
-          .from('allowlist')
-          .select('collection,claimed_by')
-          .eq('address', address)
-          .eq('chain', chain)
-          .maybeSingle()
-        if (again.data?.claimed_by === uid) {
-          return res.status(200).json({ ok: true, collection: again.data.collection })
-        }
-        return res.status(409).json({ error: 'This address is not eligible or was already claimed.' })
-      }
-
-      const existing = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
-      if (existing.data) {
-        await admin
-          .from('allowlist')
-          .update({ claimed_by: null, claimed_at: null })
-          .eq('address', address)
-          .eq('chain', chain)
-          .eq('claimed_by', uid)
-        return res.status(409).json({ error: 'This passkey already has an active filing.' })
-      }
-
-      const ins = await admin.from('payments').insert({
-        user_id: uid,
-        wallet: address,
-        payer: chain,
-        chain: `snapshot-${chain}`,
-        tx: `allow:${chain}:${address}`,
-        asset: claimed.data.collection,
-        amount: 0,
-      })
-      if (ins.error) {
-        await admin
-          .from('allowlist')
-          .update({ claimed_by: null, claimed_at: null })
-          .eq('address', address)
-          .eq('chain', chain)
-          .eq('claimed_by', uid)
-        return res.status(502).json({ error: 'Could not activate your filing. Try again.' })
-      }
-      return res.status(200).json({ ok: true, collection: claimed.data.collection })
+      const result = await redeemAllowlist(admin, uid, chain, address)
+      return res.status(result.status).json(result.body)
     }
 
     return res.status(400).json({ error: 'unknown action' })

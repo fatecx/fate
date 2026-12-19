@@ -167,9 +167,9 @@ export const FEATURES: readonly LandingPanel[] = [
     head: 'NOTHING CAN BE UNDONE',
     art: null,
     paras: [
-      'Your passkey opens one biography. Return to your last decision and play forward. The choices you already made stay on the record.',
+      'Your Base wallet opens one biography. Return to your last decision and play forward. The choices you already made stay on the record.',
     ],
-    sig: { label: 'FOUNDER OF RECORD', value: 'Nº 4F2A81C3 · PERMANENT' },
+    sig: { label: 'FOUNDER OF RECORD', value: '0x95FD…5568 · PERMANENT' },
   },
 ]
 
@@ -187,15 +187,15 @@ export const FINALE: LandingPanel = {
   art: 'world_signing',
   head: 'OUT NOW',
   paras: [
-    'Play the opening weeks free right in your browser — no account, no card, no download.',
-    'When you reach Tomás to incorporate, create a passkey and pay $20 once to unlock the rest of your biography.',
+    'Play the opening weeks free right in your browser — no wallet, no sign-up, no download.',
+    'When you reach Tomás to incorporate, sign with a Base wallet (or Base Account) and pay $20 USDC once to unlock the rest of your biography.',
   ],
 }
 
-export const PRICE_CHIP = 'FREE TO START · $20 ONCE'
-export const GUARANTEE_LABEL = 'NO CARD UP FRONT'
+export const PRICE_CHIP = 'FREE TO START · $20 USDC'
+export const GUARANTEE_LABEL = 'NO WALLET UP FRONT'
 export const GUARANTEE =
-  'Play through the prologue and early garage weeks free. When you incorporate with Tomás, pay $20 once (or claim a free filing with a snapshot $FATE or Bureaucrats wallet). All filings after incorporation are final.'
+  'Play through the prologue and early garage weeks free. When you incorporate with Tomás, pay $20 USDC once on Base (or claim a free filing with a snapshot $FATE or Bureaucrats wallet). All filings on-chain are final.'
 
 export const CTA_LABEL = 'Play free →'
 

@@ -33,7 +33,7 @@ describe('one biography per signature', () => {
 
   it('distinguishes an empty account from failed save and payment reads', async () => {
     const { cloudLoad } = await import('../src/app/cloud')
-    const { feeCents } = await import('../src/app/fee')
+    const { feeCents } = await import('../src/app/pay')
     for (const read of [cloudLoad, feeCents]) {
       db.maybeSingle.mockResolvedValueOnce({ error: { message: 'offline' } })
       await expect(read('alice')).rejects.toThrow()

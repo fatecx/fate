@@ -1,4 +1,4 @@
-/** Shared CORS + method guard for Vercel API routes. */
+/** Shared CORS + origin/host allowlist for Vercel API routes. */
 import { ALLOWED_ORIGINS, DEV_ORIGINS } from '../src/shared/config'
 
 export function allowedOrigins(): string[] {
@@ -7,8 +7,8 @@ export function allowedOrigins(): string[] {
     : [...ALLOWED_ORIGINS, ...DEV_ORIGINS]
 }
 
-export function allowedRpIds(): string[] {
-  return process.env.VERCEL_ENV === 'production' ? ['fate.cx'] : ['fate.cx', 'localhost']
+export function allowedHosts(): string[] {
+  return allowedOrigins().map((o) => new URL(o).host.toLowerCase())
 }
 
 /** Returns true if the response has already been ended (OPTIONS or wrong method). */

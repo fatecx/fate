@@ -12,10 +12,8 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/.well-known/apple-developer-merchantid-domain-association",
-      "destination": "https://whop.com/.well-known/apple-platform-integrator/apple-developer-merchantid-domain-association"
-    },
+    { "source": "/play", "destination": "/index.html" },
+    { "source": "/play/", "destination": "/index.html" },
     { "source": "/ledger", "destination": "/leaderboard" }
   ],
   "redirects": [
