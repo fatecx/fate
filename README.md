@@ -18,7 +18,7 @@ Keep the generated `map.html` file out of public hosting (it contains spoilers).
 
 ## Public site during the OpenGame jam
 
-Vercel builds `npm run build -- --mode coming-soon`. The homepage shows Coming Soon without play links, a demo, sign-in or checkout. The old `/play` routes return to the homepage, and `/ledger` stays available. The site leaves existing game saves alone. The standalone edition has separate progress.
+Vercel builds `npm run build -- --mode coming-soon`. The homepage links to [Year One on OpenGame](https://opengame.io/g/6tqpztpiu7). The old `/play` routes return to the homepage, and `/ledger` stays available. The site leaves existing game saves alone. The standalone edition has separate progress.
 
 To launch the full game on the web, remove the `buildCommand` override in `vercel.json` and deploy with the intended access mode below. This switch only affects the website. It does not publish the game on any storefront.
 

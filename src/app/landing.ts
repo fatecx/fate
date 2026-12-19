@@ -15,7 +15,7 @@ import { getScene, newGame, reduce } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
 import { esc } from './html'
 import { artUrl, cineUrl, pubUrl } from './assets'
-import { EN_LANDING, LANDING_BACKDROPS, type LandingCopy } from '../content/landing'
+import { EN_LANDING, LANDING_BACKDROPS, OPEN_GAME, type LandingCopy } from '../content/landing'
 import SIM_COMMUNITY from '../../sim/community.json'
 
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
@@ -222,13 +222,24 @@ function recordSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
+function yearOneLink(): string {
+  return `<div class="ld-cta-row ld-year-one">
+    <a class="ld-btn-primary" href="${OPEN_GAME.url}" target="_blank" rel="noopener">${esc(OPEN_GAME.cta)}</a>
+    <span>${esc(OPEN_GAME.note)}</span>
+  </div>`
+}
+
 function finaleSectionHtml(copy: LandingCopy, cta?: string): string {
+  const footer = `<div class="ld-covenant-strip">${copy.covenant.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
+    <footer class="ld-foot">${esc(copy.ui.footer)}</footer>`
   if (!cta) return `
   <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="FATE, INC. · COMING SOON">
-    <div class="ld-kicker">FATE, INC.</div>
-    <h2 class="ld-h2">COMING SOON</h2>
-    <div class="ld-covenant-strip">${copy.covenant.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
-    <footer class="ld-foot">${esc(copy.ui.footer)}</footer>
+    <div class="ld-kicker">THE STANDALONE EDITION</div>
+    <h2 class="ld-h2">YEAR ONE</h2>
+    <p class="ld-body">${esc(OPEN_GAME.description)}</p>
+    ${yearOneLink()}
+    <p class="ld-body">${esc(OPEN_GAME.saves)}</p>
+    ${footer}
   </section>`
   return `
   <section class="ld-sec ld-sec-finale" id="ld-incorporate" data-ld-stop data-art="${esc(LANDING_BACKDROPS.finale)}" data-slate="THE COVENANT · OUT NOW">
@@ -249,8 +260,7 @@ function finaleSectionHtml(copy: LandingCopy, cta?: string): string {
         ${esc(copy.guarantee)}
       </div>
     </div>
-    <div class="ld-covenant-strip">${copy.covenant.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
-    <footer class="ld-foot">${esc(copy.ui.footer)}</footer>
+    ${footer}
   </section>`
 }
 
@@ -288,7 +298,7 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
         ${game ? `<nav class="ld-nav">
           <button class="ld-nav-btn" type="button" data-signin>${navAuth}</button>
           <button class="ld-nav-cta" type="button" data-enter>${navCta}</button>
-        </nav>` : `<span class="ld-release">COMING SOON</span>`}
+        </nav>` : `<span class="ld-release">${esc(OPEN_GAME.status)}</span>`}
         <div class="ld-progress"><i id="ldProgBar"></i></div>
       </header>
 
@@ -300,7 +310,7 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
           ${game ? `<div class="ld-cta-row">
             <button class="ld-btn-primary" type="button" data-enter>${esc(heroCta)}</button>
             <button class="ld-btn-ghost" type="button" data-signin>${heroAuth}</button>
-          </div>` : ''}
+          </div>` : yearOneLink()}
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
             <div class="ld-fact"><b>1 LIFE ONLY</b><span>CHOICES ARE FINAL</span></div>
@@ -316,7 +326,7 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
         </section>
 
         ${chaptersHtml(copy)}
-        ${game ? demoSectionHtml(copy) : ''}
+        ${demoSectionHtml(copy)}
         ${oddsAndFeaturesHtml(copy)}
         ${recordSectionHtml(copy)}
         ${finaleSectionHtml(copy, game ? heroCta : undefined)}
