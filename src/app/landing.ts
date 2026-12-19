@@ -14,6 +14,9 @@ import { CONTENT } from '../content/world'
 import { getScene, newGame, reduce } from '../engine/reduce'
 import { fetchDecisionSplit } from './cloud'
 import { esc } from './html'
+import { beatCardHtml, beatPipsHtml, fxChips } from './drama'
+import { buildSceneBeats } from './stage'
+import { simHudHtml } from './simhud'
 import { artUrl, cineUrl, pubUrl } from './assets'
 import { EN_LANDING, LANDING_BACKDROPS, OPEN_GAME, type LandingCopy } from '../content/landing'
 import SIM_COMMUNITY from '../../sim/community.json'
@@ -63,28 +66,6 @@ const ODDS = (() => {
   }
 })()
 
-function fxChips(effects: readonly { e: string; d?: number }[], copy: LandingCopy): string {
-  let money = 0
-  let stress = 0
-  let rep = 0
-  let stake = 0
-  for (const fx of effects) {
-    if (fx.e === 'treasury') money += fx.d ?? 0
-    else if (fx.e === 'stress') stress += fx.d ?? 0
-    else if (fx.e === 'rep') rep += fx.d ?? 0
-    else if (fx.e === 'stake') stake += fx.d ?? 0
-  }
-  const chips: string[] = []
-  const chip = (good: boolean, label: string): void => {
-    chips.push(`<span class="ld-fx ${good ? 'good' : 'bad'}">${esc(label)}</span>`)
-  }
-  if (money) chip(money > 0, `${money > 0 ? '+' : '−'}$${Math.round(Math.abs(money) / 1000)}k`)
-  if (stake) chip(stake < 0, `${stake > 0 ? '−' : '+'}${Math.abs(stake)}% ${copy.ui.effects.equity}`)
-  if (stress) chip(stress < 0, `${stress > 0 ? '+' : '−'} ${copy.ui.effects.stress}`)
-  if (rep) chip(rep > 0, `${rep > 0 ? '+' : '−'} ${copy.ui.effects.reputation}`)
-  return chips.length ? `<span class="ld-fx-row">${chips.join('')}</span>` : ''
-}
-
 function chaptersHtml(copy: LandingCopy): string {
   return copy.chapters
     .map((c, idx) => {
@@ -106,53 +87,110 @@ function chaptersHtml(copy: LandingCopy): string {
 }
 
 function demoSectionHtml(copy: LandingCopy): string {
-  const scene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
-  const demo = copy.cliffhanger.demo
-  const opening = newGame(CONTENT, 1)
   return `
   <section class="ld-sec" id="ld-demo" data-ld-stop data-art="${esc(LANDING_BACKDROPS.demo)}" data-portrait="1" data-slate="MRS. DELGADO · SCENE 1">
     <div class="ld-kicker">${esc(copy.cliffhanger.kicker)}</div>
-    <h2 class="ld-h2">${esc(scene.title)}</h2>
-    <p class="ld-body ld-demo-intro">Try each offer to see how your cash, ownership, and reputation change. This preview leaves your biography untouched.</p>
-    <div class="ld-playbox" id="ldDemo">
-      <div class="ld-demo-ledger">
-        <div class="ld-dl-cell"><span>DATE</span><b>MAR 2031</b></div>
-        <div class="ld-dl-cell" data-ld-bank><span>BANK</span><b>$${Math.round(opening.company.treasury / 1000)}k</b></div>
-        <div class="ld-dl-cell"><span>CASH FLOW</span><b>−$${opening.company.weeklyBurn.toLocaleString('en-US')}<i>/wk</i></b></div>
-        <div class="ld-dl-cell" data-ld-stress><span>STRESS</span><b>${opening.company.stress}</b></div>
-        <div class="ld-dl-cell" data-ld-cred><span>CRED</span><b>${opening.world.reputation >= 0 ? '+' : ''}${opening.world.reputation}</b></div>
-      </div>
-      <div class="ld-demo-own">
-        <span>OWNERSHIP</span>
-        <b data-ld-own-pct>100%</b>
-        <div class="ld-own-bar"><i data-ld-own-bar style="width:100%"></i></div>
-        <span class="ld-own-tag" data-ld-own-tag>100% founder-owned</span>
-      </div>
-      <div class="ld-demo-cardbox">
-        <div class="ld-demo-speaker-row">
-          ${scene.speaker ? `<img class="ld-demo-face" src="${artUrl(scene.speaker)}" alt="${esc(demo.speakerName)}" loading="lazy" onerror="this.remove()">` : ''}
-          <div>
-            <div class="ld-demo-speaker">${esc(demo.speakerName)}</div>
-            <div class="ld-demo-role">${esc(demo.speakerRole)}</div>
-          </div>
-        </div>
-        <div class="ld-leadin">${esc(demo.leadIn)}</div>
-        <p class="ld-prose">${esc(demo.prose)}</p>
-        <div class="ld-demo-outcome" id="ldDemoOutcome" hidden></div>
-      </div>
-      <div class="ld-choices">
-        ${scene.choices
-          .map(
-            (c, i) =>
-              `<button class="ld-choice" type="button" data-demo-choice="${i}"><span class="ld-cnum">${i + 1}</span><span class="c-label">${esc(demo.choices[i] ?? c.label)}</span>${fxChips(
-                (c.effects ?? []) as { e: string; d?: number }[],
-                copy,
-              )}</button>`,
-          )
-          .join('')}
-      </div>
-    </div>
+    <div class="ld-playbox" id="ldDemo"></div>
   </section>`
+}
+
+/** A self-contained first decision. Every offer starts from the same untouched opening. */
+function mountDemo(demo: HTMLElement, sceneId: string): void {
+  const scene = getScene(CONTENT, 'hyperchute', sceneId)
+  const opening = newGame(CONTENT, 1)
+  const speaker = scene.speaker ? CONTENT.characters[scene.speaker] : null
+  const beats = buildSceneBeats(scene, speaker, null)
+  const last = beats.length - 1
+  let index = 0
+  let outcome = false
+
+  demo.innerHTML = `
+    <h2 class="ld-h2">${esc(scene.title)}</h2>
+    <p class="ld-body">Try the first decision. Nothing here is saved.</p>
+    <div class="ld-hud"></div>
+    <div class="ld-beats" aria-live="polite" aria-atomic="true"></div>
+    <div class="cs-bar">
+      <button type="button" class="cs-nav-btn" aria-label="Previous beat">◂</button>
+      <div class="cs-pips"></div>
+      <button type="button" class="cs-next-btn"></button>
+    </div>
+    <button type="button" class="ld-skip">Skip to the offer ↓</button>
+    <div class="cs-choices" hidden>
+      <div class="cs-choice-head"><span class="cs-prompt-tag">YOUR CALL</span></div>
+      <div class="cs-grid">${scene.choices.map((choice, i) => `
+        <button type="button" class="cs-choice choice" data-demo-choice="${i}">
+          <span class="cs-num">${i + 1}</span>
+          <span class="cs-choice-body"><span class="c-label">${esc(choice.label)}</span>${fxChips(choice.effects)}</span>
+        </button>`).join('')}
+      </div>
+    </div>`
+
+  const hud = demo.querySelector<HTMLElement>('.ld-hud')!
+  const card = demo.querySelector<HTMLElement>('.ld-beats')!
+  const pips = demo.querySelector<HTMLElement>('.cs-pips')!
+  const back = demo.querySelector<HTMLButtonElement>('.cs-nav-btn')!
+  const next = demo.querySelector<HTMLButtonElement>('.cs-next-btn')!
+  const skip = demo.querySelector<HTMLButtonElement>('.ld-skip')!
+  const choices = demo.querySelector<HTMLElement>('.cs-choices')!
+
+  function show(i: number, choiceIndex?: number): void {
+    index = i
+    const choice = choiceIndex === undefined ? undefined : scene.choices[choiceIndex]
+    outcome = !!choice
+    const state = choiceIndex === undefined ? opening : reduce(CONTENT, opening, { t: 'choose', index: choiceIndex })
+    hud.innerHTML = simHudHtml(state, CONTENT.characters, esc, true)
+    const beat = beats[i]
+    const badge = beat.kind === 'dialogue' && speaker
+      ? `<div class="cs-speaker-row">
+          <span class="cast-face cs-speaker-face"><i>${esc(speaker.name[0])}</i><img src="${artUrl(speaker.id)}" alt="" onerror="this.remove()"></span>
+          <div class="cs-speaker-meta"><span class="cs-speaker-name">${esc(speaker.name)}</span>
+          <span class="cs-speaker-role">${esc(speaker.role)}</span></div>
+        </div>`
+      : ''
+    card.innerHTML = choice?.result
+      ? beatCardHtml({ ...beat, kind: 'outcome', text: choice.result }, '<div class="cs-beat-tag outcome-tag">OUTCOME</div>')
+      : beatCardHtml(beat, badge)
+    pips.innerHTML = beatPipsHtml(beats, i)
+    back.disabled = i === 0
+    next.textContent = choice ? 'TRY AGAIN' : i === last ? 'REPLAY' : 'NEXT ▸'
+    skip.hidden = i === last
+    choices.hidden = i !== last || !!choice
+    if (choice) {
+      hud.scrollIntoView({ block: 'start' })
+      next.focus({ preventScroll: true })
+    }
+  }
+
+  back.onclick = () => show(outcome ? last : index - 1)
+  next.onclick = () => {
+    if (outcome) show(last)
+    else show(index < last ? index + 1 : 0)
+  }
+  skip.onclick = () => {
+    show(last)
+    choices.querySelector('button')?.focus({ preventScroll: true })
+    card.scrollIntoView({ block: 'start' })
+  }
+  card.onclick = () => { if (index < last) show(index + 1) }
+  demo.onkeydown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+    if (event.key === 'ArrowLeft') back.click()
+    if (event.key === 'ArrowRight' && index < last) next.click()
+    if (!choices.hidden && /^[1-9]$/.test(event.key)) {
+      choices.querySelectorAll('button')[Number(event.key) - 1]?.click()
+    }
+  }
+  pips.onclick = (event) => {
+    const pip = (event.target as HTMLElement).closest<HTMLElement>('[data-beat]')
+    if (!pip) return
+    show(Number(pip.dataset.beat))
+    pips.querySelector<HTMLButtonElement>('.on')?.focus({ preventScroll: true })
+  }
+  choices.onclick = (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-demo-choice]')
+    if (button) show(last, Number(button.dataset.demoChoice))
+  }
+  show(0)
 }
 
 function oddsAndFeaturesHtml(copy: LandingCopy): string {
@@ -498,47 +536,7 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
   syncScroll()
 
   // ---- Live interactive Scene 1 preview (Mrs. Delgado) ----
-  const demo = el.querySelector<HTMLElement>('#ldDemo')
-  if (demo) {
-    const firstScene = getScene(CONTENT, 'hyperchute', copy.cliffhanger.sceneId)
-    demo.querySelectorAll<HTMLButtonElement>('[data-demo-choice]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.demoChoice)
-        const ch = firstScene.choices[idx]
-        if (!ch) return
-        const opening = newGame(CONTENT, 1)
-        const { company, world } = reduce(CONTENT, opening, { t: 'choose', index: idx })
-        const { treasury: bank, stress } = company
-        const cred = world.reputation
-        const own = company.capTable.find(x => x.who === 'founder')!.pct
-        const stake = 100 - own
-        const bankEl = demo.querySelector<HTMLElement>('[data-ld-bank]')
-        const stressEl = demo.querySelector<HTMLElement>('[data-ld-stress]')
-        const credEl = demo.querySelector<HTMLElement>('[data-ld-cred]')
-        const ownPct = demo.querySelector<HTMLElement>('[data-ld-own-pct]')
-        const ownBar = demo.querySelector<HTMLElement>('[data-ld-own-bar]')
-        const ownTag = demo.querySelector<HTMLElement>('[data-ld-own-tag]')
-        if (bankEl) {
-          bankEl.querySelector('b')!.textContent = `$${Math.round(bank / 1000)}k`
-          bankEl.classList.toggle('good', bank > opening.company.treasury)
-        }
-        if (stressEl) stressEl.querySelector('b')!.textContent = String(stress)
-        if (credEl) {
-          credEl.querySelector('b')!.textContent = `${cred >= 0 ? '+' : ''}${cred}`
-          credEl.classList.toggle('good', cred > 0)
-        }
-        if (ownPct) ownPct.textContent = `${own}%`
-        if (ownBar) ownBar.style.width = `${own}%`
-        if (ownTag) ownTag.textContent = stake > 0 ? `You ${own}% · Delgado ${stake}%` : '100% founder-owned'
-        demo.querySelectorAll<HTMLButtonElement>('[data-demo-choice]').forEach((b) => b.classList.toggle('picked', b === btn))
-        const out = demo.querySelector<HTMLElement>('#ldDemoOutcome')
-        if (out && ch.result) {
-          out.innerHTML = `<div class="ld-out-tag">OUTCOME</div><p>${esc(ch.result)}</p>`
-          out.hidden = false
-        }
-      })
-    })
-  }
+  mountDemo(el.querySelector<HTMLElement>('#ldDemo')!, copy.cliffhanger.sceneId)
 
   // ---- Live community decision splits for THE LEDGER section ----
   void (async () => {

@@ -24,16 +24,7 @@ export interface ChapterCard {
   line: string
 }
 
-export interface LandingDemoCopy {
-  speakerName: string
-  speakerRole: string
-  leadIn: string
-  prose: string
-  choices: readonly string[]
-}
-
 export interface LandingUiCopy {
-  effects: { equity: string; stress: string; reputation: string }
   odds: {
     kicker: string
     headBefore: string
@@ -56,7 +47,7 @@ export interface LandingCopy {
   hero: { kicker: string; title: string; sub: string }
   pitch: readonly LandingPanel[]
   chapters: readonly ChapterCard[]
-  cliffhanger: { kicker: string; sceneId: string; demo: LandingDemoCopy }
+  cliffhanger: { kicker: string; sceneId: string }
   features: readonly LandingPanel[]
   record: LandingPanel
   finale: LandingPanel
@@ -88,7 +79,7 @@ export const OPEN_GAME = {
   url: 'https://opengame.io/g/6tqpztpiu7',
   status: 'Full game coming soon',
   cta: 'Play Year One on OpenGame ↗',
-  note: 'Free on desktop · Six endings',
+  note: 'Free in your desktop browser · Six endings',
   description: 'Start HYPERCHUTE in a garage above a laundromat. Negotiate your first deal and decide how much of your company to give up.',
   saves: 'Year One saves your progress in your browser. You’ll start a new life in the full game.',
 }
@@ -136,13 +127,6 @@ const openingScene = HYPERCHUTE.scenes.find((s) => s.id === HYPERCHUTE.entry)!
 export const CLIFFHANGER = {
   kicker: 'THE FIRST SCENE',
   sceneId: openingScene.id,
-  demo: {
-    speakerName: 'Mrs. Delgado',
-    speakerRole: 'Landlady — Sudz & Spin',
-    leadIn: openingScene.leadIn ?? '',
-    prose: openingScene.prose,
-    choices: openingScene.choices.map((c) => c.label),
-  },
 }
 
 export const FEATURES: readonly LandingPanel[] = [
@@ -230,7 +214,6 @@ export const EN_LANDING: LandingCopy = {
   ctaLabel: CTA_LABEL,
   covenant: COVENANT,
   ui: {
-    effects: { equity: 'equity', stress: 'stress', reputation: 'cred' },
     odds: {
       kicker: 'THE MACHINE RECORD',
       headBefore: '',

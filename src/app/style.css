@@ -256,11 +256,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fadepara + .fadepara { margin-top: 0.9em; }
 .fadeline { display: none; }
 .fadeline.on { display: inline; animation: lineIn 0.5s ease both; }
-/* The landing demo box holds its final size from first paint: lines occupy
-   their space invisibly and only fade INTO it — no layout shift mid-scene. */
-.ld-demo .fadeline { display: inline; visibility: hidden; }
-.ld-demo .fadeline.on { visibility: visible; animation: lineIn 0.5s ease both; }
-
 /* History fades as a whole — full text always present, nothing hidden on hover. */
 .past { opacity: 0.42; }
 /* Inside a past block, the answered button doesn't double-fade. */
@@ -1095,128 +1090,36 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
 .ld-fact b { display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
 .ld-fact span { font-size: 9.5px; letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase; }
 
-/* Live interactive Scene 1 preview (Mrs. Delgado) */
-.ld-demo-intro { margin-bottom: 18px; }
-.ld-playbox { display: flex; flex-direction: column; gap: 13px; }
-.ld-demo-ledger {
-  display: grid;
-  grid-template-columns: 1.2fr repeat(4, minmax(0, 1fr));
-  background: #f6f2e8;
-  border: 1.5px solid var(--ink);
-  border-bottom: none;
-  border-radius: 3px 3px 0 0;
-  font-family: var(--mono);
+/* Scene 1 uses the Drama cards, ledger and controls inside the narrower folio. */
+.ld-playbox { container-type: inline-size; }
+.ld-playbox .ld-body { margin-bottom: 18px; }
+@media (min-width: 901px) {
+  .ld-hud, .ld-beats { scroll-margin-top: 64px; }
 }
-.ld-dl-cell {
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transition: background-color 0.25s ease;
+.ld-hud { border: 1px solid var(--ink); border-radius: 3px; }
+.ld-playbox .ledger-cell { padding: 9px 8px; }
+.ld-playbox .ledger-val { font-size: 16px; }
+.ld-playbox .ledger-label { letter-spacing: 0.07em; }
+.ld-playbox .ledger-val span { font-size: 9px; }
+.ld-beats { margin: 18px 0 12px; min-height: 228px; display: grid; align-items: center; }
+.ld-playbox:has(.ld-skip:not([hidden])) .ld-beats { cursor: pointer; }
+.ld-playbox .cs-bar { gap: 8px; max-width: none; }
+.ld-playbox .cs-pips { flex: 1; max-width: 260px; flex-wrap: nowrap; gap: 4px; }
+.ld-playbox .cs-pip { position: relative; flex: 1; width: auto; }
+.ld-playbox .cs-pip::after { content: ''; position: absolute; inset: -12px -2px; }
+.ld-playbox .cs-pip.on { flex: 1.7; }
+.ld-playbox .cs-nav-btn:disabled { visibility: hidden; }
+.ld-playbox .cs-choices { margin-top: 18px; }
+.ld-skip { padding: 10px 0; color: var(--accent); font: 600 12px var(--mono); }
+.ld-skip:hover { text-decoration: underline; }
+@container (max-width: 510px) {
+  .ld-playbox .ledger-grid.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-playbox .ledger-cell:nth-child(4) { grid-column: span 2; border-left: 0; }
+  .ld-playbox .ledger-cell:nth-child(n + 4) { border-top: 1px solid var(--line); }
+  .ld-playbox .ledger-val { font-size: 14px; }
+  .ld-playbox .cs-card { padding: 16px; }
+  .ld-playbox .cs-next-btn { padding-inline: 9px; letter-spacing: 0.08em; }
 }
-.ld-dl-cell + .ld-dl-cell { border-left: 1px solid rgba(22, 24, 29, 0.12); }
-.ld-dl-cell span { font-size: 8.5px; letter-spacing: 0.14em; color: var(--dim); font-weight: 600; }
-.ld-dl-cell b { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
-.ld-dl-cell b i { font-style: normal; font-size: 9.5px; font-weight: 500; color: var(--dim); }
-.ld-dl-cell.good { background: rgba(31, 122, 92, 0.14); }
-.ld-dl-cell.good b { color: var(--good); }
-.ld-demo-own {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 12px;
-  margin-top: -13px;
-  background: #e7e1d2;
-  border: 1.5px solid var(--ink);
-  border-top: 1px solid rgba(22, 24, 29, 0.14);
-  border-radius: 0 0 3px 3px;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  color: var(--dim);
-  letter-spacing: 0.12em;
-}
-.ld-demo-own b { color: var(--ink); font-size: 11px; }
-.ld-own-bar {
-  width: 90px;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--accent);
-  overflow: hidden;
-}
-.ld-own-bar i { display: block; height: 100%; background: var(--ink); transition: width 0.35s ease; }
-.ld-own-tag { margin-left: auto; color: var(--ink); letter-spacing: 0.04em; }
-
-.ld-demo-cardbox {
-  background: #fcfaf3;
-  border: 1.5px solid var(--ink);
-  border-left: 4px solid var(--accent);
-  border-radius: 3px;
-  padding: 20px 22px;
-  box-shadow: 5px 5px 0 rgba(22, 24, 29, 0.08);
-}
-.ld-demo-speaker-row { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
-.ld-demo-face {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--ink);
-  flex: none;
-}
-.ld-demo-speaker { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; color: var(--ink); }
-.ld-demo-role { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 2px; }
-.ld-leadin { font-family: var(--mono); font-size: 11.5px; color: var(--dim); line-height: 1.62; margin-bottom: 11px; }
-.ld-prose { font-size: 15px; line-height: 1.66; color: #1c1e24; }
-.ld-demo-outcome {
-  margin-top: 13px;
-  padding: 11px 13px;
-  border-radius: 3px;
-  background: #eff7f2;
-  border: 1px solid rgba(31, 122, 92, 0.35);
-  border-left: 3px solid var(--good);
-}
-.ld-demo-outcome[hidden] { display: none; }
-.ld-out-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; color: var(--good); margin-bottom: 4px; }
-.ld-demo-outcome p { font-size: 13.5px; line-height: 1.58; color: #1c1e24; }
-
-.ld-choices { display: flex; flex-direction: column; gap: 9px; }
-.ld-choice {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  flex-wrap: wrap;
-  width: 100%;
-  text-align: left;
-  background: #fcfaf3;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  color: var(--ink);
-  font-size: 14px;
-  padding: 12px 14px;
-  box-shadow: 3px 3px 0 rgba(22, 24, 29, 0.06);
-  transition: transform 0.09s ease, box-shadow 0.09s ease, background 0.12s ease;
-}
-.ld-choice:hover { transform: translateX(3px); box-shadow: -3px 3px 0 var(--accent); }
-.ld-choice.picked { background: var(--accent-soft); border-color: var(--accent); box-shadow: -3px 3px 0 var(--accent); }
-.ld-cnum {
-  flex: none;
-  width: 21px;
-  height: 21px;
-  display: grid;
-  place-items: center;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  border: 1px solid rgba(22, 24, 29, 0.28);
-  border-radius: 2px;
-  color: var(--accent);
-}
-.ld-choice.picked .ld-cnum { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ld-choice .c-label { flex: 1 1 220px; }
-.ld-fx-row { margin-left: auto; display: flex; gap: 6px; font-family: var(--mono); font-size: 10px; font-weight: 600; }
-.ld-fx { padding: 2px 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
-.ld-fx.good { color: var(--good); }
-.ld-fx.bad { color: var(--bad); }
 
 /* 1,000,000-life Odds + Feature Pillars */
 .ld-odds-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 22px 0 20px; }
@@ -1406,7 +1309,6 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
   .ld-sec { padding: 38px 18px; }
   .ld-sec-hero,
   .ld-sec-chapter { min-height: auto; }
-  .ld-demo-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ld-facts-strip { grid-template-columns: 1fr; }
 }
 

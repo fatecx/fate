@@ -20,6 +20,7 @@ import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founde
 import { initWalletDiscovery, listWallets, onWalletsChanged, connectAndSign, clearActiveWallet } from './wallet'
 import { feeCents, readUsdcBalance, fmtUsdc, payFilingFee, claimPendingPayment, pendingPayment } from './pay'
 import { renderLanding } from './landing'
+import { beatCardHtml, beatPipsHtml, fxChips } from './drama'
 import { earnedBadge, hasNegGate, lockCopy } from './locks'
 import { esc } from './html'
 import { ritualConfirm } from './ritual'
@@ -48,7 +49,6 @@ import {
   buildMemoryToasts,
   buildSceneBeats,
   characterScar,
-  contractualPreview,
   formatBeatHtml,
   hasSpokenQuote,
   traitUnlocked,
@@ -1045,24 +1045,6 @@ const charName = (id: string): string => CONTENT.characters[id]?.name ?? id
 
 // ---- effect chips — the declared cost/gain of a choice, worn on its sleeve ----
 
-/** Renders explicit contractual terms ONLY (cash, equity, revenue, burn).
- *  Stress, cred, and relationship consequences stay hidden until committed so
- *  players read the room instead of shopping green/red pills. On crisis and
- *  reckoning scenes, chips vanish completely — raw stakes only. */
-function fxChips(effects: readonly Effect[], hideAll = false): string {
-  if (hideAll) return ''
-  const { money, stake, rev, burn } = contractualPreview(effects)
-  const chips: string[] = []
-  const chip = (good: boolean, label: string): void => {
-    chips.push(`<span class="fx ${good ? 'good' : 'bad'}">${label}</span>`)
-  }
-  if (money) chip(money > 0, `${money > 0 ? '+' : '−'} cash`)
-  if (stake) chip(stake < 0, `${stake > 0 ? '−' : '+'} equity`)
-  if (rev) chip(rev > 0, `${rev > 0 ? '+' : '−'} revenue`)
-  if (burn) chip(burn < 0, `${burn > 0 ? '+' : '−'} burn`)
-  return chips.length ? `<span class="fx-row">${chips.join('')}</span>` : ''
-}
-
 // The treaty vote has already happened. The player reads its single legal result.
 function continueIndex(scene: SceneDef): number {
   if (scene.choices.length === 1) return 0
@@ -1776,21 +1758,9 @@ function showDramaBeat(index: number): void {
     }
   }
 
-  wrap.innerHTML = `
-    <div class="cs-card cs-kind-${beat.kind}${isDialogue ? ' cs-is-dialogue' : ''}${isCrisis && beat.kind !== 'outcome' ? ' cs-is-crisis' : ''}${isReckoning && beat.kind !== 'outcome' ? ' cs-is-reckoning' : ''}">
-      ${landmarkHead}
-      ${speakerBadge}
-      <p class="cs-text">${formatBeatHtml(beat.text, esc)}</p>
-    </div>`
+  wrap.innerHTML = beatCardHtml(beat, landmarkHead + speakerBadge, isCrisis ? 'crisis' : isReckoning ? 'reckoning' : undefined)
 
-  // Progress pips + back/next controls
-  const pips = dramaBeats
-    .map(
-      (_, i) =>
-        `<button class="cs-pip${i === dramaIndex ? ' on' : i < dramaIndex ? ' done' : ''}" data-beat="${i}" aria-label="Beat ${i + 1}"></button>`,
-    )
-    .join('')
-
+  const pips = beatPipsHtml(dramaBeats, dramaIndex)
   const backBtn =
     dramaIndex > 0 ? `<button class="cs-nav-btn" id="csPrev" title="Previous beat (←)">◂</button>` : `<span class="cs-nav-spacer"></span>`
   const continuation = continueIndex(scene)
@@ -2304,7 +2274,7 @@ app.addEventListener('pointerout', (e) => {
 // One delegated listener for the whole app — survives re-renders.
 app.addEventListener('click', (e) => {
   const target = e.target as HTMLElement
-  if (dramaLocked || !target.isConnected || document.querySelector('.ritual-veil, .takeover')) return
+  if (dramaLocked || !target.isConnected || target.closest('.landing') || document.querySelector('.ritual-veil, .takeover')) return
   // If Cast/Company dropdown or Biography Log is open, an outside click only
   // dismisses it (never accidentally advancing beats or triggering choices).
   const isDrawerToggle = !!target.closest('#coToggle, #castToggle, #logToggle, [data-open-cast]')
@@ -2501,7 +2471,7 @@ window.addEventListener('keyup', (e) => {
   if (activeHold?.key && (e.code || e.key) === activeHold.key) cancelHold()
 })
 window.addEventListener('keydown', (e) => {
-  if (dramaLocked || document.querySelector('.ritual-veil') || e.altKey || e.ctrlKey || e.metaKey) return
+  if (dramaLocked || document.querySelector('.ritual-veil, .landing') || e.altKey || e.ctrlKey || e.metaKey) return
   if (e.repeat && /^(?: |[1-4cClL]|Enter|Escape|ArrowRight|ArrowLeft)$/.test(e.key)) {
     e.preventDefault()
     return

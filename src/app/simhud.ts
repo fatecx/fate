@@ -60,6 +60,7 @@ export function simHudHtml(
   st: GameState,
   characters: Record<string, CharacterDef>,
   esc: (s: string) => string,
+  preview = false,
 ): string {
   const cal = calendarFor(st.epoch)
   const rw = runwayWeeks(st.company)
@@ -167,7 +168,7 @@ export function simHudHtml(
         </div>
       </div>
       <div class="ledger-sub" data-stat="stake">
-        <div class="sim-cap" title="Live cap table — click ${esc(st.company.id.toUpperCase())}, INC. for full breakdown">
+        <div class="sim-cap" title="${preview ? 'Ownership' : `Live cap table — click ${esc(st.company.id.toUpperCase())}, INC. for full breakdown`}">
           <span class="sim-kicker">OWNERSHIP</span>
           <b class="sim-pct">${founder.toFixed(founder % 1 ? 1 : 0)}%</b>
           <span class="cap-bar">${segments}</span>

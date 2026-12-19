@@ -6,6 +6,8 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { buildSceneBeats } from '../src/app/stage'
+import { beatCardHtml, beatPipsHtml, fxChips } from '../src/app/drama'
 import { CONTENT } from '../src/content/world'
 import { getScene, newGame, reduce, visibleChoices, visiblePrompts } from '../src/engine/reduce'
 import { GATE_SCENE } from '../src/shared/config'
@@ -60,9 +62,13 @@ describe('landing', () => {
     expect(scene.speaker, 'the first scene should carry a portrait').toBeDefined()
     const portrait = resolve(__dirname, `../public/art/${scene.speaker}.webp`)
     expect(existsSync(portrait), `cliffhanger portrait missing: ${scene.speaker}`).toBe(true)
-    expect(CLIFFHANGER.demo.leadIn).toBe(scene.leadIn)
-    expect(CLIFFHANGER.demo.prose).toBe(scene.prose)
-    expect(CLIFFHANGER.demo.choices).toEqual(scene.choices.map((c) => c.label))
+    const beats = buildSceneBeats(scene, CONTENT.characters[scene.speaker!], null)
+    expect(beats[0].kind).toBe('leadin')
+    expect(beats.at(-1)).toMatchObject({ kind: 'dialogue', speakerName: 'Mrs. Delgado' })
+    expect(beatCardHtml(beats.at(-1)!, '')).toContain('cs-quote')
+    expect(beatPipsHtml(beats, 0).match(/data-beat=/g)).toHaveLength(beats.length)
+    expect(fxChips(scene.choices[0].effects)).toContain('equity')
+    expect(fxChips(scene.choices[1].effects)).not.toContain('stress')
   })
 
   it('one title card per company, in chapter order', () => {
