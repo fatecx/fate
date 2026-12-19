@@ -18,6 +18,7 @@ const IN_TELEPORT: Pred = {
   of: [{ k: 'corpse', company: 'hyperchute' }, { k: 'not', p: { k: 'corpse', company: 'teleport' } }],
 }
 const IN_SKYLINE: Pred = { k: 'corpse', company: 'teleport' }
+const seen = (scene: string): Pred => ({ k: 'seen', scene })
 const flag = (key: string, v = true): Pred => ({ k: 'flag', scope: 'company', key, cmp: 'eq', v })
 const not = (p: Pred): Pred => ({ k: 'not', p })
 const all = (...of: Pred[]): Pred => ({ k: 'all', of })
@@ -52,7 +53,7 @@ export const FILLERS: readonly FillerDef[] = [
   {
     id: 'f_subletter_hum',
     when: all(IN_HYPERCHUTE, flag('subletter')),
-    text: 'The vinyl cutter downstairs runs all day. Your subletter waves at your hanging shuttle every morning when he unlocks the shop.',
+    text: 'The vinyl cutter in the garage runs all day. Your subletter waves at your hanging shuttle every morning when he unlocks the shop.',
   },
   // ---- stress ------------------------------------------------------------------
   {
@@ -98,7 +99,7 @@ export const FILLERS: readonly FillerDef[] = [
   },
   {
     id: 'f_funded_burn',
-    when: all(IN_HYPERCHUTE, flag('angel_funded')),
+    when: all(IN_HYPERCHUTE, flag('angel_funded'), { k: 'runway', cmp: 'gte', v: 12 }, { k: 'treasury', cmp: 'gte', v: 45000 }),
     text: 'Having real cash in the bank makes operations easier. You order good connectors without worrying about every dollar.',
   },
   // ---- reputation ---------------------------------------------------------------
@@ -190,17 +191,17 @@ export const FILLERS: readonly FillerDef[] = [
   },
   {
     id: 'f_counter_hum',
-    when: IN_TELEPORT,
+    when: all(IN_TELEPORT, seen('t_cut_first_light')),
     text: 'The relay dashboard stays lit all night in the corner of the floor, tracking every signal handoff to the Moon. You check the numbers before you go home.',
   },
   {
     id: 'f_moon_sideways',
-    when: IN_TELEPORT,
+    when: all(IN_TELEPORT, seen('t_cut_first_light')),
     text: 'On the live video feed from the Moon, the sunlight hits the ground at a sharp angle. The whole shift pauses for a moment to watch the long black shadows move.',
   },
   {
     id: 'f_verge_traffic',
-    when: all(IN_TELEPORT, { k: 'met', who: 'salazar' }),
+    when: all(IN_TELEPORT, seen('t_salazar_contract')),
     text: 'Commander Salazar’s weekly report from Shackleton Verge arrives at 4 a.m. His only comment this week is “Adequate,” and the team prints it out to pin on the wall.',
   },
   {
@@ -210,7 +211,7 @@ export const FILLERS: readonly FillerDef[] = [
   },
   {
     id: 'f_tourist_letters',
-    when: all(IN_TELEPORT, { k: 'rep', cmp: 'gte', v: 3 }),
+    when: all(IN_TELEPORT, seen('t_first_walk'), not(flag('t_transparent')), { k: 'rep', cmp: 'gte', v: 3 }),
     text: 'Thank-you letters and photos from customers pile up in a shoebox beside the control chair. Someone writes KEEP THESE on the lid with a marker.',
   },
   {
@@ -231,42 +232,42 @@ export const FILLERS: readonly FillerDef[] = [
   // ---- skyline era ------------------------------------------------------------------
   {
     id: 'f_platform_weather',
-    when: IN_SKYLINE,
+    when: all(IN_SKYLINE, flag('uprooted')),
     text: 'You learn to read the ocean weather by listening to the platform’s mooring lines. Everyone on board knows the difference between calm wind and a coming storm.',
   },
   {
     id: 'f_cable_lights',
-    when: IN_SKYLINE,
+    when: all(IN_SKYLINE, seen('s_cut_year_two')),
     text: 'On clear nights, the warning lights along the space elevator cable stretch straight up into the dark. New crew members always stop to stare the first time they see it.',
   },
   {
     id: 'f_cafeteria_bets',
-    when: IN_SKYLINE,
+    when: all(IN_SKYLINE, seen('s_b_fork_set')),
     text: 'The cafeteria betting pool now covers storm times, climber speeds, and which visiting official will get seasick first. Mateo denies running it, even though he tracks all the payouts.',
   },
   {
     id: 'f_aurelia_paper',
-    when: all(IN_SKYLINE, { k: 'met', who: 'volkov' }),
+    when: all(IN_SKYLINE, seen('s_cut_flag')),
     text: 'Aurelia’s weekly harbor notices arrive filled with stiff legal wording. Mateo reads them out loud at standup in a deadpan voice to make the crew laugh.',
   },
   {
     id: 'f_anders_walks',
-    when: all(IN_SKYLINE, { k: 'met', who: 'anders' }),
+    when: all(IN_SKYLINE, seen('s_cut_year_two')),
     text: 'Anders walks the main deck every morning before getting coffee, running his hand along the nearest anchor cable to check its tension.',
   },
   {
     id: 'f_treaty_chatter',
-    when: all(IN_SKYLINE, { k: 'rep', cmp: 'gte', v: 3 }),
+    when: all(IN_SKYLINE, seen('s_b_fork_set'), { k: 'rep', cmp: 'gte', v: 3 }),
     text: 'One think-tank report cites your safety record eleven times as proof the elevator is safe. A rival report cites the exact same record to call it dangerous.',
   },
   {
     id: 'f_flats_postcard',
-    when: IN_SKYLINE,
+    when: all(IN_SKYLINE, seen('s_b_famous')),
     text: 'A second-grade class from the Flats mails you a crayon drawing of the space elevator. Mateo frames it and hangs it in the office right away.',
   },
   {
     id: 'f_burn_platform',
-    when: all(IN_SKYLINE, { k: 'runway', cmp: 'lt', v: 12 }),
+    when: all(IN_SKYLINE, seen('s_cut_year_two'), { k: 'runway', cmp: 'lt', v: 12 }),
     text: 'You start measuring every expense on the platform in weeks of runway, from crane rentals to supply boats. Every budget line is up for review.',
   },
 ]

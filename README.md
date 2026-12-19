@@ -42,11 +42,20 @@ npm run audit -- --verify
 npm run build
 ```
 
-The replay check runs the distinct first-seen seeds recorded in [sim/audit.json](sim/audit.json). For a deeper run, `npm run audit -- --forks` tries every other answer at each of those saved positions. See [browser checks](docs/ui-audit.md) for both readers. After an intentional rule change, generate a new sample into a temporary file and review the misses and differences before replacing that record.
+The replay check runs the distinct first-seen seeds recorded in [sim/audit.json](sim/audit.json). For a deeper run, `npm run audit -- --forks` tries every other answer at each of those saved positions. The [launch audit](docs/LAUNCH_AUDIT.md) records the latest gameplay and filing checks. After an intentional rule change, generate a new sample into a temporary file and review the misses and differences before replacing that record.
 
 ```sh
 npm run audit -- 10000 /tmp/fate-review.json
 ```
+
+Optional offline checks use an installed `playwright-core` and Chromium. Set `NODE_PATH` if the package is outside this checkout and `CHROME_PATH` to use a local Chrome executable. These scripts run headlessly and intercept all network requests.
+
+```sh
+node scripts/check-ui.mjs --all
+node scripts/check-filing.mjs
+```
+
+The first script plays a full biography and reloads saved negotiations at two viewport sizes. It also reopens individual decisions in the same tab and checks the result against the reducer. The second script exercises the web gate with mock accounts and a simulated transfer.
 
 Use `npm run script` to export the current story into `script.md` and its matching lock. Save any outstanding editorial work before regenerating. Use `npm run map` to regenerate the local map independently of a web build.
 

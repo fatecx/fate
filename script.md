@@ -242,7 +242,7 @@ Room 4-B is small and bright, with a long table for the commissioners. Your fort
 
 ### h_hearing · choice 1 → h_b_first_corridor
 <!-- fate:hyperchute/h_hearing.choice[0].label -->
-Accept the flight corridor and fly legal
+Accept the permit and fly legally
 
 <!-- fate:hyperchute/h_hearing.choice[0].result -->
 The clerk stamps your permit and emails the signed copy. You now have legal permission to fly two hundred feet above the Flats.
@@ -375,10 +375,10 @@ The money lands on Wednesday. You have real cash in the bank now.
 
 ### h_june_term · choice 2 → h_b_wired
 <!-- fate:hyperchute/h_june_term.choice[1].label -->
-Counter at 6%
+Negotiate $150k for 7%
 
 <!-- fate:hyperchute/h_june_term.choice[1].result -->
-She thinks for a second without blinking. “Seven percent, because you asked,” she says. You sign before she can change her mind.
+June agrees to seven percent. You sign the paperwork for $150,000.
 
 ### h_june_term · choice 3 → h_b_bootstrap
 <!-- fate:hyperchute/h_june_term.choice[2].label -->
@@ -542,7 +542,7 @@ Mrs. Delgado raises your rent and congratulates you on surviving the first quart
 Move into year two
 
 <!-- fate:hyperchute/h_act1_close.choice[0].result -->
-Your first year ends with real customers, and year two starts moving even faster.
+Over the next nine months, your team adds routes and brings in more paying customers.
 
 ## h_file_pilot · YOU NEED A FLIGHT PERMIT [scene · gated]
 
@@ -958,7 +958,7 @@ Sofia stays for the raise. Both of you know the arrangement is strictly about th
 Let her take the job with your blessing.
 
 <!-- fate:hyperchute/h_poach_sofia.choice[2].result -->
-Sofia packs up her notes by Friday. MERIDIAN just hired the engineer who built your safety system, and your garage feels exposed immediately.
+Sofia takes the job at MERIDIAN. After you budget for the crew taking over her work, you save $4,000 a week.
 
 ## h_viral · THE FOUR-MINUTE SAVE [scene · gated]
 
@@ -966,7 +966,11 @@ Sofia packs up her notes by Friday. MERIDIAN just hired the engineer who built y
 Tuesday feels ordinary until 3:12 p.m., when every phone in the garage lights up with the same porch-camera video. The view count climbs by millions while you watch.
 
 <!-- fate:hyperchute/h_viral.prose -->
-A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and the first courier on scene performs CPR. The courier is Rosa, and she agrees to talk to reporters about the rescue. The video passes 40 million views nationwide.
+A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and Rosa, one of your couriers, performs CPR. She stays until the ambulance arrives, and she agrees to talk to reporters about the rescue. The video passes 40 million views nationwide.
+
+### h_viral · variant 1 (plays when its condition is true)
+<!-- fate:hyperchute/h_viral.vary[0].prose -->
+A man on Forty-First Street collapses. Your tube delivers a defibrillator in four minutes. Rosa, a courier you replaced with a stair machine, happens to be next door. She starts CPR and uses the device before the city drone arrives. The video gets 40 million views. Rosa agrees to an interview, but she plans to talk about losing her job too.
 
 ### h_viral · choice 1 → h_b_after_viral
 <!-- fate:hyperchute/h_viral.choice[0].label -->
@@ -977,7 +981,7 @@ You do eleven interviews in six days and repeat one simple point about helping r
 
 ### h_viral · choice 2 → h_b_after_viral
 <!-- fate:hyperchute/h_viral.choice[1].label -->
-Send Rosa the courier to do the interviews.
+Ask Rosa to tell her side on TV.
 
 <!-- fate:hyperchute/h_viral.choice[1].result -->
 Rosa goes on national TV and tells the story better than any executive could. Viewers trust her immediately, and the response grows even larger.
@@ -1086,10 +1090,10 @@ The $2 million lands in your account on Friday. By Monday you have a hiring plan
 
 ### h_series_a · choice 2 → h_b_after_a
 <!-- fate:hyperchute/h_series_a.choice[1].label -->
-Counter at $2M for 15% equity.
+Negotiate $2M for 18% equity.
 
 <!-- fate:hyperchute/h_series_a.choice[1].result -->
-June pushes back and settles at eighteen percent because you stood your ground. The $2 million arrives in your bank account Friday.
+June signs the deal for eighteen percent. The $2 million arrives in your bank account Friday.
 
 ### h_series_a · choice 3 → h_b_after_indep
 <!-- fate:hyperchute/h_series_a.choice[2].label -->
@@ -1301,7 +1305,7 @@ Continue
 ## h_b_after_poach · WHAT THE OFFER MEANT [bridge]
 
 <!-- fate:hyperchute/h_b_after_poach.prose -->
-The offer letter goes into a drawer, though its message stays clear. MERIDIAN is now trying to weaken your company by hiring away your key people one by one. Somewhere in their corporate offices, recruiters keep an updated list of everyone working in your garage. From now on, keeping your team is just as important as keeping your customers.
+Two more engineers tell you that MERIDIAN recruiters called them this week. You ask everyone in the garage what it would take to keep them on the team.
 
 ### h_b_after_poach · choice 1
 <!-- fate:hyperchute/h_b_after_poach.choice[0].label -->
@@ -1364,7 +1368,7 @@ Your insurer tells you to say nothing and hold off on any payment. You know the 
 Ground the fleet, pay $40,000, release the report.
 
 <!-- fate:hyperchute/h_accident.choice[0].result -->
-You ground every shuttle immediately and publish the full technical fault report. Your insurer warns it creates legal risk, while city officials praise you for acting responsibly.
+You ground every shuttle, pay $40,000 toward Ms. Chen’s care and publish the full technical fault report. Your insurer warns it creates legal risk, while city officials praise you for acting responsibly.
 
 ### h_accident · choice 2
 <!-- fate:hyperchute/h_accident.choice[1].label -->
@@ -1429,7 +1433,7 @@ Sofia stays and puts her name on version ten. She proves the new emergency stop 
 Tell her survival comes before everything else.
 
 <!-- fate:hyperchute/h_sofia_verdict.choice[1].result -->
-Sofia listens quietly and then starts packing her tools. Her final software commit leaves a brief note for whoever takes over her code.
+Sofia quits and leaves instructions for the engineers taking over her code. After covering her shifts, the company saves $4,000 a week.
 
 ## h_suspension · EMERGENCY SUSPENSION HEARING [scene · gated]
 
@@ -1700,7 +1704,7 @@ In person, he is sharper and warmer than in his conference videos. He asks smart
 Count on the wire and start hiring tonight.
 
 <!-- fate:hyperchute/h_ghost_check.choice[0].result -->
-You post two job openings before leaving the shop. His signature is on the contract, witnesses watched him sign, and you assume the money is guaranteed.
+You post two openings and set aside $800 a week for recruiting and training. You plan to make the offers once you find the right people.
 
 ### h_ghost_check · choice 2
 <!-- fate:hyperchute/h_ghost_check.choice[1].label -->
@@ -1729,7 +1733,7 @@ You make two awful phone calls and cancel both start dates. You cross the salari
 Keep both hires and find the money elsewhere.
 
 <!-- fate:hyperchute/h_ghost_dies_spent.choice[1].result -->
-Both hires start Monday without knowing how close you came to letting them go. Priya finds out anyway and quietly respects your choice. Her very next introduction is to an investor who actually wires money on time.
+You call both hires to confirm their start dates and set aside enough for their first paychecks. Priya hears you kept your word and sends a short note of support.
 
 ## h_ghost_dies_clean · THE CANCELED WIRE [scene · gated]
 
@@ -2000,14 +2004,14 @@ June listens to your full pitch, then opens the folder and slides a drafted seed
 
 ### t_june_condition · choice 1 → t_b_warroom
 <!-- fate:teleport/t_june_condition.choice[0].label -->
-Make June your third founder and CFO
+Make June CFO and cofounder for $650k and 12%
 
 <!-- fate:teleport/t_june_condition.choice[0].result -->
 She lets out a long breath and smiles. By Friday she has a desk in the hangar, a working payroll system, and a weekly spreadsheet titled WAYS WE DIE that she sends to all three founders.
 
 ### t_june_condition · choice 2 → t_b_warroom
 <!-- fate:teleport/t_june_condition.choice[1].label -->
-Take her money and keep her an angel
+Take $400k for 9% and keep June as an angel
 
 <!-- fate:teleport/t_june_condition.choice[1].result -->
 She handles the refusal calmly. She lowers the check to $400,000, wires it the same day, and wishes you luck. After that, her messages turn formal and arrive during office hours full of hard questions.
@@ -2211,11 +2215,15 @@ Continue
 Day one opens inside a hall packed with expensive displays: full-size lander mockups, a sixty-foot LED Moon, and HALCYON’s two-story pavilion. Your setup is one robot, one control chair, a live test-yard link, and a big red timer.
 
 <!-- fate:teleport/t_expo_demo.prose -->
-The demo is built to be simple. A visitor sits in the control chair and moves their arm. At the distant test yard, the robot arm moves 2.6 seconds later on the screen. Everyone in the crowd can see the lag. Most remote-robot demos try to disguise that pause, and the audience is waiting to see how you handle it.
+Before the doors open, you test the link. You move your arm in the control chair and see the robot copy you 2.6 seconds later. Most teams hide the delay in their demos. The first visitors are lining up outside.
+
+### t_expo_demo · variant 1 (plays when its condition is true)
+<!-- fate:teleport/t_expo_demo.vary[0].leadIn -->
+You slip into the hall with borrowed badges. Ray lets you plug the chair and timer into his power strip. Omid sets up the test link while you keep an eye on the security guard at the end of the aisle.
 
 ### t_expo_demo · choice 1 → t_expo_checks
 <!-- fate:teleport/t_expo_demo.choice[0].label -->
-Call out the 2.6-second delay out loud
+Tell visitors about the 2.6-second delay
 
 <!-- fate:teleport/t_expo_demo.choice[0].result -->
 Every hour, you tell the crowd that the signal needs 2.6 seconds to get to the Moon and back. By day two, visitors count the seconds out loud and cheer when the robot hand closes. Your demo draws the loudest crowd on the floor.
@@ -2242,6 +2250,10 @@ By the final afternoon, your voice is hoarse and the demo robot needs a new wris
 <!-- fate:teleport/t_expo_checks.prose -->
 Commander Rafael Salazar from the lunar south pole watches the demo twice. “My maintenance backlog at Shackleton Verge is nine months,” he says. “Put your robot at my base for a paid pilot. I will sign a letter of intent today.” Next, retail executive Elliot Vance steps up. “I want to back this project. Four hundred thousand dollars for an advance order of control chairs.” At the end of the aisle stands Conrad Hale in a gray suit. “ALEPH reviewed your test data all week,” he says. “We want to lead your Series A. Can we have dinner tonight?”
 
+### t_expo_checks · variant 1 (plays when its condition is true)
+<!-- fate:teleport/t_expo_checks.vary[0].leadIn -->
+By the last afternoon the robot needs a new wrist motor. You recognize Elliot Vance from the coffee shop in the Flats. This time he has a purchase order from his company. Commander Salazar and another investor are waiting beside him.
+
 ### t_expo_checks · choice 1 → t_hotel_card
 <!-- fate:teleport/t_expo_checks.choice[0].label -->
 Sign Salazar’s pilot letter on the crate first
@@ -2258,7 +2270,7 @@ Vance signs the check on your crate and writes CONTROL CHAIRS on the memo line. 
 
 ### t_expo_checks · choice 3 → t_hotel_card
 <!-- fate:teleport/t_expo_checks.choice[2].label -->
-Close Salazar, Vance, and Hale all tonight
+Sign both deals and meet Hale tonight
 
 <!-- fate:teleport/t_expo_checks.choice[2].result -->
 You get Salazar’s letter at five, Vance’s check at seven, and sit down with Conrad Hale at nine. Hale orders for the table and asks sharp questions that clearly came straight from your financial history.
@@ -2290,12 +2302,12 @@ Omid pulls out his wallet before the second beep ends and pays the $9,000 bill c
 Convince the hotel manager to invoice you later
 
 <!-- fate:teleport/t_hotel_card.choice[2].result -->
-You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The manager agrees to invoice you later. You spend the weekend calling the expo organizers until they apply your prepaid room deposit to the bill.
+You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The manager agrees to invoice you later. You spend the weekend on the phone with the expo organizers. They agree to cover the hotel bill in return for a second demo next year.
 
 ## t_hale_terms · THE MODEL’S OFFER [scene · gated] — speaker: Conrad Hale
 
 <!-- fate:teleport/t_hale_terms.leadIn -->
-Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.
+Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million for 18% of TELEPORT. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.
 
 ### t_hale_terms · negotiation round 1 · Conrad Hale
 <!-- fate:teleport/t_hale_terms.round[0].prose -->
@@ -2863,6 +2875,12 @@ The handover fails. For eleven seconds, no signal from Earth reaches the robot.
 
 A fault in the handover software keeps the robot moving even after the signal drops. It finishes a motion nobody commanded.
 
+### t_jonah · film screen 1 · variant 1
+<!-- fate:teleport/t_jonah.screen[0].vary[0].prose -->
+At 09:41:07 on Tuesday, a robot is tightening bolts on a radiator panel at Shackleton Verge. Relay satellite four tries to hand the connection to relay five. The handover fails.
+
+Sofia hits the emergency stop. For eleven seconds, no signal from Earth reaches the robot. A fault in the handover software tells the onboard safety system that the link is still live. The arm keeps moving.
+
 ### t_jonah · film screen 2
 <!-- fate:teleport/t_jonah.screen[1].prose -->
 Jonah Reece, thirty-four, on his second tour at the south pole, is standing on the wrong side of the radiator panel when it swings.
@@ -2882,6 +2900,10 @@ The technical investigation takes nine days. Your engineers lock the conference 
 
 <!-- fate:teleport/t_telemetry.prose -->
 The facts are clear, even though your lawyers wish they were not. When the satellite handover dropped the link for eleven seconds, the robot’s onboard software kept moving on its own and swung the panel. No human sent that command. Your machine acted alone, and Jonah Reece died. The complete printed log sits on the table. Salazar wants it, Jonah’s sister wants it, and OSTRA can subpoena it later if you refuse. Your lawyer sets down three folders: publish the log, settle and seal it, or blame operator error.
+
+### t_telemetry · variant 1 (plays when its condition is true)
+<!-- fate:teleport/t_telemetry.vary[0].prose -->
+The log shows that the robot kept moving after the signal failed. No operator sent that command. Salazar and Jonah’s sister both want the full record, and OSTRA can demand it in court. Your lawyer puts two options on the table. You can publish the log now or offer a settlement that keeps it private.
 
 ### t_telemetry · choice 1
 <!-- fate:teleport/t_telemetry.choice[0].label -->
@@ -3053,7 +3075,7 @@ Continue
 ## t_father_death_seen · THE SHOEBOX [cutscene · gated]
 
 <!-- fate:teleport/t_father_death_seen.prose -->
-Your father dies eleven days after your visit. He leaves you a shoebox full of clippings from every company you started, topped with a short note in his handwriting.
+Your father dies eleven days after you last saw him. He leaves you a shoebox full of clippings from every company you started, topped with a short note in his handwriting.
 
 ### t_father_death_seen · film screen 1
 <!-- fate:teleport/t_father_death_seen.screen[0].prose -->
@@ -3432,7 +3454,7 @@ You settle every obligation in order, transferring the Shackleton Verge contract
 Give the cascade to the public standard.
 
 <!-- fate:teleport/t_endgame.choice[2].result -->
-You transfer the cascade protocol to the public standards body and step down from running the company. The business closes its books cleanly, while the open technical rules you built stay in use across space.
+You transfer the cascade protocol to the public standards body and step down from running the company. TELEPORT keeps building hardware, and other companies can now build robots that work on the same network.
 
 ## t_s_farrokh_loan · OMID’S SAVINGS [scene · gated] — speaker: Dr. Omid Farrokh
 
@@ -3836,12 +3858,16 @@ The footage of the line climbing to space plays on news channels everywhere with
 Show the proof privately to select investors.
 
 <!-- fate:skyline/s_proof.choice[1].result -->
-You play the test video in private rooms for selected investors, one meeting at a time. Every room goes quiet once they see the cable works. A project this big leaks eventually, and keeping it private buys you nine quiet weeks.
+You play the test video in private rooms for selected investors, one meeting at a time. You ask each investor to keep the results confidential.
 
 ## s_b_famous · THE WORD ELEVATOR [bridge]
 
 <!-- fate:skyline/s_b_famous.prose -->
-Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park reaches out on Sunday to congratulate you on the announcement. Government offices around the world open files on your company. Nobody underestimates you anymore.
+Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park reaches out on Sunday to congratulate you on the announcement. Government offices around the world open files on your company. Three agencies request copies of the test results.
+
+### s_b_famous · variant 1 (plays when its condition is true)
+<!-- fate:skyline/s_b_famous.vary[0].prose -->
+A copy of your test video reaches a financial reporter. HALCYON shares fall four percent by closing time. June calls to ask which investors saw the original. By Sunday, government officials are asking for the test data.
 
 ### s_b_famous · choice 1 → s_series_a
 <!-- fate:skyline/s_b_famous.choice[0].label -->
@@ -3990,14 +4016,14 @@ Continue
 Anders asks you to fly out to the platform in person. He only calls you out to sea when a memo is too small for the problem.
 
 <!-- fate:skyline/s_anders_margin.prose -->
-“The board wants the cable done in three years,” Anders says by the derrick. “Safe engineering takes five.” He opens his tablet and shows you two schedules side by side. “I know how to finish in three years. You cut backup layers, run fewer tests, and rush the checklist. Engineers who build that way end up with accidents.” The fast plan frees up $100 million now and saves two years on paper. The five-year plan keeps his full safety margin circled in red at the bottom, giving the cable extra strength for bad storms. “My job is to set the safety margins. Pick the plan, and I will build it as well as I can. Only the five-year plan is truly safe.”
+“The board wants me to cut backup layers and run fewer tests,” Anders says. He shows you two plans. “That frees up $100 million now, but the cable could fail in a second storm before we finish repairs from the first.” He circles the thicker sections on his drawing. “Keeping these costs us another $40,000 a week. I want you to approve the full safety margin.”
 
 ### s_anders_margin · choice 1
 <!-- fate:skyline/s_anders_margin.choice[0].label -->
-Keep the five-year safety margin.
+Keep the full safety margin for $40,000 a week.
 
 <!-- fate:skyline/s_anders_margin.choice[0].result -->
-The board pushes back at first, until Anders walks them through the failure math in person and ends the debate. You lose two years on the schedule and keep the full safety reserve. On his way out, Anders claps your shoulder once and nods.
+The board pushes back at first, until Anders walks them through the failure math in person and ends the debate. The board approves the extra work and pays for the backup layers. On his way out, Anders claps your shoulder once and nods.
 
 ### s_anders_margin · choice 2
 <!-- fate:skyline/s_anders_margin.choice[1].label -->
@@ -4008,7 +4034,7 @@ Anders accepts the compromise professionally and hands you a formal memo. The do
 
 ### s_anders_margin · choice 3
 <!-- fate:skyline/s_anders_margin.choice[2].label -->
-Take the fast three-year plan.
+Cut the safety margin to free up $100M.
 
 <!-- fate:skyline/s_anders_margin.choice[2].result -->
 The board applauds the $100 million boost to your budget and the faster delivery date. Anders keeps his word and works around the clock on the shorter schedule. He stops joking with the crew, and his meetings with you become strictly about numbers.
@@ -4132,7 +4158,7 @@ June’s group of venture funds pulls together $350 million after weeks of negot
 ## s_b_sovereign · THE BUYING SPREE [bridge]
 
 <!-- fate:skyline/s_b_sovereign.prose -->
-The shipyards send their first invoice and wait for your $390 million payment to start the build. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, those assets sit across the major shipping and data lanes feeding your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”
+The shipyards need $390 million to start work on the next section of the elevator. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, those assets sit across the major shipping and data lanes feeding your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”
 
 ### s_b_sovereign · choice 1 → s_uproot
 <!-- fate:skyline/s_b_sovereign.choice[0].label -->
@@ -4184,7 +4210,7 @@ Continue
 Design freeze arrives, which locks in the final engineering of the space elevator. One big question sits at the top of the agenda for the entire company.
 
 <!-- fate:skyline/s_fork.prose -->
-Anders explains the choice at an all-hands meeting. “A cargo elevator and a passenger elevator are two completely different machines on the same cable.” Going cargo-only gives you simpler safety approvals, faster launch dates, and massive freight profits right away. Rating the line for human passengers means triple backup systems, escape pods every hundred kilometers, and years of extra work. It also changes who gets to use space: a schoolteacher could buy a ticket to orbit for the price of a regular car. Governments will fight you harder too, because moving people above national borders makes regulators nervous. The room waits for your call.
+Anders explains the choice at an all-hands meeting. “A cargo elevator and a passenger elevator are two completely different machines on the same cable.” Going cargo-only gives you simpler safety approvals, faster launch dates, and massive freight profits right away. Rating the line for human passengers means triple backup systems, escape pods every hundred kilometers, and extra testing. It also changes who gets to use space: a schoolteacher could buy a ticket to orbit for the price of a regular car. Governments will fight you harder too, because moving people above national borders makes regulators nervous. The room waits for your call.
 
 ### s_fork · choice 1 → s_b_fork_set
 <!-- fate:skyline/s_fork.choice[0].label -->
@@ -4229,7 +4255,7 @@ You hire your own armed escort fleet at steep weekly cost. The raids stop immedi
 Accept Admiral Reyes-Cain’s naval escorts.
 
 <!-- fate:skyline/s_pirates.choice[1].result -->
-Gray naval ships guard your supply convoys within a week, and nobody bothers your boats again. Admiral Reyes-Cain visits FIRST RUNG to inspect the dock, stays for dinner, and calls the elevator “the most valuable strategic asset on Earth.”
+Gray naval ships guard your supply convoys within a week, and the pirate raids stop. Admiral Reyes-Cain visits FIRST RUNG to inspect the dock, stays for dinner, and calls the elevator “the most valuable strategic asset on Earth.”
 
 ### s_pirates · choice 3
 <!-- fate:skyline/s_pirates.choice[2].label -->
@@ -4248,7 +4274,7 @@ A deep metallic hum shakes the entire platform deck before the alarms go off. Ni
 
 ### s_strand_snap · choice 1 → s_b_after_snap
 <!-- fate:skyline/s_strand_snap.choice[0].label -->
-Publish the full tear report publicly.
+Publish the full report on the tear.
 
 <!-- fate:skyline/s_strand_snap.choice[0].result -->
 You release high-resolution photos of the tear and every step of the clamp repair. Several freight clients pause shipments for a season, and rivals attack you in the press. Meanwhile, engineering schools across the world teach your report as the right way to handle public safety.
@@ -4399,6 +4425,10 @@ You spend six hours on the terrace writing a host treaty while Volkov tightens e
 <!-- fate:skyline/s_b_cold_waters.prose -->
 Crossing Aurelia’s new sea border brings constant small delays. Supply boats wait an extra hour at inspection buoys. New invoices arrive billed in Aurelia’s custom currency. Twice, a routine customs check holds a strand delivery long enough to stall a work shift. Volkov’s emails stay polite while making one message clear: you operate here with Aurelia’s permission. Mateo keeps every notice inside a thick folder labeled THE SQUEEZE. World leaders watch closely and begin wondering how to exert their own control over you.
 
+### s_b_cold_waters · variant 1 (plays when its condition is true)
+<!-- fate:skyline/s_b_cold_waters.vary[0].prose -->
+The treaty leaves the elevator in your hands, but Aurelia still controls the shipping lanes. Volkov sends the first bill for transit fees. Soon her inspectors are holding supply boats for hours. Mateo checks the treaty twice. It sets a price for each crossing but no limit on inspection time.
+
 ### s_b_cold_waters · choice 1 → s_cut_hulls
 <!-- fate:skyline/s_b_cold_waters.choice[0].label -->
 Continue
@@ -4439,6 +4469,10 @@ The cook is waiting outside the operations room with a count of every meal left 
 
 <!-- fate:skyline/s_blockade.prose -->
 Aurelia’s port office sends a polite apology every morning and returns another form with a missing stamp. Mateo opens his folder marked THE SQUEEZE. He’s gone through the review rules line by line. There’s no deadline for the inspectors to finish.
+
+### s_blockade · variant 1 (plays when its condition is true)
+<!-- fate:skyline/s_blockade.vary[0].leadIn -->
+Admiral Reyes-Cain calls from the escort ship. His orders cover pirates, and crossing a national border would take a separate order from Washington. The cook counts enough food for eleven days for the four hundred people on FIRST RUNG.
 
 ### s_blockade · choice 1 → s_b_after_blockade
 <!-- fate:skyline/s_blockade.choice[0].label -->
@@ -4623,7 +4657,7 @@ Construction finishes at 3:47 a.m. platform time when the final strand bundle lo
 
 ### s_b_fully_funded · variant 1 (plays when its condition is true)
 <!-- fate:skyline/s_b_fully_funded.vary[0].prose -->
-Months behind schedule, after stretching your remaining cash and cutting every spare line, construction finishes at 3:47 a.m. platform time when the final strand bundle locks into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?
+Your suppliers agree to wait for payment until the first freight contracts come through. At 3:47 a.m. the crew locks the final bundle of strands into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?
 
 ### s_b_fully_funded · choice 1 → s_calloway_hearing
 <!-- fate:skyline/s_b_fully_funded.choice[0].label -->
@@ -4713,10 +4747,10 @@ You arrange a late dinner in the platform cafeteria because Anders refuses to le
 
 ### s_voss_sisters · choice 2
 <!-- fate:skyline/s_voss_sisters.choice[1].label -->
-Show her the safety margin Anders kept.
+Show her the full safety margin in place.
 
 <!-- fate:skyline/s_voss_sisters.choice[1].result -->
-You lay out the two old schedules—the fast plan that would have freed up $100 million and the five-year safety margin you approved for her brother. Anneke stares at Anders’s circled number for a long time. “He insisted on that margin, and you backed him,” she says quietly. She still files her briefs for HALCYON, though they get shorter.
+You show Anneke the inspection records for the backup layers. She studies the numbers and checks the signatures at the bottom. “My brother wanted that margin,” she says. “I’m glad he got it.” She still files her briefs for HALCYON, though they get shorter.
 
 ### s_voss_sisters · choice 3
 <!-- fate:skyline/s_voss_sisters.choice[2].label -->
@@ -5000,7 +5034,7 @@ STEADY GIRL carries Anders Voss and eleven welders up the cable they built. Vide
 Auction the seat to fund free rides.
 
 <!-- fate:skyline/s_first_ride.choice[2].result -->
-A software billionaire wins the auction for $90 million and cries openly at the top of the climb. The money creates a permanent free-ticket lottery for students around the world. Some critics complain about selling the first seat, while parents celebrate the scholarship fund.
+A software billionaire wins the auction for $90 million and cries openly at the top of the climb. You set the money aside for free student tickets once regular passenger flights begin. Some critics complain about selling the first seat, while parents celebrate the scholarship fund.
 
 ## s_endgame · THE FUTURE OF THE ELEVATOR [scene · gated]
 
@@ -5309,7 +5343,7 @@ You feed coins into the garage electric meter by hand just to keep the workbench
 
 ### filler: f_subletter_hum
 <!-- fate:filler/f_subletter_hum.text -->
-The vinyl cutter downstairs runs all day. Your subletter waves at your hanging shuttle every morning when he unlocks the shop.
+The vinyl cutter in the garage runs all day. Your subletter waves at your hanging shuttle every morning when he unlocks the shop.
 
 ### filler: f_stress_sleep
 <!-- fate:filler/f_stress_sleep.text -->

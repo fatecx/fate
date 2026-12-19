@@ -213,7 +213,7 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'margin_keeper',
     title: 'THE SAFETY MARGIN',
-    desc: 'You paid for Anders’s full safety margin even though it delayed launch.',
+    desc: 'You paid for the full safety margin Anders recommended.',
     when: { k: 'flag', scope: 'company', key: 'margin_kept', cmp: 'eq', v: true },
   },
   {

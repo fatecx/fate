@@ -52,6 +52,13 @@ export const ACT_THREE: readonly SceneDef[] = [
       'The cook is waiting outside the operations room with a count of every meal left on board. Four hundred people can eat for eleven days.',
     prose:
       'Aurelia’s port office sends a polite apology every morning and returns another form with a missing stamp. Mateo opens his folder marked THE SQUEEZE. He’s gone through the review rules line by line. There’s no deadline for the inspectors to finish.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'navy_escort', cmp: 'eq', v: true },
+        leadIn:
+          'Admiral Reyes-Cain calls from the escort ship. His orders cover pirates, and crossing a national border would take a separate order from Washington. The cook counts enough food for eleven days for the four hundred people on FIRST RUNG.',
+      },
+    ],
     choices: [
       {
         label: 'Spend $60M to airlift supplies in.',
@@ -316,7 +323,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       {
         when: { k: 'flag', scope: 'company', key: 'refused_aleph', cmp: 'eq', v: true },
         prose:
-          'Months behind schedule, after stretching your remaining cash and cutting every spare line, construction finishes at 3:47 a.m. platform time when the final strand bundle locks into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?',
+          'Your suppliers agree to wait for payment until the first freight contracts come through. At 3:47 a.m. the crew locks the final bundle of strands into place. Anders refuses to celebrate until his team load-tests the entire structure from sea floor to orbit. Once every reading passes, FIRST RUNG throws the loudest party in its history. Only one huge question remains, and every government on Earth is lining up to answer it: who gets to own this elevator?',
       },
     ],
     choices: [{ label: 'Continue', effects: [{ e: 'stress', d: -12 }], goto: 's_calloway_hearing' }],
@@ -460,7 +467,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           'You arrange a late dinner in the platform cafeteria because Anders refuses to leave FIRST RUNG. The first hour is stiff and awkward, until around midnight they switch to Norwegian over a third pot of coffee and you step out. Whatever they mend stays between them, and Anneke’s next lobbying brief hits noticeably softer.',
       },
       {
-        label: 'Show her the safety margin Anders kept.',
+        label: 'Show her the full safety margin in place.',
         requires: { k: 'flag', scope: 'company', key: 'margin_kept', cmp: 'eq', v: true },
         effects: [
           { e: 'rel', who: 'anneke', resp: 2 },
@@ -468,7 +475,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'score', d: 1 },
         ],
         result:
-          'You lay out the two old schedules—the fast plan that would have freed up $100 million and the five-year safety margin you approved for her brother. Anneke stares at Anders’s circled number for a long time. “He insisted on that margin, and you backed him,” she says quietly. She still files her briefs for HALCYON, though they get shorter.',
+          'You show Anneke the inspection records for the backup layers. She studies the numbers and checks the signatures at the bottom. “My brother wanted that margin,” she says. “I’m glad he got it.” She still files her briefs for HALCYON, though they get shorter.',
       },
       {
         label: 'Keep it cold and treat her as an enemy.',
@@ -894,7 +901,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         ],
         goto: 's_endgame',
         result:
-          'A software billionaire wins the auction for $90 million and cries openly at the top of the climb. The money creates a permanent free-ticket lottery for students around the world. Some critics complain about selling the first seat, while parents celebrate the scholarship fund.',
+          'A software billionaire wins the auction for $90 million and cries openly at the top of the climb. You set the money aside for free student tickets once regular passenger flights begin. Some critics complain about selling the first seat, while parents celebrate the scholarship fund.',
       },
     ],
   },

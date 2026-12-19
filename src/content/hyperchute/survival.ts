@@ -224,7 +224,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_spent', v: true },
         ],
         result:
-          'You post two job openings before leaving the shop. His signature is on the contract, witnesses watched him sign, and you assume the money is guaranteed.',
+          'You post two openings and set aside $800 a week for recruiting and training. You plan to make the offers once you find the right people.',
       },
       {
         label: 'File the papers and wait for the wire.',
@@ -280,7 +280,7 @@ export const SURVIVAL: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'ghost_dead', v: true },
         ],
         result:
-          'Both hires start Monday without knowing how close you came to letting them go. Priya finds out anyway and quietly respects your choice. Her very next introduction is to an investor who actually wires money on time.',
+          'You call both hires to confirm their start dates and set aside enough for their first paychecks. Priya hears you kept your word and sends a short note of support.',
       },
     ],
   },

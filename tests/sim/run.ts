@@ -26,6 +26,32 @@ export interface RunResult {
 
 export function scanInvariants(st: GameState, violations: string[]): void {
   const c = st.company
+  if (st.phase === 'playing') {
+    // Check the scene actually dealt, including direct jumps that bypass draw conditions.
+    const id = c.queue[0]
+    const f = c.flags
+    const check = (ok: unknown) => { if (!ok) violations.push(`inconsistent route to ${id} @${st.epoch}`) }
+    switch (id) {
+      case 'h_sofia_verdict': check(f.sofia_resolved && !f.sofia_gone); break
+      case 'h_strike': check(f.couriers_enemy); break
+      case 'h_ghost_dies_clean':
+      case 'h_ghost_dies_spent':
+        check(f.ghost_signed && !f.ghost_dead && Boolean(f.ghost_spent) === (id === 'h_ghost_dies_spent'))
+        break
+      case 't_aleph_asks':
+      case 't_aleph_forecast':
+      case 't_indep_seat': check(f.aleph_round && !f.no_aleph); break
+      case 't_coup_move':
+      case 't_coup_vote':
+      case 't_coup_win':
+      case 't_coup_loss': check(f.hale_seat && !f.no_aleph && f.father_gone); break
+      case 't_father_death': check(f.stayed_working && !f.father_gone); break
+      case 't_father_death_seen': check((f.went_home || f.father_cape) && !f.father_gone); break
+      case 's_second_storm': check(f.margin_cut && f.snap_buried); break
+      case 's_first_ride': check(f.treaty_won && !f.treaty_lost); break
+      case 's_seizure_terms': check(f.treaty_lost && !f.treaty_won); break
+    }
+  }
   const nums = [c.treasury, c.weeklyBurn, c.weeklyRevenue]
   if (!nums.every(Number.isFinite)) violations.push(`non-finite company numbers @${st.epoch}`)
   if (!(c.stress >= 0 && c.stress <= 100)) violations.push(`stress out of range @${st.epoch}`)

@@ -125,8 +125,9 @@ export async function claimSelf(uid: string): Promise<string> {
 export function mountClaimPanel(
   container: HTMLElement,
   uid: string,
-  onClaimed: (collection: string) => void,
+  onClaimed: (collection: string) => void | Promise<void>,
   initialChain: ClaimChain = 'btc',
+  setBusy: (busy: boolean) => void = () => {},
 ): void {
   let chain: ClaimChain = initialChain
   let pending: { address: string; nonce: string; message: string; collection: string } | null = null
@@ -177,16 +178,17 @@ export function mountClaimPanel(
     const connectBtn = container.querySelector<HTMLButtonElement>('#clConnect')
     connectBtn?.addEventListener('click', () => {
       void (async () => {
-        connectBtn.disabled = true
+        setBusy(true)
         setStatus('')
         try {
           const col = chain === 'base'
             ? await connectAndSignBase(uid, setStatus)
             : await connectAndSignBtc(uid, setStatus)
-          onClaimed(col)
+          await onClaimed(col)
         } catch (ex) {
-          connectBtn.disabled = false
           setStatus(ex instanceof Error ? ex.message : String(ex))
+        } finally {
+          setBusy(false)
         }
       })()
     })
@@ -195,16 +197,19 @@ export function mountClaimPanel(
       void (async () => {
         const address = container.querySelector<HTMLInputElement>('#clAddr')?.value.trim() ?? ''
         if (!address) { setStatus('Enter your address first.'); return }
+        setBusy(true)
         setStatus('Checking snapshot…')
         try {
           const jwt = await getJwt(uid)
           const ch = await callClaim({ action: 'challenge', chain, address, jwt })
-          if (ch.alreadyClaimed) { onClaimed(ch.collection ?? 'holder'); return }
+          if (ch.alreadyClaimed) { await onClaimed(ch.collection ?? 'holder'); return }
           pending = { address: ch.address!, nonce: ch.nonce!, message: ch.message!, collection: ch.collection ?? 'holder' }
           draw()
           container.querySelector('details')?.setAttribute('open', '')
         } catch (ex) {
           setStatus(ex instanceof Error ? ex.message : String(ex))
+        } finally {
+          setBusy(false)
         }
       })()
     })
@@ -214,6 +219,7 @@ export function mountClaimPanel(
         if (!pending) return
         const signature = container.querySelector<HTMLTextAreaElement>('#clSig')?.value.trim() ?? ''
         if (!signature) { setStatus('Paste the signature first.'); return }
+        setBusy(true)
         setStatus('Verifying signature…')
         try {
           const jwt = await getJwt(uid)
@@ -225,9 +231,11 @@ export function mountClaimPanel(
             signature,
             jwt,
           })
-          onClaimed(res.collection ?? pending.collection)
+          await onClaimed(res.collection ?? pending.collection)
         } catch (ex) {
           setStatus(ex instanceof Error ? ex.message : String(ex))
+        } finally {
+          setBusy(false)
         }
       })()
     })

@@ -201,7 +201,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 's_b_famous',
         result:
-          'You play the test video in private rooms for selected investors, one meeting at a time. Every room goes quiet once they see the cable works. A project this big leaks eventually, and keeping it private buys you nine quiet weeks.',
+          'You play the test video in private rooms for selected investors, one meeting at a time. You ask each investor to keep the results confidential.',
       },
     ],
   },
@@ -212,7 +212,14 @@ export const ACT_ONE: readonly SceneDef[] = [
     art: 'world_s_famous',
     title: 'THE WORD ELEVATOR',
     prose:
-      'Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park reaches out on Sunday to congratulate you on the announcement. Government offices around the world open files on your company. Nobody underestimates you anymore.',
+      'Analysts start putting a price on the space elevator. HALCYON’s stock drops four percent in a day. June Park reaches out on Sunday to congratulate you on the announcement. Government offices around the world open files on your company. Three agencies request copies of the test results.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'proof_private', cmp: 'eq', v: true },
+        prose:
+          'A copy of your test video reaches a financial reporter. HALCYON shares fall four percent by closing time. June calls to ask which investors saw the original. By Sunday, government officials are asking for the test data.',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [], goto: 's_series_a' }],
   },
   {

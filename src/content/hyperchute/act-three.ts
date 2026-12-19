@@ -54,7 +54,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'stress', d: 8 },
           { e: 'flag', scope: 'company', key: 'transparent', v: true },
         ],
-        result: 'You ground every shuttle immediately and publish the full technical fault report. Your insurer warns it creates legal risk, while city officials praise you for acting responsibly.',
+        result: 'You ground every shuttle, pay $40,000 toward Ms. Chen’s care and publish the full technical fault report. Your insurer warns it creates legal risk, while city officials praise you for acting responsibly.',
       },
       {
         label: 'Pay a $90,000 private settlement with an NDA.',
@@ -164,7 +164,7 @@ export const ACT_THREE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
           { e: 'flag', scope: 'world', key: 'sofia_gone', v: true },
         ],
-        result: 'Sofia listens quietly and then starts packing her tools. Her final software commit leaves a brief note for whoever takes over her code.',
+        result: 'Sofia quits and leaves instructions for the engineers taking over her code. After covering her shifts, the company saves $4,000 a week.',
       },
     ],
   },

@@ -1,8 +1,45 @@
 # FATE launch audit
 
+## Gameplay and checkout review · December 18, 2026
+
+Baseline `5a43299` on main. The public game uses the Drama reader, Year One is free, and a Base wallet unlocks the remaining chapters through a single $20 USDC transfer or a snapshot waiver. Studio runs locally. The December 14 notes below are historical, including their checkout instructions and rollback targets.
+
+### What changed
+
+- **Hyperchute** now quotes the equity the founder will actually sign over. The winning seed deal costs 7% and the winning Series A deal costs 18%. The offers and the simulation still use the same numbers. Rosa’s account of the rescue depends on whether the player replaced the couriers. Sofia’s departure explains the cost of covering her work.
+- **Teleport** remembers how the team got into the expo, whether the founder knows Vance, whether Sofia controls emergency stops, and whether Cass leads the operator team. The father’s farewell works for both visits. Donating the protocol leaves the hardware business running.
+- **Skyline** explains how private footage reaches the press, what the customs treaty permits, why an escort cannot cross the border and how construction finishes without ALEPH. Repairing the cable changes what the founder can tell Anneke.
+- **Between decisions** the weekly text waits for the relevant equipment, customer service or location. A new set of route checks in [the simulation tests](../tests/sim/run.ts) verifies prerequisites even for scenes reached through a direct jump.
+- **Saves and filing** preserve an unreadable trial, prefer an existing signed biography and clear a transferred trial only after writing its local replacement. A payment retry checks for a settled filing and reuses a pending transfer hash. The wallet must report Base after a network change. An interrupted waiver can finish recording the filing, and a duplicate confirmation preserves the successful reservation.
+
+### Evidence
+
+The review changed player-facing text in 32 scenes across all three chapters. Comparing chapter data before and after the edits confirmed the same choice effects, requirements, prices, scoring and destinations. The edited wording and conditional narration are in [the full script](../script.md).
+
+| Check | Result |
+| --- | --- |
+| Release checks | Type checking, 186 tests across 20 files, replay verification and production build passed. |
+| [Recorded coverage](../sim/audit.json) | 10,000 complete biographies and 1,300,485 transitions |
+| Reachable story content | 183/183 scenes, 382/382 choices, 63/63 negotiation replies, 19/19 endings |
+| Conditional content | 77/77 variants, 14/14 negotiation modifiers, 25/25 achievements |
+| Replay and alternative paths | 71 recorded lives, 9,018 restored positions, 1,246 illegal inputs rejected, 9,763 alternate continuations completed |
+| Negotiation outcomes | 4,314 reply pairs across 401 negotiation starts |
+| Eight play styles | 16,000 additional biographies, zero exceptions, aborts or invariant failures. Two options needed the separate targeted sweep for coverage. |
+| Browser gameplay | At 375 × 667 and 1440 × 900, Chromium completed a biography, checked 17 saved positions and matched the engine on all 464 choices, replies and endings per viewport with media blocked. |
+| Browser filing rehearsal | An unreadable save survived the homepage and play route. A simulated transfer followed by a failed confirmation and retry reached Year Two with one transfer and unchanged Year One history. |
+| Local media | Decoded 291 images, 25 movies and 233 audio files. Skyline uses room ambience without the scene-specific audio beds of the first two chapters. |
+
+The samples establish individual reachability. They cannot exhaust every combination of choices or measure human win rates. The published million-life results were left intact. The CLI, replay and browser instructions are in the [README](../README.md#verify-a-change).
+
+### Before inviting paying players
+
+The automated browser rehearsal uses a mock wallet and database. Verify a real Base Account and an injected wallet, one controlled transfer, a waiver on each supported chain, and a signed save resumed on a second device. Check the deployed treasury pair and snapshot contents before opening paid access. No funds moved and no production claims or saves were created during the audit.
+
+## Historical review · December 14, 2026
+
 Audited on December 14, 2026. The starting checkout and previous production release were `1d207ec` in `fatecx/fate`. The existing Vercel project is `fate`.
 
-The [negotiation update](negotiations.md) supersedes the gameplay counts and rollback target below. It changes five negotiations, their consequences and how earlier saves resume after funding. The account and payment checks still apply.
+The [negotiation update](negotiations.md) supersedes the gameplay counts and rollback target below. It changes five negotiations, their consequences and how earlier saves resume after funding.
 
 ## Original release decision
 

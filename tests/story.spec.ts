@@ -264,3 +264,48 @@ describe('Decisions and achievements', () => {
     }
   })
 })
+
+describe('choices carried into later scenes', () => {
+  const scene = (st: GameState, id: string) => resolveScene(getScene(CONTENT, st.company.id, id), st)
+
+  it('changes Rosa’s role after automation and again after the union deal', () => {
+    const st = start('hyperchute')
+    answer(st, 'h_couriers', 2)
+    expect(scene(st, 'h_viral').prose).toContain('replaced')
+    answer(st, 'h_strike', 0)
+    expect(scene(st, 'h_viral').prose).toContain('one of your couriers')
+  })
+
+  it('remembers borrowed badges and the earlier meeting with Vance', () => {
+    const st = start('teleport')
+    answer(st, 't_allin_expo', 2)
+    expect(scene(st, 't_expo_demo').leadIn).toContain('borrowed badges')
+    expect(scene(st, 't_expo_checks').leadIn).not.toContain('coffee shop')
+    applyEffects(st, [{ e: 'meet', who: 'vance' }])
+    expect(scene(st, 't_expo_checks').leadIn).toContain('coffee shop')
+  })
+
+  it('only mentions Sofia’s emergency stop and the option to blame Cass on the relevant paths', () => {
+    const st = start('teleport')
+    expect(scene(st, 't_jonah').screens![0].prose).not.toContain('Sofia')
+    answer(st, 't_sofia_return', 0)
+    expect(scene(st, 't_jonah').screens![0].prose).toContain('Sofia')
+    for (const i of [0, 1, 2]) {
+      const path = structuredClone(st)
+      answer(path, 't_cass_hire', i)
+      const log = scene(path, 't_telemetry')
+      expect(choiceLegal(path, log.choices[2])).toBe(i === 0)
+      expect(log.prose.includes('blame operator error')).toBe(i === 0)
+    }
+  })
+
+  it('explains how private footage becomes public and why the escort cannot cross the border', () => {
+    const st = start('skyline')
+    answer(st, 's_proof', 1)
+    expect(scene(st, 's_b_famous').prose).toContain('reporter')
+    expect(scene(st, 's_b_famous').prose).not.toContain('announcement')
+    const escort = scene(st, 's_pirates').choices.findIndex(c => c.effects.some(e => e.e === 'flag' && e.key === 'navy_escort'))
+    answer(st, 's_pirates', escort)
+    expect(scene(st, 's_blockade').leadIn).toContain('escort ship')
+  })
+})

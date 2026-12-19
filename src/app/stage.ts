@@ -367,7 +367,7 @@ export function characterScar(id: string, st: GameState): CharacterScar | null {
   const flag = (k: string): boolean => cf[k] === true || wf[k] === true
   if (id === 'jonah' && flag('jonah_dead')) return { label: 'LOST · SHACKLETON', tone: 'lost' }
   if (id === 'father' && flag('father_gone')) return { label: 'PASSED', tone: 'lost' }
-  if (id === 'sofia' && flag('sofia_gone')) return { label: 'WALKED OUT', tone: 'departed' }
+  if (id === 'sofia' && flag('sofia_gone')) return { label: 'LEFT THE TEAM', tone: 'departed' }
   if (id === 'farrokh' && flag('farrokh_gone')) return { label: 'BOUGHT OUT', tone: 'departed' }
   if (id === 'farrokh' && flag('farrokh_broken')) return { label: 'CAGED · ESTRANGED', tone: 'estranged' }
   if (id === 'cass' && flag('blamed_cass')) return { label: 'SCAPEGOATED', tone: 'estranged' }

@@ -199,7 +199,7 @@ export async function pushDecisions(rows: { company: string; scene: string; choi
       rows.map((r) => ({ user_id: session.user.id, ...r })),
       { onConflict: 'user_id,company,scene', ignoreDuplicates: true },
     )
-  if (error) console.warn('pushDecisions failed:', error.message)
+  if (error) throw new Error('Could not record your decisions. Retry sync when online.')
 }
 
 /** Aggregate decision counts for a chapter, keyed by scene id. */

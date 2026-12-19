@@ -213,7 +213,7 @@ export const ACT_THREE: readonly SceneDef[] = [
       },
     ],
     prose:
-      'Your father dies eleven days after your visit. He leaves you a shoebox full of clippings from every company you started, topped with a short note in his handwriting.',
+      'Your father dies eleven days after you last saw him. He leaves you a shoebox full of clippings from every company you started, topped with a short note in his handwriting.',
     choices: [
       {
         label: 'Continue',
@@ -803,7 +803,7 @@ export const ACT_THREE: readonly SceneDef[] = [
         },
         effects: [{ e: 'end', ending: 'commons' }],
         result:
-          'You transfer the cascade protocol to the public standards body and step down from running the company. The business closes its books cleanly, while the open technical rules you built stay in use across space.',
+          'You transfer the cascade protocol to the public standards body and step down from running the company. TELEPORT keeps building hardware, and other companies can now build robots that work on the same network.',
       },
     ],
   },

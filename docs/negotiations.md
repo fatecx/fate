@@ -24,7 +24,7 @@ At 71.1% ownership, a founder can keep control through a defeat at a cost. In a 
 | Meeting | How the final position matters |
 | --- | --- |
 | June’s seed round | Existing prices. $150K for 8% at even or better. A winning counter settles at 7%. A loss leaves $100K for 12%. |
-| Sandhill Series A | Existing prices. $2M for 20% at even or better. The 15% counter settles at 18%. A loss leaves $1.2M for 26%. |
+| Sandhill Series A | Existing prices. $2M for 20% at even or better. A winning counter offers 18%. A loss leaves $1.2M for 26%. |
 | Hale’s investment | Existing rule. Keep the appointment right at +2, or at 0 and above after naming the delay. Hale’s closing line now follows the same rule. |
 | Fifth director | A win offers Priya and $125K for quarterly reviews. The CFO brings $250K. A prior appointment right still seats Priya directly. Otherwise a founder who knows her can appeal to the fund if Hale declines the joint nomination. |
 | Removal vote | Seating Priya improves the opening position. A loss costs the option to stay as chair. A win lets the founder make one last appeal with raw data. Prior raw access still qualifies. Two allies among June, Omid, Priya and ALEPH still block removal. |

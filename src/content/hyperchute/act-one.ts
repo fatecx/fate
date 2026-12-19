@@ -308,7 +308,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'Room 4-B is small and bright, with a long table for the commissioners. Your forty pages of test data answer their questions better than anyone expected. After two rounds of technical questions, they watch your live test video and one commissioner nods in approval. Eleven minutes later, the board votes to grant your pilot flight corridor.',
     choices: [
       {
-        label: 'Accept the flight corridor and fly legal',
+        label: 'Accept the permit and fly legally',
         effects: [
           { e: 'flag', scope: 'company', key: 'corridor', v: 'granted' },
           { e: 'rep', d: 1 },
@@ -503,7 +503,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         result: 'The money lands on Wednesday. You have real cash in the bank now.',
       },
       {
-        label: 'Counter at 6%',
+        label: 'Negotiate $150k for 7%',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_june_term', cmp: 'lte', v: 0 } },
         effects: [
           { e: 'treasury', d: 150000 },
@@ -515,7 +515,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'angel_funded', v: true },
         ],
         goto: 'h_b_wired',
-        result: 'She thinks for a second without blinking. “Seven percent, because you asked,” she says. You sign before she can change her mind.',
+        result: 'June agrees to seven percent. You sign the paperwork for $150,000.',
       },
       {
         label: 'Turn her down and bootstrap',
@@ -854,7 +854,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'act1_done', v: true },
         ],
         goto: 'h_bridge_y2',
-        result: 'Your first year ends with real customers, and year two starts moving even faster.',
+        result: 'Over the next nine months, your team adds routes and brings in more paying customers.',
       },
     ],
   },

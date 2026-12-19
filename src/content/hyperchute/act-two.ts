@@ -365,7 +365,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'flag', scope: 'company', key: 'sofia_gone', v: true },
           { e: 'flag', scope: 'world', key: 'sofia_gone', v: true },
         ],
-        result: 'Sofia packs up her notes by Friday. MERIDIAN just hired the engineer who built your safety system, and your garage feels exposed immediately.',
+        result: 'Sofia takes the job at MERIDIAN. After you budget for the crew taking over her work, you save $4,000 a week.',
       },
     ],
   },
@@ -386,7 +386,14 @@ export const ACT_TWO: readonly SceneDef[] = [
       ],
     },
     prose:
-      'A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and the first courier on scene performs CPR. The courier is Rosa, and she agrees to talk to reporters about the rescue. The video passes 40 million views nationwide.',
+      'A man on Forty-First Street collapses, and the city 911 drone is eleven minutes out. Your nearest tube delivers a defibrillator to his porch in four minutes, and Rosa, one of your couriers, performs CPR. She stays until the ambulance arrives, and she agrees to talk to reporters about the rescue. The video passes 40 million views nationwide.',
+    vary: [
+      {
+        when: COURIERS_ENEMY,
+        prose:
+          'A man on Forty-First Street collapses. Your tube delivers a defibrillator in four minutes. Rosa, a courier you replaced with a stair machine, happens to be next door. She starts CPR and uses the device before the city drone arrives. The video gets 40 million views. Rosa agrees to an interview, but she plans to talk about losing her job too.',
+      },
+    ],
     choices: [
       {
         label: 'Do the national TV interviews and op-eds yourself.',
@@ -400,7 +407,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         result: 'You do eleven interviews in six days and repeat one simple point about helping real neighborhoods. Forty thousand people join your waitlist.',
       },
       {
-        label: 'Send Rosa the courier to do the interviews.',
+        label: 'Ask Rosa to tell her side on TV.',
         goto: 'h_b_after_viral',
         effects: [
           { e: 'rep', d: 1 },
@@ -562,7 +569,7 @@ export const ACT_TWO: readonly SceneDef[] = [
         result: 'The $2 million lands in your account on Friday. By Monday you have a hiring plan, a legal budget, and a board meeting scheduled with outside investors.',
       },
       {
-        label: 'Counter at $2M for 15% equity.',
+        label: 'Negotiate $2M for 18% equity.',
         requires: { k: 'not', p: { k: 'flag', scope: 'company', key: 'neg_h_series_a', cmp: 'lte', v: 0 } },
         goto: 'h_b_after_a',
         effects: [
@@ -572,7 +579,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 3 },
           { e: 'flag', scope: 'company', key: 'series_a', v: true },
         ],
-        result: 'June pushes back and settles at eighteen percent because you stood your ground. The $2 million arrives in your bank account Friday.',
+        result: 'June signs the deal for eighteen percent. The $2 million arrives in your bank account Friday.',
       },
       {
         label: 'Turn down the deal and stay independent.',
@@ -877,7 +884,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     kind: 'bridge',
     title: 'WHAT THE OFFER MEANT',
     prose:
-      'The offer letter goes into a drawer, though its message stays clear. MERIDIAN is now trying to weaken your company by hiring away your key people one by one. Somewhere in their corporate offices, recruiters keep an updated list of everyone working in your garage. From now on, keeping your team is just as important as keeping your customers.',
+      'Two more engineers tell you that MERIDIAN recruiters called them this week. You ask everyone in the garage what it would take to keep them on the team.',
     choices: [{ label: 'Continue', effects: [] }],
   },
   {

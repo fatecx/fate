@@ -132,7 +132,7 @@ export const ACT_ONE: readonly SceneDef[] = [
       'June listens to your full pitch, then opens the folder and slides a drafted seed term sheet across the table. “Six hundred and fifty thousand dollars,” she says. “I have one condition. The money comes with me.” The second page lists her as Chief Financial Officer. “I wrote eleven angel checks and watched other people build. Before I had money, I ran operations for nine years, and that is what I am best at. I want to be your third founder.” June looks nervous as she waits for your answer.',
     choices: [
       {
-        label: 'Make June your third founder and CFO',
+        label: 'Make June CFO and cofounder for $650k and 12%',
         foley: 'pen',
         effects: [
           { e: 'treasury', d: 650000 },
@@ -147,7 +147,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           'She lets out a long breath and smiles. By Friday she has a desk in the hangar, a working payroll system, and a weekly spreadsheet titled WAYS WE DIE that she sends to all three founders.',
       },
       {
-        label: 'Take her money and keep her an angel',
+        label: 'Take $400k for 9% and keep June as an angel',
         effects: [
           { e: 'treasury', d: 400000 },
           { e: 'stake', who: 'june', d: 9 },
@@ -488,10 +488,17 @@ export const ACT_ONE: readonly SceneDef[] = [
     leadIn:
       'Day one opens inside a hall packed with expensive displays: full-size lander mockups, a sixty-foot LED Moon, and HALCYON’s two-story pavilion. Your setup is one robot, one control chair, a live test-yard link, and a big red timer.',
     prose:
-      'The demo is built to be simple. A visitor sits in the control chair and moves their arm. At the distant test yard, the robot arm moves 2.6 seconds later on the screen. Everyone in the crowd can see the lag. Most remote-robot demos try to disguise that pause, and the audience is waiting to see how you handle it.',
+      'Before the doors open, you test the link. You move your arm in the control chair and see the robot copy you 2.6 seconds later. Most teams hide the delay in their demos. The first visitors are lining up outside.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'expo_crash', cmp: 'eq', v: true },
+        leadIn:
+          'You slip into the hall with borrowed badges. Ray lets you plug the chair and timer into his power strip. Omid sets up the test link while you keep an eye on the security guard at the end of the aisle.',
+      },
+    ],
     choices: [
       {
-        label: 'Call out the 2.6-second delay out loud',
+        label: 'Tell visitors about the 2.6-second delay',
         effects: [
           { e: 'flag', scope: 'company', key: 'delay_named', v: true },
           { e: 'rel', who: 'farrokh', resp: 3, aff: 2 },
@@ -538,6 +545,13 @@ export const ACT_ONE: readonly SceneDef[] = [
       'By the final afternoon, your voice is hoarse and the demo robot needs a new wrist motor. A commander and two investors are waiting beside the crate.',
     prose:
       'Commander Rafael Salazar from the lunar south pole watches the demo twice. “My maintenance backlog at Shackleton Verge is nine months,” he says. “Put your robot at my base for a paid pilot. I will sign a letter of intent today.” Next, retail executive Elliot Vance steps up. “I want to back this project. Four hundred thousand dollars for an advance order of control chairs.” At the end of the aisle stands Conrad Hale in a gray suit. “ALEPH reviewed your test data all week,” he says. “We want to lead your Series A. Can we have dinner tonight?”',
+    vary: [
+      {
+        when: { k: 'met', who: 'vance' },
+        leadIn:
+          'By the last afternoon the robot needs a new wrist motor. You recognize Elliot Vance from the coffee shop in the Flats. This time he has a purchase order from his company. Commander Salazar and another investor are waiting beside him.',
+      },
+    ],
     choices: [
       {
         label: 'Sign Salazar’s pilot letter on the crate first',
@@ -572,7 +586,7 @@ export const ACT_ONE: readonly SceneDef[] = [
           'Vance signs the check on your crate and writes CONTROL CHAIRS on the memo line. Twenty minutes later, Salazar signs the pilot letter on the crate lid anyway, arms folded while he makes you wait.',
       },
       {
-        label: 'Close Salazar, Vance, and Hale all tonight',
+        label: 'Sign both deals and meet Hale tonight',
         effects: [
           { e: 'meet', who: 'salazar' },
           { e: 'meet', who: 'vance' },
@@ -641,7 +655,7 @@ export const ACT_ONE: readonly SceneDef[] = [
         ],
         goto: 't_hale_terms',
         result:
-          'You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The manager agrees to invoice you later. You spend the weekend calling the expo organizers until they apply your prepaid room deposit to the bill.',
+          'You bring out a manager, show Salazar’s signed letter as proof your company is real, and use what is left of your voice to negotiate. The manager agrees to invoice you later. You spend the weekend on the phone with the expo organizers. They agree to cover the hotel bill in return for a second demo next year.',
       },
     ],
   },
@@ -658,7 +672,7 @@ export const ACT_ONE: readonly SceneDef[] = [
     title: 'THE MODEL’S OFFER',
     speaker: 'hale',
     leadIn:
-      'Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.',
+      'Vance’s $400,000 check clears. In a borrowed conference room, Conrad Hale hands you ALEPH’s offer of $2.5 million for 18% of TELEPORT. Under clause 8(c), Hale gets a board seat and his fund picks the fifth director. That director can break a tie.',
     prose:
       'Hale sets his tablet down between you. “I got the full amount approved. They still want their pick of the fifth director.”',
     vary: [

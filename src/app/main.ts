@@ -14,9 +14,9 @@ import type { GameState } from '../engine/types'
 import type { ConfrontationBeat, ConfrontationPrompt, SceneDef } from '../content/schema'
 import { COMPANY_ORDER as CHAPTERS, netBurn, runwayWeeks } from '../engine/types'
 import type { Session } from '@supabase/supabase-js'
-import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, walletAddress, pushFounder, pushDecisions, fetchDecisionSplit, supa } from './cloud'
-import { initWalletDiscovery, listWallets, onWalletsChanged, connectAndSign, resolveProviderFor, clearActiveWallet } from './wallet'
-import { feeCents, readUsdcBalance, fmtUsdc, payFilingFee, claimPendingPayment } from './pay'
+import { cloudLoad, cloudPush, flushCloud, pickSave, getSession, signOut, founderLabel, walletAddress, pushFounder, pushDecisions, fetchDecisionSplit } from './cloud'
+import { initWalletDiscovery, listWallets, onWalletsChanged, connectAndSign, clearActiveWallet } from './wallet'
+import { feeCents, readUsdcBalance, fmtUsdc, payFilingFee, claimPendingPayment, pendingPayment } from './pay'
 import { renderLanding } from './landing'
 import { earnedBadge, hasNegGate, lockCopy } from './locks'
 import { esc } from './html'
@@ -165,16 +165,23 @@ function warnSave(message: string, retryable = true): void {
 
 document.addEventListener('fate-save-error', (event) => warnSave((event as CustomEvent<string>).detail))
 
-function persist(sync = true): void {
+let unsavedTrial: Save | null = null
+
+function persist(sync = true): boolean {
+  let stored = false
   const uid = saveUid()
   const blob = { st, transcript } satisfies Save
   try {
     localStorage.setItem(saveKey(uid), JSON.stringify(blob))
+    stored = true
+    if (uid === TRIAL_UID) unsavedTrial = null
     if (uid === TRIAL_UID || !session) document.getElementById('saveWarning')?.remove()
   } catch {
+    if (uid === TRIAL_UID) unsavedTrial = blob
     if (uid === TRIAL_UID || !session) warnSave('This device could not save your progress. Free up storage before closing the game.', false)
   }
   if (session && paidCents !== null && sync) cloudPush(blob, uid)
+  return stored
 }
 
 // An unreadable biography must never be mistaken for an empty slot.
@@ -1993,7 +2000,9 @@ function choose(index: number): void {
     prevPlace,
     weekStamp,
   }
+  const committed = st
   const advance = (): void => {
+    if (st !== committed || !isPlayRoute()) return
     dramaLocked = false
     if (st.phase === 'epilogue') {
       renderEpilogue(carry)
@@ -3076,10 +3085,13 @@ function wireLogout(): void {
 }
 
 function renderHome(): void {
+  playRequest++
+  dramaLocked = false
   app.innerHTML = ''
   document.querySelector('.takeover')?.remove()
   resetStage()
-  const hasProgress = !!session || !!readTrialSave()
+  let hasProgress = !!session || !!unsavedTrial
+  try { hasProgress ||= localStorage.getItem(saveKey(TRIAL_UID)) !== null } catch { /* checked on play */ }
   const signedLabel = session ? founderLabel(session) : undefined
   renderLanding(
     app,
@@ -3154,15 +3166,11 @@ function renderFilingGate(): void {
 }
 
 function readTrialSave(): Save | null {
-  try {
-    return load(TRIAL_UID)
-  } catch {
-    try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
-    return null
-  }
+  return unsavedTrial ?? load(TRIAL_UID)
 }
 
 function clearTrialSave(): void {
+  unsavedTrial = null
   try { localStorage.removeItem(saveKey(TRIAL_UID)) } catch { /* ignore */ }
 }
 
@@ -3230,31 +3238,16 @@ function renderInvoice(): void {
   })
 
   const finishUnlock = async (): Promise<void> => {
-    if (!uid || session?.user.id !== uid) return
-    paidCents = await feeCents(uid)
-    if (paidCents === null) throw new Error('Could not verify your filing.')
-    const remote = await cloudLoad(uid)
-    if (session?.user.id !== uid) return
-    document.querySelector('.takeover')?.remove()
-    const localTrial = readTrialSave()
-    let localUid: Save | null = null
-    try { localUid = load(uid) } catch { localUid = null }
-    const best = (pickSave(localUid, remote) as Save | null) ?? localTrial
-    if (best) {
-      st = best.st
-      transcript = best.transcript
-      clearTrialSave()
-      persist(best !== remote)
-      renderedChapter = -1
-      render()
-    } else if (st?.company) {
-      clearTrialSave()
-      persist(true)
-      renderedChapter = -1
-      render()
-    } else {
-      startNewLife()
-    }
+    if (!uid || session?.user.id !== uid || !errEl.isConnected || !isPlayRoute()) return
+    await enterPlay(false, true)
+  }
+
+  const toggle = document.getElementById('claimToggle') as HTMLButtonElement
+  const host = document.getElementById('claimHost')!
+  const waiverBtn = document.getElementById('selfClaimBtn') as HTMLButtonElement
+  const setBusy = (busy: boolean): void => {
+    if (payBtn) payBtn.disabled = busy
+    waiverBtn.disabled = toggle.disabled = host.inert = busy
   }
 
   // Silent snapshot check for the already-verified connected Base wallet.
@@ -3264,17 +3257,17 @@ function renderInvoice(): void {
       if (status.eligible) {
         const stamp = document.getElementById('waiverStamp')
         if (stamp) stamp.hidden = false
-        const btn = document.getElementById('selfClaimBtn') as HTMLButtonElement | null
-        btn?.addEventListener('click', () => {
+        const btn = waiverBtn
+        btn.addEventListener('click', () => {
           void (async () => {
-            btn.disabled = true
+            setBusy(true)
             btn.textContent = 'Filing waiver…'
             errEl.textContent = ''
             try {
               await claimSelf(uid)
               await finishUnlock()
             } catch (ex) {
-              btn.disabled = false
+              setBusy(false)
               btn.textContent = 'Claim free filing →'
               errEl.textContent = ex instanceof Error ? ex.message : String(ex)
             }
@@ -3298,38 +3291,24 @@ function renderInvoice(): void {
     })
   }
 
-  let busy = false
-  payBtn?.addEventListener('click', () => {
-    if (busy || !uid || !addr || !supa) return
-    void (async () => {
-      busy = true
-      payBtn.disabled = true
-      errEl.textContent = ''
-      stageEl.textContent = 'Connecting wallet…'
-      try {
-        const sess = (await supa.auth.getSession()).data.session
-        if (!sess || sess.user.id !== uid) throw new Error('Session expired. Sign in again.')
-        const provider = await resolveProviderFor()
-        if (!provider) throw new Error('No wallet provider found. Reconnect your wallet.')
-        await payFilingFee(provider, uid, addr, sess.access_token, (s) => {
-          if (stageEl.isConnected) stageEl.textContent = s
-          if (payBtn.isConnected) payBtn.textContent = s
-        })
-        await finishUnlock()
-      } catch (ex) {
-        busy = false
-        if (payBtn.isConnected) {
-          payBtn.disabled = false
-          payBtn.textContent = 'Pay 20 USDC on Base →'
-        }
-        if (stageEl.isConnected) stageEl.textContent = ''
-        if (errEl.isConnected) errEl.textContent = ex instanceof Error ? ex.message : String(ex)
-      }
-    })()
+  payBtn?.addEventListener('click', async () => {
+    if (payBtn.disabled || !uid || !addr) return
+    setBusy(true)
+    errEl.textContent = ''
+    try {
+      await payFilingFee(uid, addr, (s) => {
+        stageEl.textContent = payBtn.textContent = s
+      })
+      await finishUnlock()
+    } catch (ex) {
+      const pending = pendingPayment(uid)
+      setBusy(false)
+      payBtn.textContent = pending ? 'Retry confirmation' : 'Pay 20 USDC on Base →'
+      stageEl.textContent = pending ? 'Transfer submitted. Retry to confirm without sending again.' : ''
+      errEl.textContent = ex instanceof Error ? ex.message : String(ex)
+    }
   })
 
-  const toggle = document.getElementById('claimToggle')
-  const host = document.getElementById('claimHost')
   let claimMounted = false
   toggle?.addEventListener('click', () => {
     if (!host || !uid) return
@@ -3339,12 +3318,9 @@ function renderInvoice(): void {
       mountClaimPanel(
         host,
         uid,
-        () => {
-          void finishUnlock().catch((ex) => {
-            errEl.textContent = ex instanceof Error ? ex.message : String(ex)
-          })
-        },
+        finishUnlock,
         'btc',
+        setBusy,
       )
     }
   })
@@ -3429,7 +3405,7 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
             })
             session = await getSession()
             if (!session) throw new Error('Could not verify your session. Try again.')
-            close(onDone)
+            if (listEl.isConnected && isPlayRoute()) close(onDone)
           } catch (ex) {
             busy = false
             if (!listEl.isConnected) return
@@ -3448,8 +3424,13 @@ function renderConnect(onBack: () => void, onDone: () => void): void {
   stopWalletWatch = onWalletsChanged(drawList)
 }
 
+let playRequest = 0
+
 /** Enter /play — loads cloud/local state, adopts trial saves on unlock, or starts fresh. */
-async function enterPlay(fromFilingGate = false): Promise<void> {
+async function enterPlay(fromFilingGate = false, requireFiling = false): Promise<void> {
+  const request = ++playRequest
+  const founder = session?.user.id
+  const current = () => request === playRequest && isPlayRoute() && founder === session?.user.id
   try {
     if (LOCAL_LIFE) {
       const saved = load(LOCAL_UID)
@@ -3471,6 +3452,7 @@ async function enterPlay(fromFilingGate = false): Promise<void> {
     if (session) {
       const uid = session.user.id
       const loaded = (await cloudLoad(uid)) as Save | null
+      if (!current()) return
       const remote = loaded && validateSave(loaded)
       let local: Save | null = null
       try {
@@ -3479,24 +3461,23 @@ async function enterPlay(fromFilingGate = false): Promise<void> {
         if (!remote) throw error
         warnSave('The device copy was unreadable. Restored the verified cloud copy.', false)
       }
-      paidCents = await feeCents(uid)
-      if (!remote && paidCents === null && (await claimPendingPayment(uid))) {
-        paidCents = await feeCents(uid)
-        if (paidCents === null) throw new Error('Payment confirmation is pending. Please retry.')
+      let amount = await feeCents(uid)
+      if (amount === null && (await claimPendingPayment(uid))) {
+        amount = await feeCents(uid)
+        requireFiling = true
       }
+      if (!current()) return
+      if (requireFiling && amount === null) throw new Error('Filing confirmation is pending. Please retry.')
+      paidCents = amount
       if (paidCents !== null) {
-        const trial = readTrialSave()
-        let best = pickSave(local, remote) as Save | null
-        let adoptedTrial = false
-        if (!best && trial) {
-          best = trial
-          adoptedTrial = true
-          clearTrialSave()
-        }
+        document.querySelector('.takeover')?.remove()
+        const committed = pickSave(local, remote) as Save | null
+        const best = committed ?? readTrialSave()
         if (best) {
           st = best.st
           transcript = best.transcript
-          persist(adoptedTrial || best !== remote || remote?.st !== loaded?.st)
+          const stored = persist(best !== remote || remote?.st !== loaded?.st)
+          if (!committed && stored) clearTrialSave()
           renderedChapter = -1
           render()
           return
@@ -3530,6 +3511,7 @@ async function enterPlay(fromFilingGate = false): Promise<void> {
       startNewLife()
     }
   } catch (err) {
+    if (!current()) return
     app.innerHTML = ''
     const detail = err instanceof Error && !(err instanceof SyntaxError) ? err.message : 'Please contact dev@fate.cx.'
     takeover(`

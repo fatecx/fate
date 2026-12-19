@@ -13,7 +13,7 @@ import {
 } from '../shared/config'
 import { apiUrl } from './api'
 import { supa } from './cloud'
-import type { Eip1193Provider } from './wallet'
+import { resolveProviderFor, type Eip1193Provider } from './wallet'
 
 const ERC20_ABI = parseAbi([
   'function balanceOf(address owner) view returns (uint256)',
@@ -89,19 +89,27 @@ async function ensureBaseChain(provider: Eip1193Provider): Promise<void> {
       ],
     })
   }
+  // Adding a network does not guarantee the wallet switched to it.
+  const active = await provider.request({ method: 'eth_chainId' })
+  if (typeof active !== 'string' || active.toLowerCase() !== BASE_CHAIN_HEX) {
+    throw new Error('Switch to Base to send the filing fee.')
+  }
 }
 
+const inMemory = new Map<string, string>()
+
 function savePending(uid: string, tx: string): void {
+  inMemory.set(uid, tx)
   try { localStorage.setItem(PENDING_KEY + uid, JSON.stringify({ tx, uid })) } catch { /* ignore */ }
 }
 
 function clearPending(uid: string): void {
+  inMemory.delete(uid)
   try { localStorage.removeItem(PENDING_KEY + uid) } catch { /* ignore */ }
 }
 
 /** Poll /api/pay until Base mines the tx and the server writes the payments row. */
-export async function verifyTx(uid: string, tx: string, jwt: string, onStage?: (s: string) => void): Promise<void> {
-  savePending(uid, tx)
+async function verifyTx(uid: string, tx: string, jwt: string, onStage?: (s: string) => void): Promise<void> {
   for (let i = 0; i < 60; i++) {
     const res = await fetch(apiUrl('/api/pay'), {
       method: 'POST',
@@ -130,12 +138,28 @@ export async function verifyTx(uid: string, tx: string, jwt: string, onStage?: (
   throw new Error('Base is taking longer than usual. Your tx is saved — reload in a minute to finish filing.')
 }
 
-/** Send $20 USDC on Base to the Studio Buxor treasury and verify server-side. */
-export async function payFilingFee(
+// Serialize payment attempts across tabs. A retry only confirms the old transfer.
+export async function payFilingFee(uid: string, expectedWallet: string, onStage?: (s: string) => void): Promise<void> {
+  const file = async () => {
+    onStage?.('Checking filing…')
+    if (await feeCents(uid) !== null || await claimPendingPayment(uid, onStage)) return
+    const provider = await resolveProviderFor()
+    if (!provider) throw new Error('No wallet provider found. Reconnect your wallet.')
+    const tx = await sendTransfer(provider, expectedWallet, onStage)
+    await confirm(uid, tx, onStage)
+  }
+  if (globalThis.navigator?.locks) {
+    return navigator.locks.request(PENDING_KEY + uid, { ifAvailable: true }, async lock => {
+      if (!lock) throw new Error('Check the filing in your other tab.')
+      await file()
+    })
+  }
+  await file()
+}
+
+async function sendTransfer(
   provider: Eip1193Provider,
-  uid: string,
   expectedWallet: string,
-  jwt: string,
   onStage?: (s: string) => void,
 ): Promise<string> {
   try {
@@ -162,8 +186,6 @@ export async function payFilingFee(
     })) as string
     if (!tx || !/^0x[0-9a-fA-F]{64}$/.test(tx)) throw new Error('Wallet did not return a transaction hash.')
 
-    onStage?.('Confirming on Base…')
-    await verifyTx(uid, tx, jwt, onStage)
     return tx
   } catch (err) {
     const code = (err as { code?: number })?.code
@@ -178,24 +200,27 @@ export async function payFilingFee(
   }
 }
 
-/** Recover a pending tx hash if the user reloaded mid-confirmation. */
-export async function claimPendingPayment(uid: string): Promise<boolean> {
-  if (!supa) return false
-  let parsed: { tx?: string; uid?: string } | null = null
+export function pendingPayment(uid: string): string | null {
+  const tx = inMemory.get(uid)
+  if (tx) return tx
   try {
-    const raw = localStorage.getItem(PENDING_KEY + uid)
-    if (!raw) return false
-    parsed = JSON.parse(raw) as { tx?: string; uid?: string }
-  } catch {
-    clearPending(uid)
-    return false
-  }
-  if (!parsed?.tx || parsed.uid !== uid || !/^0x[0-9a-fA-F]{64}$/.test(parsed.tx)) {
-    clearPending(uid)
-    return false
-  }
-  const session = (await supa.auth.getSession()).data.session
-  if (!session || session.user.id !== uid) return false
-  await verifyTx(uid, parsed.tx, session.access_token)
+    const pending = JSON.parse(localStorage.getItem(PENDING_KEY + uid) ?? 'null')
+    if (pending?.uid === uid && /^0x[0-9a-fA-F]{64}$/.test(pending.tx)) return pending.tx
+  } catch { /* no readable device copy */ }
+  return null
+}
+
+async function confirm(uid: string, tx: string, onStage?: (s: string) => void): Promise<void> {
+  savePending(uid, tx)
+  onStage?.('Confirming on Base…')
+  const session = (await supa?.auth.getSession())?.data.session
+  if (session?.user.id !== uid) throw new Error('Sign back in to confirm your payment.')
+  await verifyTx(uid, tx, session.access_token, onStage)
+}
+
+export async function claimPendingPayment(uid: string, onStage?: (s: string) => void): Promise<boolean> {
+  const tx = pendingPayment(uid)
+  if (!tx) return false
+  await confirm(uid, tx, onStage)
   return true
 }

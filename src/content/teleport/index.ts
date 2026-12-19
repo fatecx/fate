@@ -170,7 +170,7 @@ const SIGNATURES: readonly SignatureDef[] = [
   { scene: 't_june_condition', choice: 0, text: 'brought June Park on as the third cofounder' },
   { scene: 't_expo_demo', choice: 0, text: 'told the expo crowd the real signal delay out loud' },
   { scene: 't_blend_debate', choice: 0, text: 'kept the real delay instead of faking instant motion' },
-  { scene: 't_telemetry', choice: 0, text: 'published the full eleven-second log and paused operations' },
+  { scene: 't_telemetry', choice: 0, text: 'published the full eleven-second log and paused tourist rides' },
   { scene: 't_coup_move', choice: 0, text: 'fought the boardroom coup directly at the table' },
   { scene: 't_halcyon_offer', choice: 1, text: 'turned down HALCYON’s three hundred and forty million buyout' },
 ]

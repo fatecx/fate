@@ -754,6 +754,13 @@ export const ACT_TWO: readonly SceneDef[] = [
         art: 'cut_jonah',
         prose:
           'The accident happens on a Tuesday during routine base maintenance.\n\nA robot body is running a standard bolt sequence on a radiator panel at Shackleton Verge, a job it has completed ten thousand times. At 09:41:07 base time, relay satellite four tries to hand the connection to relay five.\n\nThe handover fails. For eleven seconds, no signal from Earth reaches the robot.\n\nA fault in the handover software keeps the robot moving even after the signal drops. It finishes a motion nobody commanded.',
+        vary: [
+          {
+            when: { k: 'flag', scope: 'company', key: 'sofia_firmware', cmp: 'eq', v: true },
+            prose:
+              'At 09:41:07 on Tuesday, a robot is tightening bolts on a radiator panel at Shackleton Verge. Relay satellite four tries to hand the connection to relay five. The handover fails.\n\nSofia hits the emergency stop. For eleven seconds, no signal from Earth reaches the robot. A fault in the handover software tells the onboard safety system that the link is still live. The arm keeps moving.',
+          },
+        ],
       },
       {
         art: 'cut_jonah_after',
@@ -788,6 +795,13 @@ export const ACT_TWO: readonly SceneDef[] = [
       'The technical investigation takes nine days. Your engineers lock the conference room door and walk you through the timeline on a whiteboard.',
     prose:
       'The facts are clear, even though your lawyers wish they were not. When the satellite handover dropped the link for eleven seconds, the robot’s onboard software kept moving on its own and swung the panel. No human sent that command. Your machine acted alone, and Jonah Reece died. The complete printed log sits on the table. Salazar wants it, Jonah’s sister wants it, and OSTRA can subpoena it later if you refuse. Your lawyer sets down three folders: publish the log, settle and seal it, or blame operator error.',
+    vary: [
+      {
+        when: { k: 'not', p: { k: 'flag', scope: 'company', key: 'cass_chief', cmp: 'eq', v: true } },
+        prose:
+          'The log shows that the robot kept moving after the signal failed. No operator sent that command. Salazar and Jonah’s sister both want the full record, and OSTRA can demand it in court. Your lawyer puts two options on the table. You can publish the log now or offer a settlement that keeps it private.',
+      },
+    ],
     choices: [
       {
         label: 'Publish the full log and halt tourist rides',

@@ -230,6 +230,22 @@ describe('/api/claim', () => {
     }))
   })
 
+  it('finishes an interrupted waiver and keeps the reservation when another confirmation wins', async () => {
+    const res = makeRes()
+    const req = { method: 'POST', headers: { origin: 'https://fate.cx' }, body: { action: 'self', jwt: 't' } }
+    db.maybeSingle
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ data: { claimed_by: 'founder-1', collection: 'fate' } })
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ data: { tx: 'allow:base:' + USER_ADDR } })
+    db.insert.mockResolvedValueOnce({ error: { code: '23505' } })
+    await claim(req, res)
+    expect(res.status).toHaveBeenLastCalledWith(200)
+    expect(db.insert).toHaveBeenCalledTimes(1)
+    expect(db.update).not.toHaveBeenCalledWith({ claimed_by: null, claimed_at: null })
+  })
+
   it('rolls back allowlist on payment insert failure', async () => {
     const res = makeRes()
     db.maybeSingle.mockResolvedValueOnce({ data: { collection: 'fate', claimed_by: null } })
@@ -241,6 +257,7 @@ describe('/api/claim', () => {
       .mockResolvedValueOnce({ data: null })
       .mockResolvedValueOnce({ data: { collection: 'fate' } })
       .mockResolvedValueOnce({ data: null })
+    db.maybeSingle.mockResolvedValueOnce({ data: null })
     db.insert.mockResolvedValueOnce({ error: { message: 'boom' } })
     await claim({ method: 'POST', headers: { origin: 'https://fate.cx' }, body: { action: 'verify', chain: 'base', address: OTHER_ADDR, nonce, signature: '0x1234', jwt: 't' } }, res)
     expect(res.status).toHaveBeenLastCalledWith(502)

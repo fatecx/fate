@@ -4,7 +4,7 @@ import { newGame, reduce } from '../src/engine/reduce'
 
 const db = vi.hoisted(() => ({
   auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'alice' } } } })) },
-  from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+  upsert: vi.fn(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(), insert: vi.fn().mockReturnThis(), maybeSingle: vi.fn(), single: vi.fn(),
   order: vi.fn().mockReturnThis(), limit: vi.fn(),
 }))
@@ -152,4 +152,12 @@ it('ranks each cohort before limiting the list and distinguishes errors from emp
   expect(db.eq.mock.invocationCallOrder[0]).toBeLessThan(db.limit.mock.invocationCallOrder[0])
   expect(await fetchLeaderboard(21, 'machine')).toBeNull()
   expect(db.eq).toHaveBeenLastCalledWith('cohort','model')
+})
+
+it('surfaces a failed chapter tally for retry', async () => {
+  const { cloudLoad, pushDecisions } = await import('../src/app/cloud')
+  db.maybeSingle.mockResolvedValueOnce({ data: null })
+  await cloudLoad('alice')
+  db.upsert.mockResolvedValueOnce({ error: { message: 'offline' } })
+  await expect(pushDecisions([{ company: 'hyperchute', scene: 'h_june_term', choice: 0 }])).rejects.toThrow('Retry sync')
 })

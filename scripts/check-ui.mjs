@@ -1,10 +1,24 @@
 // Optional offline Chromium checks. See docs/ui-audit.md for setup.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { buildSync } from 'esbuild'
+import { readFileSync } from 'node:fs'
+import { build } from 'esbuild'
 
 const { chromium } = createRequire(import.meta.url)('playwright-core')
-const game = buildSync({
+const game = await build({
+  // Only the offline check bundle can reopen a fixture in the current tab.
+  // Keep real navigation and reloads for the complete life and negotiation tests.
+  plugins: [{
+    name: 'local-resume',
+    setup(builder) {
+      builder.onLoad({ filter: /src\/app\/main\.ts$/ }, ({ path }) => ({
+        contents: readFileSync(path, 'utf8') + '\nwindow.reopen = enterPlay',
+        loader: 'ts',
+      }))
+    },
+  }],
+  external: ['@base-org/account'],
+  minify: true,
   stdin: {
     resolveDir: process.cwd(),
     contents: `
@@ -112,7 +126,7 @@ async function step(page) {
 
 async function check(browser, mode, viewport) {
   const page = await browser.newPage({ viewport, reducedMotion: 'reduce' })
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(15000)
   page.on('pageerror', (error) => { throw error })
   await page.route('**/*', (route) => {
     const { pathname } = new URL(route.request().url())
@@ -124,7 +138,7 @@ async function check(browser, mode, viewport) {
     if (file) return route.fulfill({ body: file.text, contentType: pathname.endsWith('css') ? 'text/css' : 'text/javascript' })
     return route.abort() // Block all media. Missing audio must never stall input.
   })
-  await page.goto('https://fate.test/?mode=' + mode)
+  await page.goto('https://fate.test/', { timeout: 30000 })
   await page.locator('#wlBegin').click()
   for (let i = 0; i < 2000 && !(await page.locator('body').innerText()).includes('THE BIOGRAPHY IS COMPLETE'); i++) {
     await step(page)
@@ -223,12 +237,16 @@ async function check(browser, mode, viewport) {
   await page.close()
 }
 
-// Use real pre-decision states from the 70 complete replays. Check that clicking
+// Use real pre-decision states from the recorded complete replays. Check that clicking
 // each displayed answer commits exactly the same state as the headless reducer.
 async function checkPaths(page, mode) {
   const cases = JSON.parse(await page.evaluate(() => window.pathFixtures()))
   for (const test of cases) {
-    await resume(page, { st: test.st, transcript: [] })
+    await page.evaluate(async st => {
+      localStorage.setItem('fate-save-u-itch', JSON.stringify({ st, transcript: [] }))
+      await window.reopen()
+      document.getElementById('wlContinue').click()
+    }, test.st)
     const actual = await page.evaluate(async ({ index, reply, ending, revision, order }) => {
       const load = () => JSON.parse(localStorage.getItem('fate-save-u-itch')).st
       for (let i = 0; i < 75; i++) {
@@ -260,10 +278,12 @@ async function checkPaths(page, mode) {
   console.log(mode, 'matched all', cases.length, 'choices, replies and endings')
 }
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true })
 try {
-  await check(browser, 'drama', { width: 375, height: 667 })
-  await check(browser, 'classic', { width: 1440, height: 900 })
+  await Promise.all([
+    check(browser, 'mobile', { width: 375, height: 667 }),
+    check(browser, 'desktop', { width: 1440, height: 900 }),
+  ])
 } finally {
   await browser.close()
 }

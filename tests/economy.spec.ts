@@ -104,3 +104,20 @@ describe('monte carlo biography sweep', () => {
     expect(all.reduce((s, r) => s + r.panics, 0)).toBeGreaterThan(0)
   })
 })
+
+it('matches every route preference to a current choice label', () => {
+  const labels = Object.values(CONTENT.chapters).flatMap(ch => ch.scenes.flatMap(s => s.choices.map(c => c.label)))
+  for (const road of WITNESS_ROADS) for (const pref of road.prefs) {
+    expect(labels.some(label => pref.test(label)), String(pref)).toBe(true)
+  }
+})
+
+it('grants the percentage quoted on every equity choice', () => {
+  for (const ch of Object.values(CONTENT.chapters)) for (const scene of ch.scenes) {
+    for (const choice of scene.choices) {
+      const pct = choice.label.match(/(\d+(?:\.\d+)?)%/)
+      if (!pct) continue
+      expect(choice.effects.some(e => e.e === 'stake' && e.d === Number(pct[1])), scene.id + ' ' + choice.label).toBe(true)
+    }
+  }
+})

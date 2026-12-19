@@ -119,7 +119,7 @@ describe('dramatic full-bleed stage', () => {
     expect(traitUnlocked('sofia', st)).toBe(true)
 
     st.company.flags['sofia_gone'] = true
-    expect(characterScar('sofia', st)?.label).toBe('WALKED OUT')
+    expect(characterScar('sofia', st)?.label).toBe('LEFT THE TEAM')
     st.world.rels.nadia = { met: true, affinity: -2, respect: -2, standing: 'hostile' }
     expect(traitUnlocked('nadia', st)).toBe(true)
     expect(characterScar('nadia', st)?.label).toBe('BURNED BRIDGE')
@@ -143,7 +143,7 @@ describe('dramatic full-bleed stage', () => {
   it('drives h_june_term & h_series_a offers directly from the engine Negotiation Bar with zero contradictions', () => {
     const june = CONTENT.chapters.hyperchute.scenes.find((s) => s.id === 'h_june_term')!
 
-    // Win (+2): 0 -> -1+2=+1 -> -1+2=+2 => $150k/8% and Counter at 6% open, $100k/12% locked
+    // Win (+2): 0 -> -1+2=+1 -> -1+2=+2 => $150k/8% and Counter at 7% open, $100k/12% locked
     let win = newGame(CONTENT, 42)
     win.company.queue = ['h_june_term']
     win = reduce(CONTENT, win, { t: 'confront', step: 0, prompt: 0 })
@@ -153,7 +153,7 @@ describe('dramatic full-bleed stage', () => {
     expect(choiceLegal(win, june.choices[1])).toBe(true)
     expect(choiceLegal(win, june.choices[3])).toBe(false)
 
-    // Even (0): 0 -> -1+0=-1 -> -1+2=0 => $150k/8% firm, 6% closed, $100k/12% still hidden, prose matches
+    // Even (0): 0 -> -1+0=-1 -> -1+2=0 => $150k/8% firm, 7% closed, $100k/12% still hidden, prose matches
     let even = newGame(CONTENT, 42)
     even.company.queue = ['h_june_term']
     even = reduce(CONTENT, even, { t: 'confront', step: 0, prompt: 1 })
@@ -164,7 +164,7 @@ describe('dramatic full-bleed stage', () => {
     expect(choiceLegal(even, june.choices[3])).toBe(false)
     expect(resolveScene(june, even).prose).toContain('eight percent, firm')
 
-    // Loss (-2): 0 -> -1-1=-2 -> -1-2=-2 => $150k/8% & 6% closed, $100k/12% open, prose matches
+    // Loss (-2): 0 -> -1-1=-2 -> -1-2=-2 => $150k/8% & 7% closed, $100k/12% open, prose matches
     let lost = newGame(CONTENT, 42)
     lost.company.queue = ['h_june_term']
     lost = reduce(CONTENT, lost, { t: 'confront', step: 0, prompt: 2 })

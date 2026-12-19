@@ -21,10 +21,10 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Anders asks you to fly out to the platform in person. He only calls you out to sea when a memo is too small for the problem.',
     prose:
-      '“The board wants the cable done in three years,” Anders says by the derrick. “Safe engineering takes five.” He opens his tablet and shows you two schedules side by side. “I know how to finish in three years. You cut backup layers, run fewer tests, and rush the checklist. Engineers who build that way end up with accidents.” The fast plan frees up $100 million now and saves two years on paper. The five-year plan keeps his full safety margin circled in red at the bottom, giving the cable extra strength for bad storms. “My job is to set the safety margins. Pick the plan, and I will build it as well as I can. Only the five-year plan is truly safe.”',
+      '“The board wants me to cut backup layers and run fewer tests,” Anders says. He shows you two plans. “That frees up $100 million now, but the cable could fail in a second storm before we finish repairs from the first.” He circles the thicker sections on his drawing. “Keeping these costs us another $40,000 a week. I want you to approve the full safety margin.”',
     choices: [
       {
-        label: 'Keep the five-year safety margin.',
+        label: 'Keep the full safety margin for $40,000 a week.',
         effects: [
           { e: 'rel', who: 'anders', aff: 3, resp: 3 },
           { e: 'burn', d: 40000 },
@@ -33,7 +33,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'score', d: 2 },
         ],
         result:
-          'The board pushes back at first, until Anders walks them through the failure math in person and ends the debate. You lose two years on the schedule and keep the full safety reserve. On his way out, Anders claps your shoulder once and nods.',
+          'The board pushes back at first, until Anders walks them through the failure math in person and ends the debate. The board approves the extra work and pays for the backup layers. On his way out, Anders claps your shoulder once and nods.',
       },
       {
         label: 'Rush the lower cable, keep margins up high.',
@@ -46,7 +46,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           'Anders accepts the compromise professionally and hands you a formal memo. The document lists every lower section with thinner margins and states clearly that he objects. “Put this in the permanent record,” he says, and you file it.',
       },
       {
-        label: 'Take the fast three-year plan.',
+        label: 'Cut the safety margin to free up $100M.',
         effects: [
           { e: 'rel', who: 'anders', aff: -3, resp: -2 },
           { e: 'treasury', d: 100000000 },
@@ -236,7 +236,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     art: 'world_s_ports',
     title: 'THE BUYING SPREE',
     prose:
-      'The shipyards send their first invoice and wait for your $390 million payment to start the build. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, those assets sit across the major shipping and data lanes feeding your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
+      'The shipyards need $390 million to start work on the next section of the elevator. Meanwhile, Aurelia keeps buying assets. Over the next six months the fund purchases a container port in Sri Lanka, a deep-sea mining fleet, and two undersea fiber operators. Then Mateo flags one more purchase in red ink: Aurelia quietly bought Kiribela’s entire national debt at a discount. Alone, each deal looks like normal infrastructure investing. Pinned on Mateo’s wall map, those assets sit across the major shipping and data lanes feeding your platform. “Normal funds spread their bets,” Mateo says. “Aurelia is surrounding us.”',
     choices: [{ label: 'Pay the $390M construction bill', effects: [{ e: 'treasury', d: -390000000 }], goto: 's_uproot' }],
   },
   {
@@ -311,7 +311,7 @@ export const ACT_TWO: readonly SceneDef[] = [
     leadIn:
       'Design freeze arrives, which locks in the final engineering of the space elevator. One big question sits at the top of the agenda for the entire company.',
     prose:
-      'Anders explains the choice at an all-hands meeting. “A cargo elevator and a passenger elevator are two completely different machines on the same cable.” Going cargo-only gives you simpler safety approvals, faster launch dates, and massive freight profits right away. Rating the line for human passengers means triple backup systems, escape pods every hundred kilometers, and years of extra work. It also changes who gets to use space: a schoolteacher could buy a ticket to orbit for the price of a regular car. Governments will fight you harder too, because moving people above national borders makes regulators nervous. The room waits for your call.',
+      'Anders explains the choice at an all-hands meeting. “A cargo elevator and a passenger elevator are two completely different machines on the same cable.” Going cargo-only gives you simpler safety approvals, faster launch dates, and massive freight profits right away. Rating the line for human passengers means triple backup systems, escape pods every hundred kilometers, and extra testing. It also changes who gets to use space: a schoolteacher could buy a ticket to orbit for the price of a regular car. Governments will fight you harder too, because moving people above national borders makes regulators nervous. The room waits for your call.',
     choices: [
       {
         label: 'Rate the elevator for human passengers.',
@@ -383,7 +383,7 @@ export const ACT_TWO: readonly SceneDef[] = [
           { e: 'stress', d: 1 },
         ],
         result:
-          'Gray naval ships guard your supply convoys within a week, and nobody bothers your boats again. Admiral Reyes-Cain visits FIRST RUNG to inspect the dock, stays for dinner, and calls the elevator “the most valuable strategic asset on Earth.”',
+          'Gray naval ships guard your supply convoys within a week, and the pirate raids stop. Admiral Reyes-Cain visits FIRST RUNG to inspect the dock, stays for dinner, and calls the elevator “the most valuable strategic asset on Earth.”',
       },
       {
         label: 'Spend $20M to trace the raiders.',
@@ -415,7 +415,7 @@ export const ACT_TWO: readonly SceneDef[] = [
       'A deep metallic hum shakes the entire platform deck before the alarms go off. Nine hundred kilometers overhead, climber STEADY GIRL clings to the swaying line with two technicians trapped inside under extreme wind load. Anders reaches the ops room barefoot in ninety seconds. For four tense hours he slows the car, shifts the platform heading, and uses the main winches to steady the cable. By dawn the winds drop, and both technicians ride down shaken but unharmed. Inspection drones climb the line and find a partial tear on strand bundle nine at kilometer 921, held closed by emergency clamps. The elevator survived, and for the first time it took real damage.',
     choices: [
       {
-        label: 'Publish the full tear report publicly.',
+        label: 'Publish the full report on the tear.',
         effects: [
           { e: 'flag', scope: 'company', key: 's_transparent', v: true },
           { e: 'rep', d: 2 },
@@ -604,6 +604,13 @@ export const ACT_TWO: readonly SceneDef[] = [
     title: 'NEIGHBORS WITH RULES',
     prose:
       'Crossing Aurelia’s new sea border brings constant small delays. Supply boats wait an extra hour at inspection buoys. New invoices arrive billed in Aurelia’s custom currency. Twice, a routine customs check holds a strand delivery long enough to stall a work shift. Volkov’s emails stay polite while making one message clear: you operate here with Aurelia’s permission. Mateo keeps every notice inside a thick folder labeled THE SQUEEZE. World leaders watch closely and begin wondering how to exert their own control over you.',
+    vary: [
+      {
+        when: { k: 'flag', scope: 'company', key: 'aurelia_treaty', cmp: 'eq', v: true },
+        prose:
+          'The treaty leaves the elevator in your hands, but Aurelia still controls the shipping lanes. Volkov sends the first bill for transit fees. Soon her inspectors are holding supply boats for hours. Mateo checks the treaty twice. It sets a price for each crossing but no limit on inspection time.',
+      },
+    ],
     choices: [{ label: 'Continue', effects: [], goto: 's_cut_hulls' }],
   },
 ]

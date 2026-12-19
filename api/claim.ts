@@ -96,8 +96,10 @@ async function redeemAllowlist(
   chain: ClaimChain,
   address: string,
 ): Promise<{ status: number; body: Record<string, unknown> }> {
+  const tx = `allow:${chain}:${address}`
   const prior = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
   if (prior.error) return { status: 503, body: { error: 'Could not check your filing. Try again.' } }
+  if (prior.data?.tx === tx) return { status: 200, body: { ok: true, alreadyClaimed: true } }
   if (prior.data) return { status: 409, body: { error: 'This wallet already has an active filing.' } }
 
   const claimed = await admin
@@ -109,6 +111,7 @@ async function redeemAllowlist(
     .select('collection')
     .maybeSingle()
   if (claimed.error) return { status: 503, body: { error: 'Could not record the claim. Try again.' } }
+  let collection = claimed.data?.collection
   if (!claimed.data) {
     const again = await admin
       .from('allowlist')
@@ -116,20 +119,23 @@ async function redeemAllowlist(
       .eq('address', address)
       .eq('chain', chain)
       .maybeSingle()
-    if (again.data?.claimed_by === uid) {
-      return { status: 200, body: { ok: true, collection: again.data.collection } }
+    if (again.error) return { status: 503, body: { error: 'Could not check the claim. Try again.' } }
+    if (again.data?.claimed_by !== uid) {
+      return { status: 409, body: { error: 'This address is not eligible or was already claimed.' } }
     }
-    return { status: 409, body: { error: 'This address is not eligible or was already claimed.' } }
+    // A previous request reserved the address but did not finish writing the filing.
+    collection = again.data.collection
   }
 
+  const success = { status: 200, body: { ok: true, collection } }
+  const release = () => admin.from('allowlist')
+    .update({ claimed_by: null, claimed_at: null })
+    .eq('address', address).eq('chain', chain).eq('claimed_by', uid)
   const existing = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+  if (existing.error) return { status: 503, body: { error: 'Could not check your filing. Try again.' } }
+  if (existing.data?.tx === tx) return success
   if (existing.data) {
-    await admin
-      .from('allowlist')
-      .update({ claimed_by: null, claimed_at: null })
-      .eq('address', address)
-      .eq('chain', chain)
-      .eq('claimed_by', uid)
+    await release()
     return { status: 409, body: { error: 'This wallet already has an active filing.' } }
   }
 
@@ -138,20 +144,17 @@ async function redeemAllowlist(
     wallet: address,
     payer: chain,
     chain: `snapshot-${chain}`,
-    tx: `allow:${chain}:${address}`,
-    asset: claimed.data.collection,
+    tx,
+    asset: collection,
     amount: 0,
   })
-  if (ins.error) {
-    await admin
-      .from('allowlist')
-      .update({ claimed_by: null, claimed_at: null })
-      .eq('address', address)
-      .eq('chain', chain)
-      .eq('claimed_by', uid)
-    return { status: 502, body: { error: 'Could not activate your filing. Try again.' } }
-  }
-  return { status: 200, body: { ok: true, collection: claimed.data.collection } }
+  if (!ins.error) return success
+
+  // A concurrent confirmation can win the insert. Never release its snapshot.
+  const settled = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+  if (settled.data?.tx === tx) return success
+  if (!settled.error) await release()
+  return { status: 502, body: { error: 'Could not activate your filing. Try again.' } }
 }
 
 export default async function handler(req: any, res: any) {
@@ -186,13 +189,13 @@ export default async function handler(req: any, res: any) {
         .maybeSingle()
       if (row.error) return res.status(503).json({ error: 'Could not check the snapshot.' })
       if (!row.data) return res.status(200).json({ eligible: false })
-      if (row.data.claimed_by) {
-        return res.status(200).json({
-          eligible: false,
-          alreadyClaimed: row.data.claimed_by === uid,
-          claimedElsewhere: row.data.claimed_by !== uid,
-          collection: row.data.collection,
-        })
+      if (row.data.claimed_by && row.data.claimed_by !== uid) {
+        return res.status(200).json({ eligible: false, claimedElsewhere: true, collection: row.data.collection })
+      }
+      if (row.data.claimed_by === uid) {
+        const payment = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+        if (payment.error) return res.status(503).json({ error: 'Could not check your filing. Try again.' })
+        if (payment.data) return res.status(200).json({ eligible: false, alreadyClaimed: true, collection: row.data.collection })
       }
       return res.status(200).json({ eligible: true, collection: row.data.collection })
     }
@@ -216,9 +219,13 @@ export default async function handler(req: any, res: any) {
         .maybeSingle()
       if (row.error) return res.status(503).json({ error: 'Could not check the snapshot. Try again.' })
       if (!row.data) return res.status(404).json({ error: 'This address is not on the holder snapshot.' })
-      if (row.data.claimed_by) {
-        if (row.data.claimed_by === uid) return res.status(200).json({ ok: true, alreadyClaimed: true, collection: row.data.collection })
+      if (row.data.claimed_by && row.data.claimed_by !== uid) {
         return res.status(409).json({ error: 'This address already claimed its free filing.' })
+      }
+      if (row.data.claimed_by === uid) {
+        const payment = await admin.from('payments').select('tx').eq('user_id', uid).maybeSingle()
+        if (payment.error) return res.status(503).json({ error: 'Could not check your filing. Try again.' })
+        if (payment.data) return res.status(200).json({ ok: true, alreadyClaimed: true, collection: row.data.collection })
       }
       const nonce = signNonce(pepper, uid, chain, address)
       return res.status(200).json({

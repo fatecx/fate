@@ -35,3 +35,18 @@ describe('week fillers', () => {
     }
   })
 })
+
+it('waits for the Moon link and retires tourist stories after grounding', () => {
+  const st = newGame(CONTENT, 8)
+  const active = (id: string) => evalPred(FILLERS.find(f => f.id === id)!.when!, st)
+  st.world.corpses.push({ company: 'hyperchute', endingId: 'bankrupt', endedEpoch: 1 })
+  st.company.id = 'teleport'
+  st.world.reputation = 5
+  expect(active('f_moon_sideways')).toBe(false)
+  expect(active('f_tourist_letters')).toBe(false)
+  st.company.seen.push('t_cut_first_light', 't_first_walk')
+  expect(active('f_moon_sideways')).toBe(true)
+  expect(active('f_tourist_letters')).toBe(true)
+  st.company.flags.t_transparent = true
+  expect(active('f_tourist_letters')).toBe(false)
+})
