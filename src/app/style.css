@@ -1347,6 +1347,10 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
 }
 .ld-inv-guar strong { color: var(--ink); display: block; margin-bottom: 4px; letter-spacing: 0.14em; }
 
+/* Leave enough room to bring the ledger into focus before reaching the bottom on tall screens. */
+@media (min-width: 901px) {
+  .ld-sec-finale { min-height: 60vh; }
+}
 .ld-covenant-strip {
   margin-top: 28px;
   display: flex;

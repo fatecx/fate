@@ -436,8 +436,13 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
       .join('')
     dotsWrap.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => {
       b.addEventListener('click', () => {
-        const target = stops[Number(b.dataset.jump)]
-        target?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+        const index = Number(b.dataset.jump)
+        const target = stops[index]
+        if (!target) return
+        // A short section aligned at the top can put the next section under the artwork trigger.
+        const visibleHeight = scrollBox().getBoundingClientRect().bottom - masthead.getBoundingClientRect().bottom
+        const center = index > 0 && index < stops.length - 1 && target.offsetHeight < visibleHeight
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: center ? 'center' : 'start' })
       })
     })
   }
