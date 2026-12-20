@@ -19,6 +19,7 @@ import { buildSceneBeats } from './stage'
 import { simHudHtml } from './simhud'
 import { artUrl, cineUrl, pubUrl } from './assets'
 import { EN_LANDING, LANDING_BACKDROPS, OPEN_GAME, type LandingCopy } from '../content/landing'
+import trailerUrl from '../../trailer/fate-launch-60s.mp4'
 import SIM_COMMUNITY from '../../sim/community.json'
 
 /** Rich per-chapter editorial beats so each company commands its own spacious stop and left cinemagraph. */
@@ -260,9 +261,12 @@ function recordSectionHtml(copy: LandingCopy): string {
   </section>`
 }
 
-function yearOneLink(): string {
+const watchTrailer = '<button type="button" class="ld-btn-ghost" data-trailer aria-haspopup="dialog"><span aria-hidden="true">▷</span> Watch Trailer</button>'
+
+function yearOneLink(hero = false): string {
   return `<div class="ld-cta-row ld-year-one">
-    <a class="ld-btn-primary" href="${OPEN_GAME.url}" target="_blank" rel="noopener">${esc(OPEN_GAME.cta)}</a>
+    <a class="ld-btn-primary" href="${OPEN_GAME.url}" target="_blank" rel="noopener" aria-label="${esc(OPEN_GAME.cta)}">${hero ? 'Play Year One ↗' : esc(OPEN_GAME.cta)}</a>
+    ${hero ? watchTrailer : ''}
     <span>${esc(OPEN_GAME.note)}</span>
   </div>`
 }
@@ -347,8 +351,9 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
           <p class="ld-hero-lead">${esc(copy.hero.sub)}</p>
           ${game ? `<div class="ld-cta-row">
             <button class="ld-btn-primary" type="button" data-enter>${esc(heroCta)}</button>
+            ${watchTrailer}
             <button class="ld-btn-ghost" type="button" data-signin>${heroAuth}</button>
-          </div>` : yearOneLink()}
+          </div>` : yearOneLink(true)}
           <div class="ld-facts-strip">
             <div class="ld-fact"><b>3 COMPANIES</b><span>2031 — 2056</span></div>
             <div class="ld-fact"><b>1 LIFE ONLY</b><span>CHOICES ARE FINAL</span></div>
@@ -369,8 +374,28 @@ export function renderLanding(root: HTMLElement, game?: LandingOptions): void {
         ${recordSectionHtml(copy)}
         ${finaleSectionHtml(copy, game ? heroCta : undefined)}
       </div>
-    </div>`
+    </div>
+    <dialog class="ld-trailer" aria-label="FATE, INC. trailer">
+      <header><span>FATE, INC. · TRAILER</span><button type="button" aria-label="Close trailer">✕</button></header>
+      <video controls playsinline preload="none" aria-label="FATE, INC. full game trailer"></video>
+    </dialog>`
   root.appendChild(el)
+
+  const trailer = el.querySelector<HTMLDialogElement>('.ld-trailer')!
+  const video = trailer.querySelector('video')!
+  el.querySelector<HTMLButtonElement>('[data-trailer]')!.onclick = () => {
+    trailer.showModal()
+    video.src = trailerUrl
+    // Native controls remain available if the browser requires a second tap.
+    void video.play().catch(() => {})
+  }
+  trailer.querySelector('button')!.onclick = () => trailer.close()
+  trailer.onclick = (event) => { if (event.target === trailer) trailer.close() }
+  trailer.onclose = () => {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
 
   const scroller = el.querySelector<HTMLElement>('#ldScroll')!
   const mobile = matchMedia('(max-width: 900px)')

@@ -1075,6 +1075,44 @@ html:has(.landing), html:has(.landing) body { background: #16181d; }
 }
 .ld-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
+.ld-sec-hero .ld-year-one > span { flex-basis: 100%; }
+.ld-sec-hero .ld-year-one :is(a, button) {
+  justify-content: center;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 46px;
+}
+@media (max-width: 430px), (min-width: 901px) and (max-width: 1020px) {
+  .ld-sec-hero .ld-year-one :is(a, button) {
+    flex: 1 0 auto;
+    padding-inline: 6px;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+}
+.ld-trailer {
+  margin: auto;
+  padding: 0;
+  width: min(1120px, 94vw, calc((100dvh - 76px) * 1.6));
+  max-width: none;
+  max-height: none;
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.ld-trailer::backdrop { background: rgba(6, 7, 10, 0.92); }
+.ld-trailer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.14em;
+}
+.ld-trailer button { width: 46px; height: 46px; font-size: 18px; }
+.ld-trailer button:hover { color: #ffad72; }
+.ld-trailer video { display: block; width: 100%; aspect-ratio: 8 / 5; background: black; }
+
 /* Hero 3-box facts ledger */
 .ld-facts-strip {
   display: grid;
