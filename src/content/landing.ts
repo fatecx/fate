@@ -70,9 +70,9 @@ export const HERO_ART: readonly string[] = [
 ]
 
 export const HERO = {
-  kicker: 'THE IMMUTABLE FOUNDER SAGA',
+  kicker: 'CHOOSE-YOUR-OWN-ADVENTURE STARTUP SIM',
   title: 'FATE, INC.',
-  sub: 'A narrative adventure crossed with a startup founder sim, set in the near future. Every decision shapes whether your startups fail or go public, as you build a railway in the sky, telepresence robots on the Moon, and Earth’s first space elevator.',
+  sub: 'Every decision shapes whether your startups fail or go public, as you build a railway in the sky, telepresence robots on the Moon, and Earth’s first space elevator.',
 }
 
 export const OPEN_GAME = {
@@ -230,9 +230,9 @@ export const EN_LANDING: LandingCopy = {
     signatureJoin: ' of founders ',
     footer: 'STUDIO BUXOR',
     meta: {
-      title: 'FATE, INC. — The Immutable Founder Saga',
+      title: 'FATE, INC. — Choose-Your-Own-Adventure Startup Sim',
       description:
-        'A narrative adventure crossed with a startup founder sim. Three companies. One life. Look back 25 years after your first decision.',
+        'A choose-your-own-adventure startup sim. Three companies. One life. Look back 25 years after your first decision.',
       ogDescription:
         'One life. Three companies. Every scar carries forward. A sci-fi founder epic where your decisions are immutable.',
       twitterDescription: 'One life. Three companies. Every scar carries forward.',
