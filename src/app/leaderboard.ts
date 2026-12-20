@@ -9,6 +9,12 @@ import { esc } from './html'
 import { LEDGER_CHAPTERS } from './ledger-meta'
 
 const app = document.getElementById('app')!
+const COMING_SOON = import.meta.env.MODE === 'coming-soon'
+const YEAR_ONE_URL = 'https://opengame.io/g/6tqpztpiu7'
+
+const ICON_HUMAN = `<svg class="lb-ico h" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M9.6 1.6l.8.8-6.1 6.1-2 .6.6-2 6.7-5.5z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>`
+const ICON_MACHINE = `<svg class="lb-ico m" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="6" r="1.9" fill="currentColor"/></svg>`
+const ICON_CHEVRON = `<svg class="lb-chev" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 
 function endingChips(endings: string[]): string {
   return endings
@@ -18,68 +24,112 @@ function endingChips(endings: string[]): string {
       const ending = ch?.endings[endingId]
       if (!ch) return ''
       const kind = ending?.kind ?? ''
-      return `<span class="lb-chip ${kind === 'triumph' ? 'gold' : ''}" title="${esc(ending?.title ?? '')}">${esc(ch.title)}${kind === 'triumph' ? (company === 'skyline' ? ' · ASCENT' : ' · IPO') : ''}</span>`
+      const suffix = kind === 'triumph' ? (company === 'skyline' ? ' · ASCENT' : ' · IPO') : ''
+      const tip = ending?.title ? `${ch.title} — ${ending.title}` : ch.title
+      return `<span class="lb-chip${kind === 'triumph' ? ' gold' : ''}" title="${esc(tip)}">${esc(ch.title)}${suffix}</span>`
     })
     .join('')
 }
 
 function yearsOf(weeks: number): string {
   const y = weeks / 52
-  return y >= 1 ? `${y.toFixed(y % 1 ? 1 : 0)} yrs` : `${weeks} wks`
+  return y >= 1 ? `${y.toFixed(y % 1 ? 1 : 0)} YRS` : `${weeks} WKS`
 }
 
-/** Cohort mark: the founder's hand, or the machine's orb. */
 function cohortIcon(r: FounderRow): string {
-  if ((r.cohort ?? 'human') === 'human') return `<span class="lb-ico h" title="Human founder">✍</span>`
-  return `<span class="lb-ico m" title="ALEPH model run">◉</span>`
+  return (r.cohort ?? 'human') === 'human'
+    ? `<span class="lb-mark" title="Human founder">${ICON_HUMAN}</span>`
+    : `<span class="lb-mark" title="Simulated founder run">${ICON_MACHINE}</span>`
 }
 
-function scoreOf(r: FounderRow): string {
-  return Number(r.score).toFixed(4)
+function founderSub(r: FounderRow): string {
+  if (r.model) return esc(r.model.replace('/', ' · ').toUpperCase())
+  if ((r.cohort ?? 'human') === 'human') return 'HUMAN FOUNDER'
+  return 'SIMULATED RUN'
+}
+
+function scoreHtml(r: FounderRow): string {
+  const [whole, dec] = Number(r.score).toFixed(4).split('.')
+  return `<span class="lb-score-int">${esc(whole)}</span><span class="lb-score-dec">.${esc(dec)}</span>`
 }
 
 async function boot(): Promise<void> {
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  const playAction = COMING_SOON
+    ? `<a class="ld-nav-cta" href="${YEAR_ONE_URL}" target="_blank" rel="noopener">PLAY YEAR ONE ↗</a>`
+    : `<a class="ld-nav-cta" href="/play">PLAY →</a>`
+
   app.innerHTML = `
-  <div class="shell lb-shell">
-    <header class="rail">
-      <div class="wordmark"><img class="wm-mark" src="/favicon.svg" alt="">FATE, INC.</div>
-      <div class="weektag">THE FOUNDERS’ LEDGER</div>
-      <div class="rail-meters">
-        <div class="lb-howwrap">
-          <button class="lb-howbtn" id="lbHowBtn">WHAT GOES INTO THE SCORE ▾</button>
-          <div class="lb-pop" id="lbHowPop" hidden>
-            <h4>WHAT GOES INTO THE SCORE</h4>
-            <p>The whole number is earned in play — good calls add points as you go, and every ending pays a bonus on top. The four decimals are there to break ties: chapters finished, reputation, weeks survived, and cash left at the end. Match someone to the fourth decimal and you share the rank.</p>
-          </div>
+  <div class="lb-page">
+    <aside class="lb-art" aria-hidden="true">
+      <div class="lb-art-img" style="background-image:url('/art/cut_s_unmask.webp')"></div>
+      ${
+        reducedMotion
+          ? ''
+          : `<video class="lb-art-vid" src="/cine/cut_s_unmask.mp4" poster="/art/cut_s_unmask.webp" autoplay muted loop playsinline preload="metadata"></video>`
+      }
+      <div class="ld-art-veil"></div>
+      <div class="ld-art-slate">THE PUBLIC LEDGER · 2031 — 2056</div>
+    </aside>
+
+    <div class="lb-folio">
+      <header class="ld-masthead">
+        <a href="/" class="ld-brand"><i class="ld-brand-pip"></i>FATE, INC.</a>
+        <div class="lb-mast-nav">
+          <a class="ld-nav-btn" href="/">← HOME</a>
+          ${playAction}
         </div>
-        <a class="lb-back" href="/">← BACK TO THE LIFE</a>
-      </div>
-    </header>
-    <main class="lb-main">
-      <div class="lb-intro">The top 20 founders by score. Your own rank appears after you close a company. The machine entries were selected from one million simulations under earlier rules.</div>
-      <nav class="lb-filter" id="lbFilter">
-        <button class="lb-fbtn on" data-c="all">ALL</button>
-        <button class="lb-fbtn" data-c="human">✍ HUMANS</button>
-        <button class="lb-fbtn" data-c="machine">◉ MACHINES</button>
-      </nav>
-      <div class="lb-table" id="lbTable"><div class="lb-loading">Opening the ledger…</div></div>
-    </main>
+      </header>
+
+      <main class="lb-main">
+        <div class="lb-head-block">
+          <div class="ld-kicker">THE PUBLIC RECORD</div>
+          <h1 class="lb-title">THE FOUNDERS’ LEDGER</h1>
+          <p class="lb-intro">The top 20 founders by score. Your own rank appears after you close a company. Machine entries are the top runs from one million simulations on the current rules.</p>
+        </div>
+
+        <div class="lb-toolbar">
+          <nav class="lb-seg" id="lbFilter" aria-label="Filter founders">
+            <button class="lb-fbtn on" type="button" data-c="all">ALL</button>
+            <button class="lb-fbtn" type="button" data-c="human">${ICON_HUMAN}<span>HUMANS</span></button>
+            <button class="lb-fbtn" type="button" data-c="machine">${ICON_MACHINE}<span>MACHINES</span></button>
+          </nav>
+
+          <button class="lb-rules-btn" id="lbHowBtn" type="button" aria-expanded="false" aria-controls="lbHowPop">
+            <span>SCORING RULES</span>${ICON_CHEVRON}
+          </button>
+        </div>
+
+        <section class="lb-rules" id="lbHowPop" hidden>
+          <p><strong>Whole number:</strong> earned in play from decisions and chapter endings, plus two points per full year a company survives.</p>
+          <p><strong>Four decimals:</strong> deterministic tie-breaker combining chapters finished, reputation, weeks survived, and closing cash. Identical scores share the rank.</p>
+        </section>
+
+        <section class="lb-sheet" id="lbTable" aria-live="polite">
+          <div class="lb-loading">Opening the ledger…</div>
+        </section>
+
+        <footer class="lb-foot">STUDIO BUXOR · ONE SIGNATURE, ONE LIFE</footer>
+      </main>
+    </div>
   </div>`
 
-  const howBtn = document.getElementById('lbHowBtn')!
-  const howPop = document.getElementById('lbHowPop')!
-  howBtn.addEventListener('click', (e) => {
-    e.stopPropagation()
-    howPop.hidden = !howPop.hidden
-  })
-  document.addEventListener('click', (e) => {
-    if (!howPop.hidden && !howPop.contains(e.target as Node)) howPop.hidden = true
+  const howBtn = document.getElementById('lbHowBtn') as HTMLButtonElement
+  const howPop = document.getElementById('lbHowPop') as HTMLElement
+  howBtn.addEventListener('click', () => {
+    const open = howPop.hidden
+    howPop.hidden = !open
+    howBtn.setAttribute('aria-expanded', String(open))
+    howBtn.classList.toggle('open', open)
   })
 
   const TOP = 20
   // Read one extra row per list to catch a tie at the cutoff.
   const [all, human, machine, session] = await Promise.all([
-    fetchLeaderboard(TOP + 1), fetchLeaderboard(TOP + 1, 'human'), fetchLeaderboard(TOP + 1, 'machine'), getSession(),
+    fetchLeaderboard(TOP + 1),
+    fetchLeaderboard(TOP + 1, 'human'),
+    fetchLeaderboard(TOP + 1, 'machine'),
+    getSession(),
   ])
   const lists = { all, human, machine }
   const me = session?.user.id
@@ -104,9 +154,14 @@ async function boot(): Promise<void> {
       return
     }
     if (!vis.length) {
-      table.innerHTML = `<div class="lb-loading">${filter === 'human' ? 'No human founder has closed a chapter yet. The machines are waiting.' : 'No founders on the record yet. The first name here will have earned it.'}</div>`
+      table.innerHTML = `<div class="lb-loading">${
+        filter === 'human'
+          ? 'No human founder has closed a chapter yet. The machines are waiting.'
+          : 'No founders on the record yet. The first name here will have earned it.'
+      }</div>`
       return
     }
+
     // Shared ranks, golf-style: identical scores hold the same number.
     const scoreCounts = new Map<number, number>()
     for (const r of vis) {
@@ -122,22 +177,31 @@ async function boot(): Promise<void> {
       lastRank = rank
       return { r, rank, tied: (scoreCounts.get(s) ?? 0) > 1 }
     })
-    table.innerHTML =
-      `<div class="lb-row lb-head">
-        <span class="lb-rank">#</span>
-        <span class="lb-wallet">FOUNDER</span>
-        <span class="lb-endings">COMPANIES CLOSED</span>
-        <span class="lb-weeks">LIVED</span>
-        <span class="lb-score">SCORE</span>
+
+    const headHtml = `<div class="lb-row lb-head" role="row">
+      <span class="lb-rank">#</span>
+      <span class="lb-col-founder">FOUNDER</span>
+      <span class="lb-col-endings">COMPANIES CLOSED</span>
+      <span class="lb-col-score">SCORE</span>
+    </div>`
+
+    const rowHtml = ({ r, rank, tied }: { r: FounderRow; rank: number; tied: boolean }): string => {
+      const isMe = r.user_id === me
+      const isMachine = (r.cohort ?? 'human') !== 'human'
+      const topClass = rank <= 3 ? ' top' : ''
+      return `<div class="lb-row${isMe ? ' me' : ''}${isMachine ? ' machine' : ''}" role="row">
+        <span class="lb-rank${topClass}">${tied ? 'T-' : ''}${rank}</span>
+        <div class="lb-founder">
+          <div class="lb-name">${cohortIcon(r)}<span class="lb-wallet">${esc(r.wallet || 'unsigned')}</span>${isMe ? '<b class="lb-you">YOU</b>' : ''}</div>
+          <div class="lb-sub">${founderSub(r)}</div>
+        </div>
+        <div class="lb-endings">${endingChips(r.endings ?? [])}</div>
+        <div class="lb-metric">
+          <div class="lb-score">${scoreHtml(r)}</div>
+          <div class="lb-lived">${yearsOf(r.weeks)}</div>
+        </div>
       </div>`
-    const rowHtml = ({ r, rank, tied }: { r: FounderRow; rank: number; tied: boolean }): string => `
-        <div class="lb-row ${r.user_id === me ? 'me' : ''} ${(r.cohort ?? 'human') !== 'human' ? 'machine' : ''}">
-          <span class="lb-rank">${tied ? 'T-' : ''}${rank}</span>
-          <span class="lb-wallet">${cohortIcon(r)} ${esc(r.wallet || 'unsigned')}${r.model ? ` <i class="lb-model">${esc(r.model)}</i>` : ''}${r.user_id === me ? ' <b class="lb-you">YOU</b>' : ''}</span>
-          <span class="lb-endings">${endingChips(r.endings ?? [])}</span>
-          <span class="lb-weeks">${yearsOf(r.weeks)}</span>
-          <span class="lb-score">${scoreOf(r)}</span>
-        </div>`
+    }
 
     // The ledger shows the top 20. My line rides inside if it earned the
     // company — otherwise it waits below a gap, at its true rank.
@@ -148,7 +212,9 @@ async function boot(): Promise<void> {
       const rank = filter === 'all' ? myRankAll : myRankCohort
       if (rank) pinned = { r: myRow, rank, tied: false }
     }
-    table.innerHTML +=
+
+    table.innerHTML =
+      headHtml +
       ranked.slice(0, TOP).map(rowHtml).join('') +
       (pinned ? `<div class="lb-gap">· · ·</div>${rowHtml(pinned)}` : '')
   }
